@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.1.1 (2026-09-16) — pre-commit correctness fixes
+## Pre-commit correctness fixes (2026-09-16)
 
 Scope: correctness only. No new scientific scope, no Apollo adapter, no model choice, no
 experiments, no Track B expansion, no additional attacks. Those remain week 1 work.
