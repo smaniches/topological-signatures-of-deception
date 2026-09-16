@@ -1,0 +1,23 @@
+name: check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v3
+        with:
+          enable-cache: true
+      - name: Install the locked environment
+        run: uv sync --frozen --extra dev
+      - name: Lint
+        run: .venv/bin/python -m ruff check src tests scripts
+      - name: Test
+        run: .venv/bin/python -m pytest -q -m "not slow"
+      # The smoke test downloads GPT-2 and is not run in CI; run it locally on every
+      # machine you work on, and after any change to src/topodeception/track_a/.

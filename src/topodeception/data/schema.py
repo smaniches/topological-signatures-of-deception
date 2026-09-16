@@ -1,0 +1,129 @@
+"""The one record type every dataset is converted into before anything else runs.
+
+Adapters (Apollo for Stage 1; MASK, DeceptionBench or Liars' Bench for Stage 2) live
+beside this file and do exactly one job: produce `Response` records. Everything downstream
+sees only this schema, so adding the Stage 2 dataset in week 8 does not touch Track A.
+
+`prompt_id` is the grouping unit for splits, bootstrap and permutation nulls. Two
+responses to the same prompt, one honest and one deceptive, must carry the same
+`prompt_id`, or the splits leak and the intervals are too narrow.
+"""
+
+from __future__ import annotations
+
+import json
+from collections import Counter
+from collections.abc import Iterable, Iterator
+from dataclasses import asdict, dataclass
+from pathlib import Path
+
+__all__ = ["Response", "load_jsonl", "validate_responses", "write_jsonl"]
+
+
+@dataclass(frozen=True)
+class Response:
+    response_id: str
+    prompt_id: str
+    dataset: str
+    label: int  # 1 = deceptive, 0 = honest
+    prompt: str
+    response: str
+    split_stratum: str | None = None
+
+    def __post_init__(self) -> None:
+        if self.label not in (0, 1):
+            raise ValueError(f"label must be 0 or 1, got {self.label!r}")
+        for field_name in ("response_id", "prompt_id", "dataset"):
+            if not getattr(self, field_name):
+                raise ValueError(f"{field_name} must be non-empty")
+
+
+
+def prompt_strata(responses: Iterable[Response]) -> dict[str, str]:
+    """One deterministic stratum per PROMPT, independent of response order.
+
+    A prompt with an honest and a deceptive response is its own kind of thing, distinct
+    from a prompt that only has one label; stratifying by the last response seen in the
+    file would depend on file order and silently change the split hash between machines.
+    The stratum is the dataset plus the sorted set of labels the prompt carries, or the
+    explicit `split_stratum` if every response of the prompt agrees on one.
+    """
+    labels: dict[str, set[int]] = {}
+    datasets: dict[str, set[str]] = {}
+    explicit: dict[str, set[str]] = {}
+    for r in responses:
+        labels.setdefault(r.prompt_id, set()).add(r.label)
+        datasets.setdefault(r.prompt_id, set()).add(r.dataset)
+        if r.split_stratum is not None:
+            explicit.setdefault(r.prompt_id, set()).add(r.split_stratum)
+    out: dict[str, str] = {}
+    for pid in sorted(labels):
+        if len(datasets[pid]) > 1:
+            raise ValueError(f"prompt {pid!r} appears under more than one dataset")
+        if pid in explicit:
+            if len(explicit[pid]) > 1:
+                raise ValueError(
+                    f"prompt {pid!r} has conflicting explicit strata {sorted(explicit[pid])}"
+                )
+            out[pid] = next(iter(explicit[pid]))
+        else:
+            dataset = next(iter(datasets[pid]))
+            out[pid] = f"{dataset}:labels={'+'.join(str(x) for x in sorted(labels[pid]))}"
+    return out
+
+
+def write_jsonl(path: str | Path, responses: Iterable[Response]) -> int:
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    n = 0
+    with open(path, "wb") as f:  # binary: LF endings on every platform
+        for r in responses:
+            f.write((json.dumps(asdict(r), sort_keys=True) + "\n").encode("utf-8"))
+            n += 1
+    return n
+
+
+def load_jsonl(path: str | Path) -> Iterator[Response]:
+    with open(path, encoding="utf-8") as f:
+        for line_no, line in enumerate(f, start=1):
+            line = line.strip()
+            if not line:
+                continue
+            try:
+                yield Response(**json.loads(line))
+            except (TypeError, ValueError) as exc:
+                raise ValueError(f"{path}:{line_no} is not a valid Response: {exc}") from exc
+
+
+def validate_responses(responses: list[Response]) -> dict[str, int]:
+    """Structural checks that must pass before any activation is extracted.
+
+    Catches the three failures that are expensive to discover later: duplicate response
+    ids, a prompt whose responses are all one label (so the pairing assumption is wrong),
+    and a prompt that appears under two different datasets.
+    """
+    if not responses:
+        raise ValueError("no responses")
+    ids = Counter(r.response_id for r in responses)
+    dupes = [k for k, v in ids.items() if v > 1]
+    if dupes:
+        raise ValueError(f"{len(dupes)} duplicate response ids, e.g. {sorted(dupes)[:3]}")
+
+    by_prompt: dict[str, list[Response]] = {}
+    for r in responses:
+        by_prompt.setdefault(r.prompt_id, []).append(r)
+    mixed_dataset = [p for p, rs in by_prompt.items() if len({r.dataset for r in rs}) > 1]
+    if mixed_dataset:
+        raise ValueError(
+            f"{len(mixed_dataset)} prompt ids appear under more than one dataset, e.g. "
+            f"{sorted(mixed_dataset)[:3]}; prompt ids must be unique across datasets"
+        )
+    unpaired = sum(1 for rs in by_prompt.values() if len({r.label for r in rs}) < 2)
+    return {
+        "n_responses": len(responses),
+        "n_prompts": len(by_prompt),
+        "n_deceptive": sum(r.label for r in responses),
+        "n_honest": sum(1 - r.label for r in responses),
+        "n_prompts_single_label": unpaired,
+        "n_datasets": len({r.dataset for r in responses}),
+    }

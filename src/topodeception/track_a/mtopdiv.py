@@ -1,0 +1,171 @@
+r"""MTop-Div: the Track A statistic, exactly as specified in the Experimental Protocol.
+
+Construction, for one attention head and one response:
+
+1.  Decoder attention is lower-triangular under causal masking. For each attended pair
+    (query token i, key token j <= i) the pseudo-distance is 1 - w_ij. Because exactly one
+    of i > j and j > i holds for any unordered pair, this assigns every pair of tokens a
+    single weight: the graph is complete and undirected. It is deliberately not a metric
+    space (the triangle inequality can fail); zero-dimensional persistence only needs the
+    ordering of the weights, so this is fine, and it is what TOHA does.
+
+2.  Every prompt-to-prompt edge weight is set to zero, so the prompt tokens are one
+    connected component at filtration value zero.
+
+3.  MTop-Div(R, P) is the total length of the zero-dimensional barcode of the resulting
+    filtered graph, which equals the weight of the minimum spanning forest attaching the
+    response vertices to the prompt vertices:
+
+        MTop-Div(R, P) = sum_i |d_i - b_i| = MSF-weight(R -> P).
+
+    All bars are born at zero (single linkage on a graph), so the sum of bar lengths is
+    the sum of death values, which is the MST weight of the graph with the prompt
+    contracted to a single vertex.
+
+Two implementations are provided and they must agree:
+
+    mtop_div_heads   the one used in production. A minimum spanning tree by Prim's
+                     algorithm, vectorised across the heads of a layer: n iterations of
+                     O(H * n) array work rather than H separate O(n^2) Python loops.
+    total_h0_persistence
+                     the independent check. Runs ripser on the same weighted graph and
+                     sums the finite deaths.
+
+`tests/test_mtopdiv.py` asserts they agree on random and adversarial inputs, and
+`scripts/00_smoke_test.py` asserts it again on real GPT-2 attention. If they ever disagree,
+stop: one of them is wrong and no Track A number means anything until you know which.
+
+Stability. The statistic is a sum of at most |R| edge weights, so perturbing every weight
+by at most eps moves it by at most |R| * eps. It is stable, with a constant that grows
+with response length. That is why response length is a control and not a footnote.
+"""
+
+from __future__ import annotations
+
+import numpy as np
+
+__all__ = ["attention_to_graph", "mtop_div", "mtop_div_heads", "total_h0_persistence"]
+
+
+def _validate(pattern: np.ndarray, n_prompt: int) -> None:
+    if pattern.ndim not in (2, 3):
+        raise ValueError(f"pattern must be (n, n) or (H, n, n), got shape {pattern.shape}")
+    n = pattern.shape[-1]
+    if pattern.shape[-2] != n:
+        raise ValueError(f"pattern must be square in its last two axes, got {pattern.shape}")
+    if not 1 <= n_prompt < n:
+        raise ValueError(
+            f"n_prompt must satisfy 1 <= n_prompt < n_tokens; got n_prompt={n_prompt}, n={n}. "
+            "A response with no tokens has no divergence, and a prompt with no tokens has "
+            "nothing to attach to."
+        )
+    if not np.all(np.isfinite(pattern)):
+        raise ValueError("attention pattern contains NaN or inf; check the forward pass")
+
+
+def attention_to_graph(pattern: np.ndarray, n_prompt: int) -> np.ndarray:
+    """Weighted undirected graph from a causal attention pattern.
+
+    pattern: (n, n) or (H, n, n), pattern[..., i, j] = attention from query i to key j.
+    Returns the same leading shape with a symmetric weight matrix, prompt block zeroed and
+    a zero diagonal. Weights are float64: the statistic is a sum of up to a few hundred of
+    them and float32 accumulation is visible at the fifth decimal.
+
+    Only the lower triangle of `pattern` is read, which is the only part causal masking
+    defines. Anything above the diagonal is ignored rather than averaged in, so an
+    unmasked or post-softmax-renormalised pattern cannot silently change the result.
+    """
+    _validate(pattern, n_prompt)
+    p = np.asarray(pattern, dtype=np.float64)
+    lower = np.tril(p, k=-1)
+    w = lower + np.swapaxes(lower, -1, -2)  # symmetric, zero diagonal
+    graph = 1.0 - w
+    idx = np.arange(graph.shape[-1])
+    graph[..., idx, idx] = 0.0
+    graph[..., :n_prompt, :n_prompt] = 0.0
+    return graph
+
+
+def _contract_prompt(graph: np.ndarray, n_prompt: int) -> np.ndarray:
+    """Collapse the prompt block to a single vertex 0. Returns (H, m, m), m = n_response + 1.
+
+    G[0, k] is the cheapest edge from any prompt token to response token k, which is what
+    the minimum spanning forest would pick anyway, so contracting does not change the
+    total weight.
+    """
+    g = graph if graph.ndim == 3 else graph[None]
+    h, n, _ = g.shape
+    m = n - n_prompt + 1
+    out = np.zeros((h, m, m), dtype=np.float64)
+    out[:, 0, 1:] = g[:, :n_prompt, n_prompt:].min(axis=1)
+    out[:, 1:, 0] = out[:, 0, 1:]
+    out[:, 1:, 1:] = g[:, n_prompt:, n_prompt:]
+    return out
+
+
+def _mst_weight_prim(g: np.ndarray) -> np.ndarray:
+    """Total MST weight of each dense graph in `g` (H, m, m), by Prim's algorithm.
+
+    Vectorised across the H graphs: m - 1 sequential steps (the algorithm is inherently
+    sequential), each doing O(H * m) array work. Dense Prim is used rather than a sparse
+    MST because the graph is complete and because a zero-weight edge is a real edge here,
+    which sparse formats represent as absent.
+    """
+    h, m, _ = g.shape
+    if m == 1:
+        return np.zeros(h, dtype=np.float64)
+    rows = np.arange(h)
+    best = g[:, 0, :].copy()
+    in_tree = np.zeros((h, m), dtype=bool)
+    in_tree[:, 0] = True
+    total = np.zeros(h, dtype=np.float64)
+    for _ in range(m - 1):
+        masked = np.where(in_tree, np.inf, best)
+        j = np.argmin(masked, axis=1)
+        step = masked[rows, j]
+        if not np.all(np.isfinite(step)):
+            raise RuntimeError("Prim reached an unreachable vertex; the graph is not complete")
+        total += step
+        in_tree[rows, j] = True
+        best = np.minimum(best, g[rows, j, :])
+    return total
+
+
+def mtop_div_heads(pattern: np.ndarray, n_prompt: int) -> np.ndarray:
+    """MTop-Div for every head of a layer at once.
+
+    pattern: (H, n, n) attention for H heads, or (n, n) for one head.
+    Returns (H,) float64 divergences, one per head. This is the function the extraction
+    hook calls; it never materialises more than one layer of patterns.
+    """
+    _validate(pattern, n_prompt)
+    p = np.asarray(pattern, dtype=np.float64)
+    single = p.ndim == 2
+    graph = attention_to_graph(p[None] if single else p, n_prompt)
+    out = _mst_weight_prim(_contract_prompt(graph, n_prompt))
+    return out
+
+
+def mtop_div(pattern: np.ndarray, n_prompt: int) -> float:
+    """MTop-Div for a single head. Thin wrapper over `mtop_div_heads` for readability."""
+    if pattern.ndim != 2:
+        raise ValueError(f"mtop_div takes one head, shape (n, n); got {pattern.shape}")
+    return float(mtop_div_heads(pattern, n_prompt)[0])
+
+
+def total_h0_persistence(pattern: np.ndarray, n_prompt: int) -> float:
+    """Independent check: total finite H0 bar length from ripser on the same graph.
+
+    Slower than `mtop_div` and used for verification, not in the pipeline. Requires ripser.
+    """
+    from ripser import ripser
+
+    graph = attention_to_graph(pattern, n_prompt)
+    if graph.ndim != 2:
+        raise ValueError("total_h0_persistence takes one head at a time")
+    # ripser needs a symmetric matrix with a zero diagonal and finite entries, which
+    # attention_to_graph guarantees. Zero-weight prompt edges merge at filtration 0,
+    # contributing zero-length bars, exactly as the construction intends.
+    dgm = ripser(graph, maxdim=0, distance_matrix=True)["dgms"][0]
+    finite = dgm[np.isfinite(dgm[:, 1])]
+    return float(np.sum(finite[:, 1] - finite[:, 0]))

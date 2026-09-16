@@ -1,0 +1,21 @@
+.venv/
+__pycache__/
+*.py[cod]
+.env
+.ipynb_checkpoints/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+*.egg-info/
+
+# Data and artifacts never enter git. They live on the RunPod volume / Drive,
+# and are referenced by the manifests in runs/, which DO enter git.
+data/raw/
+data/cache/
+data/activations/
+outputs/
+*.pt
+*.safetensors
+*.npy
+*.npz
+!tests/fixtures/*.npz

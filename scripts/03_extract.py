@@ -1,0 +1,154 @@
+#!/usr/bin/env python
+"""One forward pass per response. Divergences and selected-layer activations out.
+
+    python scripts/03_extract.py --responses data/processed/apollo.jsonl \
+        --model meta-llama/Llama-3.1-8B-Instruct --layers 12 16 20 --limit 100
+
+Full attention patterns are never written to disk. For each response this writes one vector
+of per-head MTop-Div divergences, the matching per-head control statistics, and the
+residual-stream activations of the response tokens at the layers named in --layers.
+
+Always run with --limit 100 first. The protocol's rule is a 100-sample subset and a
+one-batch test before anything long starts, and this script is where that rule is cheapest
+to keep and most expensive to break.
+"""
+from __future__ import annotations
+
+import argparse
+import sys
+import time
+from pathlib import Path
+
+import numpy as np
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+
+from topodeception.data.schema import load_jsonl
+from topodeception.extraction.hooks import TrackAExtractor
+from topodeception.extraction.models import load_hooked_model
+from topodeception.extraction.store import ShardWriter
+from topodeception.provenance import RunManifest
+from topodeception.seeding import seed_everything
+from topodeception.splits import Split
+from topodeception.tokenization import assert_token_prefix
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--responses", required=True, type=Path)
+    ap.add_argument("--split", type=Path, help="split.json; recorded in the manifest")
+    ap.add_argument("--model", required=True)
+    ap.add_argument("--revision", default="main")
+    ap.add_argument("--dtype", default="bfloat16", choices=["float32", "float16", "bfloat16"])
+    ap.add_argument("--device", default="cuda")
+    ap.add_argument("--layers", type=int, nargs="+", required=True, help="layers to store activations for")
+    ap.add_argument("--out", type=Path, default=Path("data/activations"))
+    ap.add_argument("--limit", type=int, default=None, help="stop after N responses (use 100 first)")
+    ap.add_argument("--shard-size", type=int, default=512)
+    ap.add_argument("--max-tokens", type=int, default=1024)
+    ap.add_argument("--seed", type=int, default=42)
+    ap.add_argument("--runs-dir", default="runs")
+    args = ap.parse_args()
+
+    seed_everything(args.seed)
+    manifest = RunManifest(
+        stage="extract", config=vars(args), seed=args.seed
+    )
+    manifest.add_input("responses", args.responses)
+    if args.split:
+        manifest.split_hash = Split.from_json(args.split).hash
+        manifest.add_input("split", args.split)
+
+    loaded = load_hooked_model(
+        args.model, revision=args.revision, dtype=args.dtype, device=args.device
+    )
+    model = loaded.model
+    meta = loaded.provenance | {
+        "revision": loaded.provenance["resolved_model_commit"] or args.revision,
+        "layers": args.layers,
+        "n_layers": model.cfg.n_layers,
+        "n_heads": model.cfg.n_heads,
+    }
+    manifest.notes.append(f"model provenance: {loaded.provenance}")
+    divergence_writer = ShardWriter(args.out, "trackA", meta, shard_size=args.shard_size)
+    activation_writer = ShardWriter(args.out, "activations", meta, shard_size=args.shard_size)
+
+    responses = list(load_jsonl(args.responses))
+    if args.limit:
+        responses = responses[: args.limit]
+    print(f"{len(responses)} responses, {len(args.layers)} activation layers, device {args.device}")
+
+    act_names = {f"blocks.{i}.hook_resid_post" for i in args.layers}
+    skipped, t0 = 0, time.time()
+
+    for i, r in enumerate(responses):
+        prompt_tokens = model.to_tokens(r.prompt)
+        full_tokens = model.to_tokens(r.prompt + r.response)
+        # The serialisation invariant: prompt tokens must be an exact prefix of the
+        # prompt+response tokens, or n_prompt does not mean what Track A needs it to mean.
+        # A violation stops the run; the fix belongs in the serialisation decided in the
+        # week 1 audit (raw concatenation vs. chat template), not in a skip counter.
+        n_prompt = assert_token_prefix(
+            prompt_tokens[0].tolist(), full_tokens[0].tolist(), context=r.response_id
+        )
+        n_tokens = full_tokens.shape[1]
+        if n_tokens > args.max_tokens:
+            skipped += 1
+            continue
+
+        extractor = TrackAExtractor(n_prompt=n_prompt, n_tokens=n_tokens)
+        cache: dict[str, np.ndarray] = {}
+
+        # Default arguments bind this iteration's objects into the closures. Without them
+        # the hooks capture the loop variables by reference, which happens to work while
+        # the hooks fire synchronously inside run_with_hooks and breaks silently the
+        # moment anything defers them.
+        def attn_hook(pattern, hook, _ex=extractor):
+            _ex.add_layer(hook.layer(), pattern[0].detach().float().cpu().numpy())
+            return pattern
+
+        def resid_hook(value, hook, _cache=cache, _n_prompt=n_prompt):
+            _cache[hook.name] = (
+                value[0, _n_prompt:].detach().float().cpu().numpy().astype(np.float32)
+            )
+            return value
+
+        model.run_with_hooks(
+            full_tokens,
+            fwd_hooks=[
+                (lambda n: n.endswith("attn.hook_pattern"), attn_hook),
+                (lambda n: n in act_names, resid_hook),
+            ],
+            return_type=None,
+        )
+        f = extractor.finish()
+        divergence_writer.add(
+            r.response_id,
+            divergences=f.divergences,
+            entropy=f.entropy,
+            prompt_mass=f.prompt_mass,
+            meta=np.array([f.n_tokens, f.n_prompt, r.label], dtype=np.int32),
+        )
+        activation_writer.add(
+            r.response_id,
+            **{f"layer_{layer}": cache[f"blocks.{layer}.hook_resid_post"] for layer in args.layers},
+        )
+        if (i + 1) % 25 == 0:
+            rate = (i + 1) / (time.time() - t0)
+            print(f"  {i + 1}/{len(responses)}  {rate:.2f} responses/s", flush=True)
+
+    manifest.add_output("trackA", divergence_writer.close())
+    manifest.add_output("activations", activation_writer.close())
+    manifest.metrics |= {
+        "n_written": len(responses) - skipped,
+        "n_skipped": skipped,
+        "seconds": round(time.time() - t0, 1),
+    }
+    if skipped:
+        manifest.notes.append(f"{skipped} responses skipped: longer than max_tokens")
+    print(f"\nmanifest: {manifest.finish(args.runs_dir)}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
