@@ -4,8 +4,9 @@ Track A controls: response length, mean attention entropy over the selected head
 attention-mass statistics. Track B controls: activation norm and pairwise-distance
 summaries. Both tracks also get a controls-only classifier and a residualised score.
 
-Nothing here is optional or post-hoc. A monitor whose AUROC interval overlaps the
-controls-only AUROC interval is reported as explained by the controls.
+Nothing here is optional or post-hoc. Track A is compared with the controls using a paired
+prompt-grouped difference and a residualised score. Overlap of marginal AUROC intervals
+alone is not interpreted as evidence that the controls explain the Track A signal.
 """
 
 from __future__ import annotations
