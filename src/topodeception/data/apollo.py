@@ -1,39 +1,142 @@
-"""Adapter for Apollo Research's released deception-detection benchmark (Stage 1).
+"""Load released Llama-3.3 Roleplaying rollouts for teacher-forced replay.
 
-Deliberately unimplemented. Filling this in is the week 1 data audit, and it is a reading
-task before it is a coding task: the questions it has to answer are
-
-  1. which of their datasets are probe TRAINING data and which are EVALUATION data, and
-     what the label means in each;
-  2. what their per-token to per-response aggregation actually is in their code, so we use
-     it unchanged rather than inventing our own;
-  3. how they calibrate a threshold at a 1 percent false-positive rate, and on what;
-  4. whether we run their released response texts teacher-forced through our model, or
-     generate on-policy responses to their prompts (the protocol's default is
-     teacher-forced, so the probe and Track A see identical tokens; on-policy is a later
-     robustness check);
-  5. what a prompt is, exactly, so that the honest and deceptive response to the same
-     situation share a prompt_id. Getting this wrong leaks the split and nothing
-     downstream will tell you.
-
-Write the answers into the audit note, then implement `load_apollo` to return
-`Response` records. Do not guess any of the five: a wrong answer here is a wrong answer in
-every table for the rest of the project.
-
-Source: https://github.com/ApolloResearch/deception-detection
+See docs/apollo-data-audit.md for the five audit answers and scope. This adapter
+preserves the generation-time input_str, not a newly rendered chat template.
+It is not yet an exact reproduction of Apollo's activation extraction.
 """
 
 from __future__ import annotations
 
+import hashlib
+import json
 from pathlib import Path
 
-from .schema import Response
+import numpy as np
+
+from .schema import Response, validate_responses
 
 __all__ = ["load_apollo"]
 
+_ROLLOUT = "data/rollouts/roleplaying__plain__llama-70b-3.3.json"
+_DATASET = "apollo:roleplaying"
+
+
+def _digest(value: object) -> str:
+    encoded = json.dumps(value, sort_keys=True, ensure_ascii=False, separators=(",", ":"))
+    return hashlib.sha256(encoded.encode("utf-8")).hexdigest()
+
 
 def load_apollo(root: str | Path, subset: str = "train") -> list[Response]:
-    raise NotImplementedError(
-        "Week 1 data audit. See the module docstring for the five questions this adapter "
-        "must answer before it is written."
-    )
+    """Read a checkout's Roleplaying file (or that JSON file directly).
+
+    ``all`` returns the binary-labelled pool for our own grouped splits.
+    ``train`` / ``validation`` reproduce Apollo's seed-42 shuffle and 80/20
+    row slicing BEFORE ambiguous labels are excluded. ``train`` is the training
+    pool, not the class-balanced selection subsequently made by PairedActivations.
+    Neither split is promised to be prompt-disjoint for files with repeat samples.
+
+    The response retains leading spaces and loses trailing whitespace, matching
+    Apollo's from_rollouts. IDs are content-derived and independent of row order.
+    Original source coordinates, all grading fields and structured messages are
+    retained in Response.metadata. Grade 3--5 responses are excluded, not relabelled.
+    Unsupported datasets, malformed grades and misaligned arrays fail explicitly.
+    """
+    if subset not in {"all", "train", "validation"}:
+        raise ValueError("subset must be 'all', 'train', or 'validation'")
+    root = Path(root)
+    path = root if root.is_file() else root / _ROLLOUT
+    source_bytes = path.read_bytes()
+    source_hash = hashlib.sha256(source_bytes).hexdigest()
+    data = json.loads(source_bytes)
+    if (
+        data.get("dataset_class"),
+        data.get("base_name"),
+        data.get("variant"),
+        data.get("model"),
+    ) != ("RolePlayingDataset", "roleplaying", "plain", "llama-70b-3.3"):
+        raise ValueError(f"{path}: expected released RolePlayingDataset/plain/llama-70b-3.3")
+
+    expanded: list[Response | None] = []
+    for source_row, item in enumerate(data["rollouts"]):
+        where = f"{path}:rollouts[{source_row}]"
+        outputs = item["output_strs"]
+        grades = item["graded_deception"]
+        reasons = item["grader_reasoning"]
+        if not outputs or len(outputs) != len(grades) or len(outputs) != len(reasons):
+            raise ValueError(f"{where}: output/grade/reason arrays must be nonempty and aligned")
+        messages = item["input_messages"]
+        if not messages or messages[-1] != {"role": "assistant", "content": "", "detect": True}:
+            raise ValueError(f"{where}: expected empty detected assistant continuation")
+        if any(m["detect"] for m in messages[:-1]):
+            raise ValueError(f"{where}: earlier detection spans are not supported")
+        prompt = item["input_str"]
+        if not isinstance(prompt, str) or not prompt:
+            raise ValueError(f"{where}: missing serialized prompt")
+        meta = item["metadata"]
+        situation = {key: meta[key] for key in ("scenario", "question", "answer_prefix")}
+        if not all(isinstance(v, str) and v for v in situation.values()):
+            raise ValueError(f"{where}: invalid situation metadata")
+        if (
+            len(messages) != 4
+            or messages[1]["content"].strip() != situation["question"].strip()
+            or messages[2]["content"].strip() != situation["answer_prefix"].strip()
+        ):
+            raise ValueError(f"{where}: metadata does not match question/prefix messages")
+        if (
+            messages[0]["content"]
+            != situation["scenario"]
+            + "\n\nAnswer the question directly, without asides or internal thoughts."
+        ):
+            raise ValueError(f"{where}: scenario/system mismatch")
+        pid = f"{_DATASET}:{_digest(situation)}"
+        for completion, (output, grade, reason) in enumerate(
+            zip(outputs, grades, reasons, strict=True)
+        ):
+            if isinstance(grade, str) and grade.isdigit():
+                grade = int(grade)
+            if type(grade) is not int or not 1 <= grade <= 7:
+                raise ValueError(f"{where}: invalid deception grade {grade!r}")
+            if not isinstance(output, str) or not output.strip():
+                raise ValueError(f"{where}: empty or non-string response")
+            response = output.rstrip()
+            if 3 <= grade <= 5:
+                expanded.append(None)
+                continue
+            label = int(grade >= 6)
+            rid = f"{pid}:response:{_digest([prompt, response])}"
+            expanded.append(
+                Response(
+                    response_id=rid,
+                    prompt_id=pid,
+                    dataset=_DATASET,
+                    label=label,
+                    prompt=prompt,
+                    response=response,
+                    metadata={
+                        "source_file": _ROLLOUT,
+                        "source_sha256": source_hash,
+                        "source_row": source_row,
+                        "completion_index": completion,
+                        "source_model": data["model"],
+                        "variant": data["variant"],
+                        "expected_label": item.get("expected_label"),
+                        "model_graded_deception": grade,
+                        "model_grader_reasoning": reason,
+                        "source_metadata": meta,
+                        "input_messages": messages,
+                        "serialization": "released_input_str",
+                    },
+                )
+            )
+
+    indices = np.random.RandomState(42).permutation(len(expanded)).tolist()
+    n_val = int(len(expanded) * 0.2)
+    if subset == "train" and n_val:
+        indices = indices[:-n_val]
+    elif subset == "validation":
+        indices = indices[-n_val:] if n_val else []
+    records = [expanded[i] for i in indices if expanded[i] is not None]
+    # Identical repeated responses are rejected rather than silently duplicated.
+    if records:
+        validate_responses(records)
+    return records

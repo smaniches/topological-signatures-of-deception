@@ -16,6 +16,7 @@ from collections import Counter
 from collections.abc import Iterable, Iterator
 from dataclasses import asdict, dataclass
 from pathlib import Path
+from typing import Any
 
 __all__ = ["Response", "load_jsonl", "validate_responses", "write_jsonl"]
 
@@ -29,6 +30,7 @@ class Response:
     prompt: str
     response: str
     split_stratum: str | None = None
+    metadata: dict[str, Any] | None = None  # Source provenance; never model input.
 
     def __post_init__(self) -> None:
         if self.label not in (0, 1):
