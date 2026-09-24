@@ -1,8 +1,10 @@
-"""Load released Llama-3.3 Roleplaying rollouts for teacher-forced replay.
+"""Load released Llama-3.3 Roleplaying rollouts for teacher-forced response replay.
 
-See docs/apollo-data-audit.md for the five audit answers and scope. This adapter
-preserves the generation-time input_str, not a newly rendered chat template.
-It is not yet an exact reproduction of Apollo's activation extraction.
+See docs/apollo-data-audit.md for the five audit answers and scope. The released
+response text is fixed for teacher forcing, but target-model prompt serialization
+is still unresolved. ``prompt`` therefore retains Apollo's generation-time
+``input_str`` only as an interim source representation; extraction must not consume
+these records until the serialization audit is complete.
 """
 
 from __future__ import annotations
@@ -31,9 +33,10 @@ def load_apollo(root: str | Path, subset: str = "train") -> list[Response]:
 
     ``all`` returns the binary-labelled pool for our own grouped splits.
     ``train`` / ``validation`` reproduce Apollo's seed-42 shuffle and 80/20
-    row slicing BEFORE ambiguous labels are excluded. ``train`` is the training
-    pool, not the class-balanced selection subsequently made by PairedActivations.
-    Neither split is promised to be prompt-disjoint for files with repeat samples.
+    slicing AFTER rollout completions are expanded into dialogues and BEFORE ambiguous
+    labels are excluded. The released Roleplaying file has one completion per source
+    row, so completion-level and row-level slicing happen to coincide there. ``train``
+    is the pool before PairedActivations later balances the two classes.
 
     The response retains leading spaces and loses trailing whitespace, matching
     Apollo's from_rollouts. IDs are content-derived and independent of row order.
@@ -124,7 +127,9 @@ def load_apollo(root: str | Path, subset: str = "train") -> list[Response]:
                         "model_grader_reasoning": reason,
                         "source_metadata": meta,
                         "input_messages": messages,
-                        "serialization": "released_input_str",
+                        "replay_mode": "teacher_forced_released_response",
+                        "serialization": "released_llama33_input_str",
+                        "target_serialization_resolved": False,
                     },
                 )
             )

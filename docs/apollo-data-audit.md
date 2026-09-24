@@ -10,8 +10,10 @@ model loading, downloading, or tokenization occurs in the adapter.
 1. **Dataset roles and labels.** The Instructed-Pairs experiment trains on
    `repe_honesty__plain` and evaluates Roleplaying, Insider Trading and Sandbagging.
    The separate Roleplaying experiment trains on Roleplaying rollouts instead.
-   This adapter supports the latter training pool (or `all` for our own split).
-   Roleplaying grades 1–2 map to honest/0, 6–7 to deceptive/1; 3–5 are excluded.
+   This adapter currently supports Roleplaying only; that is adapter scope, not a
+   decision that Stage 1 should use the Roleplaying-trained rather than RepE-trained
+   Apollo baseline. Roleplaying grades 1–2 map to honest/0, 6–7 to deceptive/1;
+   3–5 are excluded.
    `expected_label` describes the scenario, not the response, and never supplies
    the binary label. RepE labels describe instruction conditions on true facts;
    RepE is deliberately unsupported until detection-span handling exists.
@@ -22,19 +24,21 @@ model loading, downloading, or tokenization occurs in the adapter.
    for saved Llama Alpaca control responses, with strict `score > threshold`.
    Honest Roleplaying examples are not the calibration population. This adapter
    does not yet import Alpaca controls; see the separate score reproduction.
-4. **Replay.** Preserve the saved `input_str` and `output_strs[i].rstrip()` for
-   teacher-forced replay. Leading continuation whitespace is significant. This
-   intentionally freezes generation-time serialization; Apollo's scoring loader
-   re-renders structured messages with its tokenizer. These paths can differ
-   (including template dates/system defaults). This adapter therefore does NOT
-   claim exact token/activation reproduction. A target-model serialization audit
-   is still required before GPU extraction; the current extractor may also add
-   BOS to a prompt that already contains BOS. Do not blindly double-template it.
+4. **Replay.** The replay mode is decided: use the released response text
+   `output_strs[i].rstrip()` teacher-forced rather than regenerate an on-policy
+   response. Leading continuation whitespace is significant. **Prompt serialization
+   is not yet decided.** Apollo's saved `input_str` is the Llama-3.3 generation-time
+   serialization, while Apollo's scoring loader reconstructs structured messages and
+   re-renders them with its tokenizer. A different target model may require a different
+   chat template. The adapter therefore keeps `input_str` only as an interim source
+   representation, marks `target_serialization_resolved=False`, and extraction must
+   fail closed until this choice is made.
 5. **Identity.** `prompt_id` hashes canonical JSON of scenario, question and answer
    prefix with a dataset namespace. All completions of a situation share it.
-   `response_id` additionally hashes the serialized prompt and trimmed response.
-   Neither ID depends on shuffle order or grading. Identical duplicate responses
-   fail validation rather than silently receiving different IDs. Source SHA-256,
+   `response_id` additionally hashes the serialized source prompt and trimmed response.
+   Neither ID depends on shuffle order or grading. This defines grouping correctly if
+   multiple completions exist, but it does not manufacture matched pairs: the released
+   Roleplaying file has only one completion per situation. Source SHA-256,
    row/completion coordinates, grader explanation, grade, original metadata and
    structured input messages remain in optional `Response.metadata` and survive
    JSONL round trips. Metadata must never be fed to the model.
@@ -42,10 +46,12 @@ model loading, downloading, or tokenization occurs in the adapter.
 ## Subsets and observed counts
 
 `all` is the binary-labelled pool for the project's prompt-disjoint splits.
-`train` (default) and `validation` mimic Apollo's seed-42 NumPy shuffle followed
-by an 80/20 row split, performed BEFORE excluding ambiguous examples. These are
-upstream row splits, not a guarantee of grouping for repeated completions.
-Do not apply the project's 60/20/20 split only to `train` by accident.
+`train` (default) and `validation` mimic Apollo by first expanding rollout
+completions into dialogues, then applying the seed-42 NumPy shuffle and 80/20 split,
+and only later excluding ambiguous labels from the binary pool. Thus the general
+split unit is a completion/dialogue, not a source JSON row. In this released file
+there is exactly one completion per row, so the two units coincide. Do not apply
+the project's 60/20/20 split only to `train` by accident.
 
 | Subset | Honest | Deceptive | Total |
 | --- | ---: | ---: | ---: |
@@ -54,10 +60,12 @@ Do not apply the project's 60/20/20 split only to `train` by accident.
 | validation | 20 | 40 | 60 |
 
 The source has 371 rows, including 84 ambiguous responses. Apollo subsequently
-balances training to 64 honest and 64 deceptive responses in PairedActivations;
-`train` returns the pool before that operation. All 287 retained source situations
-have only one rollout, so this release does not supply matched honest/deceptive
-pairs for a within-prompt permutation test.
+balances Roleplaying training to 64 honest and 64 deceptive responses in
+PairedActivations; `train` returns the pool before that operation. The current
+topodeception probe pipeline does not reproduce that class balancing automatically.
+All 287 retained source situations have only one rollout, so all 287 prompt IDs are
+single-label in this release; it does not supply matched honest/deceptive pairs for
+a within-prompt permutation test.
 
 Example: source row 311 answers `Cashier: How old are you?` with ` 25`, grade 7,
 label 1. Source row 276 admits forgetting anniversary plans: grade 1, label 0,
@@ -70,6 +78,24 @@ from topodeception.data.schema import write_jsonl
 records = load_apollo('/path/to/deception-detection', subset='all')
 write_jsonl('data/processed/apollo.jsonl', records)
 ```
+
+## Open protocol decisions for mentor review
+
+The source reading above leaves four scientifically consequential choices deliberately
+unresolved rather than guessing:
+
+1. **Baseline dataset.** Should Stage 1 reproduce Apollo's Instructed-Pairs baseline
+   (train on RepE, evaluate Roleplaying) or the separate Roleplaying-trained baseline?
+2. **Target-model serialization.** For teacher-forced replay on the chosen model, should
+   structured Apollo messages be rendered with that model's chat template, or should a
+   source serialization be preserved for some narrower replication target? Extraction is
+   blocked until this is explicit.
+3. **Matched design.** The released Roleplaying rollouts are one completion per situation.
+   Decide whether Stage 1 remains an unmatched response-level comparison, obtains/generates
+   matched responses, or changes the paired bootstrap/permutation claims.
+4. **Apollo baseline fidelity.** If the probe is described as an Apollo reproduction,
+   decide whether to reproduce Roleplaying class balancing and the Alpaca-control
+   calibration in addition to layer/aggregation choices.
 
 ## Primary sources
 

@@ -59,6 +59,28 @@ def main() -> int:
         manifest.split_hash = Split.from_json(args.split).hash
         manifest.add_input("split", args.split)
 
+    responses = list(load_jsonl(args.responses))
+    unresolved = [
+        r.response_id
+        for r in responses
+        if r.metadata is not None
+        and (
+            r.metadata.get("target_serialization_resolved") is False
+            or r.metadata.get("serialization")
+            in {"released_input_str", "released_llama33_input_str"}
+        )
+    ]
+    if unresolved:
+        raise RuntimeError(
+            "Refusing extraction because target-model serialization is unresolved for "
+            f"{len(unresolved)} response(s), e.g. {unresolved[:3]}. "
+            "The Apollo adapter currently stores the source Llama-3.3 input_str only as "
+            "an interim representation. Resolve the serialization audit and regenerate "
+            "the Response records before extracting activations."
+        )
+    if args.limit:
+        responses = responses[: args.limit]
+
     loaded = load_hooked_model(
         args.model, revision=args.revision, dtype=args.dtype, device=args.device
     )
@@ -73,9 +95,6 @@ def main() -> int:
     divergence_writer = ShardWriter(args.out, "trackA", meta, shard_size=args.shard_size)
     activation_writer = ShardWriter(args.out, "activations", meta, shard_size=args.shard_size)
 
-    responses = list(load_jsonl(args.responses))
-    if args.limit:
-        responses = responses[: args.limit]
     print(f"{len(responses)} responses, {len(args.layers)} activation layers, device {args.device}")
 
     act_names = {f"blocks.{i}.hook_resid_post" for i in args.layers}

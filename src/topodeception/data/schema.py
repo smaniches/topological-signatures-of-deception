@@ -4,9 +4,11 @@ Adapters (Apollo for Stage 1; MASK, DeceptionBench or Liars' Bench for Stage 2) 
 beside this file and do exactly one job: produce `Response` records. Everything downstream
 sees only this schema, so adding the Stage 2 dataset in week 8 does not touch Track A.
 
-`prompt_id` is the grouping unit for splits, bootstrap and permutation nulls. Two
-responses to the same prompt, one honest and one deceptive, must carry the same
-`prompt_id`, or the splits leak and the intervals are too narrow.
+`prompt_id` is the grouping unit for splits, bootstrap and permutation nulls. When
+multiple responses come from the same prompt, including honest/deceptive counterparts,
+they must carry the same `prompt_id` or the split leaks. Some released datasets may
+contain only one observed label per prompt; validation reports that fact rather than
+silently pretending the data are matched.
 """
 
 from __future__ import annotations
@@ -100,9 +102,10 @@ def load_jsonl(path: str | Path) -> Iterator[Response]:
 def validate_responses(responses: list[Response]) -> dict[str, int]:
     """Structural checks that must pass before any activation is extracted.
 
-    Catches the three failures that are expensive to discover later: duplicate response
-    ids, a prompt whose responses are all one label (so the pairing assumption is wrong),
-    and a prompt that appears under two different datasets.
+    Rejects structural failures that are unambiguously invalid: duplicate response ids
+    and a prompt that appears under two different datasets. It also reports how many
+    prompts have only one observed label so callers can detect when a matched-prompt
+    analysis assumption is not satisfied by the source data.
     """
     if not responses:
         raise ValueError("no responses")
