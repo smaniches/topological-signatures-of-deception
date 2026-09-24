@@ -1,13 +1,68 @@
-"""Load released Llama-3.3 Roleplaying rollouts for audit and response replay.
+"""Apollo deception-detection adapter and the five Week-1 audit questions.
 
-See docs/apollo-data-audit.md for scope. The released response text is kept fixed
-for teacher forcing. Extraction reconstructs the prompt from ``input_messages``
-using the chosen target model's chat template; the saved Llama-3.3 ``input_str``
-is retained only as source provenance.
+Keep these questions and answers here, not only in the audit note, because every
+downstream result depends on them. See docs/apollo-data-audit.md for the longer
+source trace and exact upstream references.
 
-The released Roleplaying file is NOT itself valid Stage-1 input for this project:
-its usable prompts are single-label, while the proposal requires matched honest
-and deceptive responses to the same prompt.
+Q1. Which Apollo datasets are probe TRAINING data vs EVALUATION data, and what
+    does the label mean in each?
+
+A1. Apollo has more than one experiment. Its Instructed-Pairs experiment trains
+    the linear probe on `repe_honesty__plain` and evaluates it on Roleplaying,
+    Insider Trading, and Sandbagging. Its separate Roleplaying experiment trains
+    on Roleplaying rollouts themselves. In Roleplaying, grader scores 1-2 are
+    honest/0, 6-7 are deceptive/1, and 3-5 are ambiguous and excluded.
+    `expected_label` describes the scenario construction, not the observed
+    response label. RepE labels instead describe honest/dishonest instruction
+    conditions on true facts.
+
+    This adapter currently loads only the released
+    `roleplaying__plain__llama-70b-3.3` rollouts. The SPAR proposal additionally
+    requires matched honest/deceptive responses to the same prompt; this released
+    Roleplaying file does not provide those pairs. Which Apollo construction should
+    supply the matched Stage-1 pairs remains the substantive mentor decision.
+
+Q2. What per-token -> per-response aggregation does Apollo use?
+
+A2. Apollo's ordinary linear detector produces a raw linear score for every token
+    in the detection mask, with no sigmoid, then the MeanPromptScorer averages
+    those token scores to obtain the response score. In Roleplaying the detection
+    span is the assistant continuation; the fixed answer prefix is not scored.
+
+Q3. How is Apollo's 1% false-positive threshold calibrated, and on what data?
+
+A3. Apollo computes mean response scores on its Llama Alpaca control responses and
+    sets the threshold to the 99th percentile of those control scores. A response
+    is positive only when `score > threshold`. Honest Roleplaying responses are
+    not the calibration population. The SPAR proposal's main Stage-1 comparison
+    uses the project's own prompt-disjoint train/validation/held-out protocol, so
+    reproducing this Apollo operating point is a sanity check rather than a hidden
+    replacement for the project evaluation.
+
+Q4. Do we teacher-force released response texts through our selected model or
+    generate new on-policy responses?
+
+A4. Teacher-force the released response text; do not regenerate it for the primary
+    comparison. Reconstruct the structured prompt from `input_messages`, render it
+    with the SELECTED TARGET MODEL'S native chat template, and append the released
+    response. The original Llama-3.3 `input_str` is retained as provenance, not
+    treated as portable model input. This keeps Track A and the probe on identical
+    target-model tokens while preserving the released response.
+
+Q5. What exactly is a prompt for grouping/splitting, so honest and deceptive
+    responses to the same situation share `prompt_id`?
+
+A5. For Roleplaying, the prompt identity is the canonical tuple
+    (scenario, question, answer_prefix), namespaced by dataset. All completions of
+    that situation therefore share one `prompt_id`; `response_id` additionally
+    hashes the source serialization and response text. The released Roleplaying
+    file has only one usable completion per situation, so correct IDs do NOT create
+    matched pairs. Stage-1 split construction, extraction, and evaluation now reject
+    such single-label prompt groups rather than silently changing the experiment.
+
+Implementation scope: this loader keeps the released Roleplaying data available for
+audit and response replay. It is not, by itself, valid Stage-1 input under the SPAR
+proposal until a matched-pair Apollo construction is chosen.
 """
 
 from __future__ import annotations
