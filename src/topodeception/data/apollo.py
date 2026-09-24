@@ -1,10 +1,13 @@
-"""Load released Llama-3.3 Roleplaying rollouts for teacher-forced response replay.
+"""Load released Llama-3.3 Roleplaying rollouts for audit and response replay.
 
-See docs/apollo-data-audit.md for the five audit answers and scope. The released
-response text is fixed for teacher forcing, but target-model prompt serialization
-is still unresolved. ``prompt`` therefore retains Apollo's generation-time
-``input_str`` only as an interim source representation; extraction must not consume
-these records until the serialization audit is complete.
+See docs/apollo-data-audit.md for scope. The released response text is kept fixed
+for teacher forcing. Extraction reconstructs the prompt from ``input_messages``
+using the chosen target model's chat template; the saved Llama-3.3 ``input_str``
+is retained only as source provenance.
+
+The released Roleplaying file is NOT itself valid Stage-1 input for this project:
+its usable prompts are single-label, while the proposal requires matched honest
+and deceptive responses to the same prompt.
 """
 
 from __future__ import annotations
@@ -127,9 +130,10 @@ def load_apollo(root: str | Path, subset: str = "train") -> list[Response]:
                         "model_grader_reasoning": reason,
                         "source_metadata": meta,
                         "input_messages": messages,
+                        "source_input_str": prompt,
                         "replay_mode": "teacher_forced_released_response",
-                        "serialization": "released_llama33_input_str",
-                        "target_serialization_resolved": False,
+                        "serialization": "target_model_chat_template_at_extraction",
+                        "source_serialization": "released_llama33_input_str",
                     },
                 )
             )

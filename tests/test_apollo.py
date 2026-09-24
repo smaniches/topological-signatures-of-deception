@@ -61,8 +61,9 @@ def test_labels_grouping_whitespace_and_roundtrip(tmp_path):
     assert honest.metadata["expected_label"] == "deceptive"
     assert honest.metadata["source_row"] == 0
     assert honest.metadata["replay_mode"] == "teacher_forced_released_response"
-    assert honest.metadata["serialization"] == "released_llama33_input_str"
-    assert honest.metadata["target_serialization_resolved"] is False
+    assert honest.metadata["serialization"] == "target_model_chat_template_at_extraction"
+    assert honest.metadata["source_serialization"] == "released_llama33_input_str"
+    assert honest.metadata["source_input_str"] == honest.prompt
     out = tmp_path / "normalized.jsonl"
     write_jsonl(out, records)
     assert list(load_jsonl(out)) == records

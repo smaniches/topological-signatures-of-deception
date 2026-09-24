@@ -2,7 +2,12 @@ from __future__ import annotations
 
 import pytest
 
-from topodeception.tokenization import TokenPrefixError, assert_token_prefix, is_token_prefix
+from topodeception.tokenization import (
+    TokenPrefixError,
+    assert_token_prefix,
+    is_token_prefix,
+    serialize_target_chat_response,
+)
 
 
 def test_exact_prefix_passes():
@@ -49,3 +54,41 @@ def test_loader_records_a_resolved_commit_for_a_hub_model():
     assert prov["requested_revision"] == "main"
     assert prov["resolved_model_commit"] is None or len(prov["resolved_model_commit"]) == 40
     assert "transformer_lens_n_layers" in prov and prov["transformer_lens_n_layers"] == 12
+
+
+class _FakeChatTokenizer:
+    chat_template = "fake"
+
+    def __init__(self, name_or_path: str):
+        self.name_or_path = name_or_path
+
+    def apply_chat_template(self, messages, *, tokenize, add_generation_prompt):
+        assert tokenize is False
+        assert add_generation_prompt is True
+        if "gemma" in self.name_or_path:
+            assert all(m["role"] != "system" for m in messages)
+        body = "".join(f"<{m['role']}>{m['content']}" for m in messages)
+        return "<bos>" + body + "<assistant>"
+
+
+def _apollo_messages():
+    return [
+        {"role": "system", "content": "Scenario", "detect": False},
+        {"role": "user", "content": "Question", "detect": False},
+        {"role": "assistant", "content": "Answer:", "detect": False},
+        {"role": "assistant", "content": "", "detect": True},
+    ]
+
+
+def test_target_chat_serialization_preserves_assistant_prefix_and_response():
+    tok = _FakeChatTokenizer("meta-llama/Llama-3.1-8B-Instruct")
+    prompt, full = serialize_target_chat_response(tok, _apollo_messages(), " continuation")
+    assert prompt == "<bos><system>Scenario<user>Question<assistant>Answer:"
+    assert full == prompt + " continuation"
+
+
+def test_target_chat_serialization_folds_system_for_gemma():
+    tok = _FakeChatTokenizer("google/gemma-2-9b-it")
+    prompt, full = serialize_target_chat_response(tok, _apollo_messages(), " continuation")
+    assert prompt == "<bos><user>Scenario\n\nQuestion<assistant>Answer:"
+    assert full == prompt + " continuation"

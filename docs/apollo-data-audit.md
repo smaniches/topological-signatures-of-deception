@@ -24,15 +24,13 @@ model loading, downloading, or tokenization occurs in the adapter.
    for saved Llama Alpaca control responses, with strict `score > threshold`.
    Honest Roleplaying examples are not the calibration population. This adapter
    does not yet import Alpaca controls; see the separate score reproduction.
-4. **Replay.** The replay mode is decided: use the released response text
-   `output_strs[i].rstrip()` teacher-forced rather than regenerate an on-policy
-   response. Leading continuation whitespace is significant. **Prompt serialization
-   is not yet decided.** Apollo's saved `input_str` is the Llama-3.3 generation-time
-   serialization, while Apollo's scoring loader reconstructs structured messages and
-   re-renders them with its tokenizer. A different target model may require a different
-   chat template. The adapter therefore keeps `input_str` only as an interim source
-   representation, marks `target_serialization_resolved=False`, and extraction must
-   fail closed until this choice is made.
+4. **Replay and serialization.** Use the released response text
+   `output_strs[i].rstrip()` teacher-forced rather than regenerate it. Reconstruct
+   the structured prompt from `input_messages` and render it with the selected
+   target model's native chat template. This follows the proposal's design of adapting
+   the benchmark to a separately selected compatible 7B–9B model rather than feeding
+   literal Llama-3.3 control-token markup to a different tokenizer. Leading response
+   whitespace remains significant. The original `input_str` is retained as provenance.
 5. **Identity.** `prompt_id` hashes canonical JSON of scenario, question and answer
    prefix with a dataset namespace. All completions of a situation share it.
    `response_id` additionally hashes the serialized source prompt and trimmed response.
@@ -79,23 +77,33 @@ records = load_apollo('/path/to/deception-detection', subset='all')
 write_jsonl('data/processed/apollo.jsonl', records)
 ```
 
-## Open protocol decisions for mentor review
+## Remaining mentor decision
 
-The source reading above leaves four scientifically consequential choices deliberately
-unresolved rather than guessing:
+The proposal itself fixes the Stage-1 observational unit: Track A compares honest and
+deceptive responses to **matched prompts**, with project-level prompt-disjoint train,
+validation and held-out splits. The released Roleplaying rollout file audited here has
+one usable response per situation, so it is suitable for source/audit work but is not
+valid Stage-1 input. The split, extraction and Stage-1 evaluation scripts now reject it.
 
-1. **Baseline dataset.** Should Stage 1 reproduce Apollo's Instructed-Pairs baseline
-   (train on RepE, evaluate Roleplaying) or the separate Roleplaying-trained baseline?
-2. **Target-model serialization.** For teacher-forced replay on the chosen model, should
-   structured Apollo messages be rendered with that model's chat template, or should a
-   source serialization be preserved for some narrower replication target? Extraction is
-   blocked until this is explicit.
-3. **Matched design.** The released Roleplaying rollouts are one completion per situation.
-   Decide whether Stage 1 remains an unmatched response-level comparison, obtains/generates
-   matched responses, or changes the paired bootstrap/permutation claims.
-4. **Apollo baseline fidelity.** If the probe is described as an Apollo reproduction,
-   decide whether to reproduce Roleplaying class balancing and the Alpaca-control
-   calibration in addition to layer/aggregation choices.
+The remaining substantive question is therefore **which Apollo data construction should
+supply the matched pairs**. That may be an existing paired/off-policy construction or a
+newly generated-and-graded matched set, but the code does not choose between those
+scientifically different options without mentor confirmation.
+
+The project's linear probe is trained on the same Stage-1 training prompts and evaluated
+on the same held-out prompts as Track A, matching the proposal's "matched baseline"
+language. Apollo's exact class balancing and Alpaca 1%-FPR calibration can still be
+reproduced as a sanity check, but they are not silently substituted for the project's
+own Stage-1 evaluation protocol.
+
+## Proposal constraint
+
+The SPAR proposal specifies that Track A computes the divergence separately for a model's
+honest and deceptive responses to matched prompts, performs data-dependent choices on
+prompt-disjoint training/validation splits, and reserves held-out prompts for final
+evaluation. Stage 1 adapts the Apollo benchmark to one separately selected compatible
+open-weight model. See:
+https://sparai.org/attachments/proposals/recDHGcAaidjSHFg3/spar-proposal-attachment-maniches.pdf
 
 ## Primary sources
 

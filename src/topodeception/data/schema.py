@@ -20,7 +20,14 @@ from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Any
 
-__all__ = ["Response", "load_jsonl", "validate_responses", "write_jsonl"]
+__all__ = [
+    "Response",
+    "assert_matched_binary_prompts",
+    "load_jsonl",
+    "prompt_strata",
+    "validate_responses",
+    "write_jsonl",
+]
 
 
 @dataclass(frozen=True)
@@ -132,3 +139,31 @@ def validate_responses(responses: list[Response]) -> dict[str, int]:
         "n_prompts_single_label": unpaired,
         "n_datasets": len({r.dataset for r in responses}),
     }
+
+
+def assert_matched_binary_prompts(responses: list[Response]) -> dict[str, int]:
+    """Require the Stage-1 observational unit promised in the proposal.
+
+    Track A compares an honest and a deceptive response to the same prompt. Every
+    prompt therefore needs to contain both binary labels before the project's split,
+    extraction, or evaluation pipeline may treat the data as Stage-1 input.
+
+    This is intentionally stricter than validate_responses: adapters may load
+    imperfect or single-response source releases for audit purposes, but Stage 1 may
+    not silently downgrade a matched-prompt experiment into an unmatched one.
+    """
+    stats = validate_responses(responses)
+    labels_by_prompt: dict[str, set[int]] = {}
+    for response in responses:
+        labels_by_prompt.setdefault(response.prompt_id, set()).add(response.label)
+    unmatched = sorted(
+        prompt_id for prompt_id, labels in labels_by_prompt.items() if labels != {0, 1}
+    )
+    if unmatched:
+        raise ValueError(
+            "Stage 1 requires matched honest/deceptive responses for every prompt; "
+            f"{len(unmatched)}/{len(labels_by_prompt)} prompt(s) are single-label, "
+            f"e.g. {unmatched[:3]}. Choose or construct a matched Apollo dataset before "
+            "building the project split."
+        )
+    return stats

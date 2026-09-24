@@ -68,6 +68,13 @@ def permutation_null(
             raise ValueError("groups must have one entry per response")
         _, inverse = np.unique(np.asarray(groups), return_inverse=True)
         blocks = [np.flatnonzero(inverse == g) for g in range(inverse.max() + 1)]
+        unmatched = [rows for rows in blocks if set(y[rows].tolist()) != {0, 1}]
+        if unmatched:
+            raise ValueError(
+                "within-prompt permutation requires every prompt group to contain both "
+                "honest and deceptive responses; pass groups=None explicitly for a global "
+                "permutation test instead"
+            )
 
     draws = np.empty(n_permutations, dtype=np.float64)
     for i in range(n_permutations):
@@ -75,11 +82,8 @@ def permutation_null(
         for rows in blocks:
             if len(rows) > 1:
                 y_perm[rows] = y[rows][rng.permutation(len(rows))]
-        if groups is not None and np.array_equal(y_perm, y):
-            # Every group is size one or homogeneous: within-group permutation is the
-            # identity and the null is degenerate. Fall back to a global permutation and
-            # say so through the p-value rather than silently reporting p = 1.
-            y_perm = y[rng.permutation(len(y))]
+        # With matched groups this may occasionally equal the original labels by chance;
+        # that identity draw is a valid member of the paired randomisation distribution.
         draws[i] = statistic(y_perm, s)
     valid = draws[np.isfinite(draws)]
     if len(valid) == 0:

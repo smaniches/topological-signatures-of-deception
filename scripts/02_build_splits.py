@@ -16,7 +16,11 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
-from topodeception.data.schema import load_jsonl, prompt_strata, validate_responses
+from topodeception.data.schema import (
+    assert_matched_binary_prompts,
+    load_jsonl,
+    prompt_strata,
+)
 from topodeception.provenance import RunManifest
 from topodeception.splits import build_split
 
@@ -34,15 +38,9 @@ def main() -> int:
     manifest.add_input("responses", args.responses)
 
     responses = list(load_jsonl(args.responses))
-    stats = validate_responses(responses)
+    stats = assert_matched_binary_prompts(responses)
     for k, v in sorted(stats.items()):
         print(f"{k:<26} {v}")
-    if stats["n_prompts_single_label"]:
-        print(
-            f"\nNOTE: {stats['n_prompts_single_label']} prompts carry only one label. That is "
-            "allowed, but the within-prompt permutation null is degenerate for them; the "
-            "null falls back to a global permutation and says so."
-        )
 
     strata = prompt_strata(responses)
     split = build_split(

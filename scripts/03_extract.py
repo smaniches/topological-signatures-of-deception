@@ -23,14 +23,14 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
-from topodeception.data.schema import load_jsonl
+from topodeception.data.schema import assert_matched_binary_prompts, load_jsonl
 from topodeception.extraction.hooks import TrackAExtractor
 from topodeception.extraction.models import load_hooked_model
 from topodeception.extraction.store import ShardWriter
 from topodeception.provenance import RunManifest
 from topodeception.seeding import seed_everything
 from topodeception.splits import Split
-from topodeception.tokenization import assert_token_prefix
+from topodeception.tokenization import assert_token_prefix, serialize_target_chat_response
 
 
 def main() -> int:
@@ -60,24 +60,7 @@ def main() -> int:
         manifest.add_input("split", args.split)
 
     responses = list(load_jsonl(args.responses))
-    unresolved = [
-        r.response_id
-        for r in responses
-        if r.metadata is not None
-        and (
-            r.metadata.get("target_serialization_resolved") is False
-            or r.metadata.get("serialization")
-            in {"released_input_str", "released_llama33_input_str"}
-        )
-    ]
-    if unresolved:
-        raise RuntimeError(
-            "Refusing extraction because target-model serialization is unresolved for "
-            f"{len(unresolved)} response(s), e.g. {unresolved[:3]}. "
-            "The Apollo adapter currently stores the source Llama-3.3 input_str only as "
-            "an interim representation. Resolve the serialization audit and regenerate "
-            "the Response records before extracting activations."
-        )
+    assert_matched_binary_prompts(responses)
     if args.limit:
         responses = responses[: args.limit]
 
@@ -85,11 +68,17 @@ def main() -> int:
         args.model, revision=args.revision, dtype=args.dtype, device=args.device
     )
     model = loaded.model
+    uses_structured_chat = all(
+        r.metadata is not None and "input_messages" in r.metadata for r in responses
+    )
     meta = loaded.provenance | {
         "revision": loaded.provenance["resolved_model_commit"] or args.revision,
         "layers": args.layers,
         "n_layers": model.cfg.n_layers,
         "n_heads": model.cfg.n_heads,
+        "response_serialization": (
+            "target_model_chat_template" if uses_structured_chat else "response.prompt"
+        ),
     }
     manifest.notes.append(f"model provenance: {loaded.provenance}")
     divergence_writer = ShardWriter(args.out, "trackA", meta, shard_size=args.shard_size)
@@ -101,8 +90,17 @@ def main() -> int:
     skipped, t0 = 0, time.time()
 
     for i, r in enumerate(responses):
-        prompt_tokens = model.to_tokens(r.prompt)
-        full_tokens = model.to_tokens(r.prompt + r.response)
+        if r.metadata is not None and "input_messages" in r.metadata:
+            prompt_text, full_text = serialize_target_chat_response(
+                model.tokenizer,
+                r.metadata["input_messages"],
+                r.response,
+            )
+            prompt_tokens = model.to_tokens(prompt_text, prepend_bos=False)
+            full_tokens = model.to_tokens(full_text, prepend_bos=False)
+        else:
+            prompt_tokens = model.to_tokens(r.prompt)
+            full_tokens = model.to_tokens(r.prompt + r.response)
         # The serialisation invariant: prompt tokens must be an exact prefix of the
         # prompt+response tokens, or n_prompt does not mean what Track A needs it to mean.
         # A violation stops the run; the fix belongs in the serialisation decided in the

@@ -28,9 +28,9 @@ track_a:
   n_max_heads: 10       # protocol: N_max <= 10
   selection_sample: 100 # protocol: order 50 to 100 labelled examples; enforced in code
   include_bos_in_prompt: true   # ablation: false
-  # BLOCKING until mentor review: source Llama-3.3 input_str is not assumed portable
-  # to the selected target model. Extraction fails closed while this remains unresolved.
-  serialisation: null   # raw concatenation | target-model chat_template
+  # Structured dataset messages are rendered with the selected target model's native
+  # chat template; released responses are then teacher-forced without regeneration.
+  serialisation: target_model_chat_template
 
 evaluation:
   seeds: [42, 43, 44]
