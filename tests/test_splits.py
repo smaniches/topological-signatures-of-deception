@@ -148,7 +148,8 @@ def test_stage1_requires_both_labels_for_every_prompt():
     stats = assert_matched_binary_prompts(matched)
     assert stats["n_prompts_single_label"] == 0
 
-    unmatched = matched + [
+    unmatched = [
+        *matched,
         Response(
             response_id="solo",
             prompt_id="p_solo",
@@ -156,7 +157,7 @@ def test_stage1_requires_both_labels_for_every_prompt():
             label=1,
             prompt="q",
             response="a",
-        )
+        ),
     ]
     with pytest.raises(ValueError, match="matched honest/deceptive"):
         assert_matched_binary_prompts(unmatched)
