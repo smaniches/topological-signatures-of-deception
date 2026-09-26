@@ -62,8 +62,12 @@ class _FakeChatTokenizer:
     def __init__(self, name_or_path: str):
         self.name_or_path = name_or_path
 
-    def apply_chat_template(self, messages, *, tokenize, add_generation_prompt):
+    def apply_chat_template(self, messages, *, tokenize, add_generation_prompt, **kwargs):
         assert tokenize is False
+        if "llama" in self.name_or_path.lower():
+            assert kwargs["date_string"] == "26 Sep 2026"
+        else:
+            assert "date_string" not in kwargs
         assert add_generation_prompt is True
         if "gemma" in self.name_or_path:
             assert all(m["role"] != "system" for m in messages)
