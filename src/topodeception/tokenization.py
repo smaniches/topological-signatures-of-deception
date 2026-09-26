@@ -123,10 +123,17 @@ def serialize_target_chat_response(
     ):
         raise ValueError("target tokenizer has no chat template")
 
+    template_kwargs: dict[str, Any] = {}
+    if "llama" in name:
+        # Llama's template otherwise derives the date at render time, making the
+        # serialized prompt depend on when extraction is run.
+        template_kwargs["date_string"] = "26 Sep 2026"
+
     rendered = tokenizer.apply_chat_template(
         context,
         tokenize=False,
         add_generation_prompt=True,
+        **template_kwargs,
     )
     if not isinstance(rendered, str) or not rendered:
         raise ValueError("target tokenizer returned an empty chat serialization")
