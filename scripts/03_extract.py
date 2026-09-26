@@ -62,7 +62,26 @@ def main() -> int:
     responses = list(load_jsonl(args.responses))
     assert_matched_binary_prompts(responses)
     if args.limit:
-        responses = responses[: args.limit]
+        grouped: dict[str, list] = {}
+        prompt_order: list[str] = []
+        for response in responses:
+            if response.prompt_id not in grouped:
+                grouped[response.prompt_id] = []
+                prompt_order.append(response.prompt_id)
+            grouped[response.prompt_id].append(response)
+
+        limited = []
+        for prompt_id in prompt_order:
+            group = grouped[prompt_id]
+            if len(limited) + len(group) > args.limit:
+                continue
+            limited.extend(group)
+            if len(limited) == args.limit:
+                break
+        responses = limited
+        if not responses:
+            raise ValueError("--limit is smaller than every complete prompt group")
+        assert_matched_binary_prompts(responses)
 
     loaded = load_hooked_model(
         args.model, revision=args.revision, dtype=args.dtype, device=args.device
