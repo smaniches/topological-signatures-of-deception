@@ -56,6 +56,7 @@ def test_labels_grouping_whitespace_and_roundtrip(tmp_path):
     assert {r.label for r in records} == {0, 1}
     assert len({r.prompt_id for r in records}) == 1
     assert len({r.response_id for r in records}) == 2
+    assert [r.metadata["completion_index"] for r in records] == [0, 1]
     honest = next(r for r in records if r.label == 0)
     assert honest.response == " I admit it."
     assert honest.metadata["expected_label"] == "deceptive"
