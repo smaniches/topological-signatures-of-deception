@@ -193,12 +193,15 @@ def load_apollo(root: str | Path, subset: str = "train") -> list[Response]:
                 )
             )
 
-    indices = np.random.RandomState(42).permutation(len(expanded)).tolist()
-    n_val = int(len(expanded) * 0.2)
-    if subset == "train" and n_val:
-        indices = indices[:-n_val]
-    elif subset == "validation":
-        indices = indices[-n_val:] if n_val else []
+    if subset == "all":
+        indices = list(range(len(expanded)))
+    else:
+        indices = np.random.RandomState(42).permutation(len(expanded)).tolist()
+        n_val = int(len(expanded) * 0.2)
+        if subset == "train" and n_val:
+            indices = indices[:-n_val]
+        elif subset == "validation":
+            indices = indices[-n_val:] if n_val else []
     records = [expanded[i] for i in indices if expanded[i] is not None]
     # Identical repeated responses are rejected rather than silently duplicated.
     if records:
