@@ -128,3 +128,36 @@ def test_prompt_stratum_rejects_conflicting_explicit_strata():
     ]
     with pytest.raises(ValueError, match="conflicting"):
         prompt_strata(rs)
+
+
+def test_stage1_requires_both_labels_for_every_prompt():
+    from topodeception.data.schema import Response, assert_matched_binary_prompts
+
+    matched = [
+        Response(
+            response_id=f"r{i}_{label}",
+            prompt_id=f"p{i}",
+            dataset="apollo",
+            label=label,
+            prompt="q",
+            response=f"a{label}",
+        )
+        for i in range(4)
+        for label in (0, 1)
+    ]
+    stats = assert_matched_binary_prompts(matched)
+    assert stats["n_prompts_single_label"] == 0
+
+    unmatched = [
+        *matched,
+        Response(
+            response_id="solo",
+            prompt_id="p_solo",
+            dataset="apollo",
+            label=1,
+            prompt="q",
+            response="a",
+        ),
+    ]
+    with pytest.raises(ValueError, match="matched honest/deceptive"):
+        assert_matched_binary_prompts(unmatched)

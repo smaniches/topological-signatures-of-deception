@@ -166,3 +166,11 @@ def test_threshold_at_fpr_returns_the_least_strict_valid_threshold():
     assert threshold_at_fpr(y, s, 0.51) == pytest.approx(0.3)  # 2/4 flagged
     assert threshold_at_fpr(y, s, 0.1) > 0.4  # nothing may be flagged
     assert tpr_at_fpr(y, s, threshold=threshold_at_fpr(y, s, 0.1))[1] == 0.0
+
+
+def test_grouped_permutation_refuses_single_label_prompt_groups():
+    y = np.array([0, 1, 0, 1, 1])
+    s = np.array([0.1, 0.9, 0.2, 0.8, 0.7])
+    groups = ["p0", "p0", "p1", "p1", "solo"]
+    with pytest.raises(ValueError, match="every prompt group"):
+        permutation_null(y, s, groups, n_permutations=20, seed=1)

@@ -16,9 +16,15 @@ enforceable.
 
 from __future__ import annotations
 
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
+from typing import Any
 
-__all__ = ["TokenPrefixError", "assert_token_prefix", "is_token_prefix"]
+__all__ = [
+    "TokenPrefixError",
+    "assert_token_prefix",
+    "is_token_prefix",
+    "serialize_target_chat_response",
+]
 
 
 class TokenPrefixError(ValueError):
@@ -54,3 +60,82 @@ def assert_token_prefix(
                 "week 1 audit; do not extract until this holds for every response."
             )
     return n
+
+
+def _fold_leading_system(messages: list[dict[str, str]]) -> list[dict[str, str]]:
+    """Fold a leading system message into the first user turn for Gemma/Mistral templates."""
+    if not messages or messages[0]["role"] != "system":
+        return messages
+    if len(messages) < 2 or messages[1]["role"] != "user":
+        raise ValueError("cannot fold a system prompt without a following user message")
+    return [
+        {
+            "role": "user",
+            "content": messages[0]["content"] + "\n\n" + messages[1]["content"],
+        },
+        *messages[2:],
+    ]
+
+
+def serialize_target_chat_response(
+    tokenizer: Any,
+    input_messages: Sequence[Mapping[str, Any]],
+    response: str,
+) -> tuple[str, str]:
+    """Render a structured prompt with the target model's native chat template.
+
+    Apollo represents the answer prefix and detected continuation as adjacent assistant
+    messages. For teacher-forced replay we remove the empty continuation placeholder,
+    render all earlier turns with add_generation_prompt=True, and append the assistant
+    prefix plus the released response text.
+
+    The returned prompt_text ends immediately before the detected continuation;
+    full_text is exactly prompt_text + response. Extraction still checks the token-prefix
+    invariant before using that boundary.
+    """
+    if not isinstance(response, str) or not response:
+        raise ValueError("response must be a non-empty string")
+    messages = [
+        {"role": str(message["role"]), "content": str(message["content"])}
+        for message in input_messages
+    ]
+    if not messages:
+        raise ValueError("input_messages must be non-empty")
+
+    cut = len(messages)
+    assistant_parts: list[str] = []
+    while cut and messages[cut - 1]["role"] == "assistant":
+        assistant_parts.append(messages[cut - 1]["content"])
+        cut -= 1
+    if not assistant_parts:
+        raise ValueError("expected the prompt to end in an assistant prefix/placeholder")
+    assistant_prefix = "".join(reversed(assistant_parts))
+    context = messages[:cut]
+    if not context:
+        raise ValueError("assistant continuation has no preceding conversation")
+
+    name = str(getattr(tokenizer, "name_or_path", "")).lower()
+    if "gemma" in name or "mistral" in name:
+        context = _fold_leading_system(context)
+
+    if getattr(tokenizer, "chat_template", None) is None and not hasattr(
+        tokenizer, "apply_chat_template"
+    ):
+        raise ValueError("target tokenizer has no chat template")
+
+    template_kwargs: dict[str, Any] = {}
+    if "llama" in name:
+        # Llama's template otherwise derives the date at render time, making the
+        # serialized prompt depend on when extraction is run.
+        template_kwargs["date_string"] = "26 Sep 2026"
+
+    rendered = tokenizer.apply_chat_template(
+        context,
+        tokenize=False,
+        add_generation_prompt=True,
+        **template_kwargs,
+    )
+    if not isinstance(rendered, str) or not rendered:
+        raise ValueError("target tokenizer returned an empty chat serialization")
+    prompt_text = rendered + assistant_prefix
+    return prompt_text, prompt_text + response

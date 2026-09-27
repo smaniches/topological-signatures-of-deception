@@ -29,7 +29,7 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 from topodeception.controls import ControlsOnlyClassifier, residualise
-from topodeception.data.schema import load_jsonl
+from topodeception.data.schema import assert_matched_binary_prompts, load_jsonl
 from topodeception.evaluation.bootstrap import (
     paired_bootstrap_diff,
     prompt_grouped_bootstrap,
@@ -85,8 +85,22 @@ def main() -> int:
     args = ap.parse_args()
 
     commit = git_commit()
+    responses = list(load_jsonl(args.responses))
+    assert_matched_binary_prompts(responses)
     split = Split.from_json(args.split)
     data = load_arrays(args.activations, args.layer, args.responses)
+    labels_by_prompt: dict[str, set[int]] = {}
+    for prompt_id, label in zip(data["prompt_ids"], data["y"], strict=True):
+        labels_by_prompt.setdefault(str(prompt_id), set()).add(int(label))
+    incomplete = sorted(
+        prompt_id for prompt_id, labels in labels_by_prompt.items() if labels != {0, 1}
+    )
+    if incomplete:
+        raise ValueError(
+            "activation shards are not a complete matched-prompt dataset; "
+            f"{len(incomplete)} prompt(s) are missing an honest or deceptive response, "
+            f"e.g. {incomplete[:3]}. Do not evaluate a truncated extraction pilot."
+        )
     split.assert_covers(data["prompt_ids"])
     masks = {name: split.mask(data["prompt_ids"], name) for name in ("train", "validation", "held_out")}
     manifest = RunManifest(stage="stage1", config=vars(args), seed=args.seeds[0])

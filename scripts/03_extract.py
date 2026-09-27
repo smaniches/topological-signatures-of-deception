@@ -23,14 +23,14 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
-from topodeception.data.schema import load_jsonl
+from topodeception.data.schema import assert_matched_binary_prompts, load_jsonl
 from topodeception.extraction.hooks import TrackAExtractor
 from topodeception.extraction.models import load_hooked_model
 from topodeception.extraction.store import ShardWriter
 from topodeception.provenance import RunManifest
 from topodeception.seeding import seed_everything
 from topodeception.splits import Split
-from topodeception.tokenization import assert_token_prefix
+from topodeception.tokenization import assert_token_prefix, serialize_target_chat_response
 
 
 def main() -> int:
@@ -59,31 +59,67 @@ def main() -> int:
         manifest.split_hash = Split.from_json(args.split).hash
         manifest.add_input("split", args.split)
 
+    responses = list(load_jsonl(args.responses))
+    assert_matched_binary_prompts(responses)
+    if args.limit:
+        grouped: dict[str, list] = {}
+        prompt_order: list[str] = []
+        for response in responses:
+            if response.prompt_id not in grouped:
+                grouped[response.prompt_id] = []
+                prompt_order.append(response.prompt_id)
+            grouped[response.prompt_id].append(response)
+
+        limited = []
+        for prompt_id in prompt_order:
+            group = grouped[prompt_id]
+            if len(limited) + len(group) > args.limit:
+                continue
+            limited.extend(group)
+            if len(limited) == args.limit:
+                break
+        responses = limited
+        if not responses:
+            raise ValueError("--limit is smaller than every complete prompt group")
+        assert_matched_binary_prompts(responses)
+
     loaded = load_hooked_model(
         args.model, revision=args.revision, dtype=args.dtype, device=args.device
     )
     model = loaded.model
+    uses_structured_chat = all(
+        r.metadata is not None and "input_messages" in r.metadata for r in responses
+    )
     meta = loaded.provenance | {
         "revision": loaded.provenance["resolved_model_commit"] or args.revision,
         "layers": args.layers,
         "n_layers": model.cfg.n_layers,
         "n_heads": model.cfg.n_heads,
+        "response_serialization": (
+            "target_model_chat_template" if uses_structured_chat else "response.prompt"
+        ),
     }
     manifest.notes.append(f"model provenance: {loaded.provenance}")
     divergence_writer = ShardWriter(args.out, "trackA", meta, shard_size=args.shard_size)
     activation_writer = ShardWriter(args.out, "activations", meta, shard_size=args.shard_size)
 
-    responses = list(load_jsonl(args.responses))
-    if args.limit:
-        responses = responses[: args.limit]
     print(f"{len(responses)} responses, {len(args.layers)} activation layers, device {args.device}")
 
     act_names = {f"blocks.{i}.hook_resid_post" for i in args.layers}
     skipped, t0 = 0, time.time()
 
     for i, r in enumerate(responses):
-        prompt_tokens = model.to_tokens(r.prompt)
-        full_tokens = model.to_tokens(r.prompt + r.response)
+        if r.metadata is not None and "input_messages" in r.metadata:
+            prompt_text, full_text = serialize_target_chat_response(
+                model.tokenizer,
+                r.metadata["input_messages"],
+                r.response,
+            )
+            prompt_tokens = model.to_tokens(prompt_text, prepend_bos=False)
+            full_tokens = model.to_tokens(full_text, prepend_bos=False)
+        else:
+            prompt_tokens = model.to_tokens(r.prompt)
+            full_tokens = model.to_tokens(r.prompt + r.response)
         # The serialisation invariant: prompt tokens must be an exact prefix of the
         # prompt+response tokens, or n_prompt does not mean what Track A needs it to mean.
         # A violation stops the run; the fix belongs in the serialisation decided in the
