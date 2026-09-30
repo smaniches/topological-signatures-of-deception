@@ -1,0 +1,43 @@
+timestamp_utc=2026-09-30T03:01:02Z
+repo_commit=595a4cd639a577d67d8306e72a7f735ca355d652
+pod_role=stage1-model-compatibility
+
+=== software ===
+Python 3.12.3
+torch=2.14.0
+transformers=5.17.0
+transformer-lens=3.9.0
+topodeception=0.1.0
+torch_cuda=13.0
+
+=== memory ===
+               total        used        free      shared  buff/cache   available
+Mem:           2.2Ti       376Gi       1.1Ti       984Mi       749Gi       1.8Ti
+Swap:             0B          0B          0B
+
+=== gpu ===
+Wed Sep 30 03:01:42 2026
++-----------------------------------------------------------------------------------------+
+| NVIDIA-SMI 595.91.07              Driver Version: 595.91.07      CUDA Version: 13.2     |
++-----------------------------------------+------------------------+----------------------+
+| GPU  Name                 Persistence-M | Bus-Id          Disp.A | Volatile Uncorr. ECC |
+| Fan  Temp   Perf          Pwr:Usage/Cap |           Memory-Usage | GPU-Util  Compute M. |
+|                                         |                        |               MIG M. |
+|=========================================+========================+======================|
+|   0  NVIDIA RTX PRO 6000 Blac...    On  |   00000000:F5:00.0 Off |                    0 |
+| N/A   30C    P8             33W /  600W |       0MiB /  97887MiB |      0%      Default |
+|                                         |                        |             Disabled |
++-----------------------------------------+------------------------+----------------------+
+
++-----------------------------------------------------------------------------------------+
+| Processes:                                                                              |
+|  GPU   GI   CI              PID   Type   Process name                        GPU Memory |
+|        ID   ID                                                               Usage      |
+|=========================================================================================|
+|  No running processes found                                                             |
++-----------------------------------------------------------------------------------------+
+
+=== cgroup memory ===
+memory.max=282999996416
+memory.peak=189656186880
+memory.current=20047904768

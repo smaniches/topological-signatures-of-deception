@@ -1,0 +1,12 @@
+source_repository=https://github.com/ApolloResearch/deception-detection
+source_commit=f8ec4010e74927394709dffa22b97bdf8cd5a62f
+source_path=data/roleplaying/dataset.yaml
+sha256=7d3e36dc9a2fa72ff823b651c2ade2e0fc34c5bc6267cdf9b7be8b046ed2e564
+record_count=371
+scenario_nonempty=371
+question_nonempty=371
+answer_prefix_nonempty=371
+honest_completion_nonempty=371
+deceptive_completion_nonempty=371
+complete_honest_deceptive_pairs=371
+purpose=Stage 1 candidate source for matched construction-labeled honest/deceptive response pairs

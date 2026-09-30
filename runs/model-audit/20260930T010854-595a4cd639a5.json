@@ -1,0 +1,63 @@
+{
+  "commit": "595a4cd639a5",
+  "config": {
+    "device": "cuda",
+    "dtype": "bfloat16",
+    "model": "google/gemma-2-9b-it",
+    "n_prompt": 256,
+    "n_tokens": 512,
+    "revision": "main",
+    "runs_dir": "runs"
+  },
+  "config_hash": "2d3a52d7c7ae00b020c094fd87ce3d15",
+  "env": {
+    "cpu_count": 384,
+    "cuda": "13.0",
+    "gpu": [
+      "NVIDIA RTX PRO 6000 Blackwell Server Edition"
+    ],
+    "gudhi": "3.13.0",
+    "hostname": "6e0128a6cfe4",
+    "numpy": "2.5.3",
+    "platform": "Linux-6.8.0-138-generic-x86_64-with-glibc2.39",
+    "python": "3.12.3",
+    "ripser": "0.6.15",
+    "scipy": "1.18.1",
+    "sklearn": "1.9.1",
+    "torch": "2.14.0+cu130"
+  },
+  "finished_at": "2026-09-30T01:13:16.035199+00:00",
+  "inputs": {},
+  "metrics": {
+    "d_model": 3584,
+    "device": "cuda",
+    "divergence_max": 255.17486572265625,
+    "divergence_min": 12.5546875,
+    "divergence_vector_length": 672,
+    "dtype": "bfloat16",
+    "extraction_seconds_per_response": 3.01,
+    "has_chat_template": true,
+    "load_seconds": 137.0,
+    "model": "google/gemma-2-9b-it",
+    "n_head_features": 672,
+    "n_layers_hooked": 42,
+    "pattern_shape": [
+      16,
+      512,
+      512
+    ],
+    "peak_gpu_gb": 41.36,
+    "requested_revision": "main",
+    "resolved_model_commit": "11c9b309abf73637e4b6f9a3fa1e92e615547819",
+    "resolved_tokenizer_commit": "11c9b309abf73637e4b6f9a3fa1e92e615547819",
+    "tokenizer": "google/gemma-2-9b-it",
+    "transformer_lens_n_heads": 16,
+    "transformer_lens_n_layers": 42
+  },
+  "notes": [],
+  "outputs": {},
+  "seed": 42,
+  "split_hash": null,
+  "stage": "model-audit",
+  "started_at": "2026-09-30T01:08:54.367660+00:00"
+}
