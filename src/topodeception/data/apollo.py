@@ -16,11 +16,10 @@ A1. Apollo has more than one experiment. Its Instructed-Pairs experiment trains
     response label. RepE labels instead describe honest/dishonest instruction
     conditions on true facts.
 
-    This adapter currently loads only the released
-    `roleplaying__plain__llama-70b-3.3` rollouts. The SPAR proposal additionally
-    requires matched honest/deceptive responses to the same prompt; this released
-    Roleplaying file does not provide those pairs. Which Apollo construction should
-    supply the matched Stage-1 pairs remains the substantive mentor decision.
+    The adapter also loads the pinned `data/roleplaying/dataset.yaml` construction,
+    which supplies 371 authored honest/deceptive pairs. Those labels come directly
+    from the `honest_completion` / `deceptive_completion` fields, not from graders.
+    The older released rollout file remains available for Apollo score reproduction.
 
 Q2. What per-token -> per-response aggregation does Apollo use?
 
