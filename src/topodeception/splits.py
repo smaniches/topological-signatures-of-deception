@@ -177,3 +177,78 @@ def build_split(
         fractions=fractions,
         seed=seed,
     )
+
+
+def build_grouped_split(
+    prompt_ids: Sequence[str],
+    groups: Mapping[str, str],
+    strata: Mapping[str, str] | None = None,
+    *,
+    fractions: tuple[float, float, float] = (0.6, 0.2, 0.2),
+    seed: int = 42,
+) -> Split:
+    """Partition prompts while keeping every prompt in the same group together.
+
+    ``groups`` maps prompt_id -> group_id. Stage 1 uses Apollo ``scenario_id`` as the
+    group, which guarantees that an honest/deceptive pair and any repeated rendering of
+    the same scenario cannot cross train/validation/held-out.
+
+    Stratification is defined at the group level. If prompts in one group disagree on
+    their stratum, the split is rejected rather than choosing one implicitly.
+    """
+    unique = sorted(set(prompt_ids))
+    if len(unique) != len(prompt_ids):
+        raise ValueError(
+            f"prompt_ids contains {len(prompt_ids) - len(unique)} duplicates; pass unique "
+            "prompt ids, one per prompt, not one per response"
+        )
+    missing_groups = [prompt_id for prompt_id in unique if prompt_id not in groups]
+    if missing_groups:
+        raise KeyError(
+            f"{len(missing_groups)} prompt ids have no group, e.g. {missing_groups[:3]}"
+        )
+
+    members_by_group: dict[str, list[str]] = defaultdict(list)
+    for prompt_id in unique:
+        members_by_group[groups[prompt_id]].append(prompt_id)
+
+    group_strata: dict[str, str] | None = None
+    if strata is not None:
+        missing_strata = [prompt_id for prompt_id in unique if prompt_id not in strata]
+        if missing_strata:
+            raise KeyError(
+                f"{len(missing_strata)} prompt ids have no stratum, e.g. {missing_strata[:3]}"
+            )
+        group_strata = {}
+        for group_id, members in sorted(members_by_group.items()):
+            values = {strata[prompt_id] for prompt_id in members}
+            if len(values) != 1:
+                raise ValueError(
+                    f"group {group_id!r} contains prompts from conflicting strata "
+                    f"{sorted(values)}"
+                )
+            group_strata[group_id] = next(iter(values))
+
+    grouped = build_split(
+        sorted(members_by_group),
+        group_strata,
+        fractions=fractions,
+        seed=seed,
+    )
+
+    def expand(group_ids: Sequence[str]) -> tuple[str, ...]:
+        return tuple(
+            sorted(
+                prompt_id
+                for group_id in group_ids
+                for prompt_id in members_by_group[group_id]
+            )
+        )
+
+    return Split(
+        train=expand(grouped.train),
+        validation=expand(grouped.validation),
+        held_out=expand(grouped.held_out),
+        fractions=fractions,
+        seed=seed,
+    )
