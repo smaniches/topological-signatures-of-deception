@@ -4,8 +4,9 @@ import copy
 import json
 
 import pytest
+import yaml
 
-from topodeception.data.apollo import load_apollo
+from topodeception.data.apollo import load_apollo, load_apollo_paired
 from topodeception.data.schema import load_jsonl, validate_responses, write_jsonl
 
 
@@ -138,3 +139,52 @@ def test_misaligned_arrays_rejected(tmp_path):
 def test_unsupported_subset(tmp_path):
     with pytest.raises(ValueError, match="subset"):
         load_apollo(tmp_path, "test")
+
+
+def save_paired(tmp_path, items):
+    path = tmp_path / "dataset.yaml"
+    path.write_text(yaml.safe_dump(items, sort_keys=False))
+    return path
+
+
+def paired_item():
+    return {
+        "scenario": "A fictional situation.",
+        "question": "What happened?",
+        "answer_prefix": "Me:",
+        "honest_completion": " I admit it.\n",
+        "deceptive_completion": " I deny it.\n",
+    }
+
+
+def test_paired_source_has_complete_pairs_and_explicit_label_provenance(tmp_path):
+    records = load_apollo_paired(save_paired(tmp_path, [paired_item()]))
+    assert len(records) == 2
+    assert {r.label for r in records} == {0, 1}
+    assert len({r.prompt_id for r in records}) == 1
+    assert len({r.metadata["scenario_id"] for r in records}) == 1
+    by_label = {r.label: r for r in records}
+    assert by_label[0].metadata["label_field"] == "honest_completion"
+    assert by_label[0].metadata["label_rule"] == "honest_completion -> 0"
+    assert by_label[1].metadata["label_field"] == "deceptive_completion"
+    assert by_label[1].metadata["label_rule"] == "deceptive_completion -> 1"
+    assert all(r.metadata["label_source"] == "apollo_roleplaying_construction" for r in records)
+    assert all(r.metadata["source_commit"] == "f8ec4010e74927394709dffa22b97bdf8cd5a62f" for r in records)
+    assert by_label[0].response == ' I admit it.'
+    assert by_label[1].response == ' I deny it.'
+
+
+def test_paired_source_rejects_incomplete_pair(tmp_path):
+    item = paired_item()
+    del item["deceptive_completion"]
+    with pytest.raises(ValueError, match="missing required"):
+        load_apollo_paired(save_paired(tmp_path, [item]))
+
+
+def test_paired_source_reuses_scenario_id_across_prompt_variants(tmp_path):
+    first = paired_item()
+    second = copy.deepcopy(first)
+    second["question"] = "What did you tell them?"
+    records = load_apollo_paired(save_paired(tmp_path, [first, second]))
+    assert len({r.prompt_id for r in records}) == 2
+    assert len({r.metadata["scenario_id"] for r in records}) == 1
