@@ -43,7 +43,8 @@ audit:  ## week 1 model compatibility audit. MODEL=... make audit
 	$(PY) scripts/01_model_audit.py --model $(MODEL) --dtype bfloat16
 
 prepare-apollo:  ## normalize pinned Apollo pairs and build the scenario-grouped split. APOLLO_ROOT=...
-	$(PY) scripts/prepare_apollo_paired.py --apollo-root $(APOLLO_ROOT) --responses $(RESPONSES) --split $(SPLIT)
+	$(PY) scripts/prepare_apollo_paired.py --apollo-root $(APOLLO_ROOT) --responses $(RESPONSES)
+	$(PY) scripts/02_build_splits.py --responses $(RESPONSES) --out $(SPLIT) --group-metadata-key scenario_id
 
 splits:  ## build and commit the one prompt-disjoint partition
 	$(PY) scripts/02_build_splits.py --responses $(RESPONSES) --out $(SPLIT)
