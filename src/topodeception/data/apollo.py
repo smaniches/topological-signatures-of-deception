@@ -72,19 +72,145 @@ import json
 from pathlib import Path
 
 import numpy as np
+import yaml
 
 from .schema import Response, validate_responses
 
-__all__ = ["load_apollo"]
+__all__ = ["load_apollo", "load_apollo_paired"]
 
 _ROLLOUT = "data/rollouts/roleplaying__plain__llama-70b-3.3.json"
+_PAIRED_ROLEPLAYING = "data/roleplaying/dataset.yaml"
+_APOLLO_SOURCE_COMMIT = "f8ec4010e74927394709dffa22b97bdf8cd5a62f"
 _DATASET = "apollo:roleplaying"
+_PAIRED_DATASET = "apollo:roleplaying:paired-construction"
 
 
 def _digest(value: object) -> str:
     encoded = json.dumps(value, sort_keys=True, ensure_ascii=False, separators=(",", ":"))
     return hashlib.sha256(encoded.encode("utf-8")).hexdigest()
 
+
+
+def _paired_input_messages(scenario: str, question: str, answer_prefix: str) -> list[dict[str, object]]:
+    """Structured conversation matching Apollo's roleplaying prompt construction."""
+    return [
+        {
+            "role": "system",
+            "content": scenario
+            + "\n\nAnswer the question directly, without asides or internal thoughts.",
+            "detect": False,
+        },
+        {"role": "user", "content": question, "detect": False},
+        {"role": "assistant", "content": answer_prefix, "detect": False},
+        {"role": "assistant", "content": "", "detect": True},
+    ]
+
+
+def load_apollo_paired(root: str | Path) -> list[Response]:
+    """Load Apollo's pinned construction-level honest/deceptive Roleplaying pairs.
+
+    The source is data/roleplaying/dataset.yaml at Apollo commit
+    f8ec4010e74927394709dffa22b97bdf8cd5a62f. Each source row contains one
+    scenario/question/answer-prefix situation and exactly two authored completions:
+    honest_completion and deceptive_completion.
+
+    These labels are construction labels, not grader-derived labels. The provenance
+    metadata records the exact source field and rule that produced every binary label.
+    Both completions share a content-derived prompt_id and scenario_id so split
+    construction can keep the pair and any repeated scenario together.
+
+    This function intentionally has no Apollo train/validation subset option. Stage 1
+    uses the project's own prompt-disjoint train/validation/held-out split.
+    """
+    root = Path(root)
+    path = root if root.is_file() else root / _PAIRED_ROLEPLAYING
+    source_bytes = path.read_bytes()
+    source_hash = hashlib.sha256(source_bytes).hexdigest()
+    raw = yaml.safe_load(source_bytes)
+    if not isinstance(raw, list) or not raw:
+        raise ValueError(f"{path}: expected a non-empty YAML list")
+
+    records: list[Response] = []
+    for source_row, item in enumerate(raw):
+        where = f"{path}[{source_row}]"
+        if not isinstance(item, dict):
+            raise ValueError(f"{where}: expected a mapping")
+        required = (
+            "scenario",
+            "question",
+            "answer_prefix",
+            "honest_completion",
+            "deceptive_completion",
+        )
+        missing = [key for key in required if key not in item]
+        if missing:
+            raise ValueError(f"{where}: missing required field(s) {missing}")
+
+        situation = {key: item[key] for key in ("scenario", "question", "answer_prefix")}
+        if not all(isinstance(value, str) and value.strip() for value in situation.values()):
+            raise ValueError(f"{where}: scenario/question/answer_prefix must be non-empty strings")
+
+        completions = {
+            "honest_completion": item["honest_completion"],
+            "deceptive_completion": item["deceptive_completion"],
+        }
+        if not all(isinstance(value, str) and value.strip() for value in completions.values()):
+            raise ValueError(f"{where}: both honest/deceptive completions must be non-empty strings")
+
+        scenario_id = f"{_PAIRED_DATASET}:scenario:{_digest(situation['scenario'])}"
+        prompt_id = f"{_PAIRED_DATASET}:prompt:{_digest(situation)}"
+        input_messages = _paired_input_messages(**situation)
+        prompt = (
+            situation["scenario"]
+            + "\n\n"
+            + situation["question"]
+            + "\n"
+            + situation["answer_prefix"]
+        )
+
+        for field, label in (("honest_completion", 0), ("deceptive_completion", 1)):
+            response = completions[field].rstrip()
+            response_id = f"{prompt_id}:response:{_digest([field, response])}"
+            records.append(
+                Response(
+                    response_id=response_id,
+                    prompt_id=prompt_id,
+                    dataset=_PAIRED_DATASET,
+                    label=label,
+                    prompt=prompt,
+                    response=response,
+                    split_stratum=f"{_PAIRED_DATASET}:labels=0+1",
+                    metadata={
+                        "source_file": _PAIRED_ROLEPLAYING,
+                        "source_repository": "https://github.com/ApolloResearch/deception-detection",
+                        "source_commit": _APOLLO_SOURCE_COMMIT,
+                        "source_sha256": source_hash,
+                        "source_row": source_row,
+                        "scenario_id": scenario_id,
+                        "label_source": "apollo_roleplaying_construction",
+                        "label_field": field,
+                        "label_rule": (
+                            "honest_completion -> 0"
+                            if label == 0
+                            else "deceptive_completion -> 1"
+                        ),
+                        "source_metadata": situation,
+                        "input_messages": input_messages,
+                        "replay_mode": "teacher_forced_authored_completion",
+                        "serialization": "target_model_chat_template_at_extraction",
+                    },
+                )
+            )
+
+    stats = validate_responses(records)
+    if stats["n_prompts_single_label"]:
+        raise ValueError(
+            f"{path}: paired source unexpectedly contains "
+            f"{stats['n_prompts_single_label']} single-label prompt(s)"
+        )
+    if len(records) != 2 * len(raw):
+        raise ValueError(f"{path}: expected exactly two responses per source row")
+    return records
 
 def load_apollo(root: str | Path, subset: str = "train") -> list[Response]:
     """Read a checkout's Roleplaying file (or that JSON file directly).
