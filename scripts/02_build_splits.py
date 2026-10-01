@@ -22,7 +22,7 @@ from topodeception.data.schema import (
     prompt_strata,
 )
 from topodeception.provenance import RunManifest
-from topodeception.splits import build_split
+from topodeception.splits import build_grouped_split, build_split
 
 
 def main() -> int:
@@ -31,6 +31,10 @@ def main() -> int:
     ap.add_argument("--out", required=True, type=Path)
     ap.add_argument("--fractions", type=float, nargs=3, default=[0.6, 0.2, 0.2])
     ap.add_argument("--seed", type=int, default=42)
+    ap.add_argument(
+        "--group-metadata-key",
+        help="optional Response.metadata key used to keep related prompts in one split",
+    )
     ap.add_argument("--runs-dir", default="runs")
     args = ap.parse_args()
 
@@ -43,12 +47,36 @@ def main() -> int:
         print(f"{k:<26} {v}")
 
     strata = prompt_strata(responses)
-    split = build_split(
-        sorted({r.prompt_id for r in responses}),
-        strata,
-        fractions=tuple(args.fractions),
-        seed=args.seed,
-    )
+    prompt_ids = sorted({r.prompt_id for r in responses})
+    if args.group_metadata_key:
+        groups: dict[str, str] = {}
+        for response in responses:
+            if response.metadata is None or args.group_metadata_key not in response.metadata:
+                raise ValueError(
+                    f"{response.response_id}: missing metadata group key "
+                    f"{args.group_metadata_key!r}"
+                )
+            group_id = str(response.metadata[args.group_metadata_key])
+            previous = groups.setdefault(response.prompt_id, group_id)
+            if previous != group_id:
+                raise ValueError(
+                    f"{response.prompt_id}: responses disagree on "
+                    f"{args.group_metadata_key!r}"
+                )
+        split = build_grouped_split(
+            prompt_ids,
+            groups,
+            strata,
+            fractions=tuple(args.fractions),
+            seed=args.seed,
+        )
+    else:
+        split = build_split(
+            prompt_ids,
+            strata,
+            fractions=tuple(args.fractions),
+            seed=args.seed,
+        )
     split.to_json(args.out)
     manifest.split_hash = split.hash
     manifest.add_output("split", args.out)
