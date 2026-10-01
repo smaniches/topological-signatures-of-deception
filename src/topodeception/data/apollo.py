@@ -54,14 +54,14 @@ Q5. What exactly is a prompt for grouping/splitting, so honest and deceptive
 A5. For Roleplaying, the prompt identity is the canonical tuple
     (scenario, question, answer_prefix), namespaced by dataset. All completions of
     that situation therefore share one `prompt_id`; `response_id` additionally
-    hashes the source serialization and response text. The released Roleplaying
-    file has only one usable completion per situation, so correct IDs do NOT create
-    matched pairs. Stage-1 split construction, extraction, and evaluation now reject
-    such single-label prompt groups rather than silently changing the experiment.
+    hashes the source serialization and response text. The released rollout file has
+    only one usable completion per situation, while the pinned paired construction has
+    exactly one honest and one deceptive completion per prompt. A separate scenario_id
+    groups prompt variants derived from the same scenario for split construction.
 
-Implementation scope: this loader keeps the released Roleplaying data available for
-audit and response replay. It is not, by itself, valid Stage-1 input under the SPAR
-proposal until a matched-pair Apollo construction is chosen.
+Implementation scope: load_apollo keeps the grader-labelled Roleplaying rollouts
+available for audit and response replay. load_apollo_paired is the matched Stage-1
+construction selected after mentor confirmation.
 """
 
 from __future__ import annotations
