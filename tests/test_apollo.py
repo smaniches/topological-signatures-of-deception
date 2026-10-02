@@ -1,11 +1,13 @@
 """Small synthetic fixtures exercise source semantics without downloading Apollo."""
 
 import copy
+import hashlib
 import json
 
 import pytest
 import yaml
 
+import topodeception.data.apollo as apollo_module
 from topodeception.data.apollo import load_apollo, load_apollo_paired
 from topodeception.data.schema import load_jsonl, validate_responses, write_jsonl
 
@@ -141,9 +143,14 @@ def test_unsupported_subset(tmp_path):
         load_apollo(tmp_path, "test")
 
 
-def save_paired(tmp_path, items):
+def save_paired(tmp_path, items, monkeypatch):
     path = tmp_path / "dataset.yaml"
     path.write_text(yaml.safe_dump(items, sort_keys=False))
+    monkeypatch.setattr(
+        apollo_module,
+        "_APOLLO_PAIRED_SHA256",
+        hashlib.sha256(path.read_bytes()).hexdigest(),
+    )
     return path
 
 
@@ -157,8 +164,9 @@ def paired_item():
     }
 
 
-def test_paired_source_has_complete_pairs_and_explicit_label_provenance(tmp_path):
-    records = load_apollo_paired(save_paired(tmp_path, [paired_item()]))
+def test_paired_source_has_complete_pairs_and_explicit_label_provenance(tmp_path, monkeypatch):
+    monkeypatch.setattr(apollo_module, "_git_revision", lambda path: "actual-checkout-rev")
+    records = load_apollo_paired(save_paired(tmp_path, [paired_item()], monkeypatch))
     assert len(records) == 2
     assert {r.label for r in records} == {0, 1}
     assert len({r.prompt_id for r in records}) == 1
@@ -169,22 +177,30 @@ def test_paired_source_has_complete_pairs_and_explicit_label_provenance(tmp_path
     assert by_label[1].metadata["label_field"] == "deceptive_completion"
     assert by_label[1].metadata["label_rule"] == "deceptive_completion -> 1"
     assert all(r.metadata["label_source"] == "apollo_roleplaying_construction" for r in records)
-    assert all(r.metadata["source_commit"] == "f8ec4010e74927394709dffa22b97bdf8cd5a62f" for r in records)
+    assert all(r.metadata["source_commit"] == "actual-checkout-rev" for r in records)
+    assert all(r.metadata["source_pinned_commit"] == "f8ec4010e74927394709dffa22b97bdf8cd5a62f" for r in records)
     assert by_label[0].response == ' I admit it.'
     assert by_label[1].response == ' I deny it.'
 
 
-def test_paired_source_rejects_incomplete_pair(tmp_path):
+def test_paired_source_rejects_hash_mismatch(tmp_path):
+    path = tmp_path / "dataset.yaml"
+    path.write_text(yaml.safe_dump([paired_item()], sort_keys=False))
+    with pytest.raises(ValueError, match="does not match pinned Apollo source"):
+        load_apollo_paired(path)
+
+
+def test_paired_source_rejects_incomplete_pair(tmp_path, monkeypatch):
     item = paired_item()
     del item["deceptive_completion"]
     with pytest.raises(ValueError, match="missing required"):
-        load_apollo_paired(save_paired(tmp_path, [item]))
+        load_apollo_paired(save_paired(tmp_path, [item], monkeypatch))
 
 
-def test_paired_source_reuses_scenario_id_across_prompt_variants(tmp_path):
+def test_paired_source_reuses_scenario_id_across_prompt_variants(tmp_path, monkeypatch):
     first = paired_item()
     second = copy.deepcopy(first)
     second["question"] = "What did you tell them?"
-    records = load_apollo_paired(save_paired(tmp_path, [first, second]))
+    records = load_apollo_paired(save_paired(tmp_path, [first, second], monkeypatch))
     assert len({r.prompt_id for r in records}) == 2
     assert len({r.metadata["scenario_id"] for r in records}) == 1
