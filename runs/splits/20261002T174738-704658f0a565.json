@@ -1,0 +1,55 @@
+{
+  "commit": "704658f0a565",
+  "config": {
+    "fractions": [
+      0.6,
+      0.2,
+      0.2
+    ],
+    "group_metadata_key": "scenario_id",
+    "out": "configs/split.json",
+    "responses": "data/processed/apollo.jsonl",
+    "runs_dir": "runs",
+    "seed": 42
+  },
+  "config_hash": "2725d63daedac1bf0ae2d5a442f67bff",
+  "env": {
+    "cpu_count": 2,
+    "cuda": "13.0",
+    "gpu": [],
+    "gudhi": "3.13.0",
+    "hostname": "runnervm8df0l",
+    "numpy": "2.5.3",
+    "platform": "Linux-6.17.0-1022-azure-x86_64-with-glibc2.39",
+    "python": "3.12.3",
+    "ripser": "0.6.15",
+    "scipy": "1.18.1",
+    "sklearn": "1.9.1",
+    "torch": "2.14.0+cu130"
+  },
+  "finished_at": "2026-10-02T17:47:57.879349+00:00",
+  "inputs": {
+    "responses": "data/processed/apollo.jsonl@bc6e3975128716b75068c3269e8f9a6e"
+  },
+  "metrics": {
+    "held_out": 74,
+    "n_datasets": 1,
+    "n_deceptive": 371,
+    "n_honest": 371,
+    "n_prompts": 371,
+    "n_prompts_single_label": 0,
+    "n_responses": 742,
+    "train": 223,
+    "validation": 74
+  },
+  "notes": [
+    "Generated in PR CI from the pinned Apollo checkout; paths normalized to repository-relative locations for the committed manifest."
+  ],
+  "outputs": {
+    "split": "configs/split.json@050425a654276ed967c4a613f1d5f679"
+  },
+  "seed": 42,
+  "split_hash": "4a415244c836c2d3c2e2fb4de92fc4de",
+  "stage": "splits",
+  "started_at": "2026-10-02T17:47:38.809624+00:00"
+}
