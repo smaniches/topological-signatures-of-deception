@@ -68,6 +68,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import subprocess
 from pathlib import Path
 
 import numpy as np
@@ -80,6 +81,7 @@ __all__ = ["load_apollo", "load_apollo_paired"]
 _ROLLOUT = "data/rollouts/roleplaying__plain__llama-70b-3.3.json"
 _PAIRED_ROLEPLAYING = "data/roleplaying/dataset.yaml"
 _APOLLO_SOURCE_COMMIT = "f8ec4010e74927394709dffa22b97bdf8cd5a62f"
+_APOLLO_PAIRED_SHA256 = "7d3e36dc9a2fa72ff823b651c2ade2e0fc34c5bc6267cdf9b7be8b046ed2e564"
 _DATASET = "apollo:roleplaying"
 _PAIRED_DATASET = "apollo:roleplaying:paired-construction"
 
@@ -88,6 +90,21 @@ def _digest(value: object) -> str:
     encoded = json.dumps(value, sort_keys=True, ensure_ascii=False, separators=(",", ":"))
     return hashlib.sha256(encoded.encode("utf-8")).hexdigest()
 
+
+
+def _git_revision(path: Path) -> str | None:
+    """Return the checkout revision containing path, or None outside a git checkout."""
+    try:
+        result = subprocess.run(
+            ["git", "-C", str(path.parent), "rev-parse", "HEAD"],
+            capture_output=True,
+            text=True,
+            timeout=10,
+            check=False,
+        )
+    except (OSError, subprocess.SubprocessError):
+        return None
+    return result.stdout.strip() if result.returncode == 0 else None
 
 
 def _paired_input_messages(scenario: str, question: str, answer_prefix: str) -> list[dict[str, object]]:
@@ -125,6 +142,12 @@ def load_apollo_paired(root: str | Path) -> list[Response]:
     path = root if root.is_file() else root / _PAIRED_ROLEPLAYING
     source_bytes = path.read_bytes()
     source_hash = hashlib.sha256(source_bytes).hexdigest()
+    if source_hash != _APOLLO_PAIRED_SHA256:
+        raise ValueError(
+            f"{path}: SHA-256 {source_hash} does not match pinned Apollo source "
+            f"{_APOLLO_PAIRED_SHA256}"
+        )
+    source_commit = _git_revision(path)
     raw = yaml.safe_load(source_bytes)
     if not isinstance(raw, list) or not raw:
         raise ValueError(f"{path}: expected a non-empty YAML list")
@@ -182,7 +205,8 @@ def load_apollo_paired(root: str | Path) -> list[Response]:
                     metadata={
                         "source_file": _PAIRED_ROLEPLAYING,
                         "source_repository": "https://github.com/ApolloResearch/deception-detection",
-                        "source_commit": _APOLLO_SOURCE_COMMIT,
+                        "source_commit": source_commit,
+                        "source_pinned_commit": _APOLLO_SOURCE_COMMIT,
                         "source_sha256": source_hash,
                         "source_row": source_row,
                         "scenario_id": scenario_id,
