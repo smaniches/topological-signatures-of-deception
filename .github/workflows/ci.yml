@@ -15,21 +15,6 @@ jobs:
           enable-cache: true
       - name: Install the locked environment
         run: uv sync --frozen --extra dev
-      - name: Generate frozen Apollo split (temporary)
-        run: |
-          git clone https://github.com/ApolloResearch/deception-detection.git /tmp/apollo
-          git -C /tmp/apollo checkout f8ec4010e74927394709dffa22b97bdf8cd5a62f
-          echo "APOLLO_SHA256=$(sha256sum /tmp/apollo/data/roleplaying/dataset.yaml | cut -d' ' -f1)"
-          .venv/bin/python scripts/prepare_apollo_paired.py --apollo-root /tmp/apollo --responses /tmp/apollo-responses.jsonl
-          .venv/bin/python scripts/02_build_splits.py --responses /tmp/apollo-responses.jsonl --out /tmp/stage1-split.json --group-metadata-key scenario_id --runs-dir /tmp/runs
-          echo '===SPLIT_BEGIN==='
-          cat /tmp/stage1-split.json
-          echo '===SPLIT_END==='
-          manifest=$(find /tmp/runs/splits -type f -name '*.json' | head -1)
-          echo "===MANIFEST_PATH===$manifest"
-          echo '===MANIFEST_BEGIN==='
-          cat "$manifest"
-          echo '===MANIFEST_END==='
       - name: Lint
         run: .venv/bin/python -m ruff check src tests scripts
       - name: Test
