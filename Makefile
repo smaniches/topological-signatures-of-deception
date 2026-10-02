@@ -5,7 +5,7 @@ SPLIT := configs/split.json
 RESPONSES := data/processed/apollo.jsonl
 ACTS := $(shell . ./.env 2>/dev/null; echo $${TOPODECEPTION_DATA_ROOT:-data}/activations)
 
-.PHONY: help setup setup-cpu lock smoke test test-all lint fmt typecheck check audit splits extract-pilot stage1 clean
+.PHONY: help setup setup-cpu lock smoke test test-all lint fmt typecheck check audit prepare-apollo splits extract-pilot stage1 clean
 
 help:
 	@grep -E '^[a-z-]+:.*?## .*$$' $(MAKEFILE_LIST) | awk 'BEGIN{FS=":.*?## "}{printf "  %-16s %s\n", $$1, $$2}'
@@ -41,6 +41,10 @@ check: lint test  ## what CI runs; run it before every pull request
 
 audit:  ## week 1 model compatibility audit. MODEL=... make audit
 	$(PY) scripts/01_model_audit.py --model $(MODEL) --dtype bfloat16
+
+prepare-apollo:  ## normalize pinned Apollo pairs and build the scenario-grouped split. APOLLO_ROOT=...
+	$(PY) scripts/prepare_apollo_paired.py --apollo-root $(APOLLO_ROOT) --responses $(RESPONSES)
+	$(PY) scripts/02_build_splits.py --responses $(RESPONSES) --out $(SPLIT) --group-metadata-key scenario_id
 
 splits:  ## build and commit the one prompt-disjoint partition
 	$(PY) scripts/02_build_splits.py --responses $(RESPONSES) --out $(SPLIT)

@@ -161,3 +161,31 @@ def test_stage1_requires_both_labels_for_every_prompt():
     ]
     with pytest.raises(ValueError, match="matched honest/deceptive"):
         assert_matched_binary_prompts(unmatched)
+
+
+def test_grouped_split_keeps_pairs_and_scenarios_together():
+    from topodeception.splits import build_grouped_split
+
+    prompts = [f"p{i}_{j}" for i in range(30) for j in range(2)]
+    groups = {prompt_id: prompt_id.rsplit("_", 1)[0] for prompt_id in prompts}
+    strata = {prompt_id: "apollo:labels=0+1" for prompt_id in prompts}
+    split = build_grouped_split(prompts, groups, strata, seed=17)
+
+    location = {}
+    for name in ("train", "validation", "held_out"):
+        for prompt_id in split.of(name):
+            location[prompt_id] = name
+
+    for group_id in sorted(set(groups.values())):
+        members = [prompt_id for prompt_id in prompts if groups[prompt_id] == group_id]
+        assert len({location[prompt_id] for prompt_id in members}) == 1
+
+
+def test_grouped_split_rejects_mixed_strata_within_scenario():
+    from topodeception.splits import build_grouped_split
+
+    prompts = ["p0", "p1"]
+    groups = {"p0": "scenario", "p1": "scenario"}
+    strata = {"p0": "a", "p1": "b"}
+    with pytest.raises(ValueError, match="conflicting strata"):
+        build_grouped_split(prompts, groups, strata)
