@@ -116,6 +116,18 @@ def test_selector_has_no_way_to_see_held_out_rows():
     assert not any("held" in p or "test" in p for p in params)
 
 
+def test_default_ranking_uses_every_training_response_independent_of_seed():
+    rng = np.random.default_rng(22)
+    y = np.tile([0, 1], 110)
+    lengths = np.full(len(y), 20)
+    raw = (rng.normal(size=(len(y), 3)) + y[:, None]) * lengths[:, None]
+    a = TOHAHeadSelector(seed=42).fit(raw, y, lengths, raw, y, lengths)
+    b = TOHAHeadSelector(seed=43).fit(raw, y, lengths, raw, y, lengths)
+    np.testing.assert_array_equal(a.selection_rows, np.arange(len(y)))
+    np.testing.assert_array_equal(a.delta, b.delta)
+    assert a.heads == b.heads
+
+
 def test_normalise_rejects_bad_lengths():
     with pytest.raises(ValueError, match="at least one token"):
         normalise_divergences(np.ones((3, 2)), np.array([5, 0, 3]))

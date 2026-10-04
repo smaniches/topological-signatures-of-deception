@@ -10,9 +10,8 @@ over the selected heads. There is no learned weighting and no forward feature se
 3.  For N = 1 .. N_max, the score of a response is the mean of d_ij over the top-N heads.
     Choose the N whose score has the highest AUROC on the validation prompts.
 
-The selection sample is `selection_sample` responses drawn with a seed from the TRAINING
-prompts only; the protocol fixes its size at order 50 to 100 and this class enforces that
-range rather than trusting the caller. Validation prompts are used for exactly one thing,
+By default every TRAINING response is used, following the Week 2 slides. An explicit
+50-100 response subsample remains available for reproducing earlier exploratory runs. Validation prompts are used for exactly one thing,
 choosing N. Held-out prompts are not accepted by this class at all.
 
 Two diagnostics ship with the selector, because a signal carried by heads that change from
@@ -80,13 +79,13 @@ class TOHAHeadSelector:
         self,
         *,
         n_max: int = 10,
-        selection_sample: int = 100,
+        selection_sample: int | None = None,
         seed: int = 42,
     ) -> None:
         lo, hi = SELECTION_SAMPLE_RANGE
         if n_max < 1:
             raise ValueError(f"n_max must be at least 1, got {n_max}")
-        if not lo <= selection_sample <= hi:
+        if selection_sample is not None and not lo <= selection_sample <= hi:
             raise ValueError(
                 f"selection_sample must be between {lo} and {hi} (protocol: order 50 to "
                 f"100 labelled examples), got {selection_sample}"
@@ -109,6 +108,8 @@ class TOHAHeadSelector:
     def _draw_selection_sample(self, y_train: np.ndarray) -> np.ndarray:
         """Row indices of the selection sample, both classes guaranteed present."""
         n = len(y_train)
+        if self.selection_sample is None:
+            return np.arange(n)
         if n < self.selection_sample:
             raise ValueError(
                 f"training set has {n} responses but the selection sample needs "

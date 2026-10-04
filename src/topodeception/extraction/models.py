@@ -64,7 +64,8 @@ def load_hooked_model(
         name, revision=revision, trust_remote_code=trust_remote_code
     )
     hf_model = AutoModelForCausalLM.from_pretrained(
-        name, revision=revision, torch_dtype=torch_dtype, trust_remote_code=trust_remote_code
+        name, revision=revision, torch_dtype=torch_dtype, trust_remote_code=trust_remote_code,
+        attn_implementation="eager",
     )
     model_commit = _commit_hash(hf_model.config)
     # Tokenizers in current transformers do not carry the commit they were loaded from,
@@ -88,6 +89,7 @@ def load_hooked_model(
         "tokenizer": getattr(tokenizer, "name_or_path", name),
         "dtype": dtype,
         "device": device,
+        "hf_attention_implementation": "eager",
         "transformer_lens_n_layers": model.cfg.n_layers,
         "transformer_lens_n_heads": model.cfg.n_heads,
         "has_chat_template": getattr(tokenizer, "chat_template", None) is not None,

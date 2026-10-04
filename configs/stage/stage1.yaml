@@ -24,9 +24,9 @@ probe:
 
 track_a:
   # TOHA-faithful selection: normalise by |R|, rank heads by class-mean separation on a
-  # sample of TRAINING rows, choose N by validation AUROC of the mean top-N score.
+  # TRAINING rows, choose N by validation AUROC of the mean top-N score.
   n_max_heads: 10       # protocol: N_max <= 10
-  selection_sample: 100 # protocol: order 50 to 100 labelled examples; enforced in code
+  selection_sample: null # Week 2 slide 11: every labelled training response
   include_bos_in_prompt: true   # ablation: false
   # Structured dataset messages are rendered with the selected target model's native
   # chat template; released responses are then teacher-forced without regeneration.

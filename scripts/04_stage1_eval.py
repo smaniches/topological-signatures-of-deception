@@ -79,7 +79,7 @@ def main() -> int:
     ap.add_argument("--layer", type=int, required=True)
     ap.add_argument("--seeds", type=int, nargs="+", default=[42, 43, 44])
     ap.add_argument("--n-max-heads", type=int, default=10)
-    ap.add_argument("--selection-sample", type=int, default=100, help="protocol: 50 to 100")
+    ap.add_argument("--selection-sample", type=int, default=None, help="default: all training responses; 50-100 for legacy exploratory runs")
     ap.add_argument("--n-resamples", type=int, default=1000)
     ap.add_argument("--runs-dir", default="runs")
     args = ap.parse_args()
@@ -126,7 +126,7 @@ def main() -> int:
         probe_scores = np.array([probe.response_score(a) for a in data["activations"]])
 
         # TOHA-faithful: rank heads by class-mean separation of the length-normalised
-        # divergence on a 50-100 example sample of TRAINING rows; choose N on VALIDATION.
+        # divergence on all TRAINING rows by default; choose N on VALIDATION.
         # The score is the unweighted mean over the selected heads. No classifier.
         selector = TOHAHeadSelector(
             n_max=args.n_max_heads, selection_sample=args.selection_sample, seed=seed

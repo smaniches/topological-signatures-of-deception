@@ -77,24 +77,17 @@ records = load_apollo('/path/to/deception-detection', subset='all')
 write_jsonl('data/processed/apollo.jsonl', records)
 ```
 
-## Remaining mentor decision
+## Matched Stage 1 source (updated October 4)
 
-The proposal itself fixes the Stage-1 observational unit: Track A compares honest and
-deceptive responses to **matched prompts**, with project-level prompt-disjoint train,
-validation and held-out splits. The released Roleplaying rollout file audited here has
-one usable response per situation, so it is suitable for source/audit work but is not
-valid Stage-1 input. The split, extraction and Stage-1 evaluation scripts now reject it.
+The merged adapter now provides `load_apollo_paired` for the pinned Apollo
+`data/roleplaying/dataset.yaml`: 371 authored honest/deceptive pairs (742 responses).
+Labels identify authored completion fields; they are not rollout grader labels.
+This is the construction selected after mentor confirmation, as recorded in the adapter.
+The older released rollout file remains useful for score reproduction, but cannot supply
+matched Stage 1 pairs. The committed split groups pairs and scenario variants together.
 
-The remaining substantive question is therefore **which Apollo data construction should
-supply the matched pairs**. That may be an existing paired/off-policy construction or a
-newly generated-and-graded matched set, but the code does not choose between those
-scientifically different options without mentor confirmation.
-
-The project's linear probe is trained on the same Stage-1 training prompts and evaluated
-on the same held-out prompts as Track A, matching the proposal's "matched baseline"
-language. Apollo's exact class balancing and Alpaca 1%-FPR calibration can still be
-reproduced as a sanity check, but they are not silently substituted for the project's
-own Stage-1 evaluation protocol.
+The project's linear probe uses the same training prompts and held-out prompts as
+Track A. Apollo class balancing and Alpaca calibration remain distinct sanity checks.
 
 ## Proposal constraint
 
