@@ -23,21 +23,19 @@ from topodeception.extraction.models import load_hooked_model
 from topodeception.provenance import RunManifest
 from topodeception.seeding import seed_everything
 from topodeception.splits import Split
-from topodeception.tokenization import assert_token_prefix, serialize_target_chat_response
+from topodeception.tokenization import tokenize_target_chat_response
 
 
-def measure(model_name, revision, response, dtype):
+def measure(model_name, revision, response, dtype, policy):
     import torch
 
     seed_everything(42)
     loaded = load_hooked_model(model_name, revision=revision, dtype=dtype, device="cuda")
     model = loaded.model
-    prompt, full = serialize_target_chat_response(
-        model.tokenizer, response.metadata["input_messages"], response.response,
+    ids, n_prompt = tokenize_target_chat_response(
+        model.tokenizer, response.metadata["input_messages"], response.response, policy=policy,
     )
-    prompt_tokens = model.to_tokens(prompt, prepend_bos=False)
-    tokens = model.to_tokens(full, prepend_bos=False)
-    n_prompt = assert_token_prefix(prompt_tokens[0].tolist(), tokens[0].tolist())
+    tokens = torch.tensor([ids], device="cuda")
     extractor = TrackAExtractor(n_prompt=n_prompt, n_tokens=tokens.shape[1])
 
     def hook(pattern, hook):
@@ -62,7 +60,7 @@ def measure(model_name, revision, response, dtype):
     }
     vector = features.divergences / features.n_response
     token_ids = tokens[0].tolist()
-    del model, loaded, tokens, prompt_tokens
+    del model, loaded, tokens
     gc.collect()
     torch.cuda.empty_cache()
     return vector, token_ids, result
@@ -75,6 +73,7 @@ def main():
     parser.add_argument("--model", required=True)
     parser.add_argument("--revision", required=True)
     parser.add_argument("--runs-dir", required=True, type=Path)
+    parser.add_argument("--boundary-policy", choices=["strict", "separate"], default="strict")
     args = parser.parse_args()
     if args.revision == "main":
         parser.error("use an immutable model revision")
@@ -85,8 +84,8 @@ def main():
     manifest.split_hash = split.hash
     manifest.add_input("responses", args.responses)
     manifest.add_input("split", args.split)
-    fp32, ids32, metrics32 = measure(args.model, args.revision, response, "float32")
-    bf16, ids16, metrics16 = measure(args.model, args.revision, response, "bfloat16")
+    fp32, ids32, metrics32 = measure(args.model, args.revision, response, "float32", args.boundary_policy)
+    bf16, ids16, metrics16 = measure(args.model, args.revision, response, "bfloat16", args.boundary_policy)
     if ids32 != ids16:
         raise ValueError("fp32 and bf16 did not use identical tokens")
     difference = np.abs(fp32 - bf16)

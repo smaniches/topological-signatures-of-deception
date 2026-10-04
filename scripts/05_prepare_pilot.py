@@ -20,7 +20,9 @@ from topodeception.data.schema import validate_responses, write_jsonl
 from topodeception.pilot import select_pilot
 from topodeception.provenance import RunManifest
 from topodeception.splits import Split, build_grouped_split
-from topodeception.tokenization import assert_token_prefix, serialize_target_chat_response
+from topodeception.tokenization import (
+    tokenize_target_chat_response,
+)
 
 
 def main() -> int:
@@ -31,6 +33,7 @@ def main() -> int:
     parser.add_argument("--model")
     parser.add_argument("--revision")
     parser.add_argument("--runs-dir", required=True, type=Path)
+    parser.add_argument("--boundary-policy", choices=["strict", "separate"], default="strict")
     args = parser.parse_args()
     if args.model and (not args.revision or args.revision == "main"):
         parser.error("tokenizer audit requires a pinned --revision")
@@ -70,16 +73,14 @@ def main() -> int:
         tokenizer = AutoTokenizer.from_pretrained(args.model, revision=args.revision)
         lengths, response_lengths = [], []
         for record in records:
-            prompt, full = serialize_target_chat_response(
+            f, n_prompt = tokenize_target_chat_response(
                 tokenizer, record.metadata["input_messages"], record.response,
+                policy=args.boundary_policy,
             )
-            p = tokenizer.encode(prompt, add_special_tokens=False)
-            f = tokenizer.encode(full, add_special_tokens=False)
-            n_prompt = assert_token_prefix(p, f, context=record.response_id)
             lengths.append(len(f))
             response_lengths.append(len(f) - n_prompt)
         manifest.metrics["tokenization"] = {
-            "n_checked": len(lengths), "prefix_failures": 0,
+            "boundary_policy": args.boundary_policy, "n_checked": len(lengths), "prefix_failures": 0,
             "sequence_max": max(lengths), "sequence_p95": float(np.percentile(lengths, 95)),
             "response_max": max(response_lengths), "n_over_1024": sum(n > 1024 for n in lengths),
             "date_string": "26 Sep 2026", "prepend_bos": False,

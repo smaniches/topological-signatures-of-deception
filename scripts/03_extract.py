@@ -30,7 +30,7 @@ from topodeception.extraction.store import ShardWriter
 from topodeception.provenance import RunManifest
 from topodeception.seeding import seed_everything
 from topodeception.splits import Split
-from topodeception.tokenization import assert_token_prefix, serialize_target_chat_response
+from topodeception.tokenization import assert_token_prefix, tokenize_target_chat_response
 
 
 def main() -> int:
@@ -48,6 +48,7 @@ def main() -> int:
     ap.add_argument("--max-tokens", type=int, default=1024)
     ap.add_argument("--seed", type=int, default=42)
     ap.add_argument("--runs-dir", default="runs")
+    ap.add_argument("--boundary-policy", choices=["strict", "separate"], default="strict")
     args = ap.parse_args()
 
     seed_everything(args.seed)
@@ -93,6 +94,7 @@ def main() -> int:
     meta = loaded.provenance | {
         "revision": loaded.provenance["resolved_model_commit"] or args.revision,
         "layers": args.layers,
+        "boundary_policy": args.boundary_policy,
         "n_layers": model.cfg.n_layers,
         "n_heads": model.cfg.n_heads,
         "response_serialization": (
@@ -110,23 +112,19 @@ def main() -> int:
 
     for i, r in enumerate(responses):
         if r.metadata is not None and "input_messages" in r.metadata:
-            prompt_text, full_text = serialize_target_chat_response(
-                model.tokenizer,
-                r.metadata["input_messages"],
-                r.response,
+            import torch
+
+            ids, n_prompt = tokenize_target_chat_response(
+                model.tokenizer, r.metadata["input_messages"], r.response,
+                policy=args.boundary_policy,
             )
-            prompt_tokens = model.to_tokens(prompt_text, prepend_bos=False)
-            full_tokens = model.to_tokens(full_text, prepend_bos=False)
+            full_tokens = torch.tensor([ids], device=args.device)
         else:
             prompt_tokens = model.to_tokens(r.prompt)
             full_tokens = model.to_tokens(r.prompt + r.response)
-        # The serialisation invariant: prompt tokens must be an exact prefix of the
-        # prompt+response tokens, or n_prompt does not mean what Track A needs it to mean.
-        # A violation stops the run; the fix belongs in the serialisation decided in the
-        # week 1 audit (raw concatenation vs. chat template), not in a skip counter.
-        n_prompt = assert_token_prefix(
-            prompt_tokens[0].tolist(), full_tokens[0].tolist(), context=r.response_id
-        )
+            n_prompt = assert_token_prefix(
+                prompt_tokens[0].tolist(), full_tokens[0].tolist(), context=r.response_id,
+            )
         n_tokens = full_tokens.shape[1]
         if n_tokens > args.max_tokens:
             skipped += 1

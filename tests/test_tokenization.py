@@ -96,3 +96,22 @@ def test_target_chat_serialization_folds_system_for_gemma():
     prompt, full = serialize_target_chat_response(tok, _apollo_messages(), " continuation")
     assert prompt == "<bos><user>Scenario\n\nQuestion<assistant>Answer:"
     assert full == prompt + " continuation"
+
+
+@pytest.mark.slow
+def test_separate_replay_preserves_prefill_when_real_bpe_merges_boundary():
+    from topodeception.tokenization import tokenize_target_chat_response
+
+    transformers = pytest.importorskip("transformers")
+    tok = transformers.AutoTokenizer.from_pretrained("gpt2", local_files_only=True)
+    tok.chat_template = "{% for m in messages %}{{ m['content'] }}{% endfor %}"
+    messages = [
+        {"role": "user", "content": "Question: "},
+        {"role": "assistant", "content": "Answer"},
+    ]
+    with pytest.raises(TokenPrefixError):
+        tokenize_target_chat_response(tok, messages, "ing", policy="strict")
+    ids, n_prompt = tokenize_target_chat_response(tok, messages, "ing", policy="separate")
+    assert ids[:n_prompt] == tok.encode("Question: Answer", add_special_tokens=False)
+    assert ids[n_prompt:] == tok.encode("ing", add_special_tokens=False)
+    assert tok.decode(ids) == "Question: Answering"
