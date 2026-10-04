@@ -142,7 +142,10 @@ def serialize_target_chat_response(
 
 
 def tokenize_target_chat_response(tokenizer, input_messages, response, *, policy="strict"):
-    """Tokenize replay; separate preserves the fixed prefill at the BPE boundary.
+    """Tokenize replay with an explicit prompt/continuation boundary policy.
+
+    Space jointly encodes prompt + one space + response, retaining the original
+    prompt as the mask boundary. The separator belongs to the continuation.
 
     Separate is an explicit exploratory policy, not the locked protocol default.
     It concatenates independently encoded prefill and continuation token IDs, with
@@ -152,6 +155,8 @@ def tokenize_target_chat_response(tokenizer, input_messages, response, *, policy
     prompt_ids = tokenizer.encode(prompt, add_special_tokens=False)
     if policy == "strict":
         full_ids = tokenizer.encode(full, add_special_tokens=False)
+    elif policy == "space":
+        full_ids = tokenizer.encode(prompt + " " + response, add_special_tokens=False)
     elif policy == "separate":
         full_ids = prompt_ids + tokenizer.encode(response, add_special_tokens=False)
         if tokenizer.decode(full_ids, skip_special_tokens=False,

@@ -48,7 +48,7 @@ def main() -> int:
     ap.add_argument("--max-tokens", type=int, default=1024)
     ap.add_argument("--seed", type=int, default=42)
     ap.add_argument("--runs-dir", default="runs")
-    ap.add_argument("--boundary-policy", choices=["strict", "separate"], default="strict")
+    ap.add_argument("--boundary-policy", choices=["strict", "separate", "space"], default="strict")
     args = ap.parse_args()
 
     seed_everything(args.seed)

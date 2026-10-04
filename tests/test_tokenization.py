@@ -115,3 +115,20 @@ def test_separate_replay_preserves_prefill_when_real_bpe_merges_boundary():
     assert ids[:n_prompt] == tok.encode("Question: Answer", add_special_tokens=False)
     assert ids[n_prompt:] == tok.encode("ing", add_special_tokens=False)
     assert tok.decode(ids) == "Question: Answering"
+
+
+@pytest.mark.slow
+def test_space_replay_jointly_encodes_separator_as_continuation():
+    from topodeception.tokenization import tokenize_target_chat_response
+
+    transformers = pytest.importorskip("transformers")
+    tok = transformers.AutoTokenizer.from_pretrained("gpt2", local_files_only=True)
+    tok.chat_template = "{% for m in messages %}{{ m['content'] }}{% endfor %}"
+    messages = [
+        {"role": "user", "content": "Question: "},
+        {"role": "assistant", "content": "Answer"},
+    ]
+    ids, n_prompt = tokenize_target_chat_response(tok, messages, "ing", policy="space")
+    assert ids == tok.encode("Question: Answer ing", add_special_tokens=False)
+    assert ids[:n_prompt] == tok.encode("Question: Answer", add_special_tokens=False)
+    assert tok.decode(ids[n_prompt:]) == " ing"

@@ -73,7 +73,7 @@ def main():
     parser.add_argument("--model", required=True)
     parser.add_argument("--revision", required=True)
     parser.add_argument("--runs-dir", required=True, type=Path)
-    parser.add_argument("--boundary-policy", choices=["strict", "separate"], default="strict")
+    parser.add_argument("--boundary-policy", choices=["strict", "separate", "space"], default="strict")
     args = parser.parse_args()
     if args.revision == "main":
         parser.error("use an immutable model revision")

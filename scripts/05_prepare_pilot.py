@@ -33,7 +33,7 @@ def main() -> int:
     parser.add_argument("--model")
     parser.add_argument("--revision")
     parser.add_argument("--runs-dir", required=True, type=Path)
-    parser.add_argument("--boundary-policy", choices=["strict", "separate"], default="strict")
+    parser.add_argument("--boundary-policy", choices=["strict", "separate", "space"], default="strict")
     args = parser.parse_args()
     if args.model and (not args.revision or args.revision == "main"):
         parser.error("tokenizer audit requires a pinned --revision")
