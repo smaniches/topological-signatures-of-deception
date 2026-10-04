@@ -60,7 +60,7 @@ def main():
                 if not is_token_prefix(prompt_ids, full_ids):
                     failures.append(record.response_id)
                     if separator_name == 'none' and first_example is None:
-                        mismatch = next(i for i, (p, f) in enumerate(zip(prompt_ids, full_ids)) if p != f)
+                        mismatch = next(i for i, (p, f) in enumerate(zip(prompt_ids, full_ids, strict=False)) if p != f)
                         first_example = {
                             'response_id': record.response_id, 'prompt_tail': prompt[-60:],
                             'response_start': record.response[:80], 'token_index_zero_based': mismatch,
