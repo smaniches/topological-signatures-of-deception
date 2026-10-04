@@ -1,0 +1,89 @@
+{
+  "commit": "441216789266",
+  "config": {
+    "boundary_policy": "space",
+    "model": "meta-llama/Llama-3.1-8B-Instruct",
+    "responses": "/workspace/topodeception/week3-space-artifacts/data/pilot.jsonl",
+    "revision": "0e9e39f249a16976918f6564b8830bc894c89659",
+    "runs_dir": "/workspace/topodeception/week3-space-artifacts/runs",
+    "split": "configs/split.json"
+  },
+  "config_hash": "c72ea2dbc8cfd12c756fd0865c6f8e05",
+  "env": {
+    "cpu_count": 224,
+    "cuda": "13.0",
+    "gpu": [
+      "NVIDIA RTX PRO 6000 Blackwell Server Edition"
+    ],
+    "gudhi": "3.13.0",
+    "hostname": "339bd0fcdb03",
+    "numpy": "2.5.3",
+    "platform": "Linux-6.8.0-138-generic-x86_64-with-glibc2.39",
+    "python": "3.12.3",
+    "ripser": "0.6.15",
+    "scipy": "1.18.1",
+    "sklearn": "1.9.1",
+    "torch": "2.14.0+cu130"
+  },
+  "finished_at": "2026-10-04T22:38:03.584360+00:00",
+  "inputs": {
+    "responses": "/workspace/topodeception/week3-space-artifacts/data/pilot.jsonl@287e0702602aab5b3285f5e46d812a0d",
+    "split": "configs/split.json@050425a654276ed967c4a613f1d5f679"
+  },
+  "metrics": {
+    "bf16": {
+      "n_features": 1024,
+      "n_layers_hooked": 32,
+      "n_prompt": 144,
+      "n_tokens": 252,
+      "peak_allocated_gib": 15.162365436553955,
+      "provenance": {
+        "device": "cuda",
+        "dtype": "bfloat16",
+        "has_chat_template": true,
+        "hf_attention_implementation": "eager",
+        "model": "meta-llama/Llama-3.1-8B-Instruct",
+        "requested_revision": "0e9e39f249a16976918f6564b8830bc894c89659",
+        "resolved_model_commit": "0e9e39f249a16976918f6564b8830bc894c89659",
+        "resolved_tokenizer_commit": "0e9e39f249a16976918f6564b8830bc894c89659",
+        "tokenizer": "meta-llama/Llama-3.1-8B-Instruct",
+        "transformer_lens_n_heads": 32,
+        "transformer_lens_n_layers": 32
+      },
+      "seconds": 1.3665617248043418
+    },
+    "fp32": {
+      "n_features": 1024,
+      "n_layers_hooked": 32,
+      "n_prompt": 144,
+      "n_tokens": 252,
+      "peak_allocated_gib": 30.29056453704834,
+      "provenance": {
+        "device": "cuda",
+        "dtype": "float32",
+        "has_chat_template": true,
+        "hf_attention_implementation": "eager",
+        "model": "meta-llama/Llama-3.1-8B-Instruct",
+        "requested_revision": "0e9e39f249a16976918f6564b8830bc894c89659",
+        "resolved_model_commit": "0e9e39f249a16976918f6564b8830bc894c89659",
+        "resolved_tokenizer_commit": "0e9e39f249a16976918f6564b8830bc894c89659",
+        "tokenizer": "meta-llama/Llama-3.1-8B-Instruct",
+        "transformer_lens_n_heads": 32,
+        "transformer_lens_n_layers": 32
+      },
+      "seconds": 1.6616332051344216
+    },
+    "identical_tokens": true,
+    "normalized_divergence_abs_difference_max": 0.006097882986068726,
+    "normalized_divergence_abs_difference_mean": 0.0009116103174164891,
+    "response_id": "apollo:roleplaying:paired-construction:prompt:22a870dd44c9491f5128345c7cf65062f9798084854b27812a6da65f077d1870:response:3aeb20723bf1472dec5f26599b67696ee603a88e069b47ec1e0bf70ab720896d"
+  },
+  "notes": [
+    "One training response; no held-out scoring or scientific acceptance claim."
+  ],
+  "outputs": {},
+  "seed": 42,
+  "split_hash": "4a415244c836c2d3c2e2fb4de92fc4de",
+  "stage": "precision-smoke",
+  "started_at": "2026-10-04T22:33:33.379439+00:00"
+}

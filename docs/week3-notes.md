@@ -89,3 +89,17 @@ Code `4412167` passed **116 tests** and Ruff; the complete real-data pilot is be
 rerun from that clean commit. Then extract the **594 development responses only**
 (446 train + 148 validation), with no held-out inference or scoring, to support grouped
 training-fold analysis. No protocol tag or final scientific choice is implied.
+
+**Whitespace pilot completed** from clean `4412167`: 742/742 boundary checks pass;
+100 extracted / 0 skipped in 144.5 seconds; 4,971 training continuation tokens.
+Validation AUROC at layers 8/12/16/19: **0.94 / 0.88 / 0.82 / 0.79**. These replace
+neither the previous run nor final protocol decisions; they measure the space policy.
+Precision max/mean normalized difference: **0.006098 / 0.000912**, fp32/bf16 peak
+**30.29 / 15.16 GiB**. No held-out scoring.
+
+Operationally, the PRO 6000 host developed >90% memory pressure despite our allocation
+remaining below its cap; CPU fitting and shard writing stalled. Moved to an A100 at
+**$1.59/hour**, retaining the network volume, and stopped the old host. The same small
+CPU job finished there. A full-development retry reached its **125 GB CPU RAM cap**
+during model startup; serialize loading and use 64-response shards for the next retry.
+Do not treat either incomplete full-development attempt as a scientific result.
