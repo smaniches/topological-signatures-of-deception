@@ -16,6 +16,11 @@
 - Made eager attention explicit in the HuggingFace loader; added a one-response fp32
   versus bf16 smoke check using identical real training tokens.
 
+Validation: **114 tests passed**, including real cached GPT-2 tokenizer/loader checks;
+Ruff and whitespace checks passed. The clean-run
+[readiness manifest](../runs/pilot-readiness/20261004T193720-91931a4a2b7b.json) records
+code commit, source hashes, frozen split hash and pilot counts.
+
 ## Findings
 
 - The paired-data blocker is already resolved in merged code; the old prose was misleading.
