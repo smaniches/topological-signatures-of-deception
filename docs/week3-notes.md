@@ -101,5 +101,11 @@ Operationally, the PRO 6000 host developed >90% memory pressure despite our allo
 remaining below its cap; CPU fitting and shard writing stalled. Moved to an A100 at
 **$1.59/hour**, retaining the network volume, and stopped the old host. The same small
 CPU job finished there. A full-development retry reached its **125 GB CPU RAM cap**
-during model startup; serialize loading and use 64-response shards for the next retry.
-Do not treat either incomplete full-development attempt as a scientific result.
+during model startup. A second retry with SPAR alone and 64-response shards also
+hit that cap: cgroup reports two OOM kills and peak usage equal to its
+124,999,999,488-byte limit. The bottleneck is model loading, not GPU saturation
+or the secondary project. TransformerLens 3.9 upcasts weights to fp32 and clones
+the full state dictionary in multiple processing steps. A bounded-memory loader
+must preserve those calculations and pass numerical parity checks before retrying.
+The A100 GPU is currently idle; the 594-response extraction and grouped CV remain
+incomplete. Do not treat any incomplete full-development attempt as a result.

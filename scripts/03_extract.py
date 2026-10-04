@@ -45,6 +45,8 @@ def main() -> int:
     ap.add_argument("--out", type=Path, default=Path("data/activations"))
     ap.add_argument("--limit", type=int, default=None, help="stop after N responses (use 100 first)")
     ap.add_argument("--shard-size", type=int, default=512)
+    ap.add_argument("--bounded-weight-processing", action="store_true",
+                    help="reduce TL 3.9 Llama CPU copies; preserve upstream arithmetic")
     ap.add_argument("--max-tokens", type=int, default=1024)
     ap.add_argument("--seed", type=int, default=42)
     ap.add_argument("--runs-dir", default="runs")
@@ -85,7 +87,8 @@ def main() -> int:
         assert_matched_binary_prompts(responses)
 
     loaded = load_hooked_model(
-        args.model, revision=args.revision, dtype=args.dtype, device=args.device
+        args.model, revision=args.revision, dtype=args.dtype, device=args.device,
+        bounded_weight_processing=args.bounded_weight_processing,
     )
     model = loaded.model
     uses_structured_chat = all(

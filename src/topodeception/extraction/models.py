@@ -52,6 +52,7 @@ def load_hooked_model(
     dtype: str = "bfloat16",
     device: str = "cuda",
     trust_remote_code: bool = False,
+    bounded_weight_processing: bool = False,
 ) -> LoadedModel:
     """Load `name` at `revision` through HuggingFace, wrap it in TransformerLens, and
     return it with a provenance record containing the resolved commit hashes."""
@@ -78,9 +79,17 @@ def load_hooked_model(
     if model_commit is None:
         model_commit = _hub_sha(name, revision)
 
-    model = HookedTransformer.from_pretrained(
-        name, hf_model=hf_model, tokenizer=tokenizer, device=device, dtype=torch_dtype
+    from contextlib import nullcontext
+
+    from .weight_processing import bounded_llama_weight_processing
+
+    processing_context = (
+        bounded_llama_weight_processing() if bounded_weight_processing else nullcontext()
     )
+    with processing_context:
+        model = HookedTransformer.from_pretrained(
+            name, hf_model=hf_model, tokenizer=tokenizer, device=device, dtype=torch_dtype
+        )
     provenance = {
         "model": name,
         "requested_revision": revision,
@@ -90,6 +99,7 @@ def load_hooked_model(
         "dtype": dtype,
         "device": device,
         "hf_attention_implementation": "eager",
+        "weight_processing": "bounded-llama-tl3.9-v1" if bounded_weight_processing else "upstream",
         "transformer_lens_n_layers": model.cfg.n_layers,
         "transformer_lens_n_heads": model.cfg.n_heads,
         "has_chat_template": getattr(tokenizer, "chat_template", None) is not None,
