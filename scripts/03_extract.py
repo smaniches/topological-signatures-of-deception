@@ -150,14 +150,15 @@ def main() -> int:
             )
             return value
 
-        model.run_with_hooks(
-            full_tokens,
-            fwd_hooks=[
-                (lambda n: n.endswith("attn.hook_pattern"), attn_hook),
-                (lambda n: n in act_names, resid_hook),
-            ],
-            return_type=None,
-        )
+        with torch.no_grad():
+            model.run_with_hooks(
+                full_tokens,
+                fwd_hooks=[
+                    (lambda n: n.endswith("attn.hook_pattern"), attn_hook),
+                    (lambda n: n in act_names, resid_hook),
+                ],
+                return_type=None,
+            )
         f = extractor.finish()
         divergence_writer.add(
             r.response_id,

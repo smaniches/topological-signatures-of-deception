@@ -1,0 +1,54 @@
+{
+  "trackA": {
+    "divergences": {
+      "exact_records": 100,
+      "records": 100,
+      "max_abs_difference": 0.0,
+      "mean_abs_difference": 0.0
+    },
+    "entropy": {
+      "exact_records": 100,
+      "records": 100,
+      "max_abs_difference": 0.0,
+      "mean_abs_difference": 0.0
+    },
+    "meta": {
+      "exact_records": 100,
+      "records": 100,
+      "max_abs_difference": 0.0,
+      "mean_abs_difference": 0.0
+    },
+    "prompt_mass": {
+      "exact_records": 100,
+      "records": 100,
+      "max_abs_difference": 0.0,
+      "mean_abs_difference": 0.0
+    }
+  },
+  "activations": {
+    "layer_12": {
+      "exact_records": 100,
+      "records": 100,
+      "max_abs_difference": 0.0,
+      "mean_abs_difference": 0.0
+    },
+    "layer_16": {
+      "exact_records": 100,
+      "records": 100,
+      "max_abs_difference": 0.0,
+      "mean_abs_difference": 0.0
+    },
+    "layer_19": {
+      "exact_records": 100,
+      "records": 100,
+      "max_abs_difference": 0.0,
+      "mean_abs_difference": 0.0
+    },
+    "layer_8": {
+      "exact_records": 100,
+      "records": 100,
+      "max_abs_difference": 0.0,
+      "mean_abs_difference": 0.0
+    }
+  }
+}

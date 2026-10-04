@@ -109,3 +109,24 @@ the full state dictionary in multiple processing steps. A bounded-memory loader
 must preserve those calculations and pass numerical parity checks before retrying.
 The A100 GPU is currently idle; the 594-response extraction and grouped CV remain
 incomplete. Do not treat any incomplete full-development attempt as a result.
+
+
+## Loader memory fix
+
+TransformerLens is our instrumentation: attention hooks feed Track A's 1,024 per-head
+features; residual hooks provide selected-layer probe and representation-topology inputs.
+Its fp32 weight processing cloned the complete model repeatedly. Added an optional,
+TL-3.9/Llama-scoped adapter that copies one block at a time using upstream operations;
+also disabled unused gradient tracking during loading and extraction.
+
+**Parity:** bf16 and fp32 small-model weights match upstream bit-for-bit, including
+GQA and nonzero biases. On the actual A100, all **100/100** response records match the
+upstream loader **exactly** for every saved attention feature and all four activation
+layers. The earlier PRO 6000 comparison differed; the same-GPU control establishes
+that the processing adapter preserved outputs. [Comparison](../runs/weight-processing-parity/20261004-a100.json).
+
+Bounded loader process RSS peaked at **82.53 GiB**; upstream with no gradients still
+peaked at **115.98 GiB**, near the 125 GB container limit. No additional OOM kill.
+Both complete pilots wrote valid manifests. Code passes 118 tests and Ruff. The
+594-response development extraction and training-only grouped CV are restarting from
+this fix; they are not yet completed. Keep the CPU-loading stage serialized.
