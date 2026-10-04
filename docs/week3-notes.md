@@ -71,3 +71,21 @@ are excluded from Git. The original paired-data blocker is resolved in merged co
 
 Sources: [Week 2 slides 9–11](https://docs.google.com/presentation/d/1Cwpw2RiVfFxVksKVx7swNP0_3A7apGdyuhR5e7zbF5s/edit);
 [kickoff slide 12](https://docs.google.com/presentation/d/1E-rhK9dGDwPnIEycRUn4EJej4Rx0y_OX/edit).
+
+## Whitespace follow-up
+
+Tested the pinned Llama tokenizer on all **742** responses, using joint text encoding.
+One space assigned to the continuation gave **zero prefix failures**; assigning that
+space to the prompt instead failed **742/742**. Two spaces and a tab also passed when
+assigned to the continuation. Newline separators passed only when assigned to the
+prompt. Thus separator placement is part of the masking policy, not merely formatting.
+
+Added explicit `--boundary-policy space`: jointly tokenize `prompt + " " + response`,
+retain the unchanged prompt token boundary, and count the separator as a continuation
+token for both monitors. This changes replay text by one space; it does not independently
+encode the response. Strict remains available as the conservative default. The previous
+`separate` pilot remains a historical exploratory run, not evidence for this new policy.
+Code `4412167` passed **116 tests** and Ruff; the complete real-data pilot is being
+rerun from that clean commit. Then extract the **594 development responses only**
+(446 train + 148 validation), with no held-out inference or scoring, to support grouped
+training-fold analysis. No protocol tag or final scientific choice is implied.
