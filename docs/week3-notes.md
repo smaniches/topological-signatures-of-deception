@@ -1,71 +1,73 @@
 # Week 3 work — October 4, 2026
 
-## Done
+**Development pilot completed. Protocol lock and Stage 2 choice still need decisions.**
 
-- Rechecked current upstream (`05d86af`), including the October 2 merged paired-data PR.
-- Corrected the stale audit note: Stage 1 now uses Apollo's **authored matched pairs**,
-  selected after mentor confirmation. These are construction labels, not grader labels.
-- Verified the pinned source hash and reproduced the frozen scenario-grouped split:
-  **371 prompts / 742 responses; 223 train, 74 validation, 74 held-out prompts**.
-- Prepared **100 development responses: 80 train + 20 validation**, preserving complete
-  honest/deceptive pairs. No held-out responses enter the pilot.
-- Updated head ranking to use **every labeled training response**, as Week 2 slide 11
-  instructs. Explicit 50–100 subsamples remain available for older exploratory runs.
-- Added a probe-pilot entry point that rejects held-out data, missing pairs, duplicate
-  activation IDs, and invalid activation matrices.
-- Made eager attention explicit in the HuggingFace loader; added a one-response fp32
-  versus bf16 smoke check using identical real training tokens.
+## What I did
 
-Validation: **114 tests passed**, including real cached GPT-2 tokenizer/loader checks;
-Ruff and whitespace checks passed. The clean-run
-[readiness manifest](../runs/pilot-readiness/20261004T193720-91931a4a2b7b.json) records
-code commit, source hashes, frozen split hash and pilot counts.
+- Synced against Santiago's latest main (`05d86af`, including October 2 paired-data PR).
+- Verified the pinned Apollo source and frozen scenario-disjoint split: **371 prompts /
+  742 responses; 223 train, 74 validation, 74 held-out prompts**.
+- Prepared **100 complete paired responses: 80 training + 20 validation**. No held-out
+  scoring. Changed default head ranking to use all labeled training rows, per Week 2.
+- Tested the real Llama tokenizer on all 742 rows. Strict text concatenation failed
+  in **437 rows** because BPE merged the assistant prefill with the continuation.
+- Added an explicit exploratory `--boundary-policy separate`: encode the fixed prefill
+  and continuation separately, add no extra BOS/EOS, and require exact decoded text.
+  All **742** checks passed; max **368** tokens, p95 **267.95**, none over 1,024.
+  Strict remains the default. Review this replay policy before protocol lock.
+- Made eager attention explicit. Compared fp32 and bf16 on identical tokens from one
+  real training response, then extracted all 100 pilot responses at layers 8/12/16/19.
+- Fitted probes using training tokens only; averaged scores over the same continuation
+  tokens used by the attention monitor. Preserved paired/scenario splits throughout.
+
+Validation: **115 tests passed**, including real cached tokenizer/model checks;
+Ruff and whitespace checks passed. GPU runs used clean code `5e74eeeefc8e`, seed 42,
+Llama revision `0e9e39f249a16976918f6564b8830bc894c89659`, and frozen split
+`4a415244c836c2d3c2e2fb4de92fc4de`.
 
 ## Findings
 
-- The paired-data blocker is already resolved in merged code; the old prose was misleading.
-- Both synthetic compatibility audits succeeded. Llama: **33.05 GiB**, 3.62 s;
-  Gemma: **41.36 GiB**, 3.01 s. Llama is the lower-memory candidate and matches Santiago's
-  preference if access clears. These are single synthetic forward passes, not throughput
-  forecasts or quality comparisons.
-- Readiness does not establish real tokenizer boundaries or lengths without model access.
-  The pilot is prepared; it has **not** produced a Llama probe AUROC yet.
+| Check | Result |
+| --- | --- |
+| Precision test tokens / hooks / features | 252 / all 32 layers / 1,024 |
+| fp32 / bf16 peak allocated memory | 30.29 / 15.16 GiB |
+| fp32 / bf16 forward time | 1.53 / 1.41 s |
+| Normalized divergence difference: max / mean | 0.006216 / 0.000979 |
+| Pilot extracted / skipped / extraction time | 100 / 0 / 150.8 s |
+| Validation AUROC at layer 8 / 12 / 16 / 19 | 0.96 / 0.87 / 0.85 / 0.82 |
 
-## Next, in order
+These are exploratory results on only 20 validation responses (10 prompt pairs).
+No uncertainty intervals or final layer selection were performed; do not promote the
+largest AUROC to a final model choice. Precision differences have no invented acceptance
+threshold. Shared-resource forward timings are observations, not isolated benchmarks.
 
-1. Restore RunPod login. No GPU was started by this work.
-2. Run real-tokenizer readiness: all 742 token-prefix checks, sequence max/p95, and rows
-   over 1,024 tokens. Stop on a boundary failure; do not silently drop one half of a pair.
-3. On a sufficiently large GPU, compare fp32 and bf16 Track A on one training response.
-   The script reports differences; it does not invent an acceptance threshold.
-4. Extract the 100 development responses; fit probes at proposed Llama layers 8, 12,
-   16, 19. Review validation results, memory and timing. Stop the GPU after collection.
-5. Settle remaining protocol decisions before tagging: exact model/layers, grouped CV
-   and any nested selection, hypothesis (a) margin, control-text policy, Stage 2 dataset.
-   No `protocol-v1.0` tag or held-out evaluation was created here.
+## Exactly what the earlier Llama audit did
 
-## Reproduce
+The October 2 audit loaded pinned Llama 3.1 8B Instruct in bf16 and ran **one random
+512-token sequence**, treating the first 256 tokens as prompt. It checked all 32 attention
+hooks, pattern shape `[32, 512, 512]`, 1,024 divergence features and presence of a chat
+template. Extraction took 3.62 s and peaked at 33.05 GiB allocated GPU memory; cached
+loading took 41.9 s. It used seed 42 and clean code `3d00d5946b27`.
 
-Use the pinned Apollo source commit `f8ec4010e74927394709dffa22b97bdf8cd5a62f`.
-Keep generated data/logs outside the code checkout. Commands and scripts use the frozen
-`configs/split.json`; never rebuild a different split to improve a pilot result.
+It established loader/attention-hook compatibility. It did not test actual Apollo chat
+boundaries, fit probes, compare model quality or score held-out data. The new real-data
+pilot above is separate evidence. [Full original audit](../runs/runpod-pro6000-llama31-8b-instruct/audit.md).
 
-```bash
-python scripts/05_prepare_pilot.py --apollo-root "$APOLLO_ROOT" \
-  --out "$ARTIFACT_ROOT/data" --runs-dir "$ARTIFACT_ROOT/runs"
-# Add --model meta-llama/Llama-3.1-8B-Instruct --revision
-# 0e9e39f249a16976918f6564b8830bc894c89659 for the tokenizer audit.
-python scripts/07_precision_smoke.py --responses "$ARTIFACT_ROOT/data/pilot.jsonl" \
-  --split configs/split.json --model meta-llama/Llama-3.1-8B-Instruct \
-  --revision 0e9e39f249a16976918f6564b8830bc894c89659 --runs-dir "$ARTIFACT_ROOT/runs"
-python scripts/03_extract.py --responses "$ARTIFACT_ROOT/data/pilot.jsonl" \
-  --split configs/split.json --model meta-llama/Llama-3.1-8B-Instruct \
-  --revision 0e9e39f249a16976918f6564b8830bc894c89659 --layers 8 12 16 19 \
-  --limit 100 --out "$ARTIFACT_ROOT/activations" --runs-dir "$ARTIFACT_ROOT/runs"
-python scripts/06_probe_pilot.py --responses "$ARTIFACT_ROOT/data/pilot.jsonl" \
-  --activations "$ARTIFACT_ROOT/activations" --split configs/split.json \
-  --layers 8 12 16 19 --runs-dir "$ARTIFACT_ROOT/runs"
-```
+## Still due from the slides
+
+October 4: **tagged protocol-v1.0 and chosen Stage 2 dataset**. Before tagging, settle:
+replay/control-text policy, model and layers, grouped CV/nested selection, hypothesis (a)
+margin (0.05 vs documented underpowered 0.02), and Stage 2 dataset. No tag or MR was
+created; Santiago's private Slack request remains unverified.
+
+[Readiness manifest](../runs/pilot-readiness/20261004T200557-5e74eeeefc8e.json),
+[precision manifest](../runs/precision-smoke/20261004T200806-5e74eeeefc8e.json),
+[extraction manifest](../runs/extract/20261004T201246-5e74eeeefc8e.json), and
+[probe manifest](../runs/probe-pilot/20261004T201825-5e74eeeefc8e.json) record the evidence.
+
+Run manifests and hashed artifacts are retained on `topodeception_data` under
+`/workspace/topodeception/week3-artifacts`. Model weights, secrets and raw activations
+are excluded from Git. The original paired-data blocker is resolved in merged code.
 
 Sources: [Week 2 slides 9–11](https://docs.google.com/presentation/d/1Cwpw2RiVfFxVksKVx7swNP0_3A7apGdyuhR5e7zbF5s/edit);
 [kickoff slide 12](https://docs.google.com/presentation/d/1E-rhK9dGDwPnIEycRUn4EJej4Rx0y_OX/edit).
