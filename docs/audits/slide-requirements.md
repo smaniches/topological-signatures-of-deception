@@ -29,3 +29,5 @@ Sources: [Kickoff deck, September 16](https://docs.google.com/presentation/d/1E-
 | Reading notes, personal prior, tracker, project notes, calendar and updates | Not verified by repository evidence. Personal prior must not be reconstructed after results. External notes/tracker updates remain outside this check. |
 
 The required controls/null and three seeds were previously mislabeled optional. They are now run for development. Current detector numbers remain development observations; final Stage 1 claims require the frozen held-out evaluation.
+
+Review boundary: the tag contains the analysis plans and tested implementation handoff, not completed Stage1 held-out, Stage2 generation/scoring or Stage3 attacks. All code gaps identified in this audit are implemented and locally checked. The remaining repository-setting action is owner-only: require the `check` CI status on upstream `main`. Administrative reading/prior/calendar tasks are not asserted complete by this code review.
