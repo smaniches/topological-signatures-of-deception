@@ -73,7 +73,7 @@ def main():
             manifest.add_input(name, path)
         manifest.notes.append("Validation diagnostics only. Held-out features are rejected.")
         if args.n_permutations is None and cfg["n_permutations"] == 0:
-            manifest.notes.append("Permutation count awaits review; no null battery in this run.")
+            manifest.notes.append("Augmentation null not run here; standalone Track A null is recorded by script 13.")
         if args.historical_pilot:
             manifest.notes.append(
                 "HISTORICAL PILOT: partial data or replay differs from agreed configuration."
