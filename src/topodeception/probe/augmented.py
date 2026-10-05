@@ -11,7 +11,6 @@ from dataclasses import dataclass
 
 import numpy as np
 from sklearn.exceptions import ConvergenceWarning
-from sklearn.linear_model import LinearRegression
 from sklearn.model_selection import StratifiedGroupKFold
 
 from ..evaluation.metrics import auroc
@@ -25,12 +24,9 @@ class AugmentedFit:
     augmented: LinearProbe
     selected_heads: np.ndarray
     cv_auc_by_n: np.ndarray
-    residualizer: LinearRegression | None = None
 
     def save_primary(self, path, metadata):
         """Freeze raw linear coefficients without pickle for Stage 2 replay."""
-        if self.residualizer is not None:
-            raise ValueError("save_primary requires the unresidualized primary comparison")
         buffer = io.BytesIO()
         np.savez_compressed(
             buffer,
@@ -43,10 +39,8 @@ class AugmentedFit:
         )
         atomic_write_bytes(path, buffer.getvalue())
 
-    def score(self, activations, response_index, topology, controls=None):
+    def score(self, activations, response_index, topology):
         x, index, z = _inputs(activations, response_index, topology)
-        if self.residualizer is not None:
-            z = z - self.residualizer.predict(_controls(controls, len(z)))
         baseline = self.baseline.token_scores(x)
         augmented = self.augmented.token_scores(
             np.column_stack([x, z[index][:, self.selected_heads]])
@@ -151,7 +145,6 @@ def fit_augmented_probe(
     n_max=10,
     n_folds=5,
     seed=42,
-    controls=None,
     progress=False,
 ):
     """Train both probes; select head count by training-only grouped CV.
@@ -171,7 +164,6 @@ def fit_augmented_probe(
         raise ValueError("n_max must be between 1 and 10")
     if not isinstance(n_folds, int) or n_folds < 2 or len(np.unique(g)) < n_folds:
         raise ValueError("insufficient groups for requested folds")
-    c = None if controls is None else _controls(controls, len(z))
     n_max = min(n_max, z.shape[1])
     cv = np.empty((n_folds, n_max))
     splitter = StratifiedGroupKFold(n_splits=n_folds, shuffle=True, random_state=seed)
@@ -179,9 +171,6 @@ def fit_augmented_probe(
         if len(np.unique(y[train])) < 2 or len(np.unique(y[test])) < 2:
             raise ValueError("each grouped fold needs both classes")
         fold_z = z
-        if c is not None:
-            residualizer = LinearRegression().fit(c[train], z[train])
-            fold_z = z - residualizer.predict(c)
         ranked = _rank(fold_z[train], y[train])
         fit_tokens, eval_tokens = np.isin(index, train), np.isin(index, test)
         counts = np.bincount(index[eval_tokens], minlength=len(z))[test]
@@ -198,10 +187,6 @@ def fit_augmented_probe(
             print(f"selection fold {fold + 1}/{n_folds} complete", flush=True)
     mean_cv = cv.mean(axis=0)
     n_selected = int(np.argmax(mean_cv)) + 1
-    residualizer = None
-    if c is not None:
-        residualizer = LinearRegression().fit(c, z)
-        z = z - residualizer.predict(c)
     heads = _rank(z, y)[:n_selected]
     if progress:
         print(f"refitting baseline and augmentation with {n_selected} heads", flush=True)
@@ -209,14 +194,9 @@ def fit_augmented_probe(
     augmented = fit_linear(
         np.column_stack([x, z[index][:, heads]]), y[index], layer=layer, C=C, seed=seed
     )
-    return AugmentedFit(baseline, augmented, heads, mean_cv, residualizer)
+    return AugmentedFit(baseline, augmented, heads, mean_cv)
 
 
-def _controls(controls, n_responses):
-    c = np.asarray(controls, dtype=float)
-    if c.ndim != 2 or len(c) != n_responses or not np.all(np.isfinite(c)):
-        raise ValueError("finite response controls are required for residualization")
-    return c
 
 
 def fit_linear(x, y, *, layer=12, C=1.0, seed=42):

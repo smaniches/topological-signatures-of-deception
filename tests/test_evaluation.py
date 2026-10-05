@@ -9,7 +9,6 @@ from sklearn.metrics import roc_auc_score
 from topodeception.evaluation.bootstrap import paired_bootstrap_diff, prompt_grouped_bootstrap
 from topodeception.evaluation.metrics import auroc, threshold_at_fpr, tpr_at_fpr
 from topodeception.evaluation.nulls import permutation_null
-from topodeception.evaluation.stacking import NestedStacker
 
 
 def test_auroc_matches_sklearn_including_ties():
@@ -113,33 +112,10 @@ def test_permutation_p_value_is_never_zero():
     assert permutation_null(y, s, n_permutations=100, seed=13).p_value > 0
 
 
-def test_stacker_refuses_to_score_before_being_fitted():
-    st = NestedStacker()
-    with pytest.raises(RuntimeError, match="not been fitted"):
-        st.score(np.zeros(4), np.zeros(4))
 
 
-def test_stacker_recovers_a_useful_second_signal():
-    rng = np.random.default_rng(14)
-    y = rng.integers(0, 2, 600)
-    probe = rng.normal(size=600) + 0.6 * y
-    topo = rng.normal(size=600) + 0.6 * y
-    st = NestedStacker()
-    st.fit_on_validation(probe[:300], topo[:300], y[:300])
-    stacked = st.score(probe[300:], topo[300:])
-    assert auroc(y[300:], stacked) > auroc(y[300:], probe[300:])
-    assert st.fit_.coef_topology > 0
 
 
-def test_stacker_ignores_a_useless_second_signal():
-    rng = np.random.default_rng(15)
-    y = rng.integers(0, 2, 600)
-    probe = rng.normal(size=600) + 1.0 * y
-    noise = rng.normal(size=600)
-    st = NestedStacker()
-    st.fit_on_validation(probe[:300], noise[:300], y[:300])
-    stacked = st.score(probe[300:], noise[300:])
-    assert auroc(y[300:], stacked) == pytest.approx(auroc(y[300:], probe[300:]), abs=0.05)
 
 
 def test_threshold_at_fpr_is_tie_safe():

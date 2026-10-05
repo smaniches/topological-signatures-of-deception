@@ -60,7 +60,6 @@ def main():
         "probe_plus_topology",
         "probe_plus_controls",
         "controls_only",
-        "probe_plus_residual_topology",
     ):
         scores = [r[name] for r in rows]
         interval = paired_gap_credibility(y, scores, scores, groups, **kwargs)

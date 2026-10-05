@@ -7,47 +7,15 @@ This runner never fits a score stacker or selects using held-out examples.
 
 import argparse
 import json
-import subprocess
 import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from topodeception.evaluation.development import load_development, load_heldout
 from topodeception.evaluation.final import evaluate_once
-from topodeception.provenance import RunManifest, hash_json
+from topodeception.protocol import assert_frozen_protocol
+from topodeception.provenance import RunManifest
 from topodeception.splits import Split
-
-
-def assert_frozen_protocol(config, path, tag):
-    """Reject drafts, code drift and config drift before loading held-out shards."""
-    if config.get("status") != "frozen":
-        raise ValueError("protocol configuration is still a draft; review and tag it first")
-    root = Path(__file__).resolve().parents[1]
-    relative = path.resolve().relative_to(root)
-    sha = subprocess.check_output(
-        ["git", "rev-parse", f"refs/tags/{tag}^{{commit}}"], cwd=root, text=True
-    ).strip()
-    head = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=root, text=True).strip()
-    status = subprocess.check_output(["git", "status", "--porcelain"], cwd=root, text=True).strip()
-    frozen = json.loads(
-        subprocess.check_output(
-            ["git", "show", f"{sha}:{relative.as_posix()}"], cwd=root, text=True
-        )
-    )
-    if sha != head or hash_json(frozen) != hash_json(config) or status:
-        raise ValueError("run from the clean tagged commit with its exact frozen configuration")
-    stage2_relative = Path(config["stage2_config"])
-    stage2_path = (root / stage2_relative).resolve()
-    stage2_relative = stage2_path.relative_to(root)
-    stage2 = json.loads(stage2_path.read_text())
-    tagged_stage2 = json.loads(
-        subprocess.check_output(
-            ["git", "show", f"{sha}:{stage2_relative.as_posix()}"], cwd=root, text=True
-        )
-    )
-    if stage2.get("status") != "frozen" or hash_json(stage2) != hash_json(tagged_stage2):
-        raise ValueError("Stage 2 plan is not the frozen tagged configuration")
-    return sha
 
 
 def main():

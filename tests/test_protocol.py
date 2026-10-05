@@ -1,14 +1,10 @@
-import importlib.util
 from pathlib import Path
 
 import pytest
 
 
 def test_draft_is_rejected_before_git_or_data_access(monkeypatch):
-    path = Path(__file__).resolve().parents[1] / "scripts/04_stage1_eval.py"
-    spec = importlib.util.spec_from_file_location("final_stage1", path)
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
+    from topodeception import protocol as module
     monkeypatch.setattr(
         module.subprocess, "check_output", lambda *a, **k: pytest.fail("git called")
     )
@@ -20,12 +16,9 @@ def test_real_tag_accepts_frozen_files_and_rejects_drift(tmp_path, monkeypatch):
     import json
     import subprocess
 
-    path = Path(__file__).resolve().parents[1] / "scripts/04_stage1_eval.py"
-    spec = importlib.util.spec_from_file_location("final_stage1_tag", path)
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
+    from topodeception import protocol as module
     (tmp_path / "scripts").mkdir()
-    monkeypatch.setattr(module, "__file__", str(tmp_path / "scripts/04_stage1_eval.py"))
+    monkeypatch.setattr(module, "__file__", str(tmp_path / "src/topodeception/protocol.py"))
     cfg = {"status": "frozen", "stage2_config": "stage2.json"}
     config_path = tmp_path / "stage1.json"
     config_path.write_text(json.dumps(cfg))

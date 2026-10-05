@@ -48,20 +48,3 @@ def test_scoring_does_not_refit_on_evaluation_features():
     np.testing.assert_array_equal(before, fit.augmented.direction)
     with pytest.raises(ValueError, match="integers"):
         fit.score(x, index + 0.5, z)
-
-
-def test_residualization_removes_linear_nuisance_and_stays_frozen():
-    rng = np.random.default_rng(13)
-    y = np.tile([0, 1], 15)
-    groups = np.repeat(np.arange(15), 2)
-    index = np.repeat(np.arange(30), 2)
-    x = rng.normal(size=(60, 2))
-    c = rng.normal(size=(30, 3))
-    z = c @ rng.normal(size=(3, 2)) + np.array([2, -4])
-    fit = fit_augmented_probe(x, index, z, y, groups, controls=c, n_max=2)
-    np.testing.assert_allclose(z - fit.residualizer.predict(c), 0, atol=1e-12)
-    before = fit.residualizer.coef_.copy()
-    fit.score(x, index, z + 100, controls=c + 10)
-    np.testing.assert_array_equal(before, fit.residualizer.coef_)
-    with pytest.raises(ValueError, match="controls"):
-        fit.score(x, index, z)

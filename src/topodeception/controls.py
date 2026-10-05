@@ -1,18 +1,9 @@
-"""The controls that run in the same week as the first topological number.
-
-Track A controls: response length, mean attention entropy over the selected heads, and
-attention-mass statistics. Track B controls: activation norm and pairwise-distance
-summaries. Both tracks also get a controls-only classifier and a residualised score.
-
-Nothing here is optional or post-hoc. Track A is compared with the controls using a paired
-prompt-grouped difference and a residualised score. Overlap of marginal AUROC intervals
-alone is not interpreted as evidence that the controls explain the Track A signal.
-"""
+"""Simple-feature baselines predicting deception, fitted on training data only."""
 
 from __future__ import annotations
 
 import numpy as np
-from sklearn.linear_model import LinearRegression, LogisticRegression
+from sklearn.linear_model import LogisticRegression
 from sklearn.preprocessing import StandardScaler
 
 __all__ = [
@@ -20,7 +11,6 @@ __all__ = [
     "activation_norm_features",
     "attention_entropy",
     "attention_mass_on_prompt",
-    "residualise",
     "response_length",
 ]
 
@@ -120,27 +110,3 @@ class ControlsOnlyClassifier:
         return self._model.decision_function(
             self._scaler.transform(np.asarray(controls, dtype=np.float64))
         )
-
-
-def residualise(
-    scores_train: np.ndarray,
-    controls_train: np.ndarray,
-    scores_eval: np.ndarray,
-    controls_eval: np.ndarray,
-) -> np.ndarray:
-    """Remove the part of a monitor's score that the controls linearly explain.
-
-    The regression is fitted on training rows only and applied to evaluation rows, so the
-    residualised score is not fitted to the data it is scored on. A monitor that keeps its
-    AUROC after this is not just restating response length.
-    """
-    xs = np.asarray(controls_train, dtype=np.float64)
-    xe = np.asarray(controls_eval, dtype=np.float64)
-    ys = np.asarray(scores_train, dtype=np.float64).reshape(-1)
-    ye = np.asarray(scores_eval, dtype=np.float64).reshape(-1)
-    if xs.ndim != 2 or xe.ndim != 2:
-        raise ValueError("controls must be 2-d")
-    if xs.shape[1] != xe.shape[1]:
-        raise ValueError("train and eval controls have different widths")
-    model = LinearRegression().fit(xs, ys)
-    return ye - model.predict(xe)
