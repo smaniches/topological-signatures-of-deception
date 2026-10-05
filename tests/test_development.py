@@ -51,6 +51,12 @@ def test_development_rejects_held_out_features(extraction, tmp_path):
         dev.load_development(tmp_path, tmp_path / "responses", split)
 
 
+def test_heldout_loader_rejects_development_records(extraction, tmp_path):
+    _, split, _, _ = extraction
+    with pytest.raises(ValueError, match="development features"):
+        dev.load_heldout(tmp_path, tmp_path / "responses", split)
+
+
 def test_development_requires_agreed_policy_and_complete_pairs(extraction, tmp_path):
     _, split, meta, streams = extraction
     data = dev.load_development(tmp_path, tmp_path / "responses", split)

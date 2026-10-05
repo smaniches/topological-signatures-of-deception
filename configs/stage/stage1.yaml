@@ -1,3 +1,5 @@
+# Legacy exploratory configuration. The direct-augmentation protocol proposal is
+# configs/stage/stage1_review.json; final evaluation requires its frozen tagged version.
 # Stage 1, in distribution. Values in square brackets are the protocol's red-bracket
 # proposals: they are fixed together by October 4, before the first held-out Track A
 # number exists, and after that they change only through the deviations log.

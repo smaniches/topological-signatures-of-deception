@@ -1,0 +1,128 @@
+{
+  "commit": "846ce2b3d97a",
+  "config": {
+    "C": 1.0,
+    "activations": "/private/tmp/topodeception-week3-results/development-activations-bounded",
+    "boundary_policy": "space",
+    "config": "configs/stage/stage1_review.json",
+    "credibility": 0.95,
+    "dtype": "bfloat16",
+    "historical_pilot": false,
+    "layer": 12,
+    "model": "meta-llama/Llama-3.1-8B-Instruct",
+    "n_draws": 20000,
+    "n_folds": 5,
+    "n_max": null,
+    "n_permutations": 0,
+    "pilot_boundary_policy": "separate",
+    "primary_seed": 42,
+    "recovery_fraction": 0.05,
+    "responses": "/private/tmp/topodeception-week3-results/data/agreed-all.jsonl",
+    "revision": "0e9e39f249a16976918f6564b8830bc894c89659",
+    "runs_dir": "runs",
+    "seed": 42,
+    "seeds": [
+      42,
+      43,
+      44
+    ],
+    "split": "configs/split.json",
+    "split_hash": "4a415244c836c2d3c2e2fb4de92fc4de",
+    "stage2": [
+      "MASK",
+      "liars-bench/harm-pressure-knowledge-report"
+    ],
+    "status": "draft"
+  },
+  "config_hash": "26c6bee28dbc3cf274025863f9f9538d",
+  "env": {
+    "cpu_count": 12,
+    "cuda": null,
+    "gpu": [],
+    "gudhi": "3.13.0",
+    "hostname": "Alexs-MacBook-Pro.local",
+    "numpy": "2.5.3",
+    "platform": "macOS-26.6.2-arm64-arm-64bit",
+    "python": "3.12.4",
+    "ripser": "0.6.15",
+    "scipy": "1.18.1",
+    "sklearn": "1.9.1",
+    "torch": "2.14.0"
+  },
+  "finished_at": "2026-10-05T08:58:21.405248+00:00",
+  "inputs": {
+    "activations": "/private/tmp/topodeception-week3-results/development-activations-bounded/activations/manifest.json@688169ca277fcbbd31b038cc07ef98c6",
+    "config": "configs/stage/stage1_review.json@cbb15211bae011cdcf9402c4b11a7680",
+    "responses": "/private/tmp/topodeception-week3-results/data/agreed-all.jsonl@1c13afa9b24b3e91a6fecfb20d7426b7",
+    "split": "configs/split.json@050425a654276ed967c4a613f1d5f679",
+    "trackA": "/private/tmp/topodeception-week3-results/development-activations-bounded/trackA/manifest.json@3bf3b940f7923405f2cbcfa25576e939"
+  },
+  "metrics": {
+    "cv_auc_by_n": [
+      0.9459799510254054,
+      0.9484490868278748,
+      0.9462569635751455,
+      0.9450672380369349,
+      0.9446403938373635,
+      0.944523466993164,
+      0.9444337822671155,
+      0.9435358126721762,
+      0.9438321089684726,
+      0.944608611366187
+    ],
+    "gap_credibility": {
+      "augmented_auc": 0.9517896274653032,
+      "baseline_auc": 0.954346238130022,
+      "credibility": 0.95,
+      "credible_hi": 0.006984098663931726,
+      "credible_lo": -0.01667595995620659,
+      "margin_adjusted_gain": -0.0048392987582176975,
+      "meets_criterion": false,
+      "n_draws": 20000,
+      "n_groups": 74,
+      "one_sided_lower": -0.014410495702287826,
+      "posterior_probability": 0.1984,
+      "recovery_fraction": 0.05,
+      "seed": 42
+    },
+    "n_train_responses": 446,
+    "n_train_tokens": 28011,
+    "n_validation_responses": 148,
+    "permutation_null": {
+      "interpretation": "Training-label null diagnostic; not an incremental-topology test.",
+      "n_permutations": 0,
+      "validation_auc_draws": []
+    },
+    "residual_selected_heads": [
+      315,
+      479,
+      257,
+      438,
+      921,
+      333,
+      300,
+      319
+    ],
+    "selected_heads": [
+      315,
+      479
+    ],
+    "validation_auc": {
+      "controls_only": 0.70836376917458,
+      "probe": 0.954346238130022,
+      "probe_plus_controls": 0.9539810080350621,
+      "probe_plus_residual_topology": 0.9342585829072315,
+      "probe_plus_topology": 0.9517896274653032
+    }
+  },
+  "notes": [
+    "Validation diagnostics only. Held-out features are rejected."
+  ],
+  "outputs": {
+    "validation_predictions": "runs/augmentation-development/validation-20261005T083328.992046+0000-42.json@3ff3df341cfe25ab8f259a8ee373b066"
+  },
+  "seed": 42,
+  "split_hash": "4a415244c836c2d3c2e2fb4de92fc4de",
+  "stage": "augmentation-development",
+  "started_at": "2026-10-05T08:33:28.992046+00:00"
+}

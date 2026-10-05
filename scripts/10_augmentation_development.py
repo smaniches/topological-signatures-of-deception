@@ -50,7 +50,18 @@ def main():
     )
     seeds = cfg["seeds"] if args.all_seeds else [args.seed or cfg["primary_seed"]]
     for seed in seeds:
-        manifest = RunManifest(stage="augmentation-development", config=cfg | vars(args), seed=seed)
+        effective = cfg | {
+            "n_max": cfg["n_max"] if args.n_max is None else args.n_max,
+            "n_permutations": cfg["n_permutations"]
+            if args.n_permutations is None
+            else args.n_permutations,
+            "seed": seed,
+        }
+        manifest = RunManifest(
+            stage="augmentation-development",
+            config={"effective": effective, "arguments": vars(args)},
+            seed=seed,
+        )
         manifest.split_hash = split.hash
         for name, path in (
             ("config", args.config),
@@ -77,6 +88,7 @@ def main():
             n_draws=cfg["n_draws"],
             recovery_fraction=cfg["recovery_fraction"],
             credibility=cfg["credibility"],
+            progress=True,
             n_permutations=cfg["n_permutations"]
             if args.n_permutations is None
             else args.n_permutations,

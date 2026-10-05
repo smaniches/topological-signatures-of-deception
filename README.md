@@ -63,7 +63,7 @@ tests/                 the suite CI runs
 make audit MODEL=meta-llama/Llama-3.1-8B-Instruct     # week 1, both candidates
 make splits                                           # once; the hash goes in every table
 make extract-pilot MODEL=... LAYERS="12 16 20"        # 100 responses first, always
-make stage1 LAYER=16                                  # the matched comparison
+make stage1 DEV_ACTS=... HELDOUT_ACTS=... PROTOCOL_TAG=protocol-v1.0  # after review and freeze
 ```
 
 Each script writes a manifest to `runs/<stage>/` recording the commit, the seed, the split

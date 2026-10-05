@@ -30,7 +30,7 @@ class DevelopmentData:
         return np.concatenate(arrays), np.repeat(np.arange(len(rows)), [len(a) for a in arrays])
 
 
-def load_development(
+def _load_partition(
     root: Path,
     responses: Path,
     split: Split,
@@ -38,6 +38,7 @@ def load_development(
     layer=12,
     boundary_policy="space",
     allow_partial=False,
+    partition="development",
 ):
     """Validate provenance, labels, complete pairs and absence of held-out features.
 
@@ -49,6 +50,9 @@ def load_development(
     validate_responses(records)
     split.assert_covers([r.prompt_id for r in records])
     by_id = {r.response_id: r for r in records}
+    permitted = (
+        set(split.held_out) if partition == "heldout" else set(split.train) | set(split.validation)
+    )
     manifests = [read_manifest(root, name) for name in ("activations", "trackA")]
     for manifest in manifests:
         meta = manifest["meta"]
@@ -75,18 +79,18 @@ def load_development(
             rid = row["record_id"]
             if rid in stream or rid not in by_id:
                 raise ValueError("unknown or duplicate shard response ID")
-            if by_id[rid].prompt_id in split.held_out:
-                raise ValueError("held-out features are forbidden in development diagnostics")
+            if by_id[rid].prompt_id not in permitted:
+                if partition == "development":
+                    raise ValueError("held-out features are forbidden in development diagnostics")
+                raise ValueError("development features are forbidden in held-out extraction")
             stream[rid] = row
         streams.append(stream)
     acts, track = streams
     if set(acts) != set(track) or not acts:
         raise ValueError("activation and topology IDs do not match")
-    expected_ids = {
-        r.response_id for r in records if r.prompt_id in set(split.train) | set(split.validation)
-    }
+    expected_ids = {r.response_id for r in records if r.prompt_id in permitted}
     if not allow_partial and set(acts) != expected_ids:
-        raise ValueError("incomplete development extraction")
+        raise ValueError(f"incomplete {partition} extraction")
 
     ids = sorted(acts)
     grouped = {}
@@ -131,6 +135,27 @@ def load_development(
     )
 
 
+def load_development(
+    root, responses, split, *, layer=12, boundary_policy="space", allow_partial=False
+):
+    """Complete training/validation only; held-out features are always rejected."""
+    return _load_partition(
+        root,
+        responses,
+        split,
+        layer=layer,
+        boundary_policy=boundary_policy,
+        allow_partial=allow_partial,
+    )
+
+
+def load_heldout(root, responses, split, *, layer=12, boundary_policy="space"):
+    """Complete held-out pairs only; call solely after the protocol freeze guard."""
+    return _load_partition(
+        root, responses, split, layer=layer, boundary_policy=boundary_policy, partition="heldout"
+    )
+
+
 def _response_means(probe, x, index, n):
     return np.bincount(index, weights=probe.token_scores(x), minlength=n) / np.bincount(index)
 
@@ -154,6 +179,7 @@ def run_development(
     n_permutations=1000,
     recovery_fraction=0.05,
     credibility=0.95,
+    progress=False,
 ):
     """Fit inside training; diagnostics and posterior are validation-only."""
     if not isinstance(n_permutations, int) or n_permutations < 0:
@@ -163,11 +189,17 @@ def run_development(
     xe, ie = data.tokens(va)
     y, g, z, c = data.labels[tr], data.groups[tr], data.topology[tr], data.controls[tr]
     ye, ge, ze, ce = data.labels[va], data.groups[va], data.topology[va], data.controls[va]
-    kwargs = dict(layer=layer, C=C, n_max=n_max, n_folds=n_folds, seed=seed)
+    kwargs = dict(layer=layer, C=C, n_max=n_max, n_folds=n_folds, seed=seed, progress=progress)
+    if progress:
+        print("fitting primary comparison", flush=True)
     fit = fit_augmented_probe(x, index, z, y, g, **kwargs)
     baseline, augmented = fit.score(xe, ie, ze)
+    if progress:
+        print("fitting residualized-topology comparison", flush=True)
     residual = fit_augmented_probe(x, index, z, y, g, controls=c, **kwargs)
     _, residual_scores = residual.score(xe, ie, ze, controls=ce)
+    if progress:
+        print("fitting simple-feature baselines", flush=True)
     control_probe = fit_linear(
         np.column_stack([x, c[index]]), y[index], layer=layer, C=C, seed=seed
     )

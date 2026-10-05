@@ -53,9 +53,10 @@ extract-pilot:  ## 100-response extraction. Always run this before a full one. M
 	$(PY) scripts/03_extract.py --responses $(RESPONSES) --split $(SPLIT) \
 		--model $(MODEL) --layers $(LAYERS) --out $(ACTS) --limit 100
 
-stage1:  ## the matched in-distribution comparison. LAYER=16 make stage1
-	$(PY) scripts/04_stage1_eval.py --activations $(ACTS) --responses $(RESPONSES) \
-		--split $(SPLIT) --layer $(LAYER)
+stage1:  ## frozen final comparison; set DEV_ACTS, HELDOUT_ACTS and PROTOCOL_TAG
+	$(PY) scripts/04_stage1_eval.py --development-activations $(DEV_ACTS) \
+		--heldout-activations $(HELDOUT_ACTS) --responses $(RESPONSES) \
+		--split $(SPLIT) --protocol-tag $(PROTOCOL_TAG)
 
 clean:  ## remove caches, never data or runs
 	rm -rf .pytest_cache .ruff_cache .mypy_cache **/__pycache__
