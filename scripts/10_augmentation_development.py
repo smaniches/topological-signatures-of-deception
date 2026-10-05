@@ -29,7 +29,9 @@ def main():
     ap.add_argument("--pilot-boundary-policy", choices=["separate", "space"], default="separate")
     ap.add_argument("--n-permutations", type=int, help="override for development smoke runs")
     ap.add_argument("--n-max", type=int, help="override for development smoke runs")
-    ap.add_argument("--seed", type=int, help="run just one configured seed")
+    seed_choice = ap.add_mutually_exclusive_group()
+    seed_choice.add_argument("--seed", type=int, help="run one configured seed")
+    seed_choice.add_argument("--all-seeds", action="store_true", help="include robustness seeds")
     args = ap.parse_args()
     cfg = json.loads(args.config.read_text())
     split = Split.from_json(args.split)
@@ -46,7 +48,7 @@ def main():
         boundary_policy=boundary,
         allow_partial=args.historical_pilot,
     )
-    seeds = cfg["seeds"] if args.seed is None else [args.seed]
+    seeds = cfg["seeds"] if args.all_seeds else [args.seed or cfg["primary_seed"]]
     for seed in seeds:
         manifest = RunManifest(stage="augmentation-development", config=cfg | vars(args), seed=seed)
         manifest.split_hash = split.hash
@@ -59,6 +61,8 @@ def main():
         ):
             manifest.add_input(name, path)
         manifest.notes.append("Validation diagnostics only. Held-out features are rejected.")
+        if args.n_permutations is None and cfg["n_permutations"] == 0:
+            manifest.notes.append("Permutation count awaits review; no null battery in this run.")
         if args.historical_pilot:
             manifest.notes.append(
                 "HISTORICAL PILOT: partial data or replay differs from agreed configuration."

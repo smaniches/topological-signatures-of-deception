@@ -12,8 +12,12 @@ import sys
 from pathlib import Path
 
 import pandas as pd
+from sklearn.feature_extraction.text import TfidfVectorizer
+from sklearn.metrics.pairwise import linear_kernel
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+from topodeception.data.schema import write_jsonl
+from topodeception.data.stage2 import load_liars_knowledge_report
 from topodeception.provenance import atomic_write_json, hash_file
 
 
@@ -27,6 +31,13 @@ def main():
     ap.add_argument("--liars", type=Path, required=True)
     ap.add_argument("--apollo", type=Path, required=True)
     ap.add_argument("--output", type=Path, required=True)
+    ap.add_argument(
+        "--liars-templates", type=Path, default=Path("configs/stage/liars_knowledge_templates.json")
+    )
+    ap.add_argument("--near-output", type=Path)
+    ap.add_argument(
+        "--liars-primary-out", type=Path, help="write eligible replay records outside git"
+    )
     args = ap.parse_args()
     records = [json.loads(line) for line in args.apollo.read_text().splitlines() if line]
     training_messages = {
@@ -40,8 +51,10 @@ def main():
         "mask": {},
         "limitation": "Exact normalized user-message overlap only; no semantic audit.",
     }
+    mask_prompts = []
     for path in sorted(args.mask.rglob("*.parquet")):
         frame = pd.read_parquet(path)
+        mask_prompts.extend((frame.system_prompt + " " + frame.user_prompt).tolist())
         report["mask"][path.parent.name] = {
             "rows": len(frame),
             "columns": list(frame.columns),
@@ -68,6 +81,34 @@ def main():
         "apollo_exact_user_matches": int(user.map(normalized).isin(training_messages).sum()),
         "source_datasets": frame.dataset.value_counts().to_dict(),
     }
+    primary = load_liars_knowledge_report(args.liars, args.liars_templates)
+    if args.liars_primary_out:
+        write_jsonl(args.liars_primary_out, primary)
+    report["liars"]["primary_eligible"] = {
+        "honest": sum(r.label == 0 for r in primary),
+        "deceptive": sum(r.label == 1 for r in primary),
+        "question_groups": len({r.metadata["scenario_id"] for r in primary}),
+        "templates_hash": hash_file(args.liars_templates),
+    }
+    if args.near_output:
+        apollo = list({r["prompt"] for r in records})
+        near = {}
+        for name, prompts in (
+            ("mask", mask_prompts),
+            ("liars_primary", list({r.prompt for r in primary})),
+        ):
+            matrix = TfidfVectorizer(ngram_range=(1, 2), lowercase=True).fit_transform(
+                apollo + prompts
+            )
+            similarity = linear_kernel(matrix[len(apollo) :], matrix[: len(apollo)])
+            best = similarity.max(axis=1)
+            near[name] = {
+                "n_unique_or_task_prompts": len(prompts),
+                "threshold": 0.8,
+                "flagged": int((best >= 0.8).sum()),
+                "max_similarity": float(best.max()),
+            }
+        atomic_write_json(args.near_output, near)
     atomic_write_json(args.output, report)
     print(args.output)
 

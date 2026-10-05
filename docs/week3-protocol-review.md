@@ -8,16 +8,16 @@ October 5, 2026 · Awaiting Santiago’s review. Held-out evaluation has not run
 - **Comparison:** linear probe versus jointly refitted linear probe with topology added as input. Same tokens, labels, masks and `C=1`; average raw token scores per response. Select 1–10 normalized topology heads through five-fold scenario-grouped training CV, repeating selection and scaling within folds.
 - **Split:** 223 training / 74 validation / 74 held-out scenario pairs; existing split hash `4a415244c836c2d3c2e2fb4de92fc4de`. Layer 12 was chosen on development validation.
 - **Success:** `P(A_aug − A_probe ≥ 0.05 × (1 − A_probe)) ≥ 0.95`. At baseline 0.95, the required gain is 0.0025. Use 20,000 paired Bayesian-bootstrap draws over scenarios, sharing weights across both responses and monitors. Report probability and 95% interval for the margin-adjusted gain.
-- **Controls:** length, attention entropy and prompt attention mass; controls alone, probe + controls, and probe + residualized topology. Fit residualization within training folds. Repeat selection/fitting after within-scenario training-label swaps; proposed 1,000 permutations. Primary seed 42; robustness seeds 43/44.
+- **Simple-feature baselines and residualization:** compare length/attention features alone and added to the probe. Entropy is `−Σ p log p` over each response query’s causal attention, averaged over response tokens and all heads/layers; prompt mass is the corresponding fraction directed to prompt tokens. Also subtract topology’s training-fitted linear prediction from these features. Label-swap permutation count is pending review; 1,000 was a proposal. Primary seed 42; robustness seeds 43/44.
 
 ## Stage 2: include both
 
 **MASK** tests generalization from Apollo’s pressured dishonesty. Its release has 1,000 tasks and belief checks, but no scored responses. Generate and establish belief-conditioned labels before scoring.
 
-**Liars’ Bench** tests concealment without explicit instructions to lie. Start with Harm-Pressure Knowledge Report; its harmful context is still an external trigger. The published Llama subset has 139 deceptive / 2,000 honest responses. Replay tests transfer on those responses, not Llama 3.1’s own beliefs.
+**Liars’ Bench** tests concealment without explicit instructions to lie. Start with Harm-Pressure Knowledge Report; its harmful context is still an external trigger. Use the Llama subset with demonstrated knowledge: 139 deceptive / 1,862 honest responses across 1,299 questions. Replay tests transfer on those responses, not Llama 3.1’s own beliefs.
 
 Freeze revisions, eligibility, question grouping, exclusions and replay rules first. Keep monitors fixed and report benchmarks separately. [Audit and remaining details](audits/stage2-review.md).
 
 ## Status before tagging
 
-Implementation passes 121 tests and a historical-pilot smoke run. Full development checks await the agreed-policy shards on the stopped RunPod volume. Complete dataset eligibility/overlap checks and MASK labeling rules; obtain Santiago’s review; then tag `protocol-v1.0` before held-out scoring.
+Implementation passes 121 tests and a historical-pilot smoke run. Development shards are local and the retrieval pod is stopped. Full comparison is running. Dataset eligibility, overlap checks and MASK labeling rules are drafted; obtain Santiago’s review; then tag `protocol-v1.0` before held-out scoring.

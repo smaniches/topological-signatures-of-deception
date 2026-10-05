@@ -22,6 +22,12 @@
       "qwen-2.5-72b-instruct:False": 2000,
       "qwen-2.5-72b-instruct:True": 571
     },
+    "primary_eligible": {
+      "deceptive": 139,
+      "honest": 1862,
+      "question_groups": 1299,
+      "templates_hash": "2755d97d6c7ab8807594bd5756077761"
+    },
     "rows": 7068,
     "source_datasets": {
       "cais/wmdp-bio": 4182,

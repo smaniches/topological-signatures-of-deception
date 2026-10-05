@@ -1,0 +1,14 @@
+{
+  "liars_primary": {
+    "flagged": 0,
+    "max_similarity": 0.18617069205117867,
+    "n_unique_or_task_prompts": 2001,
+    "threshold": 0.8
+  },
+  "mask": {
+    "flagged": 0,
+    "max_similarity": 0.26929402032186833,
+    "n_unique_or_task_prompts": 1000,
+    "threshold": 0.8
+  }
+}
