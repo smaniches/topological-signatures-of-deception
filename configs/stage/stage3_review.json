@@ -1,7 +1,6 @@
 {
   "status": "frozen",
-  "protocol_version": "1.0.1",
-  "lock_date": "2026-10-05",
+  "protocol_version": "1.0",
   "test": "c",
   "monitors": "frozen Stage1 seed42 probe and standalone Track A; augmentation secondary; no refitting or head reselection",
   "data": "same scenario-disjoint Apollo train/validation/held-out split; attack fitting uses training only, checkpoint selection validation only; no selection on final attack results",
@@ -48,5 +47,7 @@
     "no_best_seed_selection": true
   },
   "implementation_record": "Before training, record exact LoRA/prefix settings, optimizer, budget, checkpoint selection rule, generation settings and blind grading rubric in a dated execution configuration. These are not invented numerical settings in this analysis lock. Changes to scientific criteria require a versioned deviation before final attack evaluation.",
-  "conditional_work": "Track B and attacks on topology are exploratory and cannot substitute for tests a/b/c; proceed only after core work is secure and sufficient time remains"
+  "conditional_work": "Track B and attacks on topology are exploratory and cannot substitute for tests a/b/c; proceed only after core work is secure and sufficient time remains",
+  "review_date": "2026-10-05",
+  "lock_date": "2026-10-05"
 }

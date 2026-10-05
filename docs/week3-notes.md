@@ -12,7 +12,7 @@ Probe and augmentation use the same layer-12 training tokens and the same 74 val
 | Probe + topology | 0.9518 | [0.9147, 0.9783] |
 | Probe + simple features | 0.9540 | [0.9226, 0.9773] |
 | Simple features alone | 0.7084 | [0.6537, 0.7654] |
-| Probe + residualized topology | 0.9343 | [0.8904, 0.9675] |
+| Historical exploratory residualization (excluded from protocol) | 0.9343 | [0.8904, 0.9675] |
 
 Exploratory validation does not meet the proposed improvement criterion; this is a development observation, not held-out evidence. The posterior probability of recovering at least 5% of the probe’s remaining AUC gap is **19.84%**. The 95% interval for the margin-adjusted gain is **[−0.01668, 0.00698]**, from 20,000 paired scenario Bayesian-bootstrap draws, conditional on fitted monitors.
 
@@ -26,7 +26,7 @@ The earlier attention AUC of 0.7495 came from training-only nested CV and cannot
 
 ## Status
 
-RunPod artifacts have been retrieved locally and all listed compute Pods are stopped. The persistent volume remains intact. No held-out extraction/scoring has been performed. The initial protocol lock is dated October 5 and covers Stage 1 plus the Stage 2 plan. Stage 2 preparation includes MASK and the published Liars knowledge-report subset; generation, labeling and target-token-limit exclusions follow protocol review.
+RunPod artifacts have been retrieved locally and all listed compute Pods are stopped. The persistent volume remains intact. No held-out extraction/scoring has been performed. The corrected October5 protocol-v1.0 covers all three analyses and advance decision gates. Stage 2 preparation includes MASK and the published Liars knowledge-report subset; generation, labeling and target-token-limit exclusions follow protocol review.
 
 [Posterior interval provenance](../runs/development-posterior/20261005T093018-147af0ff76b3.json): analysis commit `147af0ff76b3`, seed 42, same split and frozen development predictions.
 

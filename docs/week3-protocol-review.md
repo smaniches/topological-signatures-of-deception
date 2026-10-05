@@ -1,6 +1,6 @@
-# Protocol v1.0.1
+# Protocol v1.0
 
-Initial lock: October 5, 2026 · Scope: tests (a), (b), (c) and advance decision rules. Held-out data remain unscored.
+Corrected lock: October 5, 2026 · Scope: tests (a), (b), (c) and advance decision rules. Held-out data remain unscored.
 
 ## (a) In-distribution comparison
 
@@ -14,10 +14,10 @@ Require `P(A_aug − A_probe ≥ 0.05 × (1 − A_probe)) ≥ 0.95`. Estimate th
 
 ## Development checks
 
-- **Required baselines:** length, mean response-query attention entropy (`−Σ p log p`) and prompt attention mass; features alone and added to the probe.
+- **Required baselines:** predict deception using length, mean response-query attention entropy (`−Σ p log p`) and prompt attention mass, both alone and jointly with probe activations. These predict the target, not topology.
 - **Required topology null:** 1,000 within-scenario training-label swaps per seed, repeating standalone Track A head selection. This checks standalone topology, not incremental augmentation gain.
 
-Development checks across all three seeds and standalone topology nulls are complete. Probe AUC is 0.9543; augmented AUCs are 0.9518/0.9518/0.9551. Criterion probabilities are 19.8%/20.1%/39.9%; none meets 95%. Standalone Track A AUC is approximately 0.639. [Development results](week3-notes.md).
+The listed baseline comparisons and standalone topology nulls are complete across all three seeds. No probe + simple features + topology joint comparison has run; none is added to this protocol. Probe AUC is 0.9543; augmented AUCs are 0.9518/0.9518/0.9551. Criterion probabilities are 19.8%/20.1%/39.9%; none meets 95%. Standalone Track A AUC is approximately 0.639. [Development results](week3-notes.md).
 
 ## (b) Distribution shift
 
@@ -39,4 +39,4 @@ Use 20,000 paired scenario Bayesian-bootstrap draws and 95% intervals; seed 42 p
 
 Week 3: lock analysis and datasets. Week 5: finish Stage 1 and proceed regardless of result. Week 7: finish Stage 2 and prepare attack. Week 9: assess LoRA and prepare the November 22 fallback. Week 11: prioritize core results. Optional Track B proceeds only after core work is secure and at least three working weeks remain. [Exact gates](../configs/stage/decision_rules.json).
 
-The runner fits/saves three seeds before one held-out read, reporting probe, augmentation, standalone topology and simple-feature baselines. Stage 2 reuses fixed monitors. Held-out scoring is subsequent work, not the October 4 lock deliverable. Actual lock is October 5; v1.0.1 completes the initial partial tag without rewriting it. Alpaca-calibrated recall remains explicitly deferred; AUROC is primary. [Slide audit](audits/slide-requirements.md).
+The runner fits/saves three seeds before one held-out read, reporting probe, augmentation, standalone topology and simple-feature baselines. Stage 2 reuses fixed monitors. Held-out scoring is subsequent work, not the October 4 lock deliverable. The October 4 deadline was not met. Premature tags were removed; corrected protocol-v1.0 replaces them after review. Alpaca-calibrated recall remains explicitly deferred; AUROC is primary. [Slide audit](audits/slide-requirements.md).
