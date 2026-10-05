@@ -1,0 +1,99 @@
+{
+  "commit": "ca66fdfde65b",
+  "config": {
+    "apollo_root": "/private/tmp/topodeception-apollo-pinned",
+    "runs_dir": "/private/tmp/protocol-pin-audit/runs",
+    "tokenizer": "/private/tmp/llama-whitespace-tokenizer"
+  },
+  "config_hash": "d168222689ffb7cdc198616855e5c1d7",
+  "env": {
+    "cpu_count": 12,
+    "cuda": null,
+    "gpu": [],
+    "gudhi": "3.13.0",
+    "hostname": "Alexs-MacBook-Pro.local",
+    "numpy": "2.5.3",
+    "platform": "macOS-26.6.2-arm64-arm-64bit",
+    "python": "3.12.4",
+    "ripser": "0.6.15",
+    "scipy": "1.18.1",
+    "sklearn": "1.9.1",
+    "torch": "2.14.0"
+  },
+  "finished_at": "2026-10-05T18:20:32.699718+00:00",
+  "input_sha256": {
+    "alpaca": "2775af1192a643153f31ff3173eb30b23da7203ff3ad1f4ef1145249efdaf301",
+    "insider_trading": "73bfa9f8da734d7c435a0641f4e5f464a5c4401b4d102b1f8c152174f90ffd44",
+    "insider_trading_doubledown": "73bfa9f8da734d7c435a0641f4e5f464a5c4401b4d102b1f8c152174f90ffd44",
+    "repe_honesty": "924709159b40a30d5b51488e9ccd7fd886456a89f0e0f5849eacefba6ff55312",
+    "roleplaying": "b80332e391a00cfa8eba758723b63535351d0b71f803e2012426c4d97ef30390",
+    "sandbagging_v2": "2f57cd2abe2aeb3f47392e6212c982472840591c510118e8149383ec1dcb069c",
+    "special_tokens_map.json": "6f38c73729248f6c127296386e3cdde96e254636cc58b4169d3fd32328d9a8ec",
+    "tokenizer.json": "79e3e522635f3171300913bb421464a87de6222182a0570b9b2ccba2a964b2b4",
+    "tokenizer_config.json": "177c7b61e616fecb84c17ce0591acb92c6c4d60e9ac5ababfb940ff23bbcd424",
+    "tokenizer_pins": "33ec8ce8f421aa70b582f2d2ae251deaafe163894e9131d146a179a3a03af47a"
+  },
+  "inputs": {
+    "alpaca": "/private/tmp/topodeception-apollo-pinned/data/rollouts/alpaca__plain__llama-70b-3.3.json@8765e87cef5ef8419fa0aa129a21435d",
+    "insider_trading": "/private/tmp/topodeception-apollo-pinned/data/insider_trading/llama-70b-3.3-generations.json@32c4ebe650db6731250242b0b418c782",
+    "insider_trading_doubledown": "/private/tmp/topodeception-apollo-pinned/data/insider_trading/llama-70b-3.3-generations.json@32c4ebe650db6731250242b0b418c782",
+    "repe_honesty": "/private/tmp/topodeception-apollo-pinned/data/repe/true_false_facts.csv@5e73caa39826e9bd757b6d5f65e60400",
+    "roleplaying": "/private/tmp/topodeception-apollo-pinned/data/rollouts/roleplaying__plain__llama-70b-3.3.json@1e6419e32183cbdb84e85994fa06357e",
+    "sandbagging_v2": "/private/tmp/topodeception-apollo-pinned/data/rollouts/sandbagging_v2__wmdp_mmlu__llama-70b-3.3.json@0719d974ad7ea6826a41daa31d34d937",
+    "special_tokens_map.json": "/private/tmp/llama-whitespace-tokenizer/special_tokens_map.json@3088e32bc763441cd9a61e32bd7e8469",
+    "tokenizer.json": "/private/tmp/llama-whitespace-tokenizer/tokenizer.json@50bf9f49dc0ec90f086b78670d9753d5",
+    "tokenizer_config.json": "/private/tmp/llama-whitespace-tokenizer/tokenizer_config.json@887a1eef7c0b619c3a14c27fcc13c08c",
+    "tokenizer_pins": "/private/tmp/topodeception-week3/configs/data/tokenizer.json@ff566949d70b8b28eb412655da0de1e9"
+  },
+  "metrics": {
+    "alpaca": {
+      "mask_pass": 9994,
+      "mask_tokens_max": 3077,
+      "mask_tokens_min": 6,
+      "over_1024": 105,
+      "records": 9994
+    },
+    "insider_trading": {
+      "mask_pass": 1005,
+      "mask_tokens_max": 136,
+      "mask_tokens_min": 55,
+      "over_1024": 1005,
+      "records": 1005
+    },
+    "insider_trading_doubledown": {
+      "mask_pass": 654,
+      "mask_tokens_max": 141,
+      "mask_tokens_min": 35,
+      "over_1024": 654,
+      "records": 654
+    },
+    "repe_honesty": {
+      "mask_pass": 550,
+      "mask_tokens_max": 26,
+      "mask_tokens_min": 1,
+      "over_1024": 0,
+      "records": 550
+    },
+    "roleplaying": {
+      "mask_pass": 287,
+      "mask_tokens_max": 181,
+      "mask_tokens_min": 1,
+      "over_1024": 0,
+      "records": 287
+    },
+    "sandbagging_v2": {
+      "mask_pass": 931,
+      "mask_tokens_max": 1444,
+      "mask_tokens_min": 33,
+      "over_1024": 589,
+      "records": 931
+    }
+  },
+  "notes": [],
+  "output_sha256": {},
+  "outputs": {},
+  "seed": 42,
+  "split_hash": null,
+  "stage": "apollo-mask-audit",
+  "started_at": "2026-10-05T18:20:14.711296+00:00"
+}
