@@ -1,0 +1,149 @@
+{
+  "commit": "ed82ecb808d8",
+  "config": {
+    "activations": "/workspace/topodeception/week3-space-artifacts/development-activations-bounded",
+    "responses": "/workspace/topodeception/week3-space-artifacts/data/development.jsonl",
+    "runs_dir": "/workspace/topodeception/week3-space-artifacts/runs",
+    "split": "configs/split.json"
+  },
+  "config_hash": "b17b42acaadc13e6fa1c882f717b0151",
+  "env": {
+    "cpu_count": 128,
+    "cuda": "13.0",
+    "gpu": [
+      "NVIDIA A100 80GB PCIe"
+    ],
+    "gudhi": "3.13.0",
+    "hostname": "abf7418b8248",
+    "numpy": "2.5.3",
+    "platform": "Linux-6.8.0-138-generic-x86_64-with-glibc2.39",
+    "python": "3.12.3",
+    "ripser": "0.6.15",
+    "scipy": "1.18.1",
+    "sklearn": "1.9.1",
+    "torch": "2.14.0+cu130"
+  },
+  "finished_at": "2026-10-05T00:18:07.750265+00:00",
+  "inputs": {
+    "responses": "/workspace/topodeception/week3-space-artifacts/data/development.jsonl@f853a5d630db55deb402cbcf9b230d8b",
+    "split": "configs/split.json@050425a654276ed967c4a613f1d5f679",
+    "trackA_manifest": "/workspace/topodeception/week3-space-artifacts/development-activations-bounded/trackA/manifest.json@3bf3b940f7923405f2cbcfa25576e939"
+  },
+  "metrics": {
+    "attention_fold_auroc_mean": 0.7494701561065198,
+    "controls_fold_auroc_mean": 0.7542223242526271,
+    "folds": [
+      {
+        "attention_auroc": 0.7758024691358024,
+        "controls_auroc": 0.7718518518518519,
+        "fold": 0,
+        "heads": [
+          865,
+          438,
+          591,
+          686,
+          921,
+          371,
+          499,
+          866
+        ],
+        "n_selected": 8,
+        "test_responses": 90,
+        "test_scenarios": 45,
+        "train_responses": 356,
+        "train_scenarios": 178
+      },
+      {
+        "attention_auroc": 0.7269135802469135,
+        "controls_auroc": 0.7669135802469136,
+        "fold": 1,
+        "heads": [
+          438,
+          591,
+          865,
+          921,
+          686,
+          371,
+          499,
+          789,
+          318,
+          899
+        ],
+        "n_selected": 10,
+        "test_responses": 90,
+        "test_scenarios": 45,
+        "train_responses": 356,
+        "train_scenarios": 178
+      },
+      {
+        "attention_auroc": 0.7683950617283951,
+        "controls_auroc": 0.8222222222222222,
+        "fold": 2,
+        "heads": [
+          921,
+          438,
+          865,
+          591,
+          686,
+          371,
+          866,
+          499
+        ],
+        "n_selected": 8,
+        "test_responses": 90,
+        "test_scenarios": 45,
+        "train_responses": 356,
+        "train_scenarios": 178
+      },
+      {
+        "attention_auroc": 0.7293388429752066,
+        "controls_auroc": 0.7200413223140496,
+        "fold": 3,
+        "heads": [
+          438,
+          921,
+          865,
+          591,
+          686,
+          866,
+          371
+        ],
+        "n_selected": 7,
+        "test_responses": 88,
+        "test_scenarios": 44,
+        "train_responses": 358,
+        "train_scenarios": 179
+      },
+      {
+        "attention_auroc": 0.746900826446281,
+        "controls_auroc": 0.6900826446280992,
+        "fold": 4,
+        "heads": [
+          438,
+          591,
+          865,
+          921
+        ],
+        "n_selected": 4,
+        "test_responses": 88,
+        "test_scenarios": 44,
+        "train_responses": 358,
+        "train_scenarios": 179
+      }
+    ],
+    "head_jaccard_mean": 0.6539610389610389,
+    "held_out_scored": 0,
+    "scenario_groups": 223,
+    "training_responses": 446,
+    "validation_scored": 0
+  },
+  "notes": [
+    "Exploratory training-fold diagnostics; no final model choice or hypothesis claim.",
+    "N selected on scenario-disjoint inner validation; ranks refitted on outer training."
+  ],
+  "outputs": {},
+  "seed": 42,
+  "split_hash": "4a415244c836c2d3c2e2fb4de92fc4de",
+  "stage": "head-training-cv",
+  "started_at": "2026-10-05T00:16:19.392140+00:00"
+}

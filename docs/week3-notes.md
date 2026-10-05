@@ -128,5 +128,27 @@ that the processing adapter preserved outputs. [Comparison](../runs/weight-proce
 Bounded loader process RSS peaked at **82.53 GiB**; upstream with no gradients still
 peaked at **115.98 GiB**, near the 125 GB container limit. No additional OOM kill.
 Both complete pilots wrote valid manifests. Code passes 118 tests and Ruff. The
-594-response development extraction and training-only grouped CV are restarting from
-this fix; they are not yet completed. Keep the CPU-loading stage serialized.
+594-response development extraction and training-only grouped CV completed from
+this fix. Keep the CPU-loading stage serialized.
+
+## Full development results (October 4, local time)
+
+Extracted **594/594**, zero skips, in **760.1 seconds** after loading, from clean
+`ed82ecb`; 446 train and 148 validation responses. All shards were hash-checked by
+the downstream readers. The fixed held-out partition was neither extracted nor scored.
+
+Nested five-fold scenario-grouped attention diagnostics on **223 training scenarios**:
+mean attention AUROC **0.7495**, controls **0.7542**, selected-head Jaccard **0.6540**.
+Attention has not demonstrated an advantage over controls in this development check.
+This is not a hypothesis test or a comparison with validation-only probe scores.
+
+Probe trained on **28,011 continuation tokens**, evaluated on **74 validation pairs**:
+layer 8 / 12 / 16 / 19 AUROC **0.8877 / 0.9543 / 0.9162 / 0.8771**. Layer 12 is a
+candidate based on development validation, not a held-out result. The earlier pilot
+had only ten validation pairs. Apollo's 0.96–0.99 figures were reproduced from released
+70B linear-probe scores, not by rerunning the model; those are a different baseline.
+
+Manifests: [extraction](../runs/extract/20261005T000046-ed82ecb808d8.json),
+[training CV](../runs/head-training-cv/20261005T001619-ed82ecb808d8.json),
+[probe](../runs/probe-pilot/20261005T002428-ed82ecb808d8.json).
+Raw activations stay on the network volume, not the almost-full laptop.

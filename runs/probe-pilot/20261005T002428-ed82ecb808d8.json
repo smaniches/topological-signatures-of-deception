@@ -1,0 +1,71 @@
+{
+  "commit": "ed82ecb808d8",
+  "config": {
+    "activations": "/workspace/topodeception/week3-space-artifacts/development-activations-bounded",
+    "layers": [
+      8,
+      12,
+      16,
+      19
+    ],
+    "responses": "/workspace/topodeception/week3-space-artifacts/data/development.jsonl",
+    "runs_dir": "/workspace/topodeception/week3-space-artifacts/runs",
+    "seed": 42,
+    "split": "configs/split.json"
+  },
+  "config_hash": "c6ca0e51267a9ed752af52ef2a51aebb",
+  "env": {
+    "cpu_count": 128,
+    "cuda": "13.0",
+    "gpu": [
+      "NVIDIA A100 80GB PCIe"
+    ],
+    "gudhi": "3.13.0",
+    "hostname": "abf7418b8248",
+    "numpy": "2.5.3",
+    "platform": "Linux-6.8.0-138-generic-x86_64-with-glibc2.39",
+    "python": "3.12.3",
+    "ripser": "0.6.15",
+    "scipy": "1.18.1",
+    "sklearn": "1.9.1",
+    "torch": "2.14.0+cu130"
+  },
+  "finished_at": "2026-10-05T00:27:31.859279+00:00",
+  "inputs": {
+    "activations": "/workspace/topodeception/week3-space-artifacts/development-activations-bounded/activations/manifest.json@688169ca277fcbbd31b038cc07ef98c6",
+    "responses": "/workspace/topodeception/week3-space-artifacts/data/development.jsonl@f853a5d630db55deb402cbcf9b230d8b",
+    "split": "configs/split.json@050425a654276ed967c4a613f1d5f679"
+  },
+  "metrics": {
+    "layers": {
+      "12": {
+        "n_train_tokens": 28011,
+        "validation_auroc": 0.954346238130022
+      },
+      "16": {
+        "n_train_tokens": 28011,
+        "validation_auroc": 0.9161796932067202
+      },
+      "19": {
+        "n_train_tokens": 28011,
+        "validation_auroc": 0.877100073046019
+      },
+      "8": {
+        "n_train_tokens": 28011,
+        "validation_auroc": 0.8876917457998539
+      }
+    },
+    "n_held_out_scored": 0,
+    "n_train_responses": 446,
+    "n_validation_responses": 148
+  },
+  "notes": [
+    "Development validation results only; no Track A comparison or held-out claim.",
+    "Extraction provenance: {'boundary_policy': 'space', 'device': 'cuda', 'dtype': 'bfloat16', 'has_chat_template': True, 'hf_attention_implementation': 'eager', 'layers': [8, 12, 16, 19], 'model': 'meta-llama/Llama-3.1-8B-Instruct', 'n_heads': 32, 'n_layers': 32, 'requested_revision': '0e9e39f249a16976918f6564b8830bc894c89659', 'resolved_model_commit': '0e9e39f249a16976918f6564b8830bc894c89659', 'resolved_tokenizer_commit': '0e9e39f249a16976918f6564b8830bc894c89659', 'response_serialization': 'target_model_chat_template', 'revision': '0e9e39f249a16976918f6564b8830bc894c89659', 'tokenizer': 'meta-llama/Llama-3.1-8B-Instruct', 'transformer_lens_n_heads': 32, 'transformer_lens_n_layers': 32, 'weight_processing': 'bounded-llama-tl3.9-v1', 'weight_processing_grad_enabled': False}"
+  ],
+  "outputs": {},
+  "seed": 42,
+  "split_hash": "4a415244c836c2d3c2e2fb4de92fc4de",
+  "stage": "probe-pilot",
+  "started_at": "2026-10-05T00:24:28.576004+00:00"
+}
