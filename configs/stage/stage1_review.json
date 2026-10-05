@@ -27,11 +27,13 @@
   "hf_attention_implementation": "eager",
   "date_string": "26 Sep 2026",
   "max_tokens": 1024,
-  "protocol_version": "1.0",
+  "protocol_version": "1.0.1",
   "lock_date": "2026-10-05",
   "protocol_scope": [
     "stage1_matched_comparison",
-    "stage2_MASK_and_Liars_evaluation_plan"
+    "stage2_MASK_and_Liars_evaluation_plan",
+    "stage3_probe_targeted_attack",
+    "conditional_tracks_and_decision_gates"
   ],
   "stage2_config": "configs/stage/stage2_review.json",
   "primary_dataset": "Apollo roleplaying authored honest/deceptive construction pairs",
@@ -58,6 +60,8 @@
   "tie_credit": 0.5,
   "seed_interpretation": "42 primary; 43/44 robustness, never select best seed",
   "heldout_policy": "fit and save all seeds first; one held-out load; no tuning on held-out results",
-  "stage3_status": "separate attack preregistration required before execution",
-  "alpaca_recall_status": "deferred; AUROC is primary; no recall at 1% FPR without separately fixed calibration"
+  "stage3_status": "Bayesian analysis and decision rules frozen; exact operational settings recorded before future attack training",
+  "alpaca_recall_status": "deferred; AUROC is primary; no recall at 1% FPR without separately fixed calibration",
+  "stage3_config": "configs/stage/stage3_review.json",
+  "decision_rules": "configs/stage/decision_rules.json"
 }

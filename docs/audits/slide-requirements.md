@@ -4,7 +4,7 @@ October 5, 2026. Scope: repository evidence for the current review PR, not confi
 
 Sources: [Kickoff deck, September 16](https://docs.google.com/presentation/d/1E-rhK9dGDwPnIEycRUn4EJej4Rx0y_OX/edit), slides 4–14; [Week 2 deck, September 24](https://docs.google.com/presentation/d/1Cwpw2RiVfFxVksKVx7swNP0_3A7apGdyuhR5e7zbF5s/edit), slides 3–11.
 
-**October 4 deliverables:** protocol lock/tag and Stage 2 dataset choice. The datasets are selected; the technical freeze is dated October 5. v1.0 covers Stage 1 and the Stage 2 plan; a complete three-stage preregistration remains separate. The table below also includes later project requirements, which are not all October 4 experiment deliverables.
+**October 4 deliverables:** protocol lock/tag and Stage 2 dataset choice. The datasets are selected; the technical freeze is dated October 5. v1.0.1 completes the analysis lock for all three tests and advance gates; exact future attack execution settings are recorded before training. The table below also includes later project requirements, which are not all October 4 experiment deliverables.
 
 | Requirement | Evidence / remaining work |
 | --- | --- |
@@ -20,10 +20,10 @@ Sources: [Kickoff deck, September 16](https://docs.google.com/presentation/d/1E-
 | Recall at Alpaca-calibrated 1% FPR | Week 2 slide 6: control-text source remains undecided; current final runner reports AUROC only. Freeze source and calibration before reporting recall, or explicitly review its deferral. |
 | Versioned split plus SHA-256; regenerating/diffing target | configs/split.json and stable internal hash exist. Exact requested data/splits/stage1_v1.json path, SHA-256 manifest and regenerate/diff target need completion or documented substitution. |
 | Adapter contracts for all Apollo datasets | Paired roleplaying contracts are tested. Full instructed/insider/sandbagging/Alpaca handoff and the named contract tests are not demonstrated by this PR. |
-| CI and main protection | CPU CI workflow exists; local lint and 127 tests passed. Remote PR checks and required branch protection remain to verify when PR exists. |
-| Stage 2 choice, fixed monitors, no retraining | MASK and Liars knowledge-report selected for different shifts; sources/eligibility audited. Two datasets replace the deck's one-dataset plan; review primary/secondary status for hypothesis (b). Generation/grading/scoring not run. |
-| Exactly three tests (a), (b), (c) | (a) criterion drafted. (b) reports per-benchmark AUROC changes and paired augmentation comparison without pooled success. (c) is explicitly outside this initial scope and requires separate preregistration; retain the deck’s A1/A3/A2 and behavior-preservation requirements. Later execution is not due in this PR. |
-| Conditional Track B / Stage 3b and week 3/5/7/9/11 gates | Conditional Track B config exists; complete decision rules before claiming a full preregistration. |
+| CI and main protection | CPU CI workflow exists; local lint and 135 tests passed. Remote PR checks and required branch protection remain to verify when PR exists. |
+| Stage 2 choice, fixed monitors, no retraining | MASK and Liars knowledge-report selected for different shifts; sources/eligibility audited. Two datasets replace the deck's one-dataset plan; test (b) assesses each benchmark separately; neither overrides the other. Generation/grading/scoring not run. |
+| Exactly three tests (a), (b), (c) | All three analyses are frozen: (a) relative AUC-gap recovery; (b) per-benchmark relative retention; (c) controlled probe attack with behavior-preservation and relative-resistance gates. A1 diagnostic, A3/control and November22 A2 fallback specified. Later execution is not due in this PR. |
+| Conditional Track B / Stage 3b and week 3/5/7/9/11 gates | Week 3/5/7/9/11 rules frozen in decision_rules.json; optional pilot/expansion/Stage3b order and core-work/time gates explicit. |
 | October 4 lock and deviations log | Initial lock dated October 5; method and scope differences recorded in deviations.md. Do not describe the October 4 date as met. |
 | Smoke before scale; compute stopped; no credentials committed | Smoke/parity manifests and RunPod stop record exist. Compute authorization and secret policy should be checked against operational records; this audit does not certify external account settings. |
 | Reading notes, personal prior, tracker, project notes, calendar and updates | Not verified by repository evidence. Personal prior must not be reconstructed after results. External notes/tracker updates remain outside this check. |

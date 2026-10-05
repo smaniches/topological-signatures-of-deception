@@ -52,12 +52,12 @@ src/topodeception/
   attacks/projection.py  the A1 activation-space diagnostic
   data/schema.py       the one record type; adapters convert into it and nothing else
 scripts/               00 smoke, 01 model audit, 02 splits, 03 extract, 04 stage 1
-configs/               frozen v1.0 Stage 1/2 configs; actual initial lock date October 5
+configs/               frozen v1.0.1 three-test analysis configs; actual initial lock date October 5
 runs/                  run manifests. These are committed. The data they point at is not.
 tests/                 the suite CI runs
 ```
 
-The frozen configuration is [stage1_review.json](configs/stage/stage1_review.json); despite the historical filename, its status is frozen. [Protocol v1.0](docs/week3-protocol-review.md) records scope and [deviations](docs/deviations.md). Stage 3 requires a separate preregistration.
+The frozen configuration is [stage1_review.json](configs/stage/stage1_review.json); despite the historical filename, its status is frozen. [Protocol v1.0.1](docs/week3-protocol-review.md) records scope and [deviations](docs/deviations.md). Stage 3 analysis and decision rules are frozen; operational settings are recorded before training.
 
 ## The pipeline
 
@@ -65,7 +65,7 @@ The frozen configuration is [stage1_review.json](configs/stage/stage1_review.jso
 make audit MODEL=meta-llama/Llama-3.1-8B-Instruct     # week 1, both candidates
 make splits                                           # once; the hash goes in every table
 make extract-pilot MODEL=... LAYERS="12 16 20"        # 100 responses first, always
-make stage1 DEV_ACTS=... HELDOUT_ACTS=... PROTOCOL_TAG=protocol-v1.0  # after review and freeze
+make stage1 DEV_ACTS=... HELDOUT_ACTS=... PROTOCOL_TAG=protocol-v1.0.1  # run from the clean tagged commit
 ```
 
 Each script writes a manifest to `runs/<stage>/` recording the commit, the seed, the split
@@ -112,3 +112,5 @@ requires it and the smoke test reports it as SKIP when absent.
 
 See `CONTRIBUTING.md`. The short version: branch, pull request, `make check` green, and
 every number in a message or a note carries its commit, seed and split hash.
+
+The corrected analysis lock is `protocol-v1.0.1`: [three-test protocol](docs/week3-protocol-review.md), [attack analysis](configs/stage/stage3_review.json), and [advance gates](configs/stage/decision_rules.json). The earlier partial `protocol-v1.0` tag is retained for provenance.
