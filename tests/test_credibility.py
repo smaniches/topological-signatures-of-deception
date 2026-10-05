@@ -46,3 +46,24 @@ def test_group_weights_match_manual_dirichlet_calculation():
 def test_reject_invalid_labels():
     with pytest.raises(ValueError, match='binary'):
         paired_gap_credibility([0, 2], [0, 1], [0, 1], ['a', 'b'])
+
+
+def test_shared_scenario_weights_with_unequal_group_sizes(monkeypatch):
+    """Hand-calculated weighted wins check grouping and pairing, not sklearn's arithmetic."""
+    class FixedDraws:
+        def dirichlet(self, alpha, size):
+            np.testing.assert_array_equal(alpha, np.ones(3))
+            assert size == 2
+            return np.array([[0.2, 0.3, 0.5], [0.5, 0.4, 0.1]])
+
+    monkeypatch.setattr(np.random, "default_rng", lambda seed: FixedDraws())
+    result = paired_gap_credibility(
+        [0, 0, 1, 1], [0, 2, 1, 3], [0, 2, 3, 1], ["a", "a", "b", "c"], n_draws=2
+    )
+    # Base wins: (.5*w_b + w_c)/(w_b+w_c); augmentation exchanges b and c.
+    margins = np.array([-0.134375, 0.28])
+    assert result.baseline_auc == result.augmented_auc == 0.75
+    assert result.posterior_probability == 0.5
+    np.testing.assert_allclose(
+        [result.credible_lo, result.credible_hi], np.quantile(margins, [0.025, 0.975])
+    )

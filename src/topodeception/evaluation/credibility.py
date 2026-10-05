@@ -7,6 +7,7 @@ frequentist coverage guarantee. Whole scenarios receive shared Dirichlet weights
 from dataclasses import dataclass
 
 import numpy as np
+from sklearn.metrics import roc_auc_score
 
 
 @dataclass(frozen=True)
@@ -45,7 +46,8 @@ def paired_gap_credibility(
 
     Supports variable-size scenario groups and binary labels. All observations in
     a group share its weight; positive/negative mass is normalized separately.
-    Ties receive half credit. Batch draws to avoid response-by-response resampling.
+    Scikit-learn computes each weighted AUROC, including ties. The custom logic
+    assigns one Dirichlet weight per scenario and applies the recovery criterion.
     """
     y = np.asarray(labels)
     b, a = np.asarray(baseline, dtype=float), np.asarray(augmented, dtype=float)
@@ -64,36 +66,18 @@ def paired_gap_credibility(
     n = len(unique)
     if n < 2:
         raise ValueError("at least two scenario groups are required")
-    pos, neg = y == 1, y == 0
-    # Map each response to its scenario. Collapse pairwise wins into a scenario
-    # matrix so each draw uses w.T @ kernel @ w, sharing weights across monitors.
-    p = np.eye(n)[inverse[pos]]
-    q = np.eye(n)[inverse[neg]]
-    kernels = []
-    for scores in (b, a):
-        diff = scores[pos, None] - scores[None, neg]
-        kernel = (diff > 0).astype(float) + 0.5 * (diff == 0)
-        kernels.append(p.T @ kernel @ q)
-    pc, nc = p.sum(axis=0), q.sum(axis=0)
-
-    def aucs(weights):
-        denom = (weights @ pc) * (weights @ nc)
-        return [
-            np.einsum("bi,ij,bj->b", weights, k, weights, optimize=True) / denom for k in kernels
-        ]
-
-    point_b, point_a = (float(v[0]) for v in aucs(np.ones((1, n))))
+    point_b, point_a = float(roc_auc_score(y, b)), float(roc_auc_score(y, a))
     rng = np.random.default_rng(seed)
-    draws = np.empty(n_draws)
     base_draws, aug_draws = np.empty(n_draws), np.empty(n_draws)
-    # Loop over bounded batches of posterior draws, not individual responses.
+    # Bound the weight allocation; loop over posterior draws, never response pairs.
     for start in range(0, n_draws, 512):
         count = min(512, n_draws - start)
         weights = rng.dirichlet(np.ones(n), size=count)
-        base, aug = aucs(weights)
-        base_draws[start : start + count] = base
-        aug_draws[start : start + count] = aug
-        draws[start : start + count] = aug - base - recovery_fraction * (1 - base)
+        for draw, group_weights in enumerate(weights, start=start):
+            response_weights = group_weights[inverse]
+            base_draws[draw] = roc_auc_score(y, b, sample_weight=response_weights)
+            aug_draws[draw] = roc_auc_score(y, a, sample_weight=response_weights)
+    draws = aug_draws - base_draws - recovery_fraction * (1 - base_draws)
     probability = float(np.mean(draws >= 0))
     tail = 1 - credibility
     lo, hi = np.quantile(draws, [tail / 2, 1 - tail / 2])

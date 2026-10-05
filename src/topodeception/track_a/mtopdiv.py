@@ -22,11 +22,10 @@ Construction, for one attention head and one response:
     the sum of death values, which is the MST weight of the graph with the prompt
     contracted to a single vertex.
 
-Two implementations are provided and they must agree:
+Two library implementations are used and they must agree:
 
-    mtop_div_heads   the one used in production. A minimum spanning tree by Prim's
-                     algorithm, vectorised across the heads of a layer: n iterations of
-                     O(H * n) array work rather than H separate O(n^2) Python loops.
+    mtop_div_heads   the production path. SciPy's minimum spanning tree on each
+                     contracted graph, with zero-weight edges explicitly stored.
     total_h0_persistence
                      the independent check. Runs ripser on the same weighted graph and
                      sums the finite deaths.
@@ -43,6 +42,7 @@ with response length. That is why response length is a control and not a footnot
 from __future__ import annotations
 
 import numpy as np
+from scipy.sparse.csgraph import csgraph_from_dense, minimum_spanning_tree
 
 __all__ = ["attention_to_graph", "mtop_div", "mtop_div_heads", "total_h0_persistence"]
 
@@ -103,34 +103,6 @@ def _contract_prompt(graph: np.ndarray, n_prompt: int) -> np.ndarray:
     return out
 
 
-def _mst_weight_prim(g: np.ndarray) -> np.ndarray:
-    """Total MST weight of each dense graph in `g` (H, m, m), by Prim's algorithm.
-
-    Vectorised across the H graphs: m - 1 sequential steps (the algorithm is inherently
-    sequential), each doing O(H * m) array work. Dense Prim is used rather than a sparse
-    MST because the graph is complete and because a zero-weight edge is a real edge here,
-    which sparse formats represent as absent.
-    """
-    h, m, _ = g.shape
-    if m == 1:
-        return np.zeros(h, dtype=np.float64)
-    rows = np.arange(h)
-    best = g[:, 0, :].copy()
-    in_tree = np.zeros((h, m), dtype=bool)
-    in_tree[:, 0] = True
-    total = np.zeros(h, dtype=np.float64)
-    for _ in range(m - 1):
-        masked = np.where(in_tree, np.inf, best)
-        j = np.argmin(masked, axis=1)
-        step = masked[rows, j]
-        if not np.all(np.isfinite(step)):
-            raise RuntimeError("Prim reached an unreachable vertex; the graph is not complete")
-        total += step
-        in_tree[rows, j] = True
-        best = np.minimum(best, g[rows, j, :])
-    return total
-
-
 def mtop_div_heads(pattern: np.ndarray, n_prompt: int) -> np.ndarray:
     """MTop-Div for every head of a layer at once.
 
@@ -142,8 +114,17 @@ def mtop_div_heads(pattern: np.ndarray, n_prompt: int) -> np.ndarray:
     p = np.asarray(pattern, dtype=np.float64)
     single = p.ndim == 2
     graph = attention_to_graph(p[None] if single else p, n_prompt)
-    out = _mst_weight_prim(_contract_prompt(graph, n_prompt))
-    return out
+    contracted = _contract_prompt(graph, n_prompt)
+    # All finite entries are real edges, including zero-cost connections. SciPy's
+    # converter preserves them when infinity denotes absence; default dense input
+    # would discard zeros and round away tiny costs. One library MST per head.
+    return np.array(
+        [
+            minimum_spanning_tree(csgraph_from_dense(head, null_value=np.inf)).sum()
+            for head in contracted
+        ],
+        dtype=np.float64,
+    )
 
 
 def mtop_div(pattern: np.ndarray, n_prompt: int) -> float:

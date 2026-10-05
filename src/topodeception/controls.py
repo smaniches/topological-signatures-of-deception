@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 import numpy as np
+from scipy.stats import entropy
 from sklearn.linear_model import LogisticRegression
+from sklearn.pipeline import Pipeline, make_pipeline
 from sklearn.preprocessing import StandardScaler
 
 __all__ = [
@@ -31,12 +33,9 @@ def attention_entropy(pattern: np.ndarray, n_prompt: int) -> np.ndarray:
     if not 1 <= n_prompt < n:
         raise ValueError(f"need 1 <= n_prompt < n_tokens, got {n_prompt} and {n}")
     rows = np.tril(p)[:, n_prompt:, :]
-    totals = rows.sum(axis=-1, keepdims=True)
-    rows = rows / np.maximum(totals, 1e-300)
-    with np.errstate(divide="ignore", invalid="ignore"):
-        logs = np.where(rows > 0, np.log(rows), 0.0)
-    ent = -(rows * logs).sum(axis=-1)  # (H, n_response)
-    out = ent.mean(axis=1)
+    if not np.isfinite(rows).all() or np.any(rows < 0) or np.any(rows.sum(axis=-1) <= 0):
+        raise ValueError("response attention rows require finite nonnegative positive mass")
+    out = entropy(rows, axis=-1).mean(axis=1)
     return out[0:1] if single else out
 
 
@@ -67,23 +66,20 @@ class ControlsOnlyClassifier:
     def __init__(self, *, seed: int = 42, C: float = 1.0) -> None:
         self.seed = seed
         self.C = C
-        self._scaler: StandardScaler | None = None
-        self._model: LogisticRegression | None = None
+        self._pipeline: Pipeline | None = None
 
     def fit(self, controls_train: np.ndarray, y_train: np.ndarray) -> ControlsOnlyClassifier:
         x = np.asarray(controls_train, dtype=np.float64)
         if x.ndim != 2:
             raise ValueError(f"controls must be (n_responses, n_controls), got {x.shape}")
-        self._scaler = StandardScaler().fit(x)
-        self._model = LogisticRegression(
-            C=self.C, max_iter=2000, random_state=self.seed, solver="lbfgs"
+        self._pipeline = make_pipeline(
+            StandardScaler(),
+            LogisticRegression(C=self.C, max_iter=2000, random_state=self.seed, solver="lbfgs"),
         )
-        self._model.fit(self._scaler.transform(x), np.asarray(y_train).astype(int))
+        self._pipeline.fit(x, np.asarray(y_train))
         return self
 
     def score(self, controls: np.ndarray) -> np.ndarray:
-        if self._model is None or self._scaler is None:
+        if self._pipeline is None:
             raise RuntimeError("fit on training rows before scoring")
-        return self._model.decision_function(
-            self._scaler.transform(np.asarray(controls, dtype=np.float64))
-        )
+        return self._pipeline.decision_function(np.asarray(controls, dtype=np.float64))

@@ -37,6 +37,16 @@ def test_attention_entropy_ignores_prompt_rows():
     np.testing.assert_allclose(attention_entropy(p, n_prompt), attention_entropy(q, n_prompt))
 
 
+def test_entropy_normalizes_response_rows_and_ignores_future_attention():
+    p = np.array([[1, 0, 0], [2, 2, 100], [0, 0, 5]], dtype=float)
+    assert attention_entropy(p, 1)[0] == pytest.approx(np.log(2) / 2)
+
+
+def test_entropy_rejects_an_empty_attention_distribution():
+    with pytest.raises(ValueError, match="positive mass"):
+        attention_entropy(np.zeros((3, 3)), 1)
+
+
 def test_attention_mass_on_prompt_extremes():
     n, n_prompt = 10, 4
     all_prompt = np.zeros((1, n, n))
@@ -88,8 +98,8 @@ def test_probe_direction_lives_in_raw_activation_space():
     expected = probe.token_scores(x[300:])
     from_raw = x[300:] @ probe.direction + probe.raw_bias
     np.testing.assert_allclose(from_raw, expected, atol=1e-8)
-    standardised_coef = probe._model.coef_[0]
-    assert not np.allclose(x[300:] @ standardised_coef + probe._model.intercept_[0], expected, atol=1e-3)
+    model = probe._pipeline.named_steps["logisticregression"]
+    assert not np.allclose(x[300:] @ model.coef_[0] + model.intercept_[0], expected, atol=1e-3)
 
 
 def test_aggregation_modes():
@@ -109,7 +119,6 @@ def test_controls_only_classifier_is_a_real_bar():
     controls = np.column_stack([length, rng.normal(size=600)])
     clf = ControlsOnlyClassifier().fit(controls[:300], y[:300])
     assert auroc(y[300:], clf.score(controls[300:])) > 0.9
-
 
 
 
