@@ -34,13 +34,12 @@ def question_from_template(user, templates):
     return matches[0]
 
 
-def load_liars_knowledge_report(path: Path, templates_path: Path, *, require_known=False):
+def load_liars_knowledge_report(path: Path, templates_path: Path):
     """Primary transfer set: all published Llama knowledge-report rows.
 
     The neutral-source belief is not recomputed for the replay target. All source
-    labels are preserved. Optional known-only analysis is a secondary diagnostic;
-    primary includes genuine ignorance, preventing denial of knowledge being a
-    sufficient label shortcut.
+    labels are preserved, including genuine ignorance so denial of knowledge
+    alone is not a sufficient label shortcut.
     CSV message lists are literal-decoded, never executed; metadata calls are not
     evaluated. Row iteration is format adaptation, not model computation.
     """
@@ -56,8 +55,6 @@ def load_liars_knowledge_report(path: Path, templates_path: Path, *, require_kno
         raise ValueError("invalid source belief or binary label")
     frame = frame.assign(belief=belief.astype(int))
     eligible = frame[frame.model == PRIMARY_MODEL]
-    if require_known:
-        eligible = eligible[eligible.belief >= 0]
     records = []
     for row in eligible.itertuples():
         messages = ast.literal_eval(row.messages)

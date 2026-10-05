@@ -1,17 +1,7 @@
-"""Chunked, hashed, atomically written artefact shards with a manifest.
+"""Atomic, content-hashed NPZ shards with a JSON manifest.
 
-Rules this enforces, from the protocol and from elite-code-standards:
-
-    explicit dtype        float32 for divergences, float16 only where the caller says so
-    atomic write          a crashed run leaves no half-written shard behind
-    content hash          every shard's hash is in the manifest, so a corrupted or
-                          silently truncated file is detected on read rather than
-                          producing a quietly degraded result
-    recorded provenance   model, revision, layer, dtype, tokenizer and commit live with
-                          the data, because a shard whose model you cannot name is waste
-
-Shards are npz; the manifest is JSON. Neither enters git: the manifest for a *run* does
-(see `provenance.RunManifest`), the data does not.
+Variable-length activations use flat arrays and offsets, avoiding pickle. The caller
+supplies dtypes and model/tokenizer provenance; readers verify each shard's hash.
 """
 
 from __future__ import annotations

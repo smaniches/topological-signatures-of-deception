@@ -2,15 +2,14 @@
 """One forward pass per response. Divergences and selected-layer activations out.
 
     python scripts/03_extract.py --responses data/processed/apollo.jsonl \
-        --model meta-llama/Llama-3.1-8B-Instruct --layers 12 16 20 --limit 100
+        --model meta-llama/Llama-3.1-8B-Instruct --revision MODEL_COMMIT \
+        --layers 8 12 16 19 --boundary-policy space --limit 100
 
 Full attention patterns are never written to disk. For each response this writes one vector
 of per-head MTop-Div divergences, the matching per-head control statistics, and the
 residual-stream activations of the response tokens at the layers named in --layers.
 
-Always run with --limit 100 first. The protocol's rule is a 100-sample subset and a
-one-batch test before anything long starts, and this script is where that rule is cheapest
-to keep and most expensive to break.
+Run a small-sample smoke before scaling up; --limit keeps complete prompt groups.
 """
 
 from __future__ import annotations
@@ -76,6 +75,9 @@ def main() -> int:
     if not re.fullmatch(r"[0-9a-f]{40}", args.revision):
         ap.error("--revision must be an immutable 40-character commit, not a branch or tag")
 
+    if args.limit is not None and args.limit < 1:
+        ap.error("--limit must be a positive number of responses")
+
     seed_everything(args.seed)
     manifest = RunManifest(stage="extract", config=vars(args), seed=args.seed)
     manifest.add_input("responses", args.responses)
@@ -107,7 +109,7 @@ def main() -> int:
         responses = [r for r in responses if r.prompt_id in permitted]
         if not responses:
             raise ValueError("requested partition has no responses")
-    if args.limit:
+    if args.limit is not None:
         grouped: dict[str, list] = {}
         prompt_order: list[str] = []
         for response in responses:
@@ -150,7 +152,7 @@ def main() -> int:
         "dataset_role": args.dataset_role,
         "detection_policy": "apollo_spans"
         if args.dataset_role != "paired"
-        else "paired_space_policy",
+        else f"paired_{args.boundary_policy}_policy",
         "n_layers": model.cfg.n_layers,
         "n_heads": model.cfg.n_heads,
         "response_serialization": (
@@ -170,7 +172,6 @@ def main() -> int:
 
     for i, r in enumerate(responses):
         if r.metadata is not None and "input_messages" in r.metadata:
-
             if "detection" in r.metadata:
                 replay = tokenize_apollo_response(model.tokenizer, r)
                 ids, n_prompt, detect_end = replay.ids, replay.start, replay.end
@@ -203,10 +204,7 @@ def main() -> int:
         extractor = TrackAExtractor(n_prompt=n_prompt, n_tokens=detect_end)
         cache: dict[str, np.ndarray] = {}
 
-        # Default arguments bind this iteration's objects into the closures. Without them
-        # the hooks capture the loop variables by reference, which happens to work while
-        # the hooks fire synchronously inside run_with_hooks and breaks silently the
-        # moment anything defers them.
+        # Bind this response's extractor, mask and cache into its hooks.
         def attn_hook(pattern, hook, _ex=extractor, _end=detect_end):
             _ex.add_layer(hook.layer(), pattern[0, :, :_end, :_end].detach().float().cpu().numpy())
             return pattern

@@ -1,12 +1,7 @@
-"""Provenance: the machinery that makes a number reportable.
+"""Commit, seed, split and artifact hashes for reproducible experiment manifests.
 
-Protocol rule: every reported number carries its commit hash, seed, split hash, and an
-interval over prompts. This module produces the first three and writes them next to the
-artefact they describe. `evaluation.bootstrap` produces the fourth.
-
-A `RunManifest` is written for every script in `scripts/`. It is small, it is JSON, and it
-is committed to git: the manifests are the experiment log, the artefacts they point at are
-not (they live on the RunPod volume and are content-hashed here).
+Manifests record environment and timestamps alongside results. Statistical intervals
+are supplied by the evaluation code; large artifacts remain outside the repository.
 """
 
 from __future__ import annotations

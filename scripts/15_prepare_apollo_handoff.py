@@ -8,7 +8,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from topodeception.data.apollo_contracts import SOURCE_COMMIT, SOURCE_PATHS, adapt_apollo
-from topodeception.data.schema import prompt_strata, write_jsonl
+from topodeception.data.schema import write_jsonl
 from topodeception.provenance import RunManifest, atomic_write_json
 from topodeception.splits import build_grouped_split
 
@@ -45,7 +45,6 @@ def main():
             groups = {
                 r.prompt_id: r.metadata.get("scenario_id", r.prompt_id) for r in result.records
             }
-            strata = prompt_strata(result.records)
             # Labels can vary between questions from the same scenario. Stratify groups
             # by their union of labels so all scenario variants remain indivisible.
             group_labels = {}

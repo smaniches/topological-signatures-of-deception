@@ -3,9 +3,9 @@
 PY := .venv/bin/python
 SPLIT := data/splits/stage1_v1.json
 RESPONSES := data/processed/apollo.jsonl
-ACTS := $(shell . ./.env 2>/dev/null; echo $${TOPODECEPTION_DATA_ROOT:-data}/activations)
+ACTS := $(shell if [ -f ./.env ]; then . ./.env; fi; printf '%s/activations' "$${TOPODECEPTION_DATA_ROOT:-data}")
 
-.PHONY: help setup setup-cpu lock smoke test test-all lint fmt typecheck check audit prepare-apollo splits extract-pilot clean
+.PHONY: help setup setup-cpu lock smoke test test-all lint fmt typecheck check audit prepare-apollo splits extract-pilot clean verify-splits apollo-handoff
 
 help:
 	@grep -E '^[a-z-]+:.*?## .*$$' $(MAKEFILE_LIST) | awk 'BEGIN{FS=":.*?## "}{printf "  %-16s %s\n", $$1, $$2}'
@@ -47,11 +47,12 @@ prepare-apollo:  ## normalize pinned Apollo pairs and build the scenario-grouped
 	$(PY) scripts/02_build_splits.py --responses $(RESPONSES) --out $(SPLIT) --group-metadata-key scenario_id
 
 splits:  ## build and commit the one prompt-disjoint partition
-	$(PY) scripts/02_build_splits.py --responses $(RESPONSES) --out $(SPLIT)
+	$(PY) scripts/02_build_splits.py --responses $(RESPONSES) --out $(SPLIT) --group-metadata-key scenario_id
 
 extract-pilot:  ## 100-response extraction; set MODEL, REVISION (immutable commit) and LAYERS
 	$(PY) scripts/03_extract.py --responses $(RESPONSES) --split $(SPLIT) \
-		--model $(MODEL) --revision $(REVISION) --layers $(LAYERS) --out $(ACTS) --limit 100
+		--model $(MODEL) --revision $(REVISION) --layers $(LAYERS) --out $(ACTS) \
+		--boundary-policy space --partition development --limit 100
 
 clean:  ## remove caches, never data or runs
 	rm -rf .pytest_cache .ruff_cache .mypy_cache **/__pycache__

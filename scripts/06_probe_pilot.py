@@ -38,9 +38,15 @@ def main() -> int:
     if len(activations) != len(rows):
         raise ValueError("duplicate activation IDs")
     manifest.metrics = fit_probe_pilot(
-        records, activations, split, layers=args.layers, seed=args.seed,
+        records,
+        activations,
+        split,
+        layers=args.layers,
+        seed=args.seed,
     )
-    manifest.notes.append("Development validation results only; no Track A comparison or held-out claim.")
+    manifest.notes.append(
+        "Development validation results only; no Track A comparison or held-out claim."
+    )
     manifest.notes.append(f"Extraction provenance: {shard_meta['meta']}")
     print(manifest.metrics)
     print(f"manifest: {manifest.finish(args.runs_dir)}")

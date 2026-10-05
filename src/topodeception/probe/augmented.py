@@ -34,8 +34,6 @@ class AugmentedFit:
         )
 
 
-
-
 def _inputs(activations, response_index, topology):
     x, z = np.asarray(activations, dtype=float), np.asarray(topology, dtype=float)
     raw_index = np.asarray(response_index)
@@ -78,6 +76,8 @@ def fit_augmented_probe(
 
     normalized_topology is per-head MTop-Div divided by detection-mask length.
     response_index maps each token row to a response row in labels/groups/topology.
+    Each response topology vector is repeated across its detection tokens. Longer
+    responses therefore contribute more training rows in both models.
     Token weighting and C match the baseline. Head ranking uses response labels,
     not repeated token labels, and is recomputed within each inner training fold.
     """
@@ -97,13 +97,12 @@ def fit_augmented_probe(
     for fold, (train, test) in enumerate(splitter.split(z, y, g)):
         if len(np.unique(y[train])) < 2 or len(np.unique(y[test])) < 2:
             raise ValueError("each grouped fold needs both classes")
-        fold_z = z
-        ranked = _rank(fold_z[train], y[train])
+        ranked = _rank(z[train], y[train])
         fit_tokens, eval_tokens = np.isin(index, train), np.isin(index, test)
         counts = np.bincount(index[eval_tokens], minlength=len(z))[test]
         # Candidate head counts are selected using excluded scenarios only.
         for n in range(1, n_max + 1):
-            features = np.column_stack([x, fold_z[index][:, ranked[:n]]])
+            features = np.column_stack([x, z[index][:, ranked[:n]]])
             probe = fit_linear(
                 features[fit_tokens], y[index[fit_tokens]], layer=layer, C=C, seed=seed
             )
@@ -122,8 +121,6 @@ def fit_augmented_probe(
         np.column_stack([x, z[index][:, heads]]), y[index], layer=layer, C=C, seed=seed
     )
     return AugmentedFit(baseline, augmented, heads, mean_cv)
-
-
 
 
 def fit_linear(x, y, *, layer=12, C=1.0, seed=42):

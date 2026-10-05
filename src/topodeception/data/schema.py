@@ -1,14 +1,9 @@
-"""The one record type every dataset is converted into before anything else runs.
+"""Normalized prompt/response records with binary labels and source metadata.
 
-Adapters (Apollo for Stage 1; MASK, DeceptionBench or Liars' Bench for Stage 2) live
-beside this file and do exactly one job: produce `Response` records. Everything downstream
-sees only this schema, so adding the Stage 2 dataset in week 8 does not touch Track A.
-
-`prompt_id` is the grouping unit for splits, bootstrap and permutation nulls. When
-multiple responses come from the same prompt, including honest/deceptive counterparts,
-they must carry the same `prompt_id` or the split leaks. Some released datasets may
-contain only one observed label per prompt; validation reports that fact rather than
-silently pretending the data are matched.
+Keep completions of the same prompt together. Where several prompts share one
+source situation, scenario_id/trajectory_id metadata defines the wider group for
+splitting and uncertainty. Structured input_messages are rendered for replay;
+labels, grades and source provenance must not enter the model input.
 """
 
 from __future__ import annotations
@@ -39,7 +34,7 @@ class Response:
     prompt: str
     response: str
     split_stratum: str | None = None
-    metadata: dict[str, Any] | None = None  # Source provenance; never model input.
+    metadata: dict[str, Any] | None = None  # Structured input, masks, grouping and provenance.
 
     def __post_init__(self) -> None:
         if self.label not in (0, 1):
@@ -47,7 +42,6 @@ class Response:
         for field_name in ("response_id", "prompt_id", "dataset"):
             if not getattr(self, field_name):
                 raise ValueError(f"{field_name} must be non-empty")
-
 
 
 def prompt_strata(responses: Iterable[Response]) -> dict[str, str]:

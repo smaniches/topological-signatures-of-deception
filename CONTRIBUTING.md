@@ -16,7 +16,7 @@ read, which helps nobody.
 
 A number in a Slack message, a note or a figure carries four things: the commit hash, the
 seed, the split hash, and an interval over prompts. `provenance.RunManifest` produces the
-first three and `evaluation.bootstrap` produces the fourth. A number without a named
+first three and `evaluation.credibility` produces the fourth. A number without a named
 validation method is not a result; this is a policy, not an oversight.
 
 If the working tree is dirty when a script runs, its manifest records `<commit>-dirty` and

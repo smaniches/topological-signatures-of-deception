@@ -65,6 +65,8 @@ def paired_gap_credibility(
     if n < 2:
         raise ValueError("at least two scenario groups are required")
     pos, neg = y == 1, y == 0
+    # Map each response to its scenario. Collapse pairwise wins into a scenario
+    # matrix so each draw uses w.T @ kernel @ w, sharing weights across monitors.
     p = np.eye(n)[inverse[pos]]
     q = np.eye(n)[inverse[neg]]
     kernels = []

@@ -1,12 +1,7 @@
-"""Apollo-style linear probe on residual-stream activations.
+"""Token-level logistic probe with training-only scaling and mean-logit scoring.
 
-A logistic regression on activations at one layer, scored per response by aggregating over
-response tokens. The layer, the regularisation strength and the aggregation are chosen on
-validation prompts; the week 1 data audit records Apollo's own defaults so we can use them
-unchanged rather than inventing our own.
-
-The leak this class exists to prevent: fitting the scaler on all rows and splitting
-afterwards. `fit` scales on training rows only, and `score` reuses that scaler.
+The protocol selects the layer on validation and fixes C=1 and mean aggregation.
+Alternative aggregation modes support the standalone probe API.
 """
 
 from __future__ import annotations
@@ -92,21 +87,9 @@ class LinearProbe:
         """One score for one response, from its response-token activations."""
         return aggregate_tokens(self.token_scores(activations), self.aggregation)
 
-    def batch_mean_score(self, response_scores: np.ndarray) -> float:
-        """The Track B baseline: mean per-rollout probe score across a batch.
-
-        This is the only legitimate way to compare the probe with a batch-level
-        topological classifier. Comparing a batch classifier with a per-response probe is
-        not a comparison.
-        """
-        s = np.asarray(response_scores, dtype=np.float64).reshape(-1)
-        if len(s) == 0:
-            raise ValueError("empty batch")
-        return float(s.mean())
-
     @property
     def direction(self) -> np.ndarray:
-        """The probe direction in RAW activation space, for the Stage 3a A1 diagnostic.
+        """The fitted coefficient vector in raw activation space.
 
         The regression is fitted on standardised activations, so its coefficient vector
         lives in standardised space. The score of a raw activation x is

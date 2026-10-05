@@ -20,8 +20,8 @@ class GroupedTrackA:
 def fit_grouped_track_a(topology, labels, groups, *, n_max=10, n_folds=5, seed=42):
     """Rank by signed class separation, choose N by grouped training CV, then rerank.
 
-    Scores are the unweighted mean normalized divergence, as in TOHA. Validation
-    labels/features are not accepted; they cannot affect head ranking or count.
+    Scores are the unweighted mean normalized divergence, as in TOHA. The caller
+    must supply training responses only; this function cannot infer their partition.
     """
     z, y, g = np.asarray(topology, dtype=float), np.asarray(labels), np.asarray(groups)
     if z.ndim != 2 or y.ndim != 1 or g.ndim != 1 or len(z) != len(y) or len(z) != len(g):

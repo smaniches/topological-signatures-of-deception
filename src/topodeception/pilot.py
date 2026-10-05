@@ -14,7 +14,10 @@ from .splits import Split
 
 
 def select_pilot(
-    responses: Sequence[Response], split: Split, *, train_prompts: int = 40,
+    responses: Sequence[Response],
+    split: Split,
+    *,
+    train_prompts: int = 40,
     validation_prompts: int = 10,
 ) -> list[Response]:
     """Select complete pairs by sorted prompt ID, using existing development partitions."""
@@ -43,8 +46,12 @@ def select_pilot(
 
 
 def fit_probe_pilot(
-    records: Sequence[Response], activations: dict[str, dict], split: Split,
-    *, layers: Sequence[int], seed: int = 42,
+    records: Sequence[Response],
+    activations: dict[str, dict],
+    split: Split,
+    *,
+    layers: Sequence[int],
+    seed: int = 42,
 ) -> dict:
     """Fit on training tokens and report validation AUROC, with no held-out scoring."""
     assert_matched_binary_prompts(records)
@@ -76,6 +83,8 @@ def fit_probe_pilot(
             "n_train_tokens": sum(len(arrays[r.response_id]) for r in train),
         }
     return {
-        "n_train_responses": len(train), "n_validation_responses": len(validation),
-        "n_held_out_scored": 0, "layers": results,
+        "n_train_responses": len(train),
+        "n_validation_responses": len(validation),
+        "n_held_out_scored": 0,
+        "layers": results,
     }

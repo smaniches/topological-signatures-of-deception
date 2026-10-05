@@ -33,7 +33,10 @@ def measure(model_name, revision, response, dtype, policy):
     loaded = load_hooked_model(model_name, revision=revision, dtype=dtype, device="cuda")
     model = loaded.model
     ids, n_prompt = tokenize_target_chat_response(
-        model.tokenizer, response.metadata["input_messages"], response.response, policy=policy,
+        model.tokenizer,
+        response.metadata["input_messages"],
+        response.response,
+        policy=policy,
     )
     tokens = torch.tensor([ids], device="cuda")
     extractor = TrackAExtractor(n_prompt=n_prompt, n_tokens=tokens.shape[1])
@@ -46,17 +49,21 @@ def measure(model_name, revision, response, dtype, policy):
     started = time.perf_counter()
     with torch.inference_mode():
         model.run_with_hooks(
-            tokens, fwd_hooks=[(lambda n: n.endswith("attn.hook_pattern"), hook)],
+            tokens,
+            fwd_hooks=[(lambda n: n.endswith("attn.hook_pattern"), hook)],
             return_type=None,
         )
     features = extractor.finish()
     if len(features.layers) != model.cfg.n_layers:
         raise ValueError("attention hooks did not cover every layer")
     result = {
-        "provenance": loaded.provenance, "seconds": time.perf_counter() - started,
+        "provenance": loaded.provenance,
+        "seconds": time.perf_counter() - started,
         "peak_allocated_gib": torch.cuda.max_memory_allocated() / 2**30,
-        "n_layers_hooked": len(features.layers), "n_tokens": features.n_tokens,
-        "n_prompt": n_prompt, "n_features": len(features.divergences),
+        "n_layers_hooked": len(features.layers),
+        "n_tokens": features.n_tokens,
+        "n_prompt": n_prompt,
+        "n_features": len(features.divergences),
     }
     vector = features.divergences / features.n_response
     token_ids = tokens[0].tolist()
@@ -73,7 +80,9 @@ def main():
     parser.add_argument("--model", required=True)
     parser.add_argument("--revision", required=True)
     parser.add_argument("--runs-dir", required=True, type=Path)
-    parser.add_argument("--boundary-policy", choices=["strict", "separate", "space"], default="strict")
+    parser.add_argument(
+        "--boundary-policy", choices=["strict", "separate", "space"], default="strict"
+    )
     args = parser.parse_args()
     if args.revision == "main":
         parser.error("use an immutable model revision")
@@ -84,18 +93,26 @@ def main():
     manifest.split_hash = split.hash
     manifest.add_input("responses", args.responses)
     manifest.add_input("split", args.split)
-    fp32, ids32, metrics32 = measure(args.model, args.revision, response, "float32", args.boundary_policy)
-    bf16, ids16, metrics16 = measure(args.model, args.revision, response, "bfloat16", args.boundary_policy)
+    fp32, ids32, metrics32 = measure(
+        args.model, args.revision, response, "float32", args.boundary_policy
+    )
+    bf16, ids16, metrics16 = measure(
+        args.model, args.revision, response, "bfloat16", args.boundary_policy
+    )
     if ids32 != ids16:
         raise ValueError("fp32 and bf16 did not use identical tokens")
     difference = np.abs(fp32 - bf16)
     manifest.metrics = {
-        "fp32": metrics32, "bf16": metrics16, "response_id": response.response_id,
+        "fp32": metrics32,
+        "bf16": metrics16,
+        "response_id": response.response_id,
         "normalized_divergence_abs_difference_max": float(difference.max()),
         "normalized_divergence_abs_difference_mean": float(difference.mean()),
         "identical_tokens": True,
     }
-    manifest.notes.append("One training response; no held-out scoring or scientific acceptance claim.")
+    manifest.notes.append(
+        "One training response; no held-out scoring or scientific acceptance claim."
+    )
     print(manifest.metrics)
     print(f"manifest: {manifest.finish(args.runs_dir)}")
 

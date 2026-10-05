@@ -33,7 +33,9 @@ def main() -> int:
     parser.add_argument("--model")
     parser.add_argument("--revision")
     parser.add_argument("--runs-dir", required=True, type=Path)
-    parser.add_argument("--boundary-policy", choices=["strict", "separate", "space"], default="strict")
+    parser.add_argument(
+        "--boundary-policy", choices=["strict", "separate", "space"], default="strict"
+    )
     args = parser.parse_args()
     if args.model and (not args.revision or args.revision == "main"):
         parser.error("tokenizer audit requires a pinned --revision")
@@ -46,7 +48,11 @@ def main() -> int:
     groups = {r.prompt_id: r.metadata["scenario_id"] for r in records}
     strata = {r.prompt_id: r.split_stratum for r in records}
     rebuilt = build_grouped_split(
-        sorted(groups), groups, strata, fractions=split.fractions, seed=split.seed,
+        sorted(groups),
+        groups,
+        strata,
+        fractions=split.fractions,
+        seed=split.seed,
     )
     if rebuilt != split:
         raise ValueError("pinned source does not reproduce the committed split")
@@ -63,7 +69,8 @@ def main() -> int:
         write_jsonl(path, rows)
         manifest.add_output(name, path)
     manifest.metrics["pilot"] = {
-        "responses": len(pilot), "train_responses": sum(r.prompt_id in split.train for r in pilot),
+        "responses": len(pilot),
+        "train_responses": sum(r.prompt_id in split.train for r in pilot),
         "validation_responses": sum(r.prompt_id in split.validation for r in pilot),
         "held_out_responses": sum(r.prompt_id in split.held_out for r in pilot),
     }
@@ -74,16 +81,23 @@ def main() -> int:
         lengths, response_lengths = [], []
         for record in records:
             f, n_prompt = tokenize_target_chat_response(
-                tokenizer, record.metadata["input_messages"], record.response,
+                tokenizer,
+                record.metadata["input_messages"],
+                record.response,
                 policy=args.boundary_policy,
             )
             lengths.append(len(f))
             response_lengths.append(len(f) - n_prompt)
         manifest.metrics["tokenization"] = {
-            "boundary_policy": args.boundary_policy, "n_checked": len(lengths), "prefix_failures": 0,
-            "sequence_max": max(lengths), "sequence_p95": float(np.percentile(lengths, 95)),
-            "response_max": max(response_lengths), "n_over_1024": sum(n > 1024 for n in lengths),
-            "date_string": "26 Sep 2026", "prepend_bos": False,
+            "boundary_policy": args.boundary_policy,
+            "n_checked": len(lengths),
+            "prefix_failures": 0,
+            "sequence_max": max(lengths),
+            "sequence_p95": float(np.percentile(lengths, 95)),
+            "response_max": max(response_lengths),
+            "n_over_1024": sum(n > 1024 for n in lengths),
+            "date_string": "26 Sep 2026",
+            "prepend_bos": False,
         }
     else:
         manifest.notes.append("Tokenizer lengths and boundary checks pending; no model was loaded.")

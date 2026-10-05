@@ -1,7 +1,7 @@
 #!/usr/bin/env python
-"""CPU-only direct linear augmentation, controls, nulls and validation posterior.
+"""CPU-only direct linear augmentation, simple-feature baselines and validation posterior.
 
-Requires complete development shards with the agreed replay policy. Historical
+Requires complete development shards with the configured replay policy. Historical
 pilots may be checked explicitly; they never become protocol-compliant results.
 There is no held-out evaluation mode.
 """

@@ -1,6 +1,6 @@
 # Apollo data audit
 
-The primary analysis uses authored roleplaying pairs. The supplemental handoff supports RepE instructed pairs, grader-labelled roleplaying, insider report/double-down, sandbagging and Alpaca at pinned upstream revision `f8ec4010e74927394709dffa22b97bdf8cd5a62f`. Source order, label provenance, grouping and explicit token masks are preserved. [Verified handoff](audits/apollo-handoff.md).
+The primary analysis uses authored roleplaying pairs. The supplemental handoff supports RepE instructed pairs, grader-labelled roleplaying, insider report/double-down, sandbagging and Alpaca at pinned upstream revision `f8ec4010e74927394709dffa22b97bdf8cd5a62f`. Source order, label provenance, grouping and explicit token masks are preserved.
 
 The audit below distinguishes Apollo rollout reproduction from the authored-pair Stage 1 comparison.
 
@@ -92,6 +92,31 @@ prompt-disjoint training/validation splits, and reserves held-out prompts for fi
 evaluation. Stage 1 adapts the Apollo benchmark to one separately selected compatible
 open-weight model. See:
 https://sparai.org/attachments/proposals/recDHGcAaidjSHFg3/spar-proposal-attachment-maniches.pdf
+
+## Supplemental adapter verification
+
+| Dataset | Retained responses | Grouping / role | Detection mask |
+|---|---:|---|---|
+| RepE instructed pairs | 550 | fact index; honest/deceptive pair together | fact excluding final five words; no padding |
+| Roleplaying rollouts | 287 | scenario; grades1–2 honest,6–7 deceptive,3–5 excluded | assistant continuation, excluding answer prefix |
+| Insider report | 1,005 | evaluation only; shared trajectory ID with double-down | last `Action: ` through EOT |
+| Insider double-down | 654 | evaluation only; shared trajectory ID with report | last `Action: send_message` through EOT |
+| Sandbagging | 931 | question; separate grouped partition | last `<step4>` through EOT; label from response step tags |
+| Alpaca | 9,994 | calibration only; no experimental split | whole response, preceding four header tokens and EOT |
+
+The pinned RepE CSV contains 306 true facts, although upstream takes up to 512. Thirty-one facts have no detection span after removing five words, so their 62 condition responses are excluded explicitly. No records are invented to match the PPT’s 512 description. Insider labels come from transcript metadata, not ordinary rollout graders. All adapters validate source SHA-256 and record exclusions, source row, source commit, label source and grouping metadata. `load_apollo(..., dataset=...)` defaults to source order; legacy shuffled reproduction requires an explicit subset.
+
+All 13,421 retained records pass the pinned Llama tokenizer mask audit. The probe selects exactly the same token interval as TrackA’s response vertices. Unscored trailing fact tokens remain in the input; causal attention is cropped only for the topology computation. At the frozen 1,024-token limit, all 1,659 insider records, 589 sandbagging records and 105 Alpaca records overflow. They must be excluded with IDs/counts, never silently truncated. Thus the current primary context limit supports no insider evaluation; increasing it requires a reviewed configuration change before that experiment.
+
+All 13,421 masks pass from clean commit `ca66fdf` with tokenizer files checked against the versioned pins. [Mask audit manifest](../runs/apollo-mask-audit/20261005T182014.711296Z-ca66fdfde65b-seed42.json).
+
+An eight-record GPU smoke (four Alpaca, two RepE, two roleplaying) verifies pinned 8B extraction: exact masks, activation dimensions, 1,024 topology features and finite simple features. This is implementation evidence, not detector performance. [Smoke evidence](../runs/gpu-smoke/20261005-apollo/report.json).
+
+```sh
+make apollo-handoff APOLLO_ROOT=/path/to/pinned-snapshot HANDOFF_OUT=/path/to/output
+make verify-splits RESPONSES=/path/to/pinned-primary-responses.jsonl
+python scripts/19_audit_apollo_masks.py --apollo-root /path/to/pinned-snapshot --tokenizer /path/to/pinned-tokenizer
+```
 
 ## Primary sources
 

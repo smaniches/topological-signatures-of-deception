@@ -31,7 +31,7 @@ class DevelopmentData:
         return np.concatenate(arrays), np.repeat(np.arange(len(rows)), [len(a) for a in arrays])
 
 
-def _load_partition(
+def load_development(
     root: Path,
     responses: Path,
     split: Split,
@@ -137,23 +137,6 @@ def _load_partition(
         np.stack(topology),
         np.array(controls, dtype=float),
     )
-
-
-def load_development(
-    root, responses, split, *, layer=12, boundary_policy="space", allow_partial=False, config=None
-):
-    """Complete training/validation only; held-out features are always rejected."""
-    return _load_partition(
-        root,
-        responses,
-        split,
-        layer=layer,
-        boundary_policy=boundary_policy,
-        allow_partial=allow_partial,
-        config=config,
-    )
-
-
 
 
 def _response_means(probe, x, index, n):

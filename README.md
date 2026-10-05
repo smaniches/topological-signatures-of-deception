@@ -43,8 +43,7 @@ src/topodeception/
                        N chosen on validation; seed-stability and fit diagnostics
   probe/linear.py      the Apollo-style baseline, with the fit boundary enforced
   controls.py          length, attention entropy and prompt attention mass baselines
-  evaluation/          AUROC, TPR at a fixed FPR, prompt-grouped paired bootstrap,
-                       permutation nulls, and direct linear augmentation for hypothesis (a)
+  evaluation/          AUROC, paired scenario Bayesian uncertainty and development comparisons
   extraction/          the in-forward-pass hook, the revision-true model loader, the
                        hashed shard store (variable-length activations, no pickle)
   tokenization.py      the prompt-is-a-token-prefix invariant every extraction asserts
@@ -60,10 +59,9 @@ The frozen configuration is [stage1_review.json](configs/stage/stage1_review.jso
 ## The pipeline
 
 ```
-make audit MODEL=meta-llama/Llama-3.1-8B-Instruct     # week 1, both candidates
-make splits                                           # once; the hash goes in every table
-make extract-pilot MODEL=... REVISION=... LAYERS="12 16 20"        # 100 responses first, always
+make audit MODEL=meta-llama/Llama-3.1-8B-Instruct
 make verify-splits RESPONSES=...                     # verify the frozen partition
+make extract-pilot MODEL=... REVISION=... LAYERS="8 12 16 19"  # development only
 ```
 
 Each script writes a manifest to `runs/<stage>/` recording the commit, the seed, the split
@@ -77,7 +75,7 @@ CPU for all persistence work and every unit test. See `docs/runpod.md`.
 
 Three rules, from the protocol and from experience:
 
-1. every experiment runs on a 100-sample subset first;
+1. run a small-sample smoke before scaling up;
 2. nothing expensive starts before a one-batch test passes;
 3. nothing with a credential in it is ever committed.
 
@@ -100,8 +98,9 @@ architectures faster.
 
 **Serialisation.** Track A needs the prompt's tokens to be an exact prefix of the
 prompt+response tokens. Extraction asserts this for every response and stops on the first
-violation. Whether to serialise by raw concatenation or through the model's chat template is
-a week 1 audit decision (`configs/stage/stage1.yaml: track_a.serialisation`).
+violation. The primary protocol uses the target model's chat template and jointly encodes
+prompt + one space + response, counting the space with the response
+(`configs/stage/stage1_review.json`).
 
 **nnsight** is an optional alternative extraction path (`uv sync --extra nnsight`); nothing
 requires it and the smoke test reports it as SKIP when absent.
@@ -111,8 +110,6 @@ requires it and the smoke test reports it as SKIP when absent.
 See `CONTRIBUTING.md`. The short version: branch, pull request, `make check` green, and
 every number in a message or a note carries its commit, seed and split hash.
 
-Review materials: [three-test protocol](docs/week3-protocol-review.md), [attack analysis](configs/stage/stage3_review.json), and [advance gates](configs/stage/decision_rules.json). The protocol tag is `protocol-v1.0`.
+Review: [protocol](docs/week3-protocol-review.md), [development results](docs/week3-notes.md), [Apollo data audit](docs/apollo-data-audit.md), and [Stage 2 data audit](docs/audits/stage2-review.md).
 
-PPT implementation handoff: [adapter and mask audit](docs/audits/apollo-handoff.md), `make verify-splits`, and [Alpaca calibration](configs/stage/alpaca_calibration.json). Source preparation and calibration scoring are separate from the primary paired fit.
-
-Review scope: the October 4 analysis lock, dataset choices, adapters/masks and development evidence. Later execution code is preserved on `codex/later-stage-execution`: final held-out scoring, frozen-monitor replay, calibration, A1 projection and optional Track B. The three-stage plans remain here. See [scope audit](docs/audits/pr-scope.md).
+Local lint and 127 fast tests pass. Requiring the `check` CI status on upstream `main` needs repository-owner access.

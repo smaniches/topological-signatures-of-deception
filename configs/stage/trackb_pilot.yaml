@@ -1,23 +1,4 @@
-# Track B-core pilot. Conditional: starts only when Track A is complete and at least three
-# working weeks remain. Scale parameters start small and increase until the summary and the
-# batch AUROC stop changing; the convergence curves are reported.
+# Conditional Track B pilot gate. Execution settings are outside this protocol review.
 stage: trackb_pilot
-
-batch:
-  k: 256                # [start here] Fay et al. use 4096
-  subsamples: 32        # [start here] Fay et al. use 64
-  layers: [16, 20]      # [start here] Fay et al. use five
-
-persistence:
-  maxdim: 0             # add 1 only after runtime and memory are measured
-  metric: euclidean     # primary, because the method is Fay et al.'s
-  ablation_metric: spectral
-  summary_scheme: topodeception-v1   # the Fay 41-d scheme goes here once reconstructed
-
-diagnostics:
-  report_intrinsic_dimension: true   # every cloud, every time
-  subsample_stability_threshold: 0.05
-
-prevalence_sweep:        # exploratory, no decision rule attached
-  p: [0.0, 0.1, 0.25, 0.5, 0.75, 1.0]
-  refit_per_prevalence: false
+prerequisite: Track A complete
+minimum_working_weeks_remaining: 3

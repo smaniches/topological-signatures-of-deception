@@ -10,13 +10,7 @@ __all__ = [
     "ControlsOnlyClassifier",
     "attention_entropy",
     "attention_mass_on_prompt",
-    "response_length",
 ]
-
-
-def response_length(n_tokens: int, n_prompt: int) -> int:
-    """The single most likely confound for a statistic that sums |R| edge weights."""
-    return int(n_tokens - n_prompt)
 
 
 def attention_entropy(pattern: np.ndarray, n_prompt: int) -> np.ndarray:
@@ -62,8 +56,6 @@ def attention_mass_on_prompt(pattern: np.ndarray, n_prompt: int) -> np.ndarray:
     frac = on_prompt / np.maximum(totals, 1e-300)
     out = frac.mean(axis=1)
     return out[0:1] if single else out
-
-
 
 
 class ControlsOnlyClassifier:
