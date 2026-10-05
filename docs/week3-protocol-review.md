@@ -16,7 +16,6 @@ Require `P(A_aug − A_probe ≥ 0.05 × (1 − A_probe)) ≥ 0.95`. Estimate th
 
 - **Required baselines:** length, mean response-query attention entropy (`−Σ p log p`) and prompt attention mass; features alone and added to the probe.
 - **Required topology null:** 1,000 within-scenario training-label swaps per seed, repeating standalone Track A head selection. This checks standalone topology, not incremental augmentation gain.
-- **Additional diagnostic:** add topology residuals after training-fold linear regression on the simple features.
 
 Development checks across all three seeds and standalone topology nulls are complete. Probe AUC is 0.9543; augmented AUCs are 0.9518/0.9518/0.9551. Criterion probabilities are 19.8%/20.1%/39.9%; none meets 95%. Standalone Track A AUC is approximately 0.639. [Development results](week3-notes.md).
 

@@ -14,3 +14,5 @@ method must also appear there.
 | 2026-10-05 | null scope | Required development topology null uses 1,000 within-scenario training-label swaps per seed, repeating standalone head selection. It does not test incremental augmentation gain. Residualization remains a development diagnostic. |
 
 | 2026-10-05 | v1.0.1 completion | Completes the initially partial lock with tests (b)/(c) and week 3/5/7/9/11 decision rules. Both shift datasets count separately; attack requires ≥0.05 probe AUROC loss versus control, ≤0.05 behavior loss versus original and control, and greater probe than topology degradation, each at ≥95% posterior probability. Unreviewed numerical attack-training settings removed. Earlier v1.0 tag retained; no held-out scoring or attack training occurred between tags. |
+
+| 2026-10-05 | diagnostic scope | Residualization removed from the protocol. Prior runs retained only as historical exploratory results. Primary comparison remains probe versus probe plus topology; simple-feature baselines and the PPT-required topology null remain. No additional diagnostics without prior review. |

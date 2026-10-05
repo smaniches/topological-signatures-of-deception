@@ -55,7 +55,6 @@
     "controls_only",
     "probe_plus_controls"
   ],
-  "residualization_role": "development diagnostic; not a primary final monitor",
   "bootstrap_prior": "Dirichlet(1,...,1) over scenario groups; shared across responses and monitors",
   "tie_credit": 0.5,
   "seed_interpretation": "42 primary; 43/44 robustness, never select best seed",
