@@ -175,8 +175,8 @@ class RunManifest:
     def finish(self, runs_dir: str | Path = "runs") -> Path:
         self.finished_at = datetime.now(UTC).isoformat()
         record = jsonable(asdict(self)) | {"config_hash": self.config_hash}
-        stamp = self.started_at.replace(":", "").replace("-", "")[:15]
-        path = Path(runs_dir) / self.stage / f"{stamp}-{self.commit}.json"
+        stamp = self.started_at.replace("+00:00", "Z").replace(":", "").replace("-", "")
+        path = Path(runs_dir) / self.stage / f"{stamp}-{self.commit}-seed{self.seed}.json"
         atomic_write_json(path, record)
         if not is_reportable(self.commit):
             print(

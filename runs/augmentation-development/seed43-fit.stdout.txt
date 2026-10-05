@@ -1,0 +1,71 @@
+fitting primary comparison
+selection fold 1/5 complete
+selection fold 2/5 complete
+selection fold 3/5 complete
+selection fold 4/5 complete
+selection fold 5/5 complete
+refitting baseline and augmentation with 2 heads
+fitting residualized-topology comparison
+selection fold 1/5 complete
+selection fold 2/5 complete
+selection fold 3/5 complete
+selection fold 4/5 complete
+selection fold 5/5 complete
+refitting baseline and augmentation with 1 heads
+fitting simple-feature baselines
+{
+  "validation_auc": {
+    "probe": 0.954346238130022,
+    "probe_plus_topology": 0.9517896274653032,
+    "probe_plus_controls": 0.9539810080350621,
+    "controls_only": 0.70836376917458,
+    "probe_plus_residual_topology": 0.9506939371804237
+  },
+  "gap_credibility": {
+    "baseline_auc": 0.954346238130022,
+    "augmented_auc": 0.9517896274653032,
+    "margin_adjusted_gain": -0.0048392987582176975,
+    "posterior_probability": 0.2009,
+    "credible_lo": -0.016734325018320183,
+    "credible_hi": 0.007110919877601778,
+    "one_sided_lower": -0.01455398356507165,
+    "meets_criterion": false,
+    "n_groups": 74,
+    "n_draws": 20000,
+    "recovery_fraction": 0.05,
+    "credibility": 0.95,
+    "seed": 43,
+    "baseline_credible_lo": 0.9217609774932003,
+    "baseline_credible_hi": 0.9783062814854985,
+    "augmented_credible_lo": 0.9158407639008819,
+    "augmented_credible_hi": 0.9780662590708707
+  },
+  "selected_heads": [
+    315,
+    479
+  ],
+  "cv_auc_by_n": [
+    0.9554126109580656,
+    0.9555022956841139,
+    0.9528049688807263,
+    0.952652841546781,
+    0.9507762983369045,
+    0.9503721559024589,
+    0.9502506887052341,
+    0.9501519232731355,
+    0.9509692888480767,
+    0.949437863483318
+  ],
+  "residual_selected_heads": [
+    315
+  ],
+  "n_train_tokens": 28011,
+  "n_train_responses": 446,
+  "n_validation_responses": 148,
+  "permutation_null": {
+    "n_permutations": 0,
+    "validation_auc_draws": [],
+    "interpretation": "Training-label null diagnostic; not an incremental-topology test."
+  }
+}
+manifest: runs/augmentation-development/20261005T100153-8092d5c5bca6.json
