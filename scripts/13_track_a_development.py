@@ -17,7 +17,7 @@ from topodeception.controls import ControlsOnlyClassifier, residualise
 from topodeception.evaluation.credibility import paired_gap_credibility
 from topodeception.evaluation.development import load_development, swap_pair_labels
 from topodeception.evaluation.metrics import auroc
-from topodeception.provenance import RunManifest, atomic_write_json
+from topodeception.provenance import RunManifest, atomic_write_json, git_commit
 from topodeception.splits import Split
 from topodeception.track_a.grouped import fit_grouped_track_a
 
@@ -37,12 +37,13 @@ def main():
     split = Split.from_json(args.split)
     if split.hash != cfg["split_hash"]:
         raise ValueError("configuration split mismatch")
+    source_commit = git_commit()
     data = load_development(args.activations, args.responses, split, layer=cfg["layer"])
     tr, va = data.train, ~data.train
     z, y, g = data.topology[tr], data.labels[tr], data.groups[tr]
     ze, ye, ge = data.topology[va], data.labels[va], data.groups[va]
     for seed in cfg["seeds"]:
-        manifest = RunManifest(stage="track-a-development", config=cfg | vars(args), seed=seed)
+        manifest = RunManifest(stage="track-a-development", config=cfg | vars(args), seed=seed, commit=source_commit)
         manifest.split_hash = split.hash
         for name, path in (("config", args.config), ("split", args.split),
                            ("responses", args.responses),

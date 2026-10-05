@@ -4,7 +4,7 @@ October 5, 2026. Scope: repository evidence for the current review PR, not confi
 
 Sources: [Kickoff deck, September 16](https://docs.google.com/presentation/d/1E-rhK9dGDwPnIEycRUn4EJej4Rx0y_OX/edit), slides 4–14; [Week 2 deck, September 24](https://docs.google.com/presentation/d/1Cwpw2RiVfFxVksKVx7swNP0_3A7apGdyuhR5e7zbF5s/edit), slides 3–11.
 
-**Verdict:** suitable for a review PR; not a complete `protocol-v1.0` lock or finished Stage 1 evaluation.
+**October 4 deliverables:** protocol lock/tag and Stage 2 dataset choice. The datasets are selected; the tag awaits review. The table below also includes later project requirements, which are not all October 4 experiment deliverables.
 
 | Requirement | Evidence / remaining work |
 | --- | --- |

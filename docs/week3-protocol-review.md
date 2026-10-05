@@ -35,6 +35,8 @@ Freeze eligibility, labeling and replay rules before detector scoring; keep moni
 
 Implementation and dataset preparation pass the checks. The matched validation comparison is complete: probe 0.9543 AUC, augmented 0.9518; improvement-criterion probability 19.8%. Exploratory validation only; interpretation awaits the required null and seed checks. RunPod compute is stopped. After review, finalize the configuration and tag `protocol-v1.0` before held-out scoring.
 
-## Requirements still open
+## October 4 deliverables
 
-This is a review proposal, not a completed protocol lock. Before tagging: fix the permutation count, cover all three seeds in the final runner, retain standalone Track A reporting, decide Alpaca calibration for recall at 1% FPR, and specify tests (b)/(c) and later decision gates. The relative AUC-gap margin, two Stage 2 datasets and delayed lock require explicit review. [Slide requirements audit](audits/slide-requirements.md).
+The deadline covered the protocol lock/tag and Stage 2 dataset choice. MASK and Liars are selected; `protocol-v1.0` remains untagged pending review. The development follow-up runs seeds 43/44 and standalone Track A with 1,000 within-scenario training-label permutations per seed. Each permutation repeats head ranking and grouped head-count selection. This null checks standalone topology, not incremental gain over the probe.
+
+Standalone Track A is the mean normalized divergence of its selected heads; the primary augmentation remains a jointly fitted linear input. Alpaca-calibrated recall and later generalization/attack execution are subsequent work, not additional October 4 experiment deliverables. [Slide requirements audit](audits/slide-requirements.md) separates outstanding implementation work from the deadline.
