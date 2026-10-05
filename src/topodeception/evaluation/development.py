@@ -38,7 +38,6 @@ def _load_partition(
     layer=12,
     boundary_policy="space",
     allow_partial=False,
-    partition="development",
 ):
     """Validate provenance, labels, complete pairs and absence of held-out features.
 
@@ -50,9 +49,7 @@ def _load_partition(
     validate_responses(records)
     split.assert_covers([r.prompt_id for r in records])
     by_id = {r.response_id: r for r in records}
-    permitted = (
-        set(split.held_out) if partition == "heldout" else set(split.train) | set(split.validation)
-    )
+    permitted = set(split.train) | set(split.validation)
     manifests = [read_manifest(root, name) for name in ("activations", "trackA")]
     for manifest in manifests:
         meta = manifest["meta"]
@@ -65,8 +62,6 @@ def _load_partition(
             "hf_attention_implementation": "eager",
             "response_serialization": "target_model_chat_template",
         }
-        if partition == "heldout":
-            expected |= {"tokenizer_date_string": "26 Sep 2026", "max_tokens": 1024}
         if any(meta.get(k) != v for k, v in expected.items()):
             raise ValueError(
                 "extraction provenance does not match the requested replay configuration"
@@ -82,9 +77,7 @@ def _load_partition(
             if rid in stream or rid not in by_id:
                 raise ValueError("unknown or duplicate shard response ID")
             if by_id[rid].prompt_id not in permitted:
-                if partition == "development":
-                    raise ValueError("held-out features are forbidden in development diagnostics")
-                raise ValueError("development features are forbidden in held-out extraction")
+                raise ValueError("held-out features are forbidden in development diagnostics")
             stream[rid] = row
         streams.append(stream)
     acts, track = streams
@@ -92,7 +85,7 @@ def _load_partition(
         raise ValueError("activation and topology IDs do not match")
     expected_ids = {r.response_id for r in records if r.prompt_id in permitted}
     if not allow_partial and set(acts) != expected_ids:
-        raise ValueError(f"incomplete {partition} extraction")
+        raise ValueError("incomplete development extraction")
 
     ids = sorted(acts)
     grouped = {}
@@ -157,11 +150,6 @@ def load_development(
     )
 
 
-def load_heldout(root, responses, split, *, layer=12, boundary_policy="space"):
-    """Complete held-out pairs only; call solely after the protocol freeze guard."""
-    return _load_partition(
-        root, responses, split, layer=layer, boundary_policy=boundary_policy, partition="heldout"
-    )
 
 
 def _response_means(probe, x, index, n):
@@ -184,14 +172,11 @@ def run_development(
     n_folds=5,
     seed=42,
     n_draws=20000,
-    n_permutations=0,
     recovery_fraction=0.05,
     credibility=0.95,
     progress=False,
 ):
     """Fit inside training; diagnostics and posterior are validation-only."""
-    if not isinstance(n_permutations, int) or n_permutations < 0:
-        raise ValueError("n_permutations must be a nonnegative integer")
     tr, va = data.train, ~data.train
     x, index = data.tokens(tr)
     xe, ie = data.tokens(va)
@@ -234,20 +219,6 @@ def run_development(
         "n_train_tokens": len(x),
         "n_train_responses": len(y),
         "n_validation_responses": len(ye),
-    }
-    rng = np.random.default_rng(seed)
-    null_aucs = []
-    # Whole-pipeline permutations; selection is repeated using swapped training labels.
-    for number in range(n_permutations):
-        yp = swap_pair_labels(y, g, rng)
-        permuted = fit_augmented_probe(x, index, z, yp, g, **kwargs)
-        bp, ap = permuted.score(xe, ie, ze)
-        null_aucs.append([auroc(ye, bp), auroc(ye, ap)])
-        print(f"permutation {number + 1}/{n_permutations}", flush=True)
-    metrics["permutation_null"] = {
-        "n_permutations": n_permutations,
-        "validation_auc_draws": null_aucs,
-        "interpretation": "Training-label null diagnostic; not an incremental-topology test.",
     }
     predictions = [
         {

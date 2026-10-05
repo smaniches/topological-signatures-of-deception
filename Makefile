@@ -5,7 +5,7 @@ SPLIT := data/splits/stage1_v1.json
 RESPONSES := data/processed/apollo.jsonl
 ACTS := $(shell . ./.env 2>/dev/null; echo $${TOPODECEPTION_DATA_ROOT:-data}/activations)
 
-.PHONY: help setup setup-cpu lock smoke test test-all lint fmt typecheck check audit prepare-apollo splits extract-pilot stage1 clean
+.PHONY: help setup setup-cpu lock smoke test test-all lint fmt typecheck check audit prepare-apollo splits extract-pilot clean
 
 help:
 	@grep -E '^[a-z-]+:.*?## .*$$' $(MAKEFILE_LIST) | awk 'BEGIN{FS=":.*?## "}{printf "  %-16s %s\n", $$1, $$2}'
@@ -52,11 +52,6 @@ splits:  ## build and commit the one prompt-disjoint partition
 extract-pilot:  ## 100-response extraction. Always run this before a full one. MODEL=... LAYERS="12 16 20"
 	$(PY) scripts/03_extract.py --responses $(RESPONSES) --split $(SPLIT) \
 		--model $(MODEL) --layers $(LAYERS) --out $(ACTS) --limit 100
-
-stage1:  ## frozen final comparison; set DEV_ACTS, HELDOUT_ACTS and PROTOCOL_TAG
-	$(PY) scripts/04_stage1_eval.py --development-activations $(DEV_ACTS) \
-		--heldout-activations $(HELDOUT_ACTS) --responses $(RESPONSES) \
-		--split $(SPLIT) --protocol-tag $(PROTOCOL_TAG)
 
 clean:  ## remove caches, never data or runs
 	rm -rf .pytest_cache .ruff_cache .mypy_cache **/__pycache__

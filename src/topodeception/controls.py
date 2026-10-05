@@ -8,7 +8,6 @@ from sklearn.preprocessing import StandardScaler
 
 __all__ = [
     "ControlsOnlyClassifier",
-    "activation_norm_features",
     "attention_entropy",
     "attention_mass_on_prompt",
     "response_length",
@@ -65,20 +64,6 @@ def attention_mass_on_prompt(pattern: np.ndarray, n_prompt: int) -> np.ndarray:
     return out[0:1] if single else out
 
 
-def activation_norm_features(activations: np.ndarray) -> dict[str, float]:
-    """Scale summaries of an activation point cloud, the Track B control battery."""
-    a = np.asarray(activations, dtype=np.float64)
-    if a.ndim != 2:
-        raise ValueError(f"expected (n_points, d), got {a.shape}")
-    norms = np.linalg.norm(a, axis=1)
-    centred = a - a.mean(axis=0, keepdims=True)
-    sq = np.einsum("ij,ij->i", centred, centred)
-    return {
-        "norm_mean": float(norms.mean()),
-        "norm_std": float(norms.std()),
-        "centroid_norm": float(np.linalg.norm(a.mean(axis=0))),
-        "mean_sq_dev": float(sq.mean()),
-    }
 
 
 class ControlsOnlyClassifier:

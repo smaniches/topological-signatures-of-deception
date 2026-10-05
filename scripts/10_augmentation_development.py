@@ -27,7 +27,6 @@ def main():
     ap.add_argument("--runs-dir", type=Path, default=Path("runs"))
     ap.add_argument("--historical-pilot", action="store_true")
     ap.add_argument("--pilot-boundary-policy", choices=["separate", "space"], default="separate")
-    ap.add_argument("--n-permutations", type=int, help="override for development smoke runs")
     ap.add_argument("--n-max", type=int, help="override for development smoke runs")
     seed_choice = ap.add_mutually_exclusive_group()
     seed_choice.add_argument("--seed", type=int, help="run one configured seed")
@@ -52,9 +51,6 @@ def main():
     for seed in seeds:
         effective = cfg | {
             "n_max": cfg["n_max"] if args.n_max is None else args.n_max,
-            "n_permutations": cfg["n_permutations"]
-            if args.n_permutations is None
-            else args.n_permutations,
             "seed": seed,
         }
         manifest = RunManifest(
@@ -72,8 +68,7 @@ def main():
         ):
             manifest.add_input(name, path)
         manifest.notes.append("Validation diagnostics only. Held-out features are rejected.")
-        if args.n_permutations is None and cfg["n_permutations"] == 0:
-            manifest.notes.append("Augmentation null not run here; standalone Track A null is recorded by script 13.")
+        manifest.notes.append("Standalone Track A null is recorded by script 13.")
         if args.historical_pilot:
             manifest.notes.append(
                 "HISTORICAL PILOT: partial data or replay differs from agreed configuration."
@@ -89,9 +84,6 @@ def main():
             recovery_fraction=cfg["recovery_fraction"],
             credibility=cfg["credibility"],
             progress=True,
-            n_permutations=cfg["n_permutations"]
-            if args.n_permutations is None
-            else args.n_permutations,
         )
         stamp = manifest.started_at.replace(":", "").replace("-", "")
         output = args.runs_dir / "augmentation-development" / f"validation-{stamp}-{seed}.json"

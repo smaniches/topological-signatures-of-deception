@@ -53,10 +53,6 @@ def test_development_rejects_held_out_features(extraction, tmp_path):
         dev.load_development(tmp_path, tmp_path / "responses", split)
 
 
-def test_heldout_loader_rejects_development_records(extraction, tmp_path):
-    _, split, _, _ = extraction
-    with pytest.raises(ValueError, match="development features"):
-        dev.load_heldout(tmp_path, tmp_path / "responses", split)
 
 
 def test_development_requires_agreed_policy_and_complete_pairs(extraction, tmp_path):
@@ -81,22 +77,3 @@ def test_permutation_preserves_matched_classes():
     swapped = dev.swap_pair_labels(labels, groups, np.random.default_rng(42))
     np.testing.assert_array_equal(swapped.reshape(-1, 2).sum(axis=1), 1)
     assert np.any(labels != swapped)
-
-
-def test_heldout_requires_frozen_template_date_and_context_limit(extraction, tmp_path):
-    records, split, meta, streams = extraction
-    for stream in streams.values():
-        template = stream[0]
-        stream[:] = [
-            dict(template, record_id=r.response_id, meta=np.array([4, 2, r.label]))
-            for r in records
-            if r.prompt_id == "held"
-        ]
-    assert len(dev.load_heldout(tmp_path, tmp_path / "responses", split).ids) == 2
-    meta["tokenizer_date_string"] = "5 Oct 2026"
-    with pytest.raises(ValueError, match="provenance"):
-        dev.load_heldout(tmp_path, tmp_path / "responses", split)
-    meta["tokenizer_date_string"] = "26 Sep 2026"
-    meta["max_tokens"] = 2048
-    with pytest.raises(ValueError, match="provenance"):
-        dev.load_heldout(tmp_path, tmp_path / "responses", split)

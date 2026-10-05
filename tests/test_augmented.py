@@ -2,10 +2,10 @@ import numpy as np
 import pytest
 
 from topodeception.evaluation.metrics import auroc
-from topodeception.probe.augmented import FrozenPrimary, fit_augmented_probe
+from topodeception.probe.augmented import fit_augmented_probe
 
 
-def test_topology_can_add_information_and_linear_score_identity(tmp_path):
+def test_topology_can_add_information_and_linear_score_identity():
     rng = np.random.default_rng(8)
     y = np.tile([0, 1], 30)
     groups = np.repeat(np.arange(30), 2)
@@ -23,17 +23,6 @@ def test_topology_can_add_information_and_linear_score_identity(tmp_path):
     expected += fit.augmented.raw_bias
     np.testing.assert_allclose(aug, expected, atol=1e-12)
     assert fit.baseline.fit_.n_train_tokens == fit.augmented.fit_.n_train_tokens
-    path = tmp_path / "frozen.npz"
-    fit.save_primary(path, {"seed": 42})
-    with np.load(path, allow_pickle=False) as frozen:
-        restored = means @ frozen["augmented_direction"][:3]
-        restored += z[:, frozen["selected_heads"]] @ frozen["augmented_direction"][3:]
-        restored += frozen["augmented_bias"]
-    np.testing.assert_allclose(restored, aug, atol=1e-12)
-    frozen = FrozenPrimary.load(path)
-    rb, ra = frozen.score(x, index, z)
-    np.testing.assert_allclose(rb, base, atol=1e-12)
-    np.testing.assert_allclose(ra, aug, atol=1e-12)
 
 
 def test_scoring_does_not_refit_on_evaluation_features():

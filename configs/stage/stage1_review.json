@@ -15,7 +15,6 @@
   ],
   "primary_seed": 42,
   "n_draws": 20000,
-  "n_permutations": 0,
   "recovery_fraction": 0.05,
   "credibility": 0.95,
   "split_hash": "4a415244c836c2d3c2e2fb4de92fc4de",

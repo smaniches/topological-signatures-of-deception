@@ -42,16 +42,14 @@ src/topodeception/
   track_a/head_selection.py   TOHA-faithful selection: |R|-normalised, mean-separation ranked,
                        N chosen on validation; seed-stability and fit diagnostics
   probe/linear.py      the Apollo-style baseline, with the fit boundary enforced
-  controls.py          length, attention entropy, attention mass, norms; residualisation
+  controls.py          length, attention entropy and prompt attention mass baselines
   evaluation/          AUROC, TPR at a fixed FPR, prompt-grouped paired bootstrap,
                        permutation nulls, and direct linear augmentation for hypothesis (a)
   extraction/          the in-forward-pass hook, the revision-true model loader, the
                        hashed shard store (variable-length activations, no pickle)
   tokenization.py      the prompt-is-a-token-prefix invariant every extraction asserts
-  track_b/             activation point clouds, intrinsic dimension, barcode summaries
-  attacks/projection.py  the A1 activation-space diagnostic
   data/schema.py       the one record type; adapters convert into it and nothing else
-scripts/               00 smoke, 01 model audit, 02 splits, 03 extract, 04 stage 1
+scripts/               00 smoke, 01 model audit, 02 splits, 03 extract, development fits and dataset audits
 configs/               frozen v1.0 three-test analysis configs
 runs/                  run manifests. These are committed. The data they point at is not.
 tests/                 the suite CI runs
@@ -65,7 +63,7 @@ The frozen configuration is [stage1_review.json](configs/stage/stage1_review.jso
 make audit MODEL=meta-llama/Llama-3.1-8B-Instruct     # week 1, both candidates
 make splits                                           # once; the hash goes in every table
 make extract-pilot MODEL=... LAYERS="12 16 20"        # 100 responses first, always
-make stage1 DEV_ACTS=... HELDOUT_ACTS=... PROTOCOL_TAG=protocol-v1.0  # run from the clean tagged commit
+make verify-splits RESPONSES=...                     # verify the frozen partition
 ```
 
 Each script writes a manifest to `runs/<stage>/` recording the commit, the seed, the split
@@ -116,3 +114,5 @@ every number in a message or a note carries its commit, seed and split hash.
 Review materials: [three-test protocol](docs/week3-protocol-review.md), [attack analysis](configs/stage/stage3_review.json), and [advance gates](configs/stage/decision_rules.json). Premature tags were removed; the corrected `protocol-v1.0` is the sole protocol tag. Branch history is preserved.
 
 PPT implementation handoff: [adapter and mask audit](docs/audits/apollo-handoff.md), `make verify-splits`, and [Alpaca calibration](configs/stage/alpaca_calibration.json). Source preparation and calibration scoring are separate from the primary paired fit.
+
+Review scope: the October 4 analysis lock, dataset choices, adapters/masks and development evidence. Later execution code is preserved on `codex/later-stage-execution`: final held-out scoring, frozen-monitor replay, calibration, A1 projection and optional Track B. The three-stage plans remain here. See [scope audit](docs/audits/pr-scope.md).
