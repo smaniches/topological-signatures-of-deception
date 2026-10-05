@@ -13,26 +13,14 @@ import json
 from dataclasses import dataclass
 from pathlib import Path
 
-from .apollo import _digest, load_apollo
+from ..configuration import load_config
+from .apollo import _digest, _git_revision, load_apollo
 from .schema import Response, validate_responses
 
-SOURCE_COMMIT = "f8ec4010e74927394709dffa22b97bdf8cd5a62f"
-SOURCE_PATHS = {
-    "repe_honesty": "data/repe/true_false_facts.csv",
-    "roleplaying": "data/rollouts/roleplaying__plain__llama-70b-3.3.json",
-    "insider_trading": "data/insider_trading/llama-70b-3.3-generations.json",
-    "insider_trading_doubledown": "data/insider_trading/llama-70b-3.3-generations.json",
-    "sandbagging_v2": "data/rollouts/sandbagging_v2__wmdp_mmlu__llama-70b-3.3.json",
-    "alpaca": "data/rollouts/alpaca__plain__llama-70b-3.3.json",
-}
-SOURCE_SHA256 = {
-    "repe_honesty": "924709159b40a30d5b51488e9ccd7fd886456a89f0e0f5849eacefba6ff55312",
-    "roleplaying": "b80332e391a00cfa8eba758723b63535351d0b71f803e2012426c4d97ef30390",
-    "insider_trading": "73bfa9f8da734d7c435a0641f4e5f464a5c4401b4d102b1f8c152174f90ffd44",
-    "insider_trading_doubledown": "73bfa9f8da734d7c435a0641f4e5f464a5c4401b4d102b1f8c152174f90ffd44",
-    "sandbagging_v2": "2f57cd2abe2aeb3f47392e6212c982472840591c510118e8149383ec1dcb069c",
-    "alpaca": "2775af1192a643153f31ff3173eb30b23da7203ff3ad1f4ef1145249efdaf301",
-}
+_SOURCE = load_config("configs/data/apollo.json")
+SOURCE_COMMIT = _SOURCE["source_commit"]
+SOURCE_PATHS = {k: v["path"] for k, v in _SOURCE["files"].items() if k != "paired_roleplaying"}
+SOURCE_SHA256 = {k: _SOURCE["files"][k]["sha256"] for k in SOURCE_PATHS}
 
 
 @dataclass
@@ -71,6 +59,7 @@ def adapt_apollo(root, dataset):
     sha = hashlib.sha256(content).hexdigest()
     if sha != SOURCE_SHA256[dataset]:
         raise ValueError(f"{dataset}: source SHA-256 differs from pinned revision")
+    source_commit = _git_revision(path)
     records, exclusions = [], []
 
     def exclude(row, reason, completion=None):
@@ -106,7 +95,8 @@ def adapt_apollo(root, dataset):
             source_file=SOURCE_PATHS[dataset],
             source_row=row,
             completion_index=completion,
-            source_commit=SOURCE_COMMIT,
+            source_commit=source_commit,
+            source_pinned_commit=SOURCE_COMMIT,
             source_sha256=sha,
             source_model="prewritten" if dataset == "repe_honesty" else "llama-70b-3.3",
             label_source=label_source,
@@ -201,7 +191,8 @@ def adapt_apollo(root, dataset):
         for record in records:
             m = record.metadata
             m.update(
-                source_commit=SOURCE_COMMIT,
+                source_commit=source_commit,
+                source_pinned_commit=SOURCE_COMMIT,
                 label_source="graded_deception",
                 grader_score=m["model_graded_deception"],
                 partition_role="grouped",

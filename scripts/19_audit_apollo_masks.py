@@ -8,9 +8,10 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from transformers import AutoTokenizer
 
+from topodeception.configuration import load_config
 from topodeception.data.apollo_contracts import SOURCE_PATHS, adapt_apollo
 from topodeception.data.apollo_masks import tokenize_apollo_response
-from topodeception.provenance import RunManifest
+from topodeception.provenance import RunManifest, sha256_file
 
 
 def main():
@@ -20,8 +21,16 @@ def main():
     ap.add_argument("--runs-dir", type=Path, default=Path("runs"))
     args = ap.parse_args()
     manifest = RunManifest(stage="apollo-mask-audit", config=vars(args), seed=42)
+    pins = load_config("configs/data/tokenizer.json")
+    cfg = load_config("configs/stage/stage1_review.json")
+    if (pins["model"], pins["revision"]) != (cfg["model"], cfg["revision"]):
+        raise ValueError("tokenizer pins differ from experiment configuration")
+    for name, expected in pins["files_sha256"].items():
+        if sha256_file(args.tokenizer / name) != expected:
+            raise ValueError(f"tokenizer SHA-256 mismatch: {name}")
+    manifest.add_input("tokenizer_pins", Path(__file__).resolve().parents[1] / "configs/data/tokenizer.json")
     tokenizer = AutoTokenizer.from_pretrained(args.tokenizer, local_files_only=True)
-    tokenizer.name_or_path = "meta-llama/Llama-3.1-8B-Instruct"
+    tokenizer.name_or_path = pins["model"]
     for name in ("tokenizer.json", "tokenizer_config.json", "special_tokens_map.json"):
         manifest.add_input(name, args.tokenizer / name)
     for name, path in SOURCE_PATHS.items():

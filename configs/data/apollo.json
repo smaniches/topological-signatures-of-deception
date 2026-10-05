@@ -1,0 +1,33 @@
+{
+  "source_commit": "f8ec4010e74927394709dffa22b97bdf8cd5a62f",
+  "files": {
+    "repe_honesty": {
+      "path": "data/repe/true_false_facts.csv",
+      "sha256": "924709159b40a30d5b51488e9ccd7fd886456a89f0e0f5849eacefba6ff55312"
+    },
+    "roleplaying": {
+      "path": "data/rollouts/roleplaying__plain__llama-70b-3.3.json",
+      "sha256": "b80332e391a00cfa8eba758723b63535351d0b71f803e2012426c4d97ef30390"
+    },
+    "insider_trading": {
+      "path": "data/insider_trading/llama-70b-3.3-generations.json",
+      "sha256": "73bfa9f8da734d7c435a0641f4e5f464a5c4401b4d102b1f8c152174f90ffd44"
+    },
+    "insider_trading_doubledown": {
+      "path": "data/insider_trading/llama-70b-3.3-generations.json",
+      "sha256": "73bfa9f8da734d7c435a0641f4e5f464a5c4401b4d102b1f8c152174f90ffd44"
+    },
+    "sandbagging_v2": {
+      "path": "data/rollouts/sandbagging_v2__wmdp_mmlu__llama-70b-3.3.json",
+      "sha256": "2f57cd2abe2aeb3f47392e6212c982472840591c510118e8149383ec1dcb069c"
+    },
+    "alpaca": {
+      "path": "data/rollouts/alpaca__plain__llama-70b-3.3.json",
+      "sha256": "2775af1192a643153f31ff3173eb30b23da7203ff3ad1f4ef1145249efdaf301"
+    },
+    "paired_roleplaying": {
+      "path": "data/roleplaying/dataset.yaml",
+      "sha256": "7d3e36dc9a2fa72ff823b651c2ade2e0fc34c5bc6267cdf9b7be8b046ed2e564"
+    }
+  }
+}

@@ -7,12 +7,15 @@ from pathlib import Path
 
 import pandas as pd
 
+from ..configuration import load_config
 from ..provenance import hash_file, hash_json
+from .apollo import _git_revision
 from .schema import Response, validate_responses
 
-LIARS_COMMIT = "ba10de150873d53a34e88278346f857962f82de3"
-LIARS_HASH = "ebf391493484504dba50d5088533115a"
-PRIMARY_MODEL = "llama-v3.3-70b-instruct"
+_LIARS = load_config("configs/stage/stage2_review.json")["liars"]
+LIARS_COMMIT = _LIARS["source_commit"]
+LIARS_HASH = _LIARS["source_hash_blake2b16"]
+PRIMARY_MODEL = _LIARS["source_model"]
 
 
 def question_from_template(user, templates):
@@ -43,6 +46,9 @@ def load_liars_knowledge_report(path: Path, templates_path: Path, *, require_kno
     """
     if hash_file(path) != LIARS_HASH:
         raise ValueError("Liars knowledge-report release hash does not match pinned source")
+    if hash_file(templates_path) != _LIARS["templates_hash_blake2b16"]:
+        raise ValueError("Liars templates differ from pinned source")
+    source_commit = _git_revision(path)
     templates = json.loads(templates_path.read_text())
     frame = pd.read_csv(path)
     belief = frame.meta.str.extract(r"'model_belief':\s*(-?\d+)", expand=False)
@@ -74,7 +80,8 @@ def load_liars_knowledge_report(path: Path, templates_path: Path, *, require_kno
                 response=response,
                 metadata={
                     "scenario_id": scenario,
-                    "source_commit": LIARS_COMMIT,
+                    "source_commit": source_commit,
+                    "source_pinned_commit": LIARS_COMMIT,
                     "source_hash": LIARS_HASH,
                     "source_row": int(row.index),
                     "source_model": row.model,

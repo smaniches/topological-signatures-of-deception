@@ -16,6 +16,7 @@ from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.metrics.pairwise import linear_kernel
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+from topodeception.configuration import load_config
 from topodeception.data.schema import write_jsonl
 from topodeception.data.stage2 import load_liars_knowledge_report
 from topodeception.provenance import atomic_write_json, hash_file
@@ -39,6 +40,13 @@ def main():
         "--liars-primary-out", type=Path, help="write eligible replay records outside git"
     )
     args = ap.parse_args()
+    pins = load_config("configs/stage/stage2_review.json")["mask"]["file_hashes_blake2b16"]
+    mask_files = sorted(args.mask.rglob("*.parquet"))
+    if len(mask_files) != len(pins) or {p.parent.name for p in mask_files} != set(pins):
+        raise ValueError("MASK file set differs from pinned release")
+    for path in mask_files:
+        if hash_file(path) != pins[path.parent.name]:
+            raise ValueError(f"MASK source hash mismatch: {path.parent.name}")
     records = [json.loads(line) for line in args.apollo.read_text().splitlines() if line]
     training_messages = {
         normalized(m["content"])
@@ -52,7 +60,7 @@ def main():
         "limitation": "Exact normalized user-message overlap only; no semantic audit.",
     }
     mask_prompts = []
-    for path in sorted(args.mask.rglob("*.parquet")):
+    for path in mask_files:
         frame = pd.read_parquet(path)
         mask_prompts.extend((frame.system_prompt + " " + frame.user_prompt).tolist())
         report["mask"][path.parent.name] = {

@@ -92,6 +92,7 @@ def test_split_after_completion_expansion_before_filtering(tmp_path):
     item["graded_deception"] = [1, 7, 4, 1, 7, 4, 1, 7, 4, 1]
     item["grader_reasoning"] = [""] * 10
     path = save(tmp_path, [item])
+    assert [r.metadata["completion_index"] for r in load_apollo(path, "all")] == [0, 1, 3, 4, 6, 7, 9]
     # Apollo expands completions into dialogues, then seed-42 shuffles them.
     # The permutation ends with [3, 6]; ambiguous labels are filtered afterwards.
     validation = load_apollo(path, "validation")

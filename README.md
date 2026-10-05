@@ -62,7 +62,7 @@ The frozen configuration is [stage1_review.json](configs/stage/stage1_review.jso
 ```
 make audit MODEL=meta-llama/Llama-3.1-8B-Instruct     # week 1, both candidates
 make splits                                           # once; the hash goes in every table
-make extract-pilot MODEL=... LAYERS="12 16 20"        # 100 responses first, always
+make extract-pilot MODEL=... REVISION=... LAYERS="12 16 20"        # 100 responses first, always
 make verify-splits RESPONSES=...                     # verify the frozen partition
 ```
 

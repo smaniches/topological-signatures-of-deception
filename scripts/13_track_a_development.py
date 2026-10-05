@@ -38,7 +38,7 @@ def main():
     if split.hash != cfg["split_hash"]:
         raise ValueError("configuration split mismatch")
     source_commit = git_commit()
-    data = load_development(args.activations, args.responses, split, layer=cfg["layer"])
+    data = load_development(args.activations, args.responses, split, layer=cfg["layer"], config=cfg)
     tr, va = data.train, ~data.train
     z, y, g = data.topology[tr], data.labels[tr], data.groups[tr]
     ze, ye, ge = data.topology[va], data.labels[va], data.groups[va]

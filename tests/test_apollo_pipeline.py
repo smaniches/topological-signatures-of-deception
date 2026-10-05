@@ -79,8 +79,8 @@ def test_real_cpu_forward_to_apollo_extraction(tmp_path, monkeypatch):
     extraction = script("03_extract.py")
     provenance = dict(
         model="tiny-test-model",
-        resolved_model_commit="test",
-        resolved_tokenizer_commit="test",
+        resolved_model_commit="a" * 40,
+        resolved_tokenizer_commit="a" * 40,
         tokenizer="character-test",
         dtype="float32",
         hf_attention_implementation="eager",
@@ -101,7 +101,7 @@ def test_real_cpu_forward_to_apollo_extraction(tmp_path, monkeypatch):
             "--model",
             "tiny-test-model",
             "--revision",
-            "test",
+            "a" * 40,
             "--dtype",
             "float32",
             "--device",

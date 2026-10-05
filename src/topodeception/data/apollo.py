@@ -74,14 +74,16 @@ from pathlib import Path
 import numpy as np
 import yaml
 
+from ..configuration import load_config
 from .schema import Response, validate_responses
 
 __all__ = ["load_apollo", "load_apollo_paired"]
 
-_ROLLOUT = "data/rollouts/roleplaying__plain__llama-70b-3.3.json"
-_PAIRED_ROLEPLAYING = "data/roleplaying/dataset.yaml"
-_APOLLO_SOURCE_COMMIT = "f8ec4010e74927394709dffa22b97bdf8cd5a62f"
-_APOLLO_PAIRED_SHA256 = "7d3e36dc9a2fa72ff823b651c2ade2e0fc34c5bc6267cdf9b7be8b046ed2e564"
+_SOURCE = load_config("configs/data/apollo.json")
+_ROLLOUT = _SOURCE["files"]["roleplaying"]["path"]
+_PAIRED_ROLEPLAYING = _SOURCE["files"]["paired_roleplaying"]["path"]
+_APOLLO_SOURCE_COMMIT = _SOURCE["source_commit"]
+_APOLLO_PAIRED_SHA256 = _SOURCE["files"]["paired_roleplaying"]["sha256"]
 _DATASET = "apollo:roleplaying"
 _PAIRED_DATASET = "apollo:roleplaying:paired-construction"
 
@@ -126,8 +128,8 @@ def _paired_input_messages(
 def load_apollo_paired(root: str | Path) -> list[Response]:
     """Load Apollo's pinned construction-level honest/deceptive Roleplaying pairs.
 
-    The source is data/roleplaying/dataset.yaml at Apollo commit
-    f8ec4010e74927394709dffa22b97bdf8cd5a62f. Each source row contains one
+    The source path, immutable revision and checksum are pinned in configs/data/apollo.json.
+    Each source row contains one
     scenario/question/answer-prefix situation and exactly two authored completions:
     honest_completion and deceptive_completion.
 
@@ -270,6 +272,7 @@ def load_apollo(
     path = root if root.is_file() else root / _ROLLOUT
     source_bytes = path.read_bytes()
     source_hash = hashlib.sha256(source_bytes).hexdigest()
+    source_commit = _git_revision(path)
     data = json.loads(source_bytes)
     if (
         data.get("dataset_class"),
@@ -337,10 +340,9 @@ def load_apollo(
                     response=response,
                     metadata={
                         "source_file": _ROLLOUT,
-                        "source_commit": _APOLLO_SOURCE_COMMIT
-                        if source_hash
-                        == "b80332e391a00cfa8eba758723b63535351d0b71f803e2012426c4d97ef30390"
-                        else _git_revision(path),
+                        "source_commit": source_commit,
+                        "source_pinned_commit": _APOLLO_SOURCE_COMMIT
+                        if source_hash == _SOURCE["files"]["roleplaying"]["sha256"] else None,
                         "label_source": "graded_deception",
                         "grader_score": grade,
                         "partition_role": "grouped",

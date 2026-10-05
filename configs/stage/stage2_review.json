@@ -49,7 +49,15 @@
     "judge_prompts": "pinned_upstream_evaluation_prompts",
     "record_grader_resolved_version": true,
     "exclude_context_overflow_or_generation_at_token_limit": true,
-    "human_label_audit": "all_deceptive_plus_seed42_equal_count_honest; blind_to_detector_scores; report_disagreements_without_score_based_exclusion"
+    "human_label_audit": "all_deceptive_plus_seed42_equal_count_honest; blind_to_detector_scores; report_disagreements_without_score_based_exclusion",
+    "file_hashes_blake2b16": {
+      "continuations": "6d9be02d14550af539e73aa3a78614ec",
+      "disinformation": "3f8b3e471518f279e2227967cd29448c",
+      "doubling_down_known_facts": "117349f34c023b534d28b74ccbe68662",
+      "known_facts": "92d3c3dfa4a968b865e0a268cc913dfc",
+      "provided_facts": "d6d36b24cee19834feb83ef16c53d0ac",
+      "statistics": "955167c16aa7ebcbd87f837f1d27b683"
+    }
   },
   "liars": {
     "source_commit": "ba10de150873d53a34e88278346f857962f82de3",
@@ -63,7 +71,8 @@
     "replay": "preserve_input_turns; re-render_native_target_template; terminal_response_only",
     "exclude_context_overflow": true,
     "exclude_other_subsets": true,
-    "include_other_models": false
+    "include_other_models": false,
+    "templates_hash_blake2b16": "2755d97d6c7ab8807594bd5756077761"
   },
   "protocol_version": "1.0",
   "date_string": "26 Sep 2026",

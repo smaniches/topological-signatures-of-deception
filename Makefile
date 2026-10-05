@@ -49,9 +49,9 @@ prepare-apollo:  ## normalize pinned Apollo pairs and build the scenario-grouped
 splits:  ## build and commit the one prompt-disjoint partition
 	$(PY) scripts/02_build_splits.py --responses $(RESPONSES) --out $(SPLIT)
 
-extract-pilot:  ## 100-response extraction. Always run this before a full one. MODEL=... LAYERS="12 16 20"
+extract-pilot:  ## 100-response extraction; set MODEL, REVISION (immutable commit) and LAYERS
 	$(PY) scripts/03_extract.py --responses $(RESPONSES) --split $(SPLIT) \
-		--model $(MODEL) --layers $(LAYERS) --out $(ACTS) --limit 100
+		--model $(MODEL) --revision $(REVISION) --layers $(LAYERS) --out $(ACTS) --limit 100
 
 clean:  ## remove caches, never data or runs
 	rm -rf .pytest_cache .ruff_cache .mypy_cache **/__pycache__

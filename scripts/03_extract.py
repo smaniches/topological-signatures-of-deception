@@ -16,6 +16,7 @@ to keep and most expensive to break.
 from __future__ import annotations
 
 import argparse
+import re
 import sys
 import time
 from pathlib import Path
@@ -40,7 +41,7 @@ def main() -> int:
     ap.add_argument("--responses", required=True, type=Path)
     ap.add_argument("--split", type=Path, help="split.json; recorded in the manifest")
     ap.add_argument("--model", required=True)
-    ap.add_argument("--revision", default="main")
+    ap.add_argument("--revision", required=True, help="immutable 40-character model commit")
     ap.add_argument("--dtype", default="bfloat16", choices=["float32", "float16", "bfloat16"])
     ap.add_argument("--device", default="cuda")
     ap.add_argument(
@@ -71,6 +72,9 @@ def main() -> int:
         help="extract only this split partition",
     )
     args = ap.parse_args()
+
+    if not re.fullmatch(r"[0-9a-f]{40}", args.revision):
+        ap.error("--revision must be an immutable 40-character commit, not a branch or tag")
 
     seed_everything(args.seed)
     manifest = RunManifest(stage="extract", config=vars(args), seed=args.seed)

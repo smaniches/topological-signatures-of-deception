@@ -46,6 +46,7 @@ def main():
         layer=cfg["layer"],
         boundary_policy=boundary,
         allow_partial=args.historical_pilot,
+        config=cfg,
     )
     seeds = cfg["seeds"] if args.all_seeds else [args.seed or cfg["primary_seed"]]
     for seed in seeds:

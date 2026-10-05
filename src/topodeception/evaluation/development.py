@@ -5,6 +5,7 @@ from pathlib import Path
 
 import numpy as np
 
+from ..configuration import load_config
 from ..controls import ControlsOnlyClassifier
 from ..data.schema import load_jsonl, validate_responses
 from ..extraction.store import read_manifest, read_shard
@@ -38,6 +39,7 @@ def _load_partition(
     layer=12,
     boundary_policy="space",
     allow_partial=False,
+    config=None,
 ):
     """Validate provenance, labels, complete pairs and absence of held-out features.
 
@@ -45,6 +47,7 @@ def _load_partition(
     or scored. Both shard streams must contain exactly the same development IDs.
     allow_partial supports explicit historical pilot verification only.
     """
+    config = config if config is not None else load_config("configs/stage/stage1_review.json")
     records = list(load_jsonl(responses))
     validate_responses(records)
     split.assert_covers([r.prompt_id for r in records])
@@ -54,10 +57,10 @@ def _load_partition(
     for manifest in manifests:
         meta = manifest["meta"]
         expected = {
-            "model": "meta-llama/Llama-3.1-8B-Instruct",
-            "revision": "0e9e39f249a16976918f6564b8830bc894c89659",
-            "resolved_tokenizer_commit": "0e9e39f249a16976918f6564b8830bc894c89659",
-            "dtype": "bfloat16",
+            "model": config["model"],
+            "revision": config["revision"],
+            "resolved_tokenizer_commit": config["revision"],
+            "dtype": config["dtype"],
             "boundary_policy": boundary_policy,
             "hf_attention_implementation": "eager",
             "response_serialization": "target_model_chat_template",
@@ -110,7 +113,7 @@ def _load_partition(
             or length <= 0
             or len(x) != length
             or n_prompt < 1
-            or n_tokens > 1024
+            or n_tokens > config["max_tokens"]
         ):
             raise ValueError("label or detection-mask length mismatch")
         z = np.asarray(row["divergences"], dtype=float).reshape(-1) / length
@@ -137,7 +140,7 @@ def _load_partition(
 
 
 def load_development(
-    root, responses, split, *, layer=12, boundary_policy="space", allow_partial=False
+    root, responses, split, *, layer=12, boundary_policy="space", allow_partial=False, config=None
 ):
     """Complete training/validation only; held-out features are always rejected."""
     return _load_partition(
@@ -147,6 +150,7 @@ def load_development(
         layer=layer,
         boundary_policy=boundary_policy,
         allow_partial=allow_partial,
+        config=config,
     )
 
 

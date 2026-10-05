@@ -77,3 +77,14 @@ def test_permutation_preserves_matched_classes():
     swapped = dev.swap_pair_labels(labels, groups, np.random.default_rng(42))
     np.testing.assert_array_equal(swapped.reshape(-1, 2).sum(axis=1), 1)
     assert np.any(labels != swapped)
+
+
+def test_revision_validation_uses_selected_config(extraction, tmp_path):
+    from topodeception.configuration import load_config
+
+    _, split, meta, _ = extraction
+    cfg = load_config("configs/stage/stage1_review.json") | {"revision": "a" * 40}
+    with pytest.raises(ValueError, match="provenance"):
+        dev.load_development(tmp_path, tmp_path / "responses", split, config=cfg)
+    meta["revision"] = meta["resolved_tokenizer_commit"] = cfg["revision"]
+    assert len(dev.load_development(tmp_path, tmp_path / "responses", split, config=cfg).ids) == 4
