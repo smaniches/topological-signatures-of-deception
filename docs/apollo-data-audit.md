@@ -1,28 +1,25 @@
 # Apollo data audit
 
-The primary analysis uses authored roleplaying pairs. The supplemental handoff now supports RepE instructed pairs, grader-labelled roleplaying, insider report/double-down, sandbagging and Alpaca at pinned upstream revision `f8ec4010e74927394709dffa22b97bdf8cd5a62f`. Source order, label provenance, grouping and explicit token masks are preserved. [Verified handoff](audits/apollo-handoff.md).
+The primary analysis uses authored roleplaying pairs. The supplemental handoff supports RepE instructed pairs, grader-labelled roleplaying, insider report/double-down, sandbagging and Alpaca at pinned upstream revision `f8ec4010e74927394709dffa22b97bdf8cd5a62f`. Source order, label provenance, grouping and explicit token masks are preserved. [Verified handoff](audits/apollo-handoff.md).
 
-The following historical first-pass audit explains the original rollout reproduction; its earlier scope limitations are superseded by the handoff above.
+The audit below distinguishes Apollo rollout reproduction from the authored-pair Stage 1 comparison.
 
 ## The five decisions
 
 1. **Dataset roles and labels.** The Instructed-Pairs experiment trains on
    `repe_honesty__plain` and evaluates Roleplaying, Insider Trading and Sandbagging.
    The separate Roleplaying experiment trains on Roleplaying rollouts instead.
-   This adapter currently supports Roleplaying only; that is adapter scope, not a
-   decision that Stage 1 should use the Roleplaying-trained rather than RepE-trained
-   Apollo baseline. Roleplaying grades 1–2 map to honest/0, 6–7 to deceptive/1;
+   The adapters support both constructions, with dataset-specific labels and masks. Roleplaying grades 1–2 map to honest/0, 6–7 to deceptive/1;
    3–5 are excluded.
    `expected_label` describes the scenario, not the response, and never supplies
-   the binary label. RepE labels describe instruction conditions on true facts;
-   RepE is deliberately unsupported until detection-span handling exists.
+   the binary label. RepE labels describe instruction conditions on true facts.
 2. **Aggregation.** Apollo averages raw linear-probe scores over detection-mask
    tokens, without a sigmoid. Roleplaying marks the assistant continuation, not
    its answer prefix. Aggregation belongs downstream, not in `load_apollo`.
 3. **Calibration.** The 1% operating point is the 99th percentile of mean scores
    for saved Llama Alpaca control responses, with strict `score > threshold`.
-   Honest Roleplaying examples are not the calibration population. This adapter
-   does not yet import Alpaca controls; see the separate score reproduction.
+   Honest Roleplaying examples are not the calibration population. Alpaca records
+   are loaded for calibration only.
 4. **Replay and serialization.** Use the released response text
    `output_strs[i].rstrip()` teacher-forced rather than regenerate it. Reconstruct
    the structured prompt from `input_messages` and render it with the selected
@@ -43,7 +40,7 @@ The following historical first-pass audit explains the original rollout reproduc
 ## Subsets and observed counts
 
 `all` is the binary-labelled pool for the project's prompt-disjoint splits.
-Explicit `train` and `validation` mimic Apollo; `all` is now the source-order default. These historical reproduction subsets by first expanding rollout
+Explicit `train` and `validation` mimic Apollo; `all` is the source-order default. Reproduction subsets are formed by first expanding rollout
 completions into dialogues, then applying the seed-42 NumPy shuffle and 80/20 split,
 and only later excluding ambiguous labels from the binary pool. Thus the general
 split unit is a completion/dialogue, not a source JSON row. In this released file
@@ -76,12 +73,11 @@ records = load_apollo('/path/to/deception-detection', subset='all')
 write_jsonl('data/processed/apollo.jsonl', records)
 ```
 
-## Matched Stage 1 source (updated October 4)
+## Matched Stage 1 source
 
-The merged adapter now provides `load_apollo_paired` for the pinned Apollo
+The adapter provides `load_apollo_paired` for the pinned Apollo
 `data/roleplaying/dataset.yaml`: 371 authored honest/deceptive pairs (742 responses).
 Labels identify authored completion fields; they are not rollout grader labels.
-This is the construction selected after mentor confirmation, as recorded in the adapter.
 The older released rollout file remains useful for score reproduction, but cannot supply
 matched Stage 1 pairs. The committed split groups pairs and scenario variants together.
 

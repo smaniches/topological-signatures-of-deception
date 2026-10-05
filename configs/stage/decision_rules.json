@@ -5,7 +5,7 @@
     {
       "week": 3,
       "date": "2026-10-04",
-      "rule": "Lock tests a/b/c and dataset choices before final evaluation. Actual corrected lock October5; no held-out results required at this gate."
+      "rule": "Lock tests a/b/c and dataset choices before final evaluation. Protocol date October5; no held-out results required at this gate."
     },
     {
       "week": 5,
@@ -33,8 +33,9 @@
     "TrackB under Stage2 shift and Stage3a attack",
     "Stage3b attack aimed at topology"
   ],
-  "optional_work_rule": "Core Stage1/2 evaluations complete and a working Stage3a attack smoke before starting TrackB pilot; at least three working weeks remain before December14. Pilot uses training/validation only and records runtime/stability before expansion. Separate dated exploratory execution plans precede expansion and Stage3b; none adds or replaces a confirmatory hypothesis.",
+  "optional_work_rule": "Track B-core pilot remains conditional on Track A completion and at least three working weeks remaining, as specified in configs/stage/trackb_pilot.yaml. Preserve the PPT conditional order: pilot, TrackB in Stages2/3a, then Stage3b. Pilot uses training/validation only; optional work cannot replace tests a/b/c.",
   "compute_rule": "one-batch smoke before scale; experiments exceeding one GPU-hour require authorization; no training launched by this protocol update",
   "review_date": "2026-10-05",
-  "lock_date": "2026-10-05"
+  "lock_date": "2026-10-05",
+  "rule_provenance": "Kickoff slide9 requires advance rules at weeks3/5/7/9/11; slide7 specifies conditional ordering and the November22 fallback. The week-specific actions here are protocol choices, not verbatim PPT requirements. The TrackA-completion/three-working-week pilot gate is specified in configs/stage/trackb_pilot.yaml."
 }

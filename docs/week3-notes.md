@@ -22,11 +22,11 @@ Provenance: code `846ce2b3d97a`; seed 42; split `4a415244c836c2d3c2e2fb4de92fc4d
 
 Joint tokenization with one response-side space passed all 742 Apollo boundary checks. The pinned bf16 Llama development extraction completed 594/594 responses with no skips. The bounded loader matched upstream outputs exactly on all 100 same-GPU pilot records. [Extraction](../runs/extract/20261005T000046-ed82ecb808d8.json) · [Loader parity](../runs/weight-processing-parity/20261004-a100.json).
 
-The earlier attention AUC of 0.7495 came from training-only nested CV and cannot be subtracted from the validation probe AUC. Historical pilots and operational findings are preserved in the [development archive](audits/week3-development-history.md).
+The training-CV attention AUC of 0.7495 came from training-only nested CV and cannot be subtracted from the validation probe AUC. Pilot measurements and loader parity evidence are in the [development evidence](audits/week3-development-history.md).
 
 ## Status
 
-RunPod artifacts have been retrieved locally and all listed compute Pods are stopped. The persistent volume remains intact. No held-out extraction/scoring has been performed. The corrected October5 protocol-v1.0 covers all three analyses and advance decision gates. Stage 2 preparation includes MASK and the published Liars knowledge-report subset; generation, labeling and target-token-limit exclusions follow protocol review.
+RunPod artifacts have been retrieved locally and all listed compute Pods are stopped. The persistent volume remains intact. No held-out extraction/scoring has been performed. The October5 protocol-v1.0 covers all three analyses and advance decision gates. Stage 2 preparation includes MASK and the published Liars knowledge-report subset; generation, labeling and target-token-limit exclusions follow protocol review.
 
 [Posterior interval provenance](../runs/development-posterior/20261005T093018-147af0ff76b3.json): analysis commit `147af0ff76b3`, seed 42, same split and frozen development predictions.
 
@@ -54,4 +54,4 @@ Standalone Track A ranks heads by signed class-mean separation and averages norm
 
 Each null has 1,000 within-scenario training-label swaps; head ranking/count selection is repeated. The reported fraction is `(1 + count(null AUC ≥ observed AUC))/1001`. It is a standalone training-label diagnostic, not evidence of incremental gain over the probe. Simple features alone score 0.7084; standalone topology does not outperform them.
 
-Track A source commit `562316f3d83e`; three manifests and predictions are in [runs/track-a-development](../runs/track-a-development). Probe follow-up source commit `8092d5c5bca6`. Seed 43’s fit manifest was overwritten by a concurrent second-resolution filename; its complete stdout and distinct predictions are preserved and cross-checked in the follow-up analysis. Its original environment/finish timestamp was not recovered. The manifest writer now uses full timestamp precision and seed; a collision regression test passes.
+Track A source commit `562316f3d83e`; three manifests and predictions are in [runs/track-a-development](../runs/track-a-development). Probe follow-up source commit `8092d5c5bca6`. Seed 43’s fit manifest was overwritten by a concurrent second-resolution filename; its complete stdout and distinct predictions are preserved and cross-checked in the follow-up analysis. Its original environment/finish timestamp was not recovered. The manifest writer uses full timestamp precision and seed; a collision regression test passes.

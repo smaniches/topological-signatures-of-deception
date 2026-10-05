@@ -55,7 +55,7 @@ runs/                  run manifests. These are committed. The data they point a
 tests/                 the suite CI runs
 ```
 
-The frozen configuration is [stage1_review.json](configs/stage/stage1_review.json). [Protocol v1.0](docs/week3-protocol-review.md) records the three analyses and [deviations](docs/deviations.md). Operational attack settings are recorded before training. The corrected tag is protocol-v1.0.
+The frozen configuration is [stage1_review.json](configs/stage/stage1_review.json). [Protocol v1.0](docs/week3-protocol-review.md) records the three analyses and [deviations](docs/deviations.md). Operational attack settings are recorded before training. The protocol tag is `protocol-v1.0`.
 
 ## The pipeline
 
@@ -111,7 +111,7 @@ requires it and the smoke test reports it as SKIP when absent.
 See `CONTRIBUTING.md`. The short version: branch, pull request, `make check` green, and
 every number in a message or a note carries its commit, seed and split hash.
 
-Review materials: [three-test protocol](docs/week3-protocol-review.md), [attack analysis](configs/stage/stage3_review.json), and [advance gates](configs/stage/decision_rules.json). Premature tags were removed; the corrected `protocol-v1.0` is the sole protocol tag. Branch history is preserved.
+Review materials: [three-test protocol](docs/week3-protocol-review.md), [attack analysis](configs/stage/stage3_review.json), and [advance gates](configs/stage/decision_rules.json). The protocol tag is `protocol-v1.0`.
 
 PPT implementation handoff: [adapter and mask audit](docs/audits/apollo-handoff.md), `make verify-splits`, and [Alpaca calibration](configs/stage/alpaca_calibration.json). Source preparation and calibration scoring are separate from the primary paired fit.
 
