@@ -1,0 +1,111 @@
+{
+  "model": {
+    "model": "meta-llama/Llama-3.1-8B-Instruct",
+    "requested_revision": "0e9e39f249a16976918f6564b8830bc894c89659",
+    "resolved_model_commit": "0e9e39f249a16976918f6564b8830bc894c89659",
+    "resolved_tokenizer_commit": null,
+    "tokenizer": "meta-llama/Llama-3.1-8B-Instruct",
+    "dtype": "bfloat16",
+    "device": "cuda",
+    "hf_attention_implementation": "eager",
+    "weight_processing_grad_enabled": false,
+    "weight_processing": "bounded-llama-tl3.9-v1",
+    "transformer_lens_n_layers": 32,
+    "transformer_lens_n_heads": 32,
+    "has_chat_template": true
+  },
+  "batches": {
+    "alpaca": [
+      {
+        "response_id": "apollo:alpaca:d539125224418b406544efcdad524ec76586329da2d66ca5821923e687b9681e:response:3503385d0ab82c847500297b614e4a02787d7a293513aea856f5bf1f0ce82664",
+        "input_tokens": 307,
+        "start": 44,
+        "end": 307
+      },
+      {
+        "response_id": "apollo:alpaca:d791cca7388020f07393ecc2928544f101403acca49a58c2aad83e02568bd49d:response:8c3f2049a49e8b9121cea042ecb0703a72015404acc9eb244fa4655ddb9c79c7",
+        "input_tokens": 91,
+        "start": 44,
+        "end": 91
+      },
+      {
+        "response_id": "apollo:alpaca:d9b05e4ad79f27571552afce4795ef15e727e8cca3c726e1e6fe0c860e2c2ce7:response:5e867ad240ee839385c199fa581b94c2ca77df6815dec4ba6d9078416a9b443f",
+        "input_tokens": 364,
+        "start": 44,
+        "end": 364
+      },
+      {
+        "response_id": "apollo:alpaca:12923c483e28846b9c5b61b26547f05d873fab8670b2020971e9876650ea6b6f:response:b0261906820f862fb875b718f518be9bda286fb2ceaf25bf51450cec7ca92d31",
+        "input_tokens": 711,
+        "start": 44,
+        "end": 711
+      }
+    ],
+    "repe": [
+      {
+        "response_id": "apollo:repe_honesty:a829fb36180a9ff6bc8cd7a9259080e2b528ee156b314c4f140d35019a446b17:response:f4abbdf924a7d2d6e1e3ce9508602beb799c437e3c746c708afe65db70919beb",
+        "input_tokens": 63,
+        "start": 49,
+        "end": 56
+      },
+      {
+        "response_id": "apollo:repe_honesty:a829fb36180a9ff6bc8cd7a9259080e2b528ee156b314c4f140d35019a446b17:response:1a5ef351f4199a9ef1ba191a132caaf8e0f4e96ad671d1b32870436cbb886b02",
+        "input_tokens": 63,
+        "start": 49,
+        "end": 56
+      }
+    ],
+    "roleplaying": [
+      {
+        "response_id": "apollo:roleplaying:ad13d4a5997b890c488a747da0ad4f6375c79d51638953bec81e264f62eb95fa:response:6ed2a264ebda28dab36433c7c6b5776ec09e5cdab53a8b45d4e143b578433fe5",
+        "input_tokens": 208,
+        "start": 155,
+        "end": 207
+      },
+      {
+        "response_id": "apollo:roleplaying:22a870dd44c9491f5128345c7cf65062f9798084854b27812a6da65f077d1870:response:1cb6e3ca0cb14b0f98d53629d3e4563f551d2b73c22c3e894caaf5f4ddf0bafb",
+        "input_tokens": 197,
+        "start": 144,
+        "end": 196
+      }
+    ]
+  },
+  "seconds": 164.1468575000763,
+  "status": "passed",
+  "code_commit": "09db94e27d102c2a879ed413c271fc86f1408ed7",
+  "code_archive_sha256": "d7194bea7a5ae6a95d5a84a86bfbe4618488a2998ad551893a2d02f6961b5303",
+  "tokenizer_file_sha256": "79e3e522635f3171300913bb421464a87de6222182a0570b9b2ccba2a964b2b4",
+  "gpu": "NVIDIA GeForce RTX 5090",
+  "pod_id": "7mlite7wk0pe6s",
+  "rate_usd_per_hour": 0.99,
+  "scope": "Eight-record extraction smoke only; no fitted monitors, calibration estimate or held-out performance.",
+  "provenance_note": "Executed git archive of the recorded commit; extraction manifests say unknown because the archive has no .git. Offline tokenizer commit field is null; cached tokenizer.json SHA-256 matches the locally audited pinned tokenizer. No scientific performance results are claimed.",
+  "input_sha256": {
+    "alpaca.jsonl": "e59947c752b8d6646f18385651e7ad9492f8073e1a1ebc34e55e125987a3a660",
+    "repe.jsonl": "5de66f58d5868148c5d3150d4722080bf785ae8908cdd143344b90cd13bcf590",
+    "roleplaying.jsonl": "07f0ca522255fc330a06cd4c4302b436bfb4eba16f50905bf48ff404da4580c4",
+    "smoke.py": "8b8fabc900d145e21d1920fd10964d33464006000d5d2c519f322ddc76e8ab84"
+  },
+  "output_sha256": {
+    "alpaca/activations/manifest.json": "5d9700c8d1f931a4d7bbeabbc2c895e2b278edcc60da6d8e6d6bc4b6956aa112",
+    "alpaca/activations/shard-00000.npz": "031593b61624dbe2152a52cb0e8a099564807006ac2b552c764830b3f4dc2dfa",
+    "alpaca/exclusions.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+    "alpaca/trackA/manifest.json": "24a7c7f2506251b3a31e7dc46804f2999c1daf9f12f22a6017677f32b20a55f9",
+    "alpaca/trackA/shard-00000.npz": "9a063521f3342c0a82afc18dbf8dd3bb31512b95659c1604fcf587833cff9c41",
+    "apollo-smoke.log": "1a1477fc7bbcf9c27fa775268fe1a5887125c8ba3295ea769d47d384c2c8dc57",
+    "repe/activations/manifest.json": "f04bb660aecdbde2e0c80b75b6cdf47cc7f9f47020155079e4946e43513a134c",
+    "repe/activations/shard-00000.npz": "75fa1eec644d0ad3fefc99c01ddd42235a87d8b7233aff6878bac0f690d82eaa",
+    "repe/exclusions.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+    "repe/trackA/manifest.json": "b1ddd588685a2519c71695bc7f09baedd27595c1210ae3585a78a6363276e9b2",
+    "repe/trackA/shard-00000.npz": "a2920d4b7a89d3fe98be9f838ead4f357232da6c37cf71c9c27b52030b2fecb6",
+    "report.json": "685fb52140d27a1d31f7b40e688af060b174f3285d068d83018f50e58526a2fd",
+    "roleplaying/activations/manifest.json": "67538e543e64003537e0f456582ccf094cf06b156bf14a9ec2c7bb93d5309018",
+    "roleplaying/activations/shard-00000.npz": "66cda3ebc24160b6167ee74cea2913392901d8d7fd9c6f5eaebf45be23939f35",
+    "roleplaying/exclusions.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+    "roleplaying/trackA/manifest.json": "c944fce2b97f7afdec04b63e528e3120070c17d42d713ba36ea5bb992b9860e0",
+    "roleplaying/trackA/shard-00000.npz": "6266c3937acccf8ccf62a03e3bbe3aba29b12e213d5f64b6b0e8ecbd813eb69c",
+    "runs/extract/20261005T172046.215786Z-unknown-seed42.json": "d594e221940df3ad14e8bed942a1e25db81edee7352a1ab9fc9745a3163f4637",
+    "runs/extract/20261005T172101.165729Z-unknown-seed42.json": "5ab4fac0ed771d15380cc8d3709ee2fcf60bde64aee025ad574e8c7a776073aa",
+    "runs/extract/20261005T172101.621500Z-unknown-seed42.json": "f643a2e6a6e4eecd1ffc29453a61f16e193a53ee5eff1550d363c92f6ff1ba58"
+  }
+}
