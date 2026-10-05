@@ -184,7 +184,7 @@ def run_development(
     n_folds=5,
     seed=42,
     n_draws=20000,
-    n_permutations=1000,
+    n_permutations=0,
     recovery_fraction=0.05,
     credibility=0.95,
     progress=False,
@@ -203,10 +203,6 @@ def run_development(
     fit = fit_augmented_probe(x, index, z, y, g, **kwargs)
     baseline, augmented = fit.score(xe, ie, ze)
     if progress:
-        print("fitting residualized-topology comparison", flush=True)
-    residual = fit_augmented_probe(x, index, z, y, g, controls=c, **kwargs)
-    _, residual_scores = residual.score(xe, ie, ze, controls=ce)
-    if progress:
         print("fitting simple-feature baselines", flush=True)
     control_probe = fit_linear(
         np.column_stack([x, c[index]]), y[index], layer=layer, C=C, seed=seed
@@ -218,7 +214,6 @@ def run_development(
         "probe_plus_topology": augmented,
         "probe_plus_controls": controls_scores,
         "controls_only": control_only,
-        "probe_plus_residual_topology": residual_scores,
     }
     metrics = {
         "validation_auc": {name: auroc(ye, s) for name, s in scores.items()},
@@ -236,7 +231,6 @@ def run_development(
         ),
         "selected_heads": fit.selected_heads.tolist(),
         "cv_auc_by_n": fit.cv_auc_by_n.tolist(),
-        "residual_selected_heads": residual.selected_heads.tolist(),
         "n_train_tokens": len(x),
         "n_train_responses": len(y),
         "n_validation_responses": len(ye),

@@ -110,3 +110,85 @@ def test_configured_seeds_checked_before_fitting():
     cfg = config() | {"seeds": [42]}
     with pytest.raises(ValueError, match="seeds 42/43/44"):
         final.fit_protocol_monitors(SimpleNamespace(), cfg)
+
+
+def test_supplemental_replay_scores_frozen_bundle_and_rejects_unaccounted_rows(tmp_path):
+    import json
+
+    from topodeception.data.schema import Response, write_jsonl
+    from topodeception.evaluation.replay import score_replay
+    from topodeception.extraction.store import ShardWriter
+
+    cfg = config() | dict(
+        model="pinned-model",
+        revision="pinned-rev",
+        dtype="bfloat16",
+        date_string="26 Sep 2026",
+        max_tokens=1024,
+    )
+    fit = final.fit_protocol_monitors(synthetic_data(8, 2), cfg)[42]
+    paths = fit.save(tmp_path / "monitor", dict(configuration=cfg, protocol_commit="abc", seed=42))
+    data = synthetic_data(3, 8)
+    meta = dict(
+        model=cfg["model"],
+        revision=cfg["revision"],
+        tokenizer="pinned-tokenizer",
+        resolved_tokenizer_commit=cfg["revision"],
+        dtype=cfg["dtype"],
+        tokenizer_date_string=cfg["date_string"],
+        max_tokens=1024,
+        hf_attention_implementation="eager",
+        dataset_role="grouped",
+        detection_policy="apollo_spans",
+    )
+    root = tmp_path / "features"
+    acts = ShardWriter(root, "activations", meta)
+    topo = ShardWriter(root, "trackA", meta)
+    records = []
+    for i, rid in enumerate(data.ids):
+        records.append(
+            Response(
+                rid,
+                str(data.groups[i]),
+                "test",
+                int(data.labels[i]),
+                "prompt",
+                "response",
+                metadata=dict(partition_role="grouped"),
+            )
+        )
+        acts.add(rid, layer_12=data.activations[i])
+        topo.add(
+            rid,
+            divergences=data.topology[i] * 3,
+            entropy=np.full(5, data.controls[i, 1]),
+            prompt_mass=np.full(5, data.controls[i, 2]),
+            meta=np.array([5, 2, data.labels[i]]),
+        )
+    acts.close()
+    topo.close()
+    (root / "exclusions.json").write_text("[]")
+    responses = tmp_path / "responses.jsonl"
+    write_jsonl(responses, records)
+    result = score_replay(root, responses, *paths)
+    x, index = data.tokens(np.ones(len(data.ids), dtype=bool))
+    expected = final.FrozenMonitors.load(*paths).score(x, index, data.topology, data.controls)
+    for name in expected:
+        np.testing.assert_allclose(result["scores"][name], expected[name])
+    write_jsonl(
+        responses,
+        [
+            *records,
+            Response("missing", "m", "test", 0, "p", "r", metadata=dict(partition_role="grouped")),
+        ],
+    )
+    with pytest.raises(ValueError, match="missing records"):
+        score_replay(root, responses, *paths)
+    write_jsonl(responses, records)
+    (root / "exclusions.json").write_text(
+        json.dumps(
+            [dict(response_id=records[0].response_id, reason="context_overflow", n_tokens=2000)]
+        )
+    )
+    with pytest.raises(ValueError, match="missing records"):
+        score_replay(root, responses, *paths)

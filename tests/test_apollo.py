@@ -96,7 +96,7 @@ def test_split_after_completion_expansion_before_filtering(tmp_path):
     # The permutation ends with [3, 6]; ambiguous labels are filtered afterwards.
     validation = load_apollo(path, "validation")
     assert [r.metadata["completion_index"] for r in validation] == [3, 6]
-    train = load_apollo(path)
+    train = load_apollo(path, "train")
     assert len(train) == 5
     assert {r.response_id for r in train}.isdisjoint(r.response_id for r in validation)
 

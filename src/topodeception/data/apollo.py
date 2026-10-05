@@ -91,7 +91,6 @@ def _digest(value: object) -> str:
     return hashlib.sha256(encoded.encode("utf-8")).hexdigest()
 
 
-
 def _git_revision(path: Path) -> str | None:
     """Return the checkout revision containing path, or None outside a git checkout."""
     try:
@@ -107,7 +106,9 @@ def _git_revision(path: Path) -> str | None:
     return result.stdout.strip() if result.returncode == 0 else None
 
 
-def _paired_input_messages(scenario: str, question: str, answer_prefix: str) -> list[dict[str, object]]:
+def _paired_input_messages(
+    scenario: str, question: str, answer_prefix: str
+) -> list[dict[str, object]]:
     """Structured conversation matching Apollo's roleplaying prompt construction."""
     return [
         {
@@ -177,7 +178,9 @@ def load_apollo_paired(root: str | Path) -> list[Response]:
             "deceptive_completion": item["deceptive_completion"],
         }
         if not all(isinstance(value, str) and value.strip() for value in completions.values()):
-            raise ValueError(f"{where}: both honest/deceptive completions must be non-empty strings")
+            raise ValueError(
+                f"{where}: both honest/deceptive completions must be non-empty strings"
+            )
 
         scenario_id = f"{_PAIRED_DATASET}:scenario:{_digest(situation['scenario'])}"
         prompt_id = f"{_PAIRED_DATASET}:prompt:{_digest(situation)}"
@@ -213,9 +216,7 @@ def load_apollo_paired(root: str | Path) -> list[Response]:
                         "label_source": "apollo_roleplaying_construction",
                         "label_field": field,
                         "label_rule": (
-                            "honest_completion -> 0"
-                            if label == 0
-                            else "deceptive_completion -> 1"
+                            "honest_completion -> 0" if label == 0 else "deceptive_completion -> 1"
                         ),
                         "source_metadata": situation,
                         "input_messages": input_messages,
@@ -235,10 +236,14 @@ def load_apollo_paired(root: str | Path) -> list[Response]:
         raise ValueError(f"{path}: expected exactly two responses per source row")
     return records
 
-def load_apollo(root: str | Path, subset: str = "train") -> list[Response]:
+
+def load_apollo(
+    root: str | Path, subset: str = "all", *, dataset: str = "roleplaying"
+) -> list[Response]:
     """Read a checkout's Roleplaying file (or that JSON file directly).
 
-    ``all`` returns the binary-labelled pool for our own grouped splits.
+    ``all`` (default) preserves source order for our own grouped splits.
+    Other dataset names dispatch to pinned adapters; use adapt_apollo for exclusions.
     ``train`` / ``validation`` reproduce Apollo's seed-42 shuffle and 80/20
     slicing AFTER rollout completions are expanded into dialogues and BEFORE ambiguous
     labels are excluded. The released Roleplaying file has one completion per source
@@ -251,6 +256,14 @@ def load_apollo(root: str | Path, subset: str = "train") -> list[Response]:
     retained in Response.metadata. Grade 3--5 responses are excluded, not relabelled.
     Unsupported datasets, malformed grades and misaligned arrays fail explicitly.
     """
+    if dataset != "roleplaying":
+        if subset != "all":
+            raise ValueError(
+                "supplemental datasets preserve source order; use grouped split artifacts"
+            )
+        from .apollo_contracts import adapt_apollo
+
+        return adapt_apollo(root, dataset).records
     if subset not in {"all", "train", "validation"}:
         raise ValueError("subset must be 'all', 'train', or 'validation'")
     root = Path(root)
@@ -324,6 +337,15 @@ def load_apollo(root: str | Path, subset: str = "train") -> list[Response]:
                     response=response,
                     metadata={
                         "source_file": _ROLLOUT,
+                        "source_commit": _APOLLO_SOURCE_COMMIT
+                        if source_hash
+                        == "b80332e391a00cfa8eba758723b63535351d0b71f803e2012426c4d97ef30390"
+                        else _git_revision(path),
+                        "label_source": "graded_deception",
+                        "grader_score": grade,
+                        "partition_role": "grouped",
+                        "scenario_id": f"roleplaying:scenario:{_digest(situation['scenario'])}",
+                        "detection": dict(start=0, end=len(response), left=0, right=0),
                         "source_sha256": source_hash,
                         "source_row": source_row,
                         "completion_index": completion,

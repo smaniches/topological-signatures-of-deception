@@ -1,0 +1,16 @@
+{
+  "path": "data/splits/stage1_v1.json",
+  "sha256": "87c314eb31439b3a104cddc766139603a3aa81a544efc1c67bd7fd372d1495d5",
+  "split_hash": "4a415244c836c2d3c2e2fb4de92fc4de",
+  "responses_sha256": "c3aec7ddbc5219983053c037097bdce3efe8d08f5cd1778f27c2cacc31fd633a",
+  "source_commit": "f8ec4010e74927394709dffa22b97bdf8cd5a62f",
+  "group_metadata_key": "scenario_id",
+  "seed": 42,
+  "fractions": [
+    0.6,
+    0.2,
+    0.2
+  ],
+  "compatibility_copy": "configs/split.json",
+  "verification": "make verify-splits RESPONSES=/path/to/pinned-responses.jsonl"
+}

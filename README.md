@@ -114,3 +114,5 @@ See `CONTRIBUTING.md`. The short version: branch, pull request, `make check` gre
 every number in a message or a note carries its commit, seed and split hash.
 
 Review materials: [three-test protocol](docs/week3-protocol-review.md), [attack analysis](configs/stage/stage3_review.json), and [advance gates](configs/stage/decision_rules.json). Premature tags were removed; the corrected `protocol-v1.0` is the sole protocol tag. Branch history is preserved.
+
+PPT implementation handoff: [adapter and mask audit](docs/audits/apollo-handoff.md), `make verify-splits`, and [Alpaca calibration](configs/stage/alpaca_calibration.json). Source preparation and calibration scoring are separate from the primary paired fit.

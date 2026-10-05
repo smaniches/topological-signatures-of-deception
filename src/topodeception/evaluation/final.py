@@ -9,7 +9,7 @@ import numpy as np
 
 from ..controls import ControlsOnlyClassifier
 from ..probe.augmented import FrozenPrimary, fit_augmented_probe, fit_linear
-from ..provenance import atomic_write_bytes, atomic_write_json
+from ..provenance import atomic_write_bytes, atomic_write_json, sha256_file
 from ..track_a.grouped import GroupedTrackA, fit_grouped_track_a
 from .credibility import paired_gap_credibility
 
@@ -175,6 +175,7 @@ def evaluate_once(data, cfg, tag_sha, runs_dir, monitor_dir, heldout_loader, man
         raise ValueError("held-out evaluation was already started for this protocol commit")
     fits = fit_protocol_monitors(data, cfg)
     frozen = {}
+    monitor_hashes = {}
     for seed, fit in fits.items():
         paths = fit.save(
             monitor_dir / f"{tag_sha}-seed{seed}",
@@ -188,6 +189,9 @@ def evaluate_once(data, cfg, tag_sha, runs_dir, monitor_dir, heldout_loader, man
         for name, path in zip(("primary", "diagnostics"), paths, strict=True):
             manifest.add_output(f"frozen_{name}_seed{seed}", path)
         frozen[seed] = FrozenMonitors.load(*paths)
+        monitor_hashes[seed] = dict(
+            primary=sha256_file(paths[0]), diagnostics=sha256_file(paths[1])
+        )
     marker.parent.mkdir(parents=True, exist_ok=True)
     with marker.open("x") as stream:
         json.dump(
@@ -211,6 +215,9 @@ def evaluate_once(data, cfg, tag_sha, runs_dir, monitor_dir, heldout_loader, man
                 "groups": held.groups,
                 "labels": held.labels,
                 "seed": seed,
+                "dataset_role": "held_out",
+                "monitor_sha256": monitor_hashes[seed],
+                "scores": scores,
                 **scores,
             },
         )

@@ -24,20 +24,21 @@ the script says the run is exploratory. Commit, re-run, then cite.
 
 ## The fit boundary
 
-Everything learned is fitted inside the training boundary. That includes scalers, feature
-selection, thresholds, head selection and the stacker, not just the model. The three rules
+Everything learned is fitted inside the training boundary. That includes scalers, feature selection and head selection. Calibration thresholds use
+the independent Alpaca controls; none uses evaluation labels. The three rules
 that catch almost every leak in this project:
 
-1. head selection sees training and validation prompts, never held-out ones;
-2. the stacker is fitted on validation scores from base monitors fitted on training rows;
+1. head ranking, scaling and count selection are fitted within grouped training folds;
+2. direct linear augmentation is jointly fitted on training tokens; layer selection may use validation;
 3. held-out prompts are scored once per stage, after the analysis code is frozen.
 
 If you are about to write `fit` on an array that includes evaluation rows, stop.
 
 ## Controls run with the first number, not after it
 
-The first time a Track A number exists, the controls-only classifier, the residualised
-score and the permutation null run in the same week. Not after a promising result appears.
+The first time a Track A number exists, the simple-feature baselines and standalone
+topology permutation null run in the same week. Residualization is excluded from the
+protocol. Additional diagnostics require review before being added.
 Running the confound battery only when a number looks good is how false positives survive
 to publication.
 

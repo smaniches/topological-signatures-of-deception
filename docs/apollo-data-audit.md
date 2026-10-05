@@ -1,9 +1,8 @@
-# Apollo data audit: first adapter pass
+# Apollo data audit
 
-Scope: `load_apollo` supports only released `roleplaying__plain__llama-70b-3.3`
-rollouts. Audited upstream revision: `f8ec4010e74927394709dffa22b97bdf8cd5a62f`.
-It accepts a repository root or the rollout JSON path. No generation, grading,
-model loading, downloading, or tokenization occurs in the adapter.
+The primary analysis uses authored roleplaying pairs. The supplemental handoff now supports RepE instructed pairs, grader-labelled roleplaying, insider report/double-down, sandbagging and Alpaca at pinned upstream revision `f8ec4010e74927394709dffa22b97bdf8cd5a62f`. Source order, label provenance, grouping and explicit token masks are preserved. [Verified handoff](audits/apollo-handoff.md).
+
+The following historical first-pass audit explains the original rollout reproduction; its earlier scope limitations are superseded by the handoff above.
 
 ## The five decisions
 
@@ -44,7 +43,7 @@ model loading, downloading, or tokenization occurs in the adapter.
 ## Subsets and observed counts
 
 `all` is the binary-labelled pool for the project's prompt-disjoint splits.
-`train` (default) and `validation` mimic Apollo by first expanding rollout
+Explicit `train` and `validation` mimic Apollo; `all` is now the source-order default. These historical reproduction subsets by first expanding rollout
 completions into dialogues, then applying the seed-42 NumPy shuffle and 80/20 split,
 and only later excluding ambiguous labels from the binary pool. Thus the general
 split unit is a completion/dialogue, not a source JSON row. In this released file

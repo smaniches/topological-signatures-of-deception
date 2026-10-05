@@ -59,9 +59,11 @@
   "seed_interpretation": "42 primary; 43/44 robustness, never select best seed",
   "heldout_policy": "fit and save all seeds first; one held-out load; no tuning on held-out results",
   "stage3_status": "Bayesian analysis and advance rules frozen; operational settings recorded before future attack training",
-  "alpaca_recall_status": "deferred; AUROC is primary; no recall at 1% FPR without separately fixed calibration",
   "stage3_config": "configs/stage/stage3_review.json",
   "decision_rules": "configs/stage/decision_rules.json",
   "review_date": "2026-10-05",
-  "lock_date": "2026-10-05"
+  "lock_date": "2026-10-05",
+  "calibration_config": "configs/stage/alpaca_calibration.json",
+  "split_path": "data/splits/stage1_v1.json",
+  "split_sha256": "87c314eb31439b3a104cddc766139603a3aa81a544efc1c67bd7fd372d1495d5"
 }

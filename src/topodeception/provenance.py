@@ -101,6 +101,14 @@ def hash_file(path: str | Path) -> str:
     return h.hexdigest()
 
 
+def sha256_file(path: str | Path) -> str:
+    h = hashlib.sha256()
+    with open(path, "rb") as stream:
+        while chunk := stream.read(_HASH_CHUNK):
+            h.update(chunk)
+    return h.hexdigest()
+
+
 def environment() -> dict[str, Any]:
     """Enough of the environment to explain a numerical difference between two machines."""
     env: dict[str, Any] = {
@@ -153,6 +161,8 @@ class RunManifest:
     split_hash: str | None = None
     inputs: dict[str, str] = field(default_factory=dict)
     outputs: dict[str, str] = field(default_factory=dict)
+    input_sha256: dict[str, str] = field(default_factory=dict)
+    output_sha256: dict[str, str] = field(default_factory=dict)
     metrics: dict[str, Any] = field(default_factory=dict)
     notes: list[str] = field(default_factory=list)
     env: dict[str, Any] = field(default_factory=environment)
@@ -168,9 +178,11 @@ class RunManifest:
 
     def add_input(self, name: str, path: str | Path) -> None:
         self.inputs[name] = f"{Path(path).as_posix()}@{hash_file(path)}"
+        self.input_sha256[name] = sha256_file(path)
 
     def add_output(self, name: str, path: str | Path) -> None:
         self.outputs[name] = f"{Path(path).as_posix()}@{hash_file(path)}"
+        self.output_sha256[name] = sha256_file(path)
 
     def finish(self, runs_dir: str | Path = "runs") -> Path:
         self.finished_at = datetime.now(UTC).isoformat()

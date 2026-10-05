@@ -1,7 +1,7 @@
 # Entry points. `make help` lists them.
 .DEFAULT_GOAL := help
 PY := .venv/bin/python
-SPLIT := configs/split.json
+SPLIT := data/splits/stage1_v1.json
 RESPONSES := data/processed/apollo.jsonl
 ACTS := $(shell . ./.env 2>/dev/null; echo $${TOPODECEPTION_DATA_ROOT:-data}/activations)
 
@@ -60,3 +60,9 @@ stage1:  ## frozen final comparison; set DEV_ACTS, HELDOUT_ACTS and PROTOCOL_TAG
 
 clean:  ## remove caches, never data or runs
 	rm -rf .pytest_cache .ruff_cache .mypy_cache **/__pycache__
+
+verify-splits:  ## regenerate the primary split in memory and verify its SHA-256
+	$(PY) scripts/16_verify_stage1_split.py --responses $(RESPONSES) --split $(SPLIT)
+
+apollo-handoff:  ## pinned dataset adapters, exclusions and separate grouped splits
+	$(PY) scripts/15_prepare_apollo_handoff.py --apollo-root $(APOLLO_ROOT) --out $(HANDOFF_OUT)
