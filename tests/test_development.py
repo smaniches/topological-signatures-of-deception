@@ -22,6 +22,8 @@ def extraction(monkeypatch):
         boundary_policy="space",
         hf_attention_implementation="eager",
         response_serialization="target_model_chat_template",
+        tokenizer_date_string="26 Sep 2026",
+        max_tokens=1024,
     )
     streams = {}
     for name in ("activations", "trackA"):
@@ -79,3 +81,22 @@ def test_permutation_preserves_matched_classes():
     swapped = dev.swap_pair_labels(labels, groups, np.random.default_rng(42))
     np.testing.assert_array_equal(swapped.reshape(-1, 2).sum(axis=1), 1)
     assert np.any(labels != swapped)
+
+
+def test_heldout_requires_frozen_template_date_and_context_limit(extraction, tmp_path):
+    records, split, meta, streams = extraction
+    for stream in streams.values():
+        template = stream[0]
+        stream[:] = [
+            dict(template, record_id=r.response_id, meta=np.array([4, 2, r.label]))
+            for r in records
+            if r.prompt_id == "held"
+        ]
+    assert len(dev.load_heldout(tmp_path, tmp_path / "responses", split).ids) == 2
+    meta["tokenizer_date_string"] = "5 Oct 2026"
+    with pytest.raises(ValueError, match="provenance"):
+        dev.load_heldout(tmp_path, tmp_path / "responses", split)
+    meta["tokenizer_date_string"] = "26 Sep 2026"
+    meta["max_tokens"] = 2048
+    with pytest.raises(ValueError, match="provenance"):
+        dev.load_heldout(tmp_path, tmp_path / "responses", split)

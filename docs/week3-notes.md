@@ -26,7 +26,7 @@ The earlier attention AUC of 0.7495 came from training-only nested CV and cannot
 
 ## Status
 
-RunPod artifacts have been retrieved locally and all listed compute Pods are stopped. The persistent volume remains intact. No held-out extraction/scoring or protocol tag has been performed. Stage 2 preparation includes MASK and the published Liars knowledge-report subset; generation, labeling and target-token-limit exclusions follow protocol review.
+RunPod artifacts have been retrieved locally and all listed compute Pods are stopped. The persistent volume remains intact. No held-out extraction/scoring has been performed. The initial protocol lock is dated October 5 and covers Stage 1 plus the Stage 2 plan. Stage 2 preparation includes MASK and the published Liars knowledge-report subset; generation, labeling and target-token-limit exclusions follow protocol review.
 
 [Posterior interval provenance](../runs/development-posterior/20261005T093018-147af0ff76b3.json): analysis commit `147af0ff76b3`, seed 42, same split and frozen development predictions.
 

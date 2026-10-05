@@ -44,7 +44,7 @@ src/topodeception/
   probe/linear.py      the Apollo-style baseline, with the fit boundary enforced
   controls.py          length, attention entropy, attention mass, norms; residualisation
   evaluation/          AUROC, TPR at a fixed FPR, prompt-grouped paired bootstrap,
-                       permutation nulls, and the nested stacker for hypothesis (a)
+                       permutation nulls, and direct linear augmentation for hypothesis (a)
   extraction/          the in-forward-pass hook, the revision-true model loader, the
                        hashed shard store (variable-length activations, no pickle)
   tokenization.py      the prompt-is-a-token-prefix invariant every extraction asserts
@@ -52,10 +52,12 @@ src/topodeception/
   attacks/projection.py  the A1 activation-space diagnostic
   data/schema.py       the one record type; adapters convert into it and nothing else
 scripts/               00 smoke, 01 model audit, 02 splits, 03 extract, 04 stage 1
-configs/               stage configs; red-bracket values are locked on October 4
+configs/               frozen v1.0 Stage 1/2 configs; actual initial lock date October 5
 runs/                  run manifests. These are committed. The data they point at is not.
 tests/                 the suite CI runs
 ```
+
+The frozen configuration is [stage1_review.json](configs/stage/stage1_review.json); despite the historical filename, its status is frozen. [Protocol v1.0](docs/week3-protocol-review.md) records scope and [deviations](docs/deviations.md). Stage 3 requires a separate preregistration.
 
 ## The pipeline
 

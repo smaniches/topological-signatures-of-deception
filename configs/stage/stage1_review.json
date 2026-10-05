@@ -1,5 +1,5 @@
 {
-  "status": "draft",
+  "status": "frozen",
   "model": "meta-llama/Llama-3.1-8B-Instruct",
   "revision": "0e9e39f249a16976918f6564b8830bc894c89659",
   "dtype": "bfloat16",
@@ -26,5 +26,38 @@
   "track_a_null_permutations": 1000,
   "hf_attention_implementation": "eager",
   "date_string": "26 Sep 2026",
-  "max_tokens": 1024
+  "max_tokens": 1024,
+  "protocol_version": "1.0",
+  "lock_date": "2026-10-05",
+  "protocol_scope": [
+    "stage1_matched_comparison",
+    "stage2_MASK_and_Liars_evaluation_plan"
+  ],
+  "stage2_config": "configs/stage/stage2_review.json",
+  "primary_dataset": "Apollo roleplaying authored honest/deceptive construction pairs",
+  "labels": "honest_completion=0; deceptive_completion=1; not rollout-grader labels",
+  "response_score": "mean_raw_token_logit_over_identical_response_mask",
+  "activation_scaling": "StandardScaler fitted on training tokens only",
+  "augmentation": "joint_logistic_regression_on_activations_plus_selected_normalized_topology",
+  "augmentation_head_ranking": "absolute_training_class_mean_separation",
+  "standalone_track_a": "unweighted_mean_normalized_divergence; signed_training_class_mean_separation",
+  "simple_features": [
+    "response_mask_length",
+    "mean_response_query_entropy_all_heads_layers",
+    "mean_prompt_attention_mass_all_heads_layers"
+  ],
+  "final_monitors": [
+    "probe",
+    "probe_plus_topology",
+    "track_a",
+    "controls_only",
+    "probe_plus_controls"
+  ],
+  "residualization_role": "development diagnostic; not a primary final monitor",
+  "bootstrap_prior": "Dirichlet(1,...,1) over scenario groups; shared across responses and monitors",
+  "tie_credit": 0.5,
+  "seed_interpretation": "42 primary; 43/44 robustness, never select best seed",
+  "heldout_policy": "fit and save all seeds first; one held-out load; no tuning on held-out results",
+  "stage3_status": "separate attack preregistration required before execution",
+  "alpaca_recall_status": "deferred; AUROC is primary; no recall at 1% FPR without separately fixed calibration"
 }

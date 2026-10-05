@@ -98,6 +98,8 @@ def main() -> int:
         "revision": loaded.provenance["resolved_model_commit"] or args.revision,
         "layers": args.layers,
         "boundary_policy": args.boundary_policy,
+        "tokenizer_date_string": "26 Sep 2026" if uses_structured_chat else None,
+        "max_tokens": args.max_tokens,
         "n_layers": model.cfg.n_layers,
         "n_heads": model.cfg.n_heads,
         "response_serialization": (

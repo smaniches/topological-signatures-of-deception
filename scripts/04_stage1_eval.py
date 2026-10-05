@@ -9,16 +9,12 @@ import argparse
 import json
 import subprocess
 import sys
-from dataclasses import asdict
 from pathlib import Path
 
-import numpy as np
-
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
-from topodeception.evaluation.credibility import paired_gap_credibility
 from topodeception.evaluation.development import load_development, load_heldout
-from topodeception.probe.augmented import fit_augmented_probe
-from topodeception.provenance import RunManifest, atomic_write_json, hash_json
+from topodeception.evaluation.final import evaluate_once
+from topodeception.provenance import RunManifest, hash_json
 from topodeception.splits import Split
 
 
@@ -40,6 +36,17 @@ def assert_frozen_protocol(config, path, tag):
     )
     if sha != head or hash_json(frozen) != hash_json(config) or status:
         raise ValueError("run from the clean tagged commit with its exact frozen configuration")
+    stage2_relative = Path(config["stage2_config"])
+    stage2_path = (root / stage2_relative).resolve()
+    stage2_relative = stage2_path.relative_to(root)
+    stage2 = json.loads(stage2_path.read_text())
+    tagged_stage2 = json.loads(
+        subprocess.check_output(
+            ["git", "show", f"{sha}:{stage2_relative.as_posix()}"], cwd=root, text=True
+        )
+    )
+    if stage2.get("status") != "frozen" or hash_json(stage2) != hash_json(tagged_stage2):
+        raise ValueError("Stage 2 plan is not the frozen tagged configuration")
     return sha
 
 
@@ -68,6 +75,7 @@ def main():
     manifest.notes.append(f"Frozen protocol: {args.protocol_tag}@{tag_sha}")
     for name, path in (
         ("config", args.config),
+        ("stage2_config", Path(__file__).resolve().parents[1] / cfg["stage2_config"]),
         ("split", args.split),
         ("responses", args.responses),
     ):
@@ -79,72 +87,25 @@ def main():
         layer=cfg["layer"],
         boundary_policy=cfg["boundary_policy"],
     )
-    x, index = data.tokens(data.train)
-    fit = fit_augmented_probe(
-        x,
-        index,
-        data.topology[data.train],
-        data.labels[data.train],
-        data.groups[data.train],
-        layer=cfg["layer"],
-        C=cfg["C"],
-        n_max=cfg["n_max"],
-        n_folds=cfg["n_folds"],
-        seed=seed,
-        progress=True,
+
+    def heldout_loader():
+        return load_heldout(
+            args.heldout_activations,
+            args.responses,
+            split,
+            layer=cfg["layer"],
+            boundary_policy=cfg["boundary_policy"],
+        )
+
+    manifest.metrics = evaluate_once(
+        data, cfg, tag_sha, args.runs_dir, args.monitor_dir, heldout_loader, manifest
     )
-    monitor = args.monitor_dir / f"{tag_sha}.npz"
-    fit.save_primary(
-        monitor,
-        {
-            "protocol_commit": tag_sha,
-            "configuration": cfg,
-            "topology_normalization": "divergence / response_mask_length",
-        },
-    )
-    manifest.add_output("frozen_monitors", monitor)
-    marker.parent.mkdir(parents=True, exist_ok=True)
-    # Exclusive creation marks consumption before any held-out features are read.
-    with marker.open("x") as stream:
-        json.dump({"protocol_commit": tag_sha, "started_at": manifest.started_at}, stream)
-    held = load_heldout(
-        args.heldout_activations,
-        args.responses,
-        split,
-        layer=cfg["layer"],
-        boundary_policy=cfg["boundary_policy"],
-    )
-    xe, ie = held.tokens(np.ones(len(held.ids), dtype=bool))
-    baseline, augmented = fit.score(xe, ie, held.topology)
-    result = paired_gap_credibility(
-        held.labels,
-        baseline,
-        augmented,
-        held.groups,
-        recovery_fraction=cfg["recovery_fraction"],
-        credibility=cfg["credibility"],
-        n_draws=cfg["n_draws"],
-        seed=seed,
-    )
-    predictions = args.runs_dir / "stage1-final" / f"{tag_sha}.predictions.json"
-    atomic_write_json(
-        predictions,
-        {
-            "response_ids": held.ids,
-            "groups": held.groups,
-            "labels": held.labels,
-            "probe": baseline,
-            "probe_plus_topology": augmented,
-        },
-    )
-    manifest.add_output("heldout_predictions", predictions)
     for partition, root in (
         ("development", args.development_activations),
         ("heldout", args.heldout_activations),
     ):
         for name in ("activations", "trackA"):
             manifest.add_input(f"{partition}_{name}", root / name / "manifest.json")
-    manifest.metrics = asdict(result) | {"selected_heads": fit.selected_heads.tolist()}
     print(json.dumps(manifest.metrics, indent=2))
     print(f"manifest: {manifest.finish(args.runs_dir)}")
 

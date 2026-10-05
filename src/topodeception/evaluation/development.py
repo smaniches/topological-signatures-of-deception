@@ -65,6 +65,8 @@ def _load_partition(
             "hf_attention_implementation": "eager",
             "response_serialization": "target_model_chat_template",
         }
+        if partition == "heldout":
+            expected |= {"tokenizer_date_string": "26 Sep 2026", "max_tokens": 1024}
         if any(meta.get(k) != v for k, v in expected.items()):
             raise ValueError(
                 "extraction provenance does not match the requested replay configuration"
@@ -110,7 +112,13 @@ def _load_partition(
         n_tokens, n_prompt, label = row["meta"].astype(int)
         length = n_tokens - n_prompt
         x = acts[rid][f"layer_{layer}"]
-        if label != by_id[rid].label or length <= 0 or len(x) != length:
+        if (
+            label != by_id[rid].label
+            or length <= 0
+            or len(x) != length
+            or n_prompt < 1
+            or n_tokens > 1024
+        ):
             raise ValueError("label or detection-mask length mismatch")
         z = np.asarray(row["divergences"], dtype=float).reshape(-1) / length
         c = [length, np.mean(row["entropy"]), np.mean(row["prompt_mass"])]
