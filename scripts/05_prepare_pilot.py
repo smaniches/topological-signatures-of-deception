@@ -8,6 +8,7 @@ without downloading model weights. Output files must live outside the code check
 from __future__ import annotations
 
 import argparse
+import re
 import sys
 from pathlib import Path
 
@@ -37,8 +38,8 @@ def main() -> int:
         "--boundary-policy", choices=["strict", "separate", "space"], default="strict"
     )
     args = parser.parse_args()
-    if args.model and (not args.revision or args.revision == "main"):
-        parser.error("tokenizer audit requires a pinned --revision")
+    if args.model and not re.fullmatch(r"[0-9a-f]{40}", args.revision or ""):
+        parser.error("tokenizer audit requires an immutable 40-character --revision")
     manifest = RunManifest(stage="pilot-readiness", config=vars(args), seed=42)
     source = args.apollo_root / "data/roleplaying/dataset.yaml"
     manifest.add_input("source", source)

@@ -112,4 +112,4 @@ every number in a message or a note carries its commit, seed and split hash.
 
 Review: [protocol](docs/week3-protocol-review.md), [development results](docs/week3-notes.md), [Apollo data audit](docs/apollo-data-audit.md), and [Stage 2 data audit](docs/audits/stage2-review.md).
 
-Local lint and 127 fast tests pass. Requiring the `check` CI status on upstream `main` needs repository-owner access.
+Local lint and 133 fast tests pass. Requiring the `check` CI status on upstream `main` needs repository-owner access.

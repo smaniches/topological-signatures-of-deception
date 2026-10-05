@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import argparse
 import gc
+import re
 import sys
 import time
 from pathlib import Path
@@ -84,7 +85,7 @@ def main():
         "--boundary-policy", choices=["strict", "separate", "space"], default="strict"
     )
     args = parser.parse_args()
-    if args.revision == "main":
+    if not re.fullmatch(r"[0-9a-f]{40}", args.revision):
         parser.error("use an immutable model revision")
     split = Split.from_json(args.split)
     records = list(load_jsonl(args.responses))

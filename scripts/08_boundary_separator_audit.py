@@ -6,6 +6,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -27,7 +28,7 @@ def main():
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--runs-dir", type=Path, required=True)
     args = ap.parse_args()
-    if len(args.revision) != 40:
+    if not re.fullmatch(r"[0-9a-f]{40}", args.revision):
         ap.error("Use an immutable model revision")
     from transformers import AutoTokenizer
 
