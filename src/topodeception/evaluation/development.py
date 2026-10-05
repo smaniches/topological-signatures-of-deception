@@ -53,6 +53,9 @@ def load_development(
     split.assert_covers([r.prompt_id for r in records])
     by_id = {r.response_id: r for r in records}
     permitted = set(split.train) | set(split.validation)
+    present = {r.prompt_id for r in records if r.prompt_id in permitted}
+    if not allow_partial and present != permitted:
+        raise ValueError("response source is missing development prompts from the split")
     manifests = [read_manifest(root, name) for name in ("activations", "trackA")]
     for manifest in manifests:
         meta = manifest["meta"]

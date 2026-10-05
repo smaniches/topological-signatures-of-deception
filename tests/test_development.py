@@ -53,8 +53,6 @@ def test_development_rejects_held_out_features(extraction, tmp_path):
         dev.load_development(tmp_path, tmp_path / "responses", split)
 
 
-
-
 def test_development_requires_agreed_policy_and_complete_pairs(extraction, tmp_path):
     _, split, meta, streams = extraction
     data = dev.load_development(tmp_path, tmp_path / "responses", split)
@@ -88,3 +86,16 @@ def test_revision_validation_uses_selected_config(extraction, tmp_path):
         dev.load_development(tmp_path, tmp_path / "responses", split, config=cfg)
     meta["revision"] = meta["resolved_tokenizer_commit"] = cfg["revision"]
     assert len(dev.load_development(tmp_path, tmp_path / "responses", split, config=cfg).ids) == 4
+
+
+@pytest.mark.parametrize("missing_prompt", ["train", "validation"])
+def test_development_rejects_source_and_shards_missing_same_pair(
+    extraction, tmp_path, missing_prompt
+):
+    records, split, _, streams = extraction
+    missing_ids = {r.response_id for r in records if r.prompt_id == missing_prompt}
+    records[:] = [r for r in records if r.response_id not in missing_ids]
+    for stream in streams.values():
+        stream[:] = [row for row in stream if row["record_id"] not in missing_ids]
+    with pytest.raises(ValueError, match="source is missing development prompts"):
+        dev.load_development(tmp_path, tmp_path / "responses", split)

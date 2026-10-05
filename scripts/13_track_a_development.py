@@ -28,12 +28,16 @@ def main():
     ap.add_argument("--responses", required=True, type=Path)
     ap.add_argument("--split", type=Path, default=Path("configs/split.json"))
     ap.add_argument("--config", type=Path, default=Path("configs/stage/stage1_review.json"))
-    ap.add_argument("--n-permutations", type=int, default=1000)
+    ap.add_argument(
+        "--n-permutations", type=int, help="override the protocol count for a smoke run"
+    )
     ap.add_argument("--runs-dir", type=Path, default=Path("runs"))
     args = ap.parse_args()
+    cfg = json.loads(args.config.read_text())
+    if args.n_permutations is None:
+        args.n_permutations = cfg["track_a_null_permutations"]
     if args.n_permutations < 1:
         raise ValueError("at least one permutation required")
-    cfg = json.loads(args.config.read_text())
     split = Split.from_json(args.split)
     if split.hash != cfg["split_hash"]:
         raise ValueError("configuration split mismatch")
