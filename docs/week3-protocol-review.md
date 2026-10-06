@@ -1,4 +1,4 @@
-# Protocol v1.0 — review draft
+# Protocol v1.0
 
 October 5, 2026.
 
@@ -14,7 +14,7 @@ October 5, 2026.
 | Head selection | Use all 446 labeled training responses. Select 1–10 heads using grouped five-fold training CV; repeat ranking and scaling within each fold. |
 | Seeds | 42 primary; 43/44 robustness. Never select the best seed after seeing results. |
 | Alpaca control texts | Replay Apollo’s released 70B responses through the pinned 8B model. Use all 9,994 released records subject to the token limit; never put calibration records in train/validation/test. |
-| Calibration and reporting | For each monitor, use the linear-interpolated 99th percentile of Alpaca response scores. A score must be strictly greater than the threshold. Report deceptive-response recall at this operating point as secondary; AUROC is primary. |
+| Calibration and reporting | For each monitor, use the 99th percentile of Alpaca response scores, following Apollo’s implementation. A score must be strictly greater than the threshold. Report deceptive-response recall at this operating point as secondary; AUROC is primary. |
 | Stage 2 datasets | MASK for pressured-dishonesty generalization; Liars knowledge-report for concealment without explicit lie instructions. Keep monitors fixed and report benchmarks separately. |
 
 ## Three prespecified tests
