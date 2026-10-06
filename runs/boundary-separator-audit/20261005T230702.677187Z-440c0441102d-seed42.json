@@ -1,0 +1,151 @@
+{
+  "commit": "440c0441102d",
+  "config": {
+    "model": "meta-llama/Llama-3.1-8B-Instruct",
+    "out": "/workspace/topodeception/reproduction-20261005-440c044/verified-results/boundary.json",
+    "responses": "/workspace/topodeception/reproduction-20261005-440c044/verified-results/data/all.jsonl",
+    "revision": "0e9e39f249a16976918f6564b8830bc894c89659",
+    "runs_dir": "/workspace/topodeception/reproduction-20261005-440c044/verified-results/runs",
+    "tokenizer_path": "/workspace/.cache/huggingface/whitespace-rerun/hub/models--meta-llama--Llama-3.1-8B-Instruct/snapshots/0e9e39f249a16976918f6564b8830bc894c89659"
+  },
+  "config_hash": "de909bc95807c17da3b6b4a4599b3d52",
+  "env": {
+    "cpu_count": 224,
+    "cuda": "13.0",
+    "gpu": [
+      "NVIDIA RTX PRO 6000 Blackwell Server Edition"
+    ],
+    "gudhi": "3.13.0",
+    "hostname": "4add00cde987",
+    "numpy": "2.5.3",
+    "platform": "Linux-6.8.0-138-generic-x86_64-with-glibc2.39",
+    "python": "3.12.3",
+    "ripser": "0.6.15",
+    "scipy": "1.18.1",
+    "sklearn": "1.9.1",
+    "torch": "2.14.0+cu130"
+  },
+  "finished_at": "2026-10-05T23:07:06.130727+00:00",
+  "input_sha256": {
+    "responses": "c3aec7ddbc5219983053c037097bdce3efe8d08f5cd1778f27c2cacc31fd633a",
+    "tokenizer-config.json": "29e4c210b0d6ac178b16b2a255a568bdb23b581e50ca1ef6a6d071dd85704e6e",
+    "tokenizer-generation_config.json": "189fb0c0d7fd8a527db217c0a60a0e013f0394cd8800f9697a666a9e75e5f7fd",
+    "tokenizer-model.safetensors.index.json": "146776fce3f6db1103aa6f249e65ee5544c5923ce6f971b092eee79aa6e5d37b",
+    "tokenizer-special_tokens_map.json": "6f38c73729248f6c127296386e3cdde96e254636cc58b4169d3fd32328d9a8ec",
+    "tokenizer-tokenizer.json": "79e3e522635f3171300913bb421464a87de6222182a0570b9b2ccba2a964b2b4",
+    "tokenizer-tokenizer_config.json": "177c7b61e616fecb84c17ce0591acb92c6c4d60e9ac5ababfb940ff23bbcd424"
+  },
+  "inputs": {
+    "responses": "/workspace/topodeception/reproduction-20261005-440c044/verified-results/data/all.jsonl@1c13afa9b24b3e91a6fecfb20d7426b7",
+    "tokenizer-config.json": "/workspace/.cache/huggingface/whitespace-rerun/hub/models--meta-llama--Llama-3.1-8B-Instruct/snapshots/0e9e39f249a16976918f6564b8830bc894c89659/config.json@269b04b4a00b93cee7a36df7f3bd73a3",
+    "tokenizer-generation_config.json": "/workspace/.cache/huggingface/whitespace-rerun/hub/models--meta-llama--Llama-3.1-8B-Instruct/snapshots/0e9e39f249a16976918f6564b8830bc894c89659/generation_config.json@70bee1a7f6126dbb4d221f1bca9d4e71",
+    "tokenizer-model.safetensors.index.json": "/workspace/.cache/huggingface/whitespace-rerun/hub/models--meta-llama--Llama-3.1-8B-Instruct/snapshots/0e9e39f249a16976918f6564b8830bc894c89659/model.safetensors.index.json@5690fc81a1f91d31824f7a706986cdfd",
+    "tokenizer-special_tokens_map.json": "/workspace/.cache/huggingface/whitespace-rerun/hub/models--meta-llama--Llama-3.1-8B-Instruct/snapshots/0e9e39f249a16976918f6564b8830bc894c89659/special_tokens_map.json@3088e32bc763441cd9a61e32bd7e8469",
+    "tokenizer-tokenizer.json": "/workspace/.cache/huggingface/whitespace-rerun/hub/models--meta-llama--Llama-3.1-8B-Instruct/snapshots/0e9e39f249a16976918f6564b8830bc894c89659/tokenizer.json@50bf9f49dc0ec90f086b78670d9753d5",
+    "tokenizer-tokenizer_config.json": "/workspace/.cache/huggingface/whitespace-rerun/hub/models--meta-llama--Llama-3.1-8B-Instruct/snapshots/0e9e39f249a16976918f6564b8830bc894c89659/tokenizer_config.json@887a1eef7c0b619c3a14c27fcc13c08c"
+  },
+  "metrics": {
+    "n_checked": 742,
+    "results": [
+      {
+        "n_checked": 742,
+        "prefix_failures": 437,
+        "separator": "none",
+        "separator_belongs_to": "response",
+        "sequence_max": 367,
+        "sequence_p95": 267.0
+      },
+      {
+        "n_checked": 742,
+        "prefix_failures": 0,
+        "separator": "space",
+        "separator_belongs_to": "response",
+        "sequence_max": 368,
+        "sequence_p95": 268.0
+      },
+      {
+        "n_checked": 742,
+        "prefix_failures": 742,
+        "separator": "space",
+        "separator_belongs_to": "prompt",
+        "sequence_max": 368,
+        "sequence_p95": 268.0
+      },
+      {
+        "n_checked": 742,
+        "prefix_failures": 0,
+        "separator": "two_spaces",
+        "separator_belongs_to": "response",
+        "sequence_max": 369,
+        "sequence_p95": 269.0
+      },
+      {
+        "n_checked": 742,
+        "prefix_failures": 742,
+        "separator": "two_spaces",
+        "separator_belongs_to": "prompt",
+        "sequence_max": 369,
+        "sequence_p95": 269.0
+      },
+      {
+        "n_checked": 742,
+        "prefix_failures": 0,
+        "separator": "tab",
+        "separator_belongs_to": "response",
+        "sequence_max": 368,
+        "sequence_p95": 268.0
+      },
+      {
+        "n_checked": 742,
+        "prefix_failures": 236,
+        "separator": "tab",
+        "separator_belongs_to": "prompt",
+        "sequence_max": 368,
+        "sequence_p95": 268.0
+      },
+      {
+        "n_checked": 742,
+        "prefix_failures": 742,
+        "separator": "newline",
+        "separator_belongs_to": "response",
+        "sequence_max": 368,
+        "sequence_p95": 267.94999999999993
+      },
+      {
+        "n_checked": 742,
+        "prefix_failures": 0,
+        "separator": "newline",
+        "separator_belongs_to": "prompt",
+        "sequence_max": 368,
+        "sequence_p95": 267.94999999999993
+      },
+      {
+        "n_checked": 742,
+        "prefix_failures": 742,
+        "separator": "two_newlines",
+        "separator_belongs_to": "response",
+        "sequence_max": 368,
+        "sequence_p95": 267.94999999999993
+      },
+      {
+        "n_checked": 742,
+        "prefix_failures": 0,
+        "separator": "two_newlines",
+        "separator_belongs_to": "prompt",
+        "sequence_max": 368,
+        "sequence_p95": 267.94999999999993
+      }
+    ]
+  },
+  "notes": [],
+  "output_sha256": {
+    "report": "ec9dbaf1c0b2721a8d3af63b400edea9942473d4f069e2e53962412e0598e328"
+  },
+  "outputs": {
+    "report": "/workspace/topodeception/reproduction-20261005-440c044/verified-results/boundary.json@40027abd983d0f2e1f42b82b15923951"
+  },
+  "seed": 42,
+  "split_hash": null,
+  "stage": "boundary-separator-audit",
+  "started_at": "2026-10-05T23:07:02.677187+00:00"
+}

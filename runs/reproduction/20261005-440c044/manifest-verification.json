@@ -1,0 +1,248 @@
+{
+  "code_commit": "440c0441102d",
+  "manifests": [
+    {
+      "manifest": "runs/apollo-handoff/20261005T230707.231251Z-440c0441102d-seed42.json",
+      "stage": "apollo-handoff",
+      "seed": 42,
+      "checked_links": [
+        "inputs/alpaca",
+        "inputs/insider_trading",
+        "inputs/insider_trading_doubledown",
+        "inputs/repe_honesty",
+        "inputs/roleplaying",
+        "inputs/sandbagging_v2",
+        "outputs/alpaca",
+        "outputs/alpaca_exclusions",
+        "outputs/insider_trading",
+        "outputs/insider_trading_doubledown",
+        "outputs/insider_trading_doubledown_exclusions",
+        "outputs/insider_trading_exclusions",
+        "outputs/repe_honesty",
+        "outputs/repe_honesty_exclusions",
+        "outputs/repe_honesty_split",
+        "outputs/roleplaying",
+        "outputs/roleplaying_exclusions",
+        "outputs/roleplaying_split",
+        "outputs/sandbagging_v2",
+        "outputs/sandbagging_v2_exclusions",
+        "outputs/sandbagging_v2_split"
+      ]
+    },
+    {
+      "manifest": "runs/apollo-mask-audit/20261005T230717.644079Z-440c0441102d-seed42.json",
+      "stage": "apollo-mask-audit",
+      "seed": 42,
+      "checked_links": [
+        "inputs/alpaca",
+        "inputs/insider_trading",
+        "inputs/insider_trading_doubledown",
+        "inputs/repe_honesty",
+        "inputs/roleplaying",
+        "inputs/sandbagging_v2",
+        "inputs/special_tokens_map.json",
+        "inputs/tokenizer.json",
+        "inputs/tokenizer_config.json",
+        "inputs/tokenizer_pins"
+      ]
+    },
+    {
+      "manifest": "runs/augmentation-development/20261005T232821.814437Z-440c0441102d-seed43.json",
+      "stage": "augmentation-development",
+      "seed": 43,
+      "checked_links": [
+        "inputs/activations",
+        "inputs/config",
+        "inputs/responses",
+        "inputs/split",
+        "inputs/trackA",
+        "outputs/validation_predictions"
+      ]
+    },
+    {
+      "manifest": "runs/augmentation-development/20261005T232953.447801Z-440c0441102d-seed42.json",
+      "stage": "augmentation-development",
+      "seed": 42,
+      "checked_links": [
+        "inputs/activations",
+        "inputs/config",
+        "inputs/responses",
+        "inputs/split",
+        "inputs/trackA",
+        "outputs/validation_predictions"
+      ]
+    },
+    {
+      "manifest": "runs/augmentation-development/20261005T232953.832341Z-440c0441102d-seed44.json",
+      "stage": "augmentation-development",
+      "seed": 44,
+      "checked_links": [
+        "inputs/activations",
+        "inputs/config",
+        "inputs/responses",
+        "inputs/split",
+        "inputs/trackA",
+        "outputs/validation_predictions"
+      ]
+    },
+    {
+      "manifest": "runs/boundary-separator-audit/20261005T230702.677187Z-440c0441102d-seed42.json",
+      "stage": "boundary-separator-audit",
+      "seed": 42,
+      "checked_links": [
+        "inputs/responses",
+        "inputs/tokenizer-config.json",
+        "inputs/tokenizer-generation_config.json",
+        "inputs/tokenizer-model.safetensors.index.json",
+        "inputs/tokenizer-special_tokens_map.json",
+        "inputs/tokenizer-tokenizer.json",
+        "inputs/tokenizer-tokenizer_config.json",
+        "outputs/report"
+      ]
+    },
+    {
+      "manifest": "runs/development-posterior/20261005T234634.329488Z-440c0441102d-seed42.json",
+      "stage": "development-posterior",
+      "seed": 42,
+      "checked_links": [
+        "inputs/fit_manifest",
+        "inputs/validation_predictions"
+      ]
+    },
+    {
+      "manifest": "runs/development-posterior/20261005T234634.330821Z-440c0441102d-seed43.json",
+      "stage": "development-posterior",
+      "seed": 43,
+      "checked_links": [
+        "inputs/fit_manifest",
+        "inputs/validation_predictions"
+      ]
+    },
+    {
+      "manifest": "runs/development-posterior/20261005T234634.331276Z-440c0441102d-seed44.json",
+      "stage": "development-posterior",
+      "seed": 44,
+      "checked_links": [
+        "inputs/fit_manifest",
+        "inputs/validation_predictions"
+      ]
+    },
+    {
+      "manifest": "runs/extract/20261005T230734.898902Z-440c0441102d-seed42.json",
+      "stage": "extract",
+      "seed": 42,
+      "checked_links": [
+        "inputs/responses",
+        "inputs/split",
+        "outputs/activations",
+        "outputs/exclusions",
+        "outputs/trackA"
+      ]
+    },
+    {
+      "manifest": "runs/extract/20261005T231031.933138Z-440c0441102d-seed42.json",
+      "stage": "extract",
+      "seed": 42,
+      "checked_links": [
+        "inputs/responses",
+        "inputs/split",
+        "outputs/activations",
+        "outputs/exclusions",
+        "outputs/trackA"
+      ]
+    },
+    {
+      "manifest": "runs/extract/20261005T231523.558416Z-440c0441102d-seed42.json",
+      "stage": "extract",
+      "seed": 42,
+      "checked_links": [
+        "inputs/responses",
+        "inputs/split",
+        "outputs/activations",
+        "outputs/exclusions",
+        "outputs/trackA"
+      ]
+    },
+    {
+      "manifest": "runs/head-training-cv/20261005T232810.414814Z-440c0441102d-seed42.json",
+      "stage": "head-training-cv",
+      "seed": 42,
+      "checked_links": [
+        "inputs/responses",
+        "inputs/split",
+        "inputs/trackA_manifest"
+      ]
+    },
+    {
+      "manifest": "runs/pilot-readiness/20261005T230652.716485Z-440c0441102d-seed42.json",
+      "stage": "pilot-readiness",
+      "seed": 42,
+      "checked_links": [
+        "inputs/source",
+        "inputs/split",
+        "outputs/all",
+        "outputs/pilot"
+      ]
+    },
+    {
+      "manifest": "runs/precision-smoke/20261005T231343.295797Z-440c0441102d-seed42.json",
+      "stage": "precision-smoke",
+      "seed": 42,
+      "checked_links": [
+        "inputs/responses",
+        "inputs/split"
+      ]
+    },
+    {
+      "manifest": "runs/probe-pilot/20261005T232745.559690Z-440c0441102d-seed42.json",
+      "stage": "probe-pilot",
+      "seed": 42,
+      "checked_links": [
+        "inputs/activations",
+        "inputs/responses",
+        "inputs/split"
+      ]
+    },
+    {
+      "manifest": "runs/track-a-development/20261005T234902.062734Z-440c0441102d-seed42.json",
+      "stage": "track-a-development",
+      "seed": 42,
+      "checked_links": [
+        "inputs/activations",
+        "inputs/config",
+        "inputs/responses",
+        "inputs/split",
+        "inputs/trackA",
+        "outputs/validation_predictions"
+      ]
+    },
+    {
+      "manifest": "runs/track-a-development/20261005T235024.257452Z-440c0441102d-seed43.json",
+      "stage": "track-a-development",
+      "seed": 43,
+      "checked_links": [
+        "inputs/activations",
+        "inputs/config",
+        "inputs/responses",
+        "inputs/split",
+        "inputs/trackA",
+        "outputs/validation_predictions"
+      ]
+    },
+    {
+      "manifest": "runs/track-a-development/20261005T235144.375882Z-440c0441102d-seed44.json",
+      "stage": "track-a-development",
+      "seed": 44,
+      "checked_links": [
+        "inputs/activations",
+        "inputs/config",
+        "inputs/responses",
+        "inputs/split",
+        "inputs/trackA",
+        "outputs/validation_predictions"
+      ]
+    }
+  ],
+  "n_manifests": 19,
+  "n_verified_links": 108
+}

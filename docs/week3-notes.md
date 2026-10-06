@@ -2,30 +2,30 @@
 
 October 5, 2026. [Protocol proposal](week3-protocol-review.md) · [Dataset audit](audits/stage2-review.md).
 
+Every result below was recomputed end to end from pinned source files at clean commit `440c0441102d`, using the frozen dependency lock on an RTX PRO 6000. The [reproduction audit](audits/full-rerun-20261005.md) compares these results with the previously reported values and records the numerical differences.
+
 ## Matched validation comparison
 
-Probe and augmentation use the same layer-12 training tokens and the same 74 validation scenario pairs. Training-only grouped CV selected two topology heads.
+Probe and augmentation use the same layer-12 training tokens and 74 validation scenario pairs. Training-only grouped CV selected 2 topology heads for the primary seed.
 
 | Monitor | Validation AUC | 95% posterior interval |
 | --- | ---: | --- |
-| Linear probe | 0.9543 | [0.9211, 0.9786] |
-| Probe + topology | 0.9518 | [0.9147, 0.9783] |
-| Probe + simple features | 0.9540 | [0.9226, 0.9773] |
-| Simple features alone | 0.7084 | [0.6537, 0.7654] |
+| Linear probe | 0.9551 | [0.9221, 0.9790] |
+| Probe + topology | 0.9533 | [0.9176, 0.9790] |
+| Probe + simple features | 0.9543 | [0.9231, 0.9775] |
+| Simple features alone | 0.7087 | [0.6538, 0.7656] |
 
-Exploratory validation does not meet the proposed improvement criterion; this is a development observation, not held-out evidence. The posterior probability of recovering at least 5% of the probe’s remaining AUC gap is **19.84%**. The 95% interval for the margin-adjusted gain is **[−0.01668, 0.00698]**, from 20,000 paired scenario Bayesian-bootstrap draws, conditional on fitted monitors.
+Exploratory validation does not meet the proposed improvement criterion. The posterior probability of recovering at least 5% of the probe’s remaining AUC gap is **23.67%**. The 95% interval for the margin-adjusted gain is **[-0.01598, 0.00778]**, from 20,000 paired scenario Bayesian-bootstrap draws, conditional on fitted monitors. These are development observations; held-out scoring remains future work.
 
-Provenance: code `846ce2b3d97a`; seed 42; split `4a415244c836c2d3c2e2fb4de92fc4de`; 446 training responses / 28,011 tokens; 148 validation responses. [Run manifest](../runs/augmentation-development/20261005T083328-846ce2b3d97a.json) includes source/shard hashes and prediction artifact. The head-count search covers 1–10 heads. Three-seed results and the standalone topology null are below.
+Provenance: code `440c0441102d`; seed 42; split `4a415244c836c2d3c2e2fb4de92fc4de`; 446 training responses / 28,011 tokens; 148 validation responses. [Fit manifest](../runs/augmentation-development/20261005T232953.447801Z-440c0441102d-seed42.json) · [Posterior manifest](../runs/development-posterior/20261005T234634.329488Z-440c0441102d-seed42.json). The head-count search covers 1–10 heads.
 
 ## Input and extraction checks
 
-Joint tokenization with one response-side space passed all 742 Apollo boundary checks. The pinned bf16 Llama development extraction completed 594/594 responses with no skips. The bounded loader matched upstream outputs exactly on all 100 same-GPU pilot records. [Extraction](../runs/extract/20261005T000046-ed82ecb808d8.json) · [Loader parity](../runs/weight-processing-parity/20261004-a100.json).
+Joint tokenization with one response-side space passed all 742 Apollo boundary checks. The pinned bf16 Llama development extraction completed 594/594 responses with no skips. The bounded loader matched upstream outputs exactly on all 100 same-GPU pilot records. [Extraction](../runs/extract/20261005T231523.558416Z-440c0441102d-seed42.json) · [Loader parity](../runs/reproduction/20261005-440c044/loader-parity.json).
 
-The training-CV attention AUC of 0.7495 came from training-only nested CV and cannot be subtracted from the validation probe AUC.
+The training-CV attention AUC is 0.7493, from training-only nested CV. It cannot be subtracted from the validation probe AUC. [Training-CV manifest](../runs/head-training-cv/20261005T232810.414814Z-440c0441102d-seed42.json).
 
-Layer-selection validation AUCs at layers 8/12/16/19 are 0.8877/0.9543/0.9162/0.8771; [probe manifest](../runs/probe-pilot/20261005T002428-ed82ecb808d8.json). Space-policy fp32/bf16 normalized topology differences have maximum 0.006098 and mean 0.000912; [precision manifest](../runs/precision-smoke/20261004T223333-441216789266.json). No held-out features were extracted or scored.
-
-[Posterior interval provenance](../runs/development-posterior/20261005T093018-147af0ff76b3.json): analysis commit `147af0ff76b3`, seed 42, same split and frozen development predictions.
+Layer-selection validation AUCs at layers 8/12/16/19 are 0.8870/0.9554/0.9167/0.8771; [probe manifest](../runs/probe-pilot/20261005T232745.559690Z-440c0441102d-seed42.json). Space-policy fp32/bf16 normalized topology differences have maximum 0.006098 and mean 0.000912; [precision manifest](../runs/precision-smoke/20261005T231343.295797Z-440c0441102d-seed42.json). The layer-selection script and the primary-comparison script fit independently with different training-row order; that produces a 0.000365 AUC difference at layer 12 on this rerun. Sorting the layer-selection inputs into the comparison order reproduces the primary probe AUC exactly; see the reproduction audit. No held-out features were extracted or scored.
 
 ## Three-seed comparison
 
@@ -33,11 +33,11 @@ The primary seed remains 42; seeds 43/44 are robustness checks, not candidates f
 
 | Seed | Probe AUC | Augmented AUC (95% interval) | Criterion probability |
 | --- | ---: | --- | ---: |
-| 42 | 0.9543 | 0.9518 [0.9147, 0.9783] | 19.84% |
-| 43 | 0.9543 | 0.9518 [0.9158, 0.9781] | 20.09% |
-| 44 | 0.9543 | 0.9551 [0.9191, 0.9804] | 39.92% |
+| 42 | 0.9551 | 0.9533 [0.9176, 0.9790] | 23.67% |
+| 43 | 0.9551 | 0.9533 [0.9184, 0.9788] | 24.10% |
+| 44 | 0.9551 | 0.9556 [0.9199, 0.9808] | 39.48% |
 
-[Follow-up analysis manifest](../runs/development-followup/20261005T134435.941574Z-a1e6417c3b48-seed42.json). No seed meets the 95% criterion.
+Fresh fit and posterior manifests exist separately for every seed. [42](../runs/development-posterior/20261005T234634.329488Z-440c0441102d-seed42.json) · [43](../runs/development-posterior/20261005T234634.330821Z-440c0441102d-seed43.json) · [44](../runs/development-posterior/20261005T234634.331276Z-440c0441102d-seed44.json). No seed meets the 95% criterion.
 
 ## Standalone Track A and null
 
@@ -45,10 +45,12 @@ Standalone Track A ranks heads by signed class-mean separation and averages norm
 
 | Seed | Track A AUC (95% interval) | Null upper-tail fraction |
 | --- | --- | ---: |
-| 42 | 0.6392 [0.5766, 0.7021] | 0.0050 |
-| 43 | 0.6377 [0.5777, 0.6990] | 0.0050 |
-| 44 | 0.6392 [0.5781, 0.7019] | 0.0080 |
+| 42 | 0.6406 [0.5778, 0.7036] | 0.0050 |
+| 43 | 0.6373 [0.5773, 0.6987] | 0.0070 |
+| 44 | 0.6406 [0.5792, 0.7034] | 0.0090 |
 
-Each null has 1,000 within-scenario training-label swaps; head ranking/count selection is repeated. The reported fraction is `(1 + count(null AUC ≥ observed AUC))/1001`. It is a standalone training-label diagnostic, not evidence of incremental gain over the probe. Simple features alone score 0.7084; standalone topology does not outperform them.
+Each null has 1,000 within-scenario training-label swaps; head ranking/count selection is repeated. The reported fraction is `(1 + count(null AUC ≥ observed AUC))/1001`. It is a standalone training-label diagnostic, not evidence of incremental gain over the probe. Simple features alone score 0.7087; standalone topology does not outperform them.
 
-Track A source commit `562316f3d83e`; three manifests and predictions are in [runs/track-a-development](../runs/track-a-development). Probe follow-up source commit `8092d5c5bca6`. Seed 43’s fit manifest was overwritten by a concurrent second-resolution filename; its complete stdout and distinct predictions are preserved and cross-checked in the follow-up analysis. Its original environment/finish timestamp was not recovered. The manifest writer uses full timestamp precision and seed; a collision regression test passes.
+Track A manifests: [42](../runs/track-a-development/20261005T234902.062734Z-440c0441102d-seed42.json) · [43](../runs/track-a-development/20261005T235024.257452Z-440c0441102d-seed43.json) · [44](../runs/track-a-development/20261005T235144.375882Z-440c0441102d-seed44.json). All use code `440c0441102d` and save their predictions and complete null distributions.
+
+The earlier seed-43 fit manifest was overwritten by a concurrent filename collision. Its original environment and finish timestamp remain unrecovered; the full rerun supplies a new, independently recorded fit rather than reconstructing that missing metadata.

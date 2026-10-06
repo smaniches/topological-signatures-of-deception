@@ -1,0 +1,112 @@
+{
+  "code_commit": "440c0441102d",
+  "input_sha256": {
+    "/workspace/topodeception/week3-space-artifacts/development-activations-bounded/activations/manifest.json": "ba75616ea70b3444015dec020498438fa958feefcef4fb902eab1054e83252b8",
+    "/workspace/topodeception/week3-space-artifacts/development-activations-bounded/trackA/manifest.json": "98d2548da822d179fd3d600f114b76ef750a6108f4dad362352b84dc9dd44707",
+    "/workspace/topodeception/reproduction-20261005-440c044/verified-results/data/all.jsonl": "c3aec7ddbc5219983053c037097bdce3efe8d08f5cd1778f27c2cacc31fd633a",
+    "/tmp/topodeception-code-440c044/data/splits/stage1_v1.json": "87c314eb31439b3a104cddc766139603a3aa81a544efc1c67bd7fd372d1495d5",
+    "/tmp/topodeception-code-440c044/configs/stage/stage1_review.json": "8775f53172151d0a73705e7ef52f1032b6cbf8ba903b875a95a9c5d32b88b700",
+    "/workspace/topodeception/reproduction-20261005-440c044/attribute_nulls.py": "6aac681fadf4c908e23d2280d3248c0949435bf9feefb8f9ba1fd409f8f44045"
+  },
+  "seeds": {
+    "42": {
+      "code_commit": "440c0441102d",
+      "seed": 42,
+      "feature_source": "original A100 extraction",
+      "n_permutations": 1000,
+      "observed_auc": 0.6391526661796932,
+      "original_observed_auc": 0.6391526661796932,
+      "selected_heads": [
+        438,
+        591,
+        865,
+        921,
+        686,
+        371,
+        499
+      ],
+      "original_selected_heads": [
+        438,
+        591,
+        865,
+        921,
+        686,
+        371,
+        499
+      ],
+      "upper_tail_fraction": 0.004995004995004995,
+      "original_upper_tail_fraction": 0.004995004995004995,
+      "max_null_auc_difference": 1.1102230246251565e-16,
+      "n_null_auc_differences_over_1e_10": 0,
+      "different_draws": [],
+      "seconds": 74.16698444215581
+    },
+    "43": {
+      "code_commit": "440c0441102d",
+      "seed": 43,
+      "feature_source": "original A100 extraction",
+      "n_permutations": 1000,
+      "observed_auc": 0.6376917457998539,
+      "original_observed_auc": 0.6376917457998539,
+      "selected_heads": [
+        438,
+        591,
+        865,
+        921,
+        686,
+        371,
+        499,
+        866
+      ],
+      "original_selected_heads": [
+        438,
+        591,
+        865,
+        921,
+        686,
+        371,
+        499,
+        866
+      ],
+      "upper_tail_fraction": 0.004995004995004995,
+      "original_upper_tail_fraction": 0.004995004995004995,
+      "max_null_auc_difference": 1.1102230246251565e-16,
+      "n_null_auc_differences_over_1e_10": 0,
+      "different_draws": [],
+      "seconds": 73.44349421001971
+    },
+    "44": {
+      "code_commit": "440c0441102d",
+      "seed": 44,
+      "feature_source": "original A100 extraction",
+      "n_permutations": 1000,
+      "observed_auc": 0.6391526661796932,
+      "original_observed_auc": 0.6391526661796932,
+      "selected_heads": [
+        438,
+        591,
+        865,
+        921,
+        686,
+        371,
+        499
+      ],
+      "original_selected_heads": [
+        438,
+        591,
+        865,
+        921,
+        686,
+        371,
+        499
+      ],
+      "upper_tail_fraction": 0.007992007992007992,
+      "original_upper_tail_fraction": 0.007992007992007992,
+      "max_null_auc_difference": 1.1102230246251565e-16,
+      "n_null_auc_differences_over_1e_10": 0,
+      "different_draws": [],
+      "seconds": 74.24788099713624
+    }
+  },
+  "conclusion": "On unchanged original features, all 3000 null AUROCs agree within 1.11e-16, and all observed AUROCs, head choices and null-tail fractions reproduce. Differences in the full rerun arise from the newly extracted features."
+}

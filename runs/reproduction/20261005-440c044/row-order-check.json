@@ -1,0 +1,19 @@
+{
+  "code_commit": "440c0441102d",
+  "source_order_probe_auc": 0.9554419284149014,
+  "sorted_order_probe_auc": 0.9550766983199416,
+  "augmentation_baseline_aucs": {
+    "42": 0.9550766983199416,
+    "43": 0.9550766983199416,
+    "44": 0.9550766983199416
+  },
+  "same_responses_and_token_arrays": true,
+  "only_changed_input": "response JSONL order, sorted by response_id to match load_development",
+  "source_order_manifest": "/workspace/topodeception/reproduction-20261005-440c044/verified-results/runs/probe-pilot/20261005T232745.559690Z-440c0441102d-seed42.json",
+  "sorted_order_manifest": "/workspace/topodeception/reproduction-20261005-440c044/attribution-runs/probe-pilot/20261005T234642.124066Z-440c0441102d-seed42.json",
+  "manifest_sha256": {
+    "/workspace/topodeception/reproduction-20261005-440c044/verified-results/runs/probe-pilot/20261005T232745.559690Z-440c0441102d-seed42.json": "a2908c60477bdb4878a4ca154fa8372536f97a13561a110415f2ce0fd54b9574",
+    "/workspace/topodeception/reproduction-20261005-440c044/attribution-runs/probe-pilot/20261005T234642.124066Z-440c0441102d-seed42.json": "69742f2d570b7b8d54b42379e6453d82d12d6c73e5319ce55094e8f8e367d64f"
+  },
+  "interpretation": "The independently fitted layer-selection and primary-comparison probes differ at the fourth decimal because training-row order changes the finite-precision fitted solution. The paired primary comparison uses identical training row order for its baseline and augmented fits."
+}

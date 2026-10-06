@@ -1,0 +1,87 @@
+{
+  "commit": "440c0441102d",
+  "meta": {
+    "boundary_policy": "space",
+    "dataset_role": "paired",
+    "detection_policy": "paired_space_policy",
+    "device": "cuda",
+    "dtype": "bfloat16",
+    "has_chat_template": true,
+    "hf_attention_implementation": "eager",
+    "layers": [
+      8,
+      12,
+      16,
+      19
+    ],
+    "max_tokens": 1024,
+    "model": "meta-llama/Llama-3.1-8B-Instruct",
+    "n_heads": 32,
+    "n_layers": 32,
+    "requested_revision": "0e9e39f249a16976918f6564b8830bc894c89659",
+    "resolved_model_commit": "0e9e39f249a16976918f6564b8830bc894c89659",
+    "resolved_tokenizer_commit": "0e9e39f249a16976918f6564b8830bc894c89659",
+    "response_serialization": "target_model_chat_template",
+    "revision": "0e9e39f249a16976918f6564b8830bc894c89659",
+    "tokenizer": "meta-llama/Llama-3.1-8B-Instruct",
+    "tokenizer_date_string": "26 Sep 2026",
+    "transformer_lens_n_heads": 32,
+    "transformer_lens_n_layers": 32,
+    "weight_processing": "bounded-llama-tl3.9-v1",
+    "weight_processing_grad_enabled": false
+  },
+  "n_records": 594,
+  "name": "trackA",
+  "shards": [
+    {
+      "hash": "82897ce2842d07d33a03ef84396cfa6e",
+      "n_records": 64,
+      "path": "shard-00000.npz"
+    },
+    {
+      "hash": "e112bc86b3cfda423d6ee69c3f98623a",
+      "n_records": 64,
+      "path": "shard-00001.npz"
+    },
+    {
+      "hash": "23fec436fd26d451929aff7b254280c7",
+      "n_records": 64,
+      "path": "shard-00002.npz"
+    },
+    {
+      "hash": "293eec0bf9cc95759e603b765db4065b",
+      "n_records": 64,
+      "path": "shard-00003.npz"
+    },
+    {
+      "hash": "f8b865fdad7d8fe6b65a7ba0dfd12b76",
+      "n_records": 64,
+      "path": "shard-00004.npz"
+    },
+    {
+      "hash": "936dae54d5e6c82201c535461c30040b",
+      "n_records": 64,
+      "path": "shard-00005.npz"
+    },
+    {
+      "hash": "a9b340300b55f185e8d31ef3fff5fb24",
+      "n_records": 64,
+      "path": "shard-00006.npz"
+    },
+    {
+      "hash": "26080dc753363a17e36a851abaf28f5d",
+      "n_records": 64,
+      "path": "shard-00007.npz"
+    },
+    {
+      "hash": "35aba2ee2fdbae107ec70be4a8a9bf1a",
+      "n_records": 64,
+      "path": "shard-00008.npz"
+    },
+    {
+      "hash": "413706c885a2a09d62ef5603f5493621",
+      "n_records": 18,
+      "path": "shard-00009.npz"
+    }
+  ]
+}

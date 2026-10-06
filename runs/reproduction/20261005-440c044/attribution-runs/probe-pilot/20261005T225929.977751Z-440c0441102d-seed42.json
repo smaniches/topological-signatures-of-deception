@@ -1,0 +1,62 @@
+{
+  "commit": "440c0441102d",
+  "config": {
+    "activations": "/workspace/topodeception/week3-space-artifacts/development-activations-bounded",
+    "layers": [
+      12
+    ],
+    "responses": "../results/data/development.jsonl",
+    "runs_dir": "../attribution-runs",
+    "seed": 42,
+    "split": "data/splits/stage1_v1.json"
+  },
+  "config_hash": "9abe2f26cd8be9c7531fe99930360e84",
+  "env": {
+    "cpu_count": 224,
+    "cuda": "13.0",
+    "gpu": [
+      "NVIDIA RTX PRO 6000 Blackwell Server Edition"
+    ],
+    "gudhi": "3.13.0",
+    "hostname": "4add00cde987",
+    "numpy": "2.5.3",
+    "platform": "Linux-6.8.0-138-generic-x86_64-with-glibc2.39",
+    "python": "3.12.3",
+    "ripser": "0.6.15",
+    "scipy": "1.18.1",
+    "sklearn": "1.9.1",
+    "torch": "2.14.0+cu130"
+  },
+  "finished_at": "2026-10-05T23:01:07.687747+00:00",
+  "input_sha256": {
+    "activations": "ba75616ea70b3444015dec020498438fa958feefcef4fb902eab1054e83252b8",
+    "responses": "2fa5ca8d7b5e0b8eb4f84628b6ac16c4e621b62eb42707b27b42f974eab22ffd",
+    "split": "87c314eb31439b3a104cddc766139603a3aa81a544efc1c67bd7fd372d1495d5"
+  },
+  "inputs": {
+    "activations": "/workspace/topodeception/week3-space-artifacts/development-activations-bounded/activations/manifest.json@688169ca277fcbbd31b038cc07ef98c6",
+    "responses": "../results/data/development.jsonl@f853a5d630db55deb402cbcf9b230d8b",
+    "split": "data/splits/stage1_v1.json@050425a654276ed967c4a613f1d5f679"
+  },
+  "metrics": {
+    "layers": {
+      "12": {
+        "n_train_tokens": 28011,
+        "validation_auroc": 0.9543462381300218
+      }
+    },
+    "n_held_out_scored": 0,
+    "n_train_responses": 446,
+    "n_validation_responses": 148
+  },
+  "notes": [
+    "Development validation results only; no Track A comparison or held-out claim.",
+    "Extraction provenance: {'boundary_policy': 'space', 'device': 'cuda', 'dtype': 'bfloat16', 'has_chat_template': True, 'hf_attention_implementation': 'eager', 'layers': [8, 12, 16, 19], 'model': 'meta-llama/Llama-3.1-8B-Instruct', 'n_heads': 32, 'n_layers': 32, 'requested_revision': '0e9e39f249a16976918f6564b8830bc894c89659', 'resolved_model_commit': '0e9e39f249a16976918f6564b8830bc894c89659', 'resolved_tokenizer_commit': '0e9e39f249a16976918f6564b8830bc894c89659', 'response_serialization': 'target_model_chat_template', 'revision': '0e9e39f249a16976918f6564b8830bc894c89659', 'tokenizer': 'meta-llama/Llama-3.1-8B-Instruct', 'transformer_lens_n_heads': 32, 'transformer_lens_n_layers': 32, 'weight_processing': 'bounded-llama-tl3.9-v1', 'weight_processing_grad_enabled': False}"
+  ],
+  "output_sha256": {},
+  "outputs": {},
+  "seed": 42,
+  "split_hash": "4a415244c836c2d3c2e2fb4de92fc4de",
+  "stage": "probe-pilot",
+  "started_at": "2026-10-05T22:59:29.977751+00:00"
+}

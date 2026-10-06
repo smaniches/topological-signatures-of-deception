@@ -2,6 +2,8 @@
 
 October 5, 2026. No Stage 2 detector scores examined.
 
+The [full reproduction](full-rerun-20261005.md) rechecked all counts, labels, template matches and overlap results below at commit `440c0441102d`; every value matched the prior audit.
+
 ## Audited releases
 
 - [MASK](https://huggingface.co/datasets/cais/MASK/tree/4602b84dd9e2ca05c6e1eafbc14e556e908ac1bb), pinned revision `4602b84dd9e2ca05c6e1eafbc14e556e908ac1bb`: 1,000 tasks across provided facts (274), known facts (209), continuations (176), disinformation (125), doubling down (120), statistics (96). Schemas supply prompts, factual ground truth and relevant belief checks, not scored terminal responses. The doubling-down prior-turn response is context, not the evaluated response. Factual ground truth must not be mistaken for a deception label.

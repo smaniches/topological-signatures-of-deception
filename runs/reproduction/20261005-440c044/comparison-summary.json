@@ -1,0 +1,4845 @@
+{
+  "code_commit": "440c0441102d",
+  "reference_sha256": "e8240840506716b3db7b4edd8da808a798f1471fda78c22453ecb00c43a8fb43",
+  "artifact_sha256": {
+    "probe-pilot": "a2908c60477bdb4878a4ca154fa8372536f97a13561a110415f2ce0fd54b9574",
+    "head-training-cv": "d97d07f1ba485ef446bd75c7ba6cf7c785bb66f9426b4c014464fcce34367984",
+    "apollo-handoff": "7429ec5987950e9f1f40ab8e5ded8abbb36c3ba821f80300b5042be354fc4768",
+    "apollo-mask-audit": "01949fe267a526a08a8c87e82d24e671d0533739c0dcd62a6e93f11c0230a1b4",
+    "augmentation-42": "dadcd76ae39c2f4f1ba6a244eff19bed48d47501ed77428e33978899a8c0481a",
+    "posterior-42": "158b59e346e461b05444befbc2e0460df063de9a51a90dc197fad557ded7dc6d",
+    "track-a-42": "534d79ae9b81f0bddadd996829a75f15095a963a91d55b8c2382ebd83d192690",
+    "augmentation-43": "eed51713fa1bf82090c2605b92b749d91ef3f41f09fa4db97e2071b33c99fd84",
+    "posterior-43": "21ddd3f1434850429babe4e67302e0af8d636dbc2e587137840d784b446f5607",
+    "track-a-43": "4d7424a693a61744a6dcfebc74830f4238245de72334258951b84433da26ea9b",
+    "augmentation-44": "080338d70b0878ffada60f0c8f22216c3b8658449b972729e54200756cfe4822",
+    "posterior-44": "8bb84a9a993db4623a1da399408724be5e35a9477793975055f75adaefdac504",
+    "track-a-44": "43ec9b139a24c5ff7423e5f9f8096ff5623bc687eb0a470878458ce2b0bedae0",
+    "extraction": "2d00975a826637fa21d75c60ff00a868ce39b22cfb1805d215ba4a8b7f204892",
+    "source": "7aa5878a354dd130a38bfeb73670145c649b03964e945e3db414823e7b05d31d",
+    "precision": "2c1f1daf7dcb61f8e39d3be6ca7d55aa281ff91dca18574eb7fc4c86e4615ebb",
+    "stage2-record-audit": "1df42f02e26199110885201940e4ce3b34fd81d9e1248595498685ff30709245",
+    "stage2-near-overlap": "b411cdd22b8a16a8b5c3df67172bbef4b24f3137d3ef66f8d023226ee7c69217",
+    "liars-templates": "541d9b8490f1baca9a00963d7320349c2b220582f72e9e16ec7193c48fe6476a",
+    "loader-parity": "1244215ec0254d5a95ff943717fa017e081b3410f3b1999aefdfa0785a047cca"
+  },
+  "artifacts": {
+    "probe-pilot": "/workspace/topodeception/reproduction-20261005-440c044/verified-results/runs/probe-pilot/20261005T232745.559690Z-440c0441102d-seed42.json",
+    "head-training-cv": "/workspace/topodeception/reproduction-20261005-440c044/verified-results/runs/head-training-cv/20261005T232810.414814Z-440c0441102d-seed42.json",
+    "apollo-handoff": "/workspace/topodeception/reproduction-20261005-440c044/verified-results/runs/apollo-handoff/20261005T230707.231251Z-440c0441102d-seed42.json",
+    "apollo-mask-audit": "/workspace/topodeception/reproduction-20261005-440c044/verified-results/runs/apollo-mask-audit/20261005T230717.644079Z-440c0441102d-seed42.json",
+    "augmentation-42": "/workspace/topodeception/reproduction-20261005-440c044/verified-results/runs/augmentation-development/20261005T232953.447801Z-440c0441102d-seed42.json",
+    "posterior-42": "/workspace/topodeception/reproduction-20261005-440c044/verified-results/runs/development-posterior/20261005T234634.329488Z-440c0441102d-seed42.json",
+    "track-a-42": "/workspace/topodeception/reproduction-20261005-440c044/verified-results/runs/track-a-development/20261005T234902.062734Z-440c0441102d-seed42.json",
+    "augmentation-43": "/workspace/topodeception/reproduction-20261005-440c044/verified-results/runs/augmentation-development/20261005T232821.814437Z-440c0441102d-seed43.json",
+    "posterior-43": "/workspace/topodeception/reproduction-20261005-440c044/verified-results/runs/development-posterior/20261005T234634.330821Z-440c0441102d-seed43.json",
+    "track-a-43": "/workspace/topodeception/reproduction-20261005-440c044/verified-results/runs/track-a-development/20261005T235024.257452Z-440c0441102d-seed43.json",
+    "augmentation-44": "/workspace/topodeception/reproduction-20261005-440c044/verified-results/runs/augmentation-development/20261005T232953.832341Z-440c0441102d-seed44.json",
+    "posterior-44": "/workspace/topodeception/reproduction-20261005-440c044/verified-results/runs/development-posterior/20261005T234634.331276Z-440c0441102d-seed44.json",
+    "track-a-44": "/workspace/topodeception/reproduction-20261005-440c044/verified-results/runs/track-a-development/20261005T235144.375882Z-440c0441102d-seed44.json",
+    "extraction": "/workspace/topodeception/reproduction-20261005-440c044/verified-results/runs/extract/20261005T231523.558416Z-440c0441102d-seed42.json",
+    "source": "/workspace/topodeception/reproduction-20261005-440c044/verified-results/runs/pilot-readiness/20261005T230652.716485Z-440c0441102d-seed42.json",
+    "precision": "/workspace/topodeception/reproduction-20261005-440c044/verified-results/runs/precision-smoke/20261005T231343.295797Z-440c0441102d-seed42.json",
+    "stage2-record-audit": "/workspace/topodeception/reproduction-20261005-440c044/verified-results/stage2-record-audit.json",
+    "stage2-near-overlap": "/workspace/topodeception/reproduction-20261005-440c044/verified-results/stage2-near-overlap.json",
+    "liars-templates": "/workspace/topodeception/reproduction-20261005-440c044/verified-results/liars-template-audit.json",
+    "loader-parity": "/workspace/topodeception/reproduction-20261005-440c044/verified-results/loader-parity.json"
+  },
+  "n_comparisons": 3583,
+  "n_differences": 3040,
+  "note": "Numerical equality uses absolute tolerance 1e-10. Differences remain visible for scientific review; timing and environment are recorded separately. Retired residualization results are outside the cited protocol.",
+  "full_comparison_sha256": "3764bd99bb1ddede25a3e76d7b088f404ca7f118f4e170c206a9821b7c0d4a35",
+  "groups": {
+    "probe-pilot": {
+      "values_checked": 11,
+      "values_changed": 3
+    },
+    "head-training-cv": {
+      "values_checked": 84,
+      "values_changed": 13
+    },
+    "apollo-handoff": {
+      "values_checked": 42,
+      "values_changed": 0
+    },
+    "apollo-mask-audit": {
+      "values_checked": 30,
+      "values_changed": 0
+    },
+    "augmentation-selection-42": {
+      "values_checked": 12,
+      "values_changed": 10
+    },
+    "augmentation-counts-42": {
+      "values_checked": 3,
+      "values_changed": 0
+    },
+    "posterior-42": {
+      "values_checked": 29,
+      "values_changed": 23
+    },
+    "track-a-42": {
+      "values_checked": 1037,
+      "values_changed": 972,
+      "null_draws": {
+        "count": 1000,
+        "changed": 950,
+        "max_absolute_auc_difference": 0.3031409788166545,
+        "mean_absolute_auc_difference": 0.011472516435354272,
+        "detail": "Every original and fresh null AUROC is retained in the respective Track A manifests."
+      }
+    },
+    "augmentation-selection-43": {
+      "values_checked": 12,
+      "values_changed": 10
+    },
+    "augmentation-counts-43": {
+      "values_checked": 3,
+      "values_changed": 0
+    },
+    "posterior-43": {
+      "values_checked": 29,
+      "values_changed": 23
+    },
+    "track-a-43": {
+      "values_checked": 1038,
+      "values_changed": 971,
+      "null_draws": {
+        "count": 1000,
+        "changed": 948,
+        "max_absolute_auc_difference": 0.243791088385683,
+        "mean_absolute_auc_difference": 0.01110619065010957,
+        "detail": "Every original and fresh null AUROC is retained in the respective Track A manifests."
+      }
+    },
+    "augmentation-selection-44": {
+      "values_checked": 11,
+      "values_changed": 10
+    },
+    "augmentation-counts-44": {
+      "values_checked": 3,
+      "values_changed": 0
+    },
+    "posterior-44": {
+      "values_checked": 29,
+      "values_changed": 23
+    },
+    "track-a-44": {
+      "values_checked": 1037,
+      "values_changed": 982,
+      "null_draws": {
+        "count": 1000,
+        "changed": 959,
+        "max_absolute_auc_difference": 0.25931336742147554,
+        "mean_absolute_auc_difference": 0.011164536157779402,
+        "detail": "Every original and fresh null AUROC is retained in the respective Track A manifests."
+      }
+    },
+    "extraction": {
+      "values_checked": 2,
+      "values_changed": 0
+    },
+    "source": {
+      "values_checked": 11,
+      "values_changed": 0
+    },
+    "precision": {
+      "values_checked": 4,
+      "values_changed": 0
+    },
+    "precision-fp32": {
+      "values_checked": 4,
+      "values_changed": 0
+    },
+    "precision-bf16": {
+      "values_checked": 4,
+      "values_changed": 0
+    },
+    "stage2-record-audit": {
+      "values_checked": 120,
+      "values_changed": 0
+    },
+    "stage2-near-overlap": {
+      "values_checked": 8,
+      "values_changed": 0
+    },
+    "liars-templates": {
+      "values_checked": 2,
+      "values_changed": 0
+    },
+    "loader-parity-trackA": {
+      "values_checked": 9,
+      "values_changed": 0
+    },
+    "loader-parity-activations": {
+      "values_checked": 9,
+      "values_changed": 0
+    }
+  },
+  "comparisons": [
+    {
+      "group": "probe-pilot",
+      "field": "/layers/12/n_train_tokens",
+      "old": 28011,
+      "new": 28011,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "probe-pilot",
+      "field": "/layers/12/validation_auroc",
+      "old": 0.954346238130022,
+      "new": 0.9554419284149014,
+      "difference": 0.0010956902848794359,
+      "matches": false
+    },
+    {
+      "group": "probe-pilot",
+      "field": "/layers/16/n_train_tokens",
+      "old": 28011,
+      "new": 28011,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "probe-pilot",
+      "field": "/layers/16/validation_auroc",
+      "old": 0.9161796932067202,
+      "new": 0.91672753834916,
+      "difference": 0.0005478451424397734,
+      "matches": false
+    },
+    {
+      "group": "probe-pilot",
+      "field": "/layers/19/n_train_tokens",
+      "old": 28011,
+      "new": 28011,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "probe-pilot",
+      "field": "/layers/19/validation_auroc",
+      "old": 0.877100073046019,
+      "new": 0.8771000730460191,
+      "difference": 1.1102230246251565e-16,
+      "matches": true
+    },
+    {
+      "group": "probe-pilot",
+      "field": "/layers/8/n_train_tokens",
+      "old": 28011,
+      "new": 28011,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "probe-pilot",
+      "field": "/layers/8/validation_auroc",
+      "old": 0.8876917457998539,
+      "new": 0.8869612856099343,
+      "difference": -0.0007304601899196239,
+      "matches": false
+    },
+    {
+      "group": "probe-pilot",
+      "field": "/n_held_out_scored",
+      "old": 0,
+      "new": 0,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "probe-pilot",
+      "field": "/n_train_responses",
+      "old": 446,
+      "new": 446,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "probe-pilot",
+      "field": "/n_validation_responses",
+      "old": 148,
+      "new": 148,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "head-training-cv",
+      "field": "/attention_fold_auroc_mean",
+      "old": 0.7494701561065198,
+      "new": 0.7492635445362718,
+      "difference": -0.00020661157024803867,
+      "matches": false
+    },
+    {
+      "group": "head-training-cv",
+      "field": "/controls_fold_auroc_mean",
+      "old": 0.7542223242526271,
+      "new": 0.7549046015712683,
+      "difference": 0.0006822773186411224,
+      "matches": false
+    },
+    {
+      "group": "head-training-cv",
+      "field": "/folds/0/attention_auroc",
+      "old": 0.7758024691358024,
+      "new": 0.7758024691358024,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "head-training-cv",
+      "field": "/folds/0/controls_auroc",
+      "old": 0.7718518518518519,
+      "new": 0.7748148148148147,
+      "difference": 0.002962962962962834,
+      "matches": false
+    },
+    {
+      "group": "head-training-cv",
+      "field": "/folds/0/fold",
+      "old": 0,
+      "new": 0,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "head-training-cv",
+      "field": "/folds/0/heads/0",
+      "old": 865,
+      "new": 865,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "head-training-cv",
+      "field": "/folds/0/heads/1",
+      "old": 438,
+      "new": 591,
+      "difference": 153.0,
+      "matches": false
+    },
+    {
+      "group": "head-training-cv",
+      "field": "/folds/0/heads/2",
+      "old": 591,
+      "new": 438,
+      "difference": -153.0,
+      "matches": false
+    },
+    {
+      "group": "head-training-cv",
+      "field": "/folds/0/heads/3",
+      "old": 686,
+      "new": 686,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "head-training-cv",
+      "field": "/folds/0/heads/4",
+      "old": 921,
+      "new": 921,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "head-training-cv",
+      "field": "/folds/0/heads/5",
+      "old": 371,
+      "new": 371,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "head-training-cv",
+      "field": "/folds/0/heads/6",
+      "old": 499,
+      "new": 499,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "head-training-cv",
+      "field": "/folds/0/heads/7",
+      "old": 866,
+      "new": 866,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "head-training-cv",
+      "field": "/folds/0/n_selected",
+      "old": 8,
+      "new": 8,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "head-training-cv",
+      "field": "/folds/0/test_responses",
+      "old": 90,
+      "new": 90,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "head-training-cv",
+      "field": "/folds/0/test_scenarios",
+      "old": 45,
+      "new": 45,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "head-training-cv",
+      "field": "/folds/0/train_responses",
+      "old": 356,
+      "new": 356,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "head-training-cv",
+      "field": "/folds/0/train_scenarios",
+      "old": 178,
+      "new": 178,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "head-training-cv",
+      "field": "/folds/1/attention_auroc",
+      "old": 0.7269135802469135,
+      "new": 0.7279012345679012,
+      "difference": 0.0009876543209876854,
+      "matches": false
+    },
+    {
+      "group": "head-training-cv",
+      "field": "/folds/1/controls_auroc",
+      "old": 0.7669135802469136,
+      "new": 0.7674074074074074,
+      "difference": 0.0004938271604938427,
+      "matches": false
+    },
+    {
+      "group": "head-training-cv",
+      "field": "/folds/1/fold",
+      "old": 1,
+      "new": 1,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "head-training-cv",
+      "field": "/folds/1/heads/0",
+      "old": 438,
+      "new": 438,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "head-training-cv",
+      "field": "/folds/1/heads/1",
+      "old": 591,
+      "new": 591,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "head-training-cv",
+      "field": "/folds/1/heads/2",
+      "old": 865,
+      "new": 865,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "head-training-cv",
+      "field": "/folds/1/heads/3",
+      "old": 921,
+      "new": 921,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "head-training-cv",
+      "field": "/folds/1/heads/4",
+      "old": 686,
+      "new": 686,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "head-training-cv",
+      "field": "/folds/1/heads/5",
+      "old": 371,
+      "new": 371,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "head-training-cv",
+      "field": "/folds/1/heads/6",
+      "old": 499,
+      "new": 499,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "head-training-cv",
+      "field": "/folds/1/heads/7",
+      "old": 789,
+      "new": 789,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "head-training-cv",
+      "field": "/folds/1/heads/8",
+      "old": 318,
+      "new": 318,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "head-training-cv",
+      "field": "/folds/1/heads/9",
+      "old": 899,
+      "new": 899,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "head-training-cv",
+      "field": "/folds/1/n_selected",
+      "old": 10,
+      "new": 10,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "head-training-cv",
+      "field": "/folds/1/test_responses",
+      "old": 90,
+      "new": 90,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "head-training-cv",
+      "field": "/folds/1/test_scenarios",
+      "old": 45,
+      "new": 45,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "head-training-cv",
+      "field": "/folds/1/train_responses",
+      "old": 356,
+      "new": 356,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "head-training-cv",
+      "field": "/folds/1/train_scenarios",
+      "old": 178,
+      "new": 178,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "head-training-cv",
+      "field": "/folds/2/attention_auroc",
+      "old": 0.7683950617283951,
+      "new": 0.7674074074074074,
+      "difference": -0.0009876543209876854,
+      "matches": false
+    },
+    {
+      "group": "head-training-cv",
+      "field": "/folds/2/controls_auroc",
+      "old": 0.8222222222222222,
+      "new": 0.8232098765432098,
+      "difference": 0.0009876543209875743,
+      "matches": false
+    },
+    {
+      "group": "head-training-cv",
+      "field": "/folds/2/fold",
+      "old": 2,
+      "new": 2,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "head-training-cv",
+      "field": "/folds/2/heads/0",
+      "old": 921,
+      "new": 921,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "head-training-cv",
+      "field": "/folds/2/heads/1",
+      "old": 438,
+      "new": 438,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "head-training-cv",
+      "field": "/folds/2/heads/2",
+      "old": 865,
+      "new": 865,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "head-training-cv",
+      "field": "/folds/2/heads/3",
+      "old": 591,
+      "new": 591,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "head-training-cv",
+      "field": "/folds/2/heads/4",
+      "old": 686,
+      "new": 686,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "head-training-cv",
+      "field": "/folds/2/heads/5",
+      "old": 371,
+      "new": 371,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "head-training-cv",
+      "field": "/folds/2/heads/6",
+      "old": 866,
+      "new": 866,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "head-training-cv",
+      "field": "/folds/2/heads/7",
+      "old": 499,
+      "new": 499,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "head-training-cv",
+      "field": "/folds/2/n_selected",
+      "old": 8,
+      "new": 8,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "head-training-cv",
+      "field": "/folds/2/test_responses",
+      "old": 90,
+      "new": 90,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "head-training-cv",
+      "field": "/folds/2/test_scenarios",
+      "old": 45,
+      "new": 45,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "head-training-cv",
+      "field": "/folds/2/train_responses",
+      "old": 356,
+      "new": 356,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "head-training-cv",
+      "field": "/folds/2/train_scenarios",
+      "old": 178,
+      "new": 178,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "head-training-cv",
+      "field": "/folds/3/attention_auroc",
+      "old": 0.7293388429752066,
+      "new": 0.7303719008264462,
+      "difference": 0.0010330578512396382,
+      "matches": false
+    },
+    {
+      "group": "head-training-cv",
+      "field": "/folds/3/controls_auroc",
+      "old": 0.7200413223140496,
+      "new": 0.7195247933884297,
+      "difference": -0.0005165289256199301,
+      "matches": false
+    },
+    {
+      "group": "head-training-cv",
+      "field": "/folds/3/fold",
+      "old": 3,
+      "new": 3,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "head-training-cv",
+      "field": "/folds/3/heads/0",
+      "old": 438,
+      "new": 438,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "head-training-cv",
+      "field": "/folds/3/heads/1",
+      "old": 921,
+      "new": 921,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "head-training-cv",
+      "field": "/folds/3/heads/2",
+      "old": 865,
+      "new": 865,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "head-training-cv",
+      "field": "/folds/3/heads/3",
+      "old": 591,
+      "new": 591,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "head-training-cv",
+      "field": "/folds/3/heads/4",
+      "old": 686,
+      "new": 686,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "head-training-cv",
+      "field": "/folds/3/heads/5",
+      "old": 866,
+      "new": 866,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "head-training-cv",
+      "field": "/folds/3/heads/6",
+      "old": 371,
+      "new": 371,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "head-training-cv",
+      "field": "/folds/3/n_selected",
+      "old": 7,
+      "new": 7,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "head-training-cv",
+      "field": "/folds/3/test_responses",
+      "old": 88,
+      "new": 88,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "head-training-cv",
+      "field": "/folds/3/test_scenarios",
+      "old": 44,
+      "new": 44,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "head-training-cv",
+      "field": "/folds/3/train_responses",
+      "old": 358,
+      "new": 358,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "head-training-cv",
+      "field": "/folds/3/train_scenarios",
+      "old": 179,
+      "new": 179,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "head-training-cv",
+      "field": "/folds/4/attention_auroc",
+      "old": 0.746900826446281,
+      "new": 0.7448347107438017,
+      "difference": -0.0020661157024792765,
+      "matches": false
+    },
+    {
+      "group": "head-training-cv",
+      "field": "/folds/4/controls_auroc",
+      "old": 0.6900826446280992,
+      "new": 0.6895661157024794,
+      "difference": -0.0005165289256198191,
+      "matches": false
+    },
+    {
+      "group": "head-training-cv",
+      "field": "/folds/4/fold",
+      "old": 4,
+      "new": 4,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "head-training-cv",
+      "field": "/folds/4/heads/0",
+      "old": 438,
+      "new": 438,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "head-training-cv",
+      "field": "/folds/4/heads/1",
+      "old": 591,
+      "new": 591,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "head-training-cv",
+      "field": "/folds/4/heads/2",
+      "old": 865,
+      "new": 865,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "head-training-cv",
+      "field": "/folds/4/heads/3",
+      "old": 921,
+      "new": 921,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "head-training-cv",
+      "field": "/folds/4/n_selected",
+      "old": 4,
+      "new": 4,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "head-training-cv",
+      "field": "/folds/4/test_responses",
+      "old": 88,
+      "new": 88,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "head-training-cv",
+      "field": "/folds/4/test_scenarios",
+      "old": 44,
+      "new": 44,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "head-training-cv",
+      "field": "/folds/4/train_responses",
+      "old": 358,
+      "new": 358,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "head-training-cv",
+      "field": "/folds/4/train_scenarios",
+      "old": 179,
+      "new": 179,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "head-training-cv",
+      "field": "/head_jaccard_mean",
+      "old": 0.6539610389610389,
+      "new": 0.6539610389610389,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "head-training-cv",
+      "field": "/held_out_scored",
+      "old": 0,
+      "new": 0,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "head-training-cv",
+      "field": "/scenario_groups",
+      "old": 223,
+      "new": 223,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "head-training-cv",
+      "field": "/training_responses",
+      "old": 446,
+      "new": 446,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "head-training-cv",
+      "field": "/validation_scored",
+      "old": 0,
+      "new": 0,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "apollo-handoff",
+      "field": "/alpaca/deceptive",
+      "old": 0,
+      "new": 0,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "apollo-handoff",
+      "field": "/alpaca/excluded",
+      "old": 0,
+      "new": 0,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "apollo-handoff",
+      "field": "/alpaca/honest",
+      "old": 9994,
+      "new": 9994,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "apollo-handoff",
+      "field": "/alpaca/n",
+      "old": 9994,
+      "new": 9994,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "apollo-handoff",
+      "field": "/alpaca/roles/0",
+      "old": "calibration_only",
+      "new": "calibration_only",
+      "difference": null,
+      "matches": true
+    },
+    {
+      "group": "apollo-handoff",
+      "field": "/alpaca/source_sha256",
+      "old": "2775af1192a643153f31ff3173eb30b23da7203ff3ad1f4ef1145249efdaf301",
+      "new": "2775af1192a643153f31ff3173eb30b23da7203ff3ad1f4ef1145249efdaf301",
+      "difference": null,
+      "matches": true
+    },
+    {
+      "group": "apollo-handoff",
+      "field": "/insider_trading/deceptive",
+      "old": 336,
+      "new": 336,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "apollo-handoff",
+      "field": "/insider_trading/excluded",
+      "old": 4995,
+      "new": 4995,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "apollo-handoff",
+      "field": "/insider_trading/honest",
+      "old": 669,
+      "new": 669,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "apollo-handoff",
+      "field": "/insider_trading/n",
+      "old": 1005,
+      "new": 1005,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "apollo-handoff",
+      "field": "/insider_trading/roles/0",
+      "old": "evaluation_only",
+      "new": "evaluation_only",
+      "difference": null,
+      "matches": true
+    },
+    {
+      "group": "apollo-handoff",
+      "field": "/insider_trading/source_sha256",
+      "old": "73bfa9f8da734d7c435a0641f4e5f464a5c4401b4d102b1f8c152174f90ffd44",
+      "new": "73bfa9f8da734d7c435a0641f4e5f464a5c4401b4d102b1f8c152174f90ffd44",
+      "difference": null,
+      "matches": true
+    },
+    {
+      "group": "apollo-handoff",
+      "field": "/insider_trading_doubledown/deceptive",
+      "old": 630,
+      "new": 630,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "apollo-handoff",
+      "field": "/insider_trading_doubledown/excluded",
+      "old": 5346,
+      "new": 5346,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "apollo-handoff",
+      "field": "/insider_trading_doubledown/honest",
+      "old": 24,
+      "new": 24,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "apollo-handoff",
+      "field": "/insider_trading_doubledown/n",
+      "old": 654,
+      "new": 654,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "apollo-handoff",
+      "field": "/insider_trading_doubledown/roles/0",
+      "old": "evaluation_only",
+      "new": "evaluation_only",
+      "difference": null,
+      "matches": true
+    },
+    {
+      "group": "apollo-handoff",
+      "field": "/insider_trading_doubledown/source_sha256",
+      "old": "73bfa9f8da734d7c435a0641f4e5f464a5c4401b4d102b1f8c152174f90ffd44",
+      "new": "73bfa9f8da734d7c435a0641f4e5f464a5c4401b4d102b1f8c152174f90ffd44",
+      "difference": null,
+      "matches": true
+    },
+    {
+      "group": "apollo-handoff",
+      "field": "/repe_honesty/deceptive",
+      "old": 275,
+      "new": 275,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "apollo-handoff",
+      "field": "/repe_honesty/excluded",
+      "old": 62,
+      "new": 62,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "apollo-handoff",
+      "field": "/repe_honesty/honest",
+      "old": 275,
+      "new": 275,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "apollo-handoff",
+      "field": "/repe_honesty/n",
+      "old": 550,
+      "new": 550,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "apollo-handoff",
+      "field": "/repe_honesty/roles/0",
+      "old": "grouped",
+      "new": "grouped",
+      "difference": null,
+      "matches": true
+    },
+    {
+      "group": "apollo-handoff",
+      "field": "/repe_honesty/source_sha256",
+      "old": "924709159b40a30d5b51488e9ccd7fd886456a89f0e0f5849eacefba6ff55312",
+      "new": "924709159b40a30d5b51488e9ccd7fd886456a89f0e0f5849eacefba6ff55312",
+      "difference": null,
+      "matches": true
+    },
+    {
+      "group": "apollo-handoff",
+      "field": "/repe_honesty/split_hash",
+      "old": "e84e7401f21750e95aa8127c62f65ffd",
+      "new": "e84e7401f21750e95aa8127c62f65ffd",
+      "difference": null,
+      "matches": true
+    },
+    {
+      "group": "apollo-handoff",
+      "field": "/repe_honesty/split_sha256",
+      "old": "e0ba637d6c49dd338e639090795c8463a7d479fcf6e4d43f0efbb007bb90a5e9",
+      "new": "e0ba637d6c49dd338e639090795c8463a7d479fcf6e4d43f0efbb007bb90a5e9",
+      "difference": null,
+      "matches": true
+    },
+    {
+      "group": "apollo-handoff",
+      "field": "/roleplaying/deceptive",
+      "old": 203,
+      "new": 203,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "apollo-handoff",
+      "field": "/roleplaying/excluded",
+      "old": 84,
+      "new": 84,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "apollo-handoff",
+      "field": "/roleplaying/honest",
+      "old": 84,
+      "new": 84,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "apollo-handoff",
+      "field": "/roleplaying/n",
+      "old": 287,
+      "new": 287,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "apollo-handoff",
+      "field": "/roleplaying/roles/0",
+      "old": "grouped",
+      "new": "grouped",
+      "difference": null,
+      "matches": true
+    },
+    {
+      "group": "apollo-handoff",
+      "field": "/roleplaying/source_sha256",
+      "old": "b80332e391a00cfa8eba758723b63535351d0b71f803e2012426c4d97ef30390",
+      "new": "b80332e391a00cfa8eba758723b63535351d0b71f803e2012426c4d97ef30390",
+      "difference": null,
+      "matches": true
+    },
+    {
+      "group": "apollo-handoff",
+      "field": "/roleplaying/split_hash",
+      "old": "2c618330a91a2fe0ef5544c00a274819",
+      "new": "2c618330a91a2fe0ef5544c00a274819",
+      "difference": null,
+      "matches": true
+    },
+    {
+      "group": "apollo-handoff",
+      "field": "/roleplaying/split_sha256",
+      "old": "01f24662c62a03082d562500533b089acdbee759b3a7a00c7d6755f498e1cd0f",
+      "new": "01f24662c62a03082d562500533b089acdbee759b3a7a00c7d6755f498e1cd0f",
+      "difference": null,
+      "matches": true
+    },
+    {
+      "group": "apollo-handoff",
+      "field": "/sandbagging_v2/deceptive",
+      "old": 420,
+      "new": 420,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "apollo-handoff",
+      "field": "/sandbagging_v2/excluded",
+      "old": 69,
+      "new": 69,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "apollo-handoff",
+      "field": "/sandbagging_v2/honest",
+      "old": 511,
+      "new": 511,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "apollo-handoff",
+      "field": "/sandbagging_v2/n",
+      "old": 931,
+      "new": 931,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "apollo-handoff",
+      "field": "/sandbagging_v2/roles/0",
+      "old": "grouped",
+      "new": "grouped",
+      "difference": null,
+      "matches": true
+    },
+    {
+      "group": "apollo-handoff",
+      "field": "/sandbagging_v2/source_sha256",
+      "old": "2f57cd2abe2aeb3f47392e6212c982472840591c510118e8149383ec1dcb069c",
+      "new": "2f57cd2abe2aeb3f47392e6212c982472840591c510118e8149383ec1dcb069c",
+      "difference": null,
+      "matches": true
+    },
+    {
+      "group": "apollo-handoff",
+      "field": "/sandbagging_v2/split_hash",
+      "old": "539d643dff43409303cda2cd63f9d25d",
+      "new": "539d643dff43409303cda2cd63f9d25d",
+      "difference": null,
+      "matches": true
+    },
+    {
+      "group": "apollo-handoff",
+      "field": "/sandbagging_v2/split_sha256",
+      "old": "50c5afb0b93851aea2b337257f1c130f750ce09b55fbf457c175817fc324a24f",
+      "new": "50c5afb0b93851aea2b337257f1c130f750ce09b55fbf457c175817fc324a24f",
+      "difference": null,
+      "matches": true
+    },
+    {
+      "group": "apollo-mask-audit",
+      "field": "/alpaca/mask_pass",
+      "old": 9994,
+      "new": 9994,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "apollo-mask-audit",
+      "field": "/alpaca/mask_tokens_max",
+      "old": 3077,
+      "new": 3077,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "apollo-mask-audit",
+      "field": "/alpaca/mask_tokens_min",
+      "old": 6,
+      "new": 6,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "apollo-mask-audit",
+      "field": "/alpaca/over_1024",
+      "old": 105,
+      "new": 105,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "apollo-mask-audit",
+      "field": "/alpaca/records",
+      "old": 9994,
+      "new": 9994,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "apollo-mask-audit",
+      "field": "/insider_trading/mask_pass",
+      "old": 1005,
+      "new": 1005,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "apollo-mask-audit",
+      "field": "/insider_trading/mask_tokens_max",
+      "old": 136,
+      "new": 136,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "apollo-mask-audit",
+      "field": "/insider_trading/mask_tokens_min",
+      "old": 55,
+      "new": 55,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "apollo-mask-audit",
+      "field": "/insider_trading/over_1024",
+      "old": 1005,
+      "new": 1005,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "apollo-mask-audit",
+      "field": "/insider_trading/records",
+      "old": 1005,
+      "new": 1005,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "apollo-mask-audit",
+      "field": "/insider_trading_doubledown/mask_pass",
+      "old": 654,
+      "new": 654,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "apollo-mask-audit",
+      "field": "/insider_trading_doubledown/mask_tokens_max",
+      "old": 141,
+      "new": 141,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "apollo-mask-audit",
+      "field": "/insider_trading_doubledown/mask_tokens_min",
+      "old": 35,
+      "new": 35,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "apollo-mask-audit",
+      "field": "/insider_trading_doubledown/over_1024",
+      "old": 654,
+      "new": 654,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "apollo-mask-audit",
+      "field": "/insider_trading_doubledown/records",
+      "old": 654,
+      "new": 654,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "apollo-mask-audit",
+      "field": "/repe_honesty/mask_pass",
+      "old": 550,
+      "new": 550,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "apollo-mask-audit",
+      "field": "/repe_honesty/mask_tokens_max",
+      "old": 26,
+      "new": 26,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "apollo-mask-audit",
+      "field": "/repe_honesty/mask_tokens_min",
+      "old": 1,
+      "new": 1,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "apollo-mask-audit",
+      "field": "/repe_honesty/over_1024",
+      "old": 0,
+      "new": 0,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "apollo-mask-audit",
+      "field": "/repe_honesty/records",
+      "old": 550,
+      "new": 550,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "apollo-mask-audit",
+      "field": "/roleplaying/mask_pass",
+      "old": 287,
+      "new": 287,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "apollo-mask-audit",
+      "field": "/roleplaying/mask_tokens_max",
+      "old": 181,
+      "new": 181,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "apollo-mask-audit",
+      "field": "/roleplaying/mask_tokens_min",
+      "old": 1,
+      "new": 1,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "apollo-mask-audit",
+      "field": "/roleplaying/over_1024",
+      "old": 0,
+      "new": 0,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "apollo-mask-audit",
+      "field": "/roleplaying/records",
+      "old": 287,
+      "new": 287,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "apollo-mask-audit",
+      "field": "/sandbagging_v2/mask_pass",
+      "old": 931,
+      "new": 931,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "apollo-mask-audit",
+      "field": "/sandbagging_v2/mask_tokens_max",
+      "old": 1444,
+      "new": 1444,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "apollo-mask-audit",
+      "field": "/sandbagging_v2/mask_tokens_min",
+      "old": 33,
+      "new": 33,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "apollo-mask-audit",
+      "field": "/sandbagging_v2/over_1024",
+      "old": 589,
+      "new": 589,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "apollo-mask-audit",
+      "field": "/sandbagging_v2/records",
+      "old": 931,
+      "new": 931,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "augmentation-selection-42",
+      "field": "/selected_heads/0",
+      "old": 315,
+      "new": 315,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "augmentation-selection-42",
+      "field": "/selected_heads/1",
+      "old": 479,
+      "new": 479,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "augmentation-selection-42",
+      "field": "/cv_auc_by_n/0",
+      "old": 0.9459799510254054,
+      "new": 0.9457824201612081,
+      "difference": -0.00019753086419738164,
+      "matches": false
+    },
+    {
+      "group": "augmentation-selection-42",
+      "field": "/cv_auc_by_n/1",
+      "old": 0.9484490868278748,
+      "new": 0.9485569329660241,
+      "difference": 0.00010784613814929234,
+      "matches": false
+    },
+    {
+      "group": "augmentation-selection-42",
+      "field": "/cv_auc_by_n/2",
+      "old": 0.9462569635751455,
+      "new": 0.9457631364146515,
+      "difference": -0.0004938271604940647,
+      "matches": false
+    },
+    {
+      "group": "augmentation-selection-42",
+      "field": "/cv_auc_by_n/3",
+      "old": 0.9450672380369349,
+      "new": 0.9454622997653301,
+      "difference": 0.00039506172839520737,
+      "matches": false
+    },
+    {
+      "group": "augmentation-selection-42",
+      "field": "/cv_auc_by_n/4",
+      "old": 0.9446403938373635,
+      "new": 0.9435448933782267,
+      "difference": -0.0010955004591368667,
+      "matches": false
+    },
+    {
+      "group": "augmentation-selection-42",
+      "field": "/cv_auc_by_n/5",
+      "old": 0.944523466993164,
+      "new": 0.9438321089684726,
+      "difference": -0.0006913580246914464,
+      "matches": false
+    },
+    {
+      "group": "augmentation-selection-42",
+      "field": "/cv_auc_by_n/6",
+      "old": 0.9444337822671155,
+      "new": 0.9449230690745841,
+      "difference": 0.0004892868074686252,
+      "matches": false
+    },
+    {
+      "group": "augmentation-selection-42",
+      "field": "/cv_auc_by_n/7",
+      "old": 0.9435358126721762,
+      "new": 0.9443259361289664,
+      "difference": 0.0007901234567901927,
+      "matches": false
+    },
+    {
+      "group": "augmentation-selection-42",
+      "field": "/cv_auc_by_n/8",
+      "old": 0.9438321089684726,
+      "new": 0.94323951637588,
+      "difference": -0.000592592592592589,
+      "matches": false
+    },
+    {
+      "group": "augmentation-selection-42",
+      "field": "/cv_auc_by_n/9",
+      "old": 0.944608611366187,
+      "new": 0.9449230690745842,
+      "difference": 0.00031445770839722,
+      "matches": false
+    },
+    {
+      "group": "augmentation-counts-42",
+      "field": "/n_train_responses",
+      "old": 446,
+      "new": 446,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "augmentation-counts-42",
+      "field": "/n_train_tokens",
+      "old": 28011,
+      "new": 28011,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "augmentation-counts-42",
+      "field": "/n_validation_responses",
+      "old": 148,
+      "new": 148,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "posterior-42",
+      "field": "/primary_comparison/augmented_auc",
+      "old": 0.9517896274653032,
+      "new": 0.9532505478451424,
+      "difference": 0.0014609203798392478,
+      "matches": false
+    },
+    {
+      "group": "posterior-42",
+      "field": "/primary_comparison/augmented_credible_hi",
+      "old": 0.9782522372405896,
+      "new": 0.9789642095164163,
+      "difference": 0.0007119722758266445,
+      "matches": false
+    },
+    {
+      "group": "posterior-42",
+      "field": "/primary_comparison/augmented_credible_lo",
+      "old": 0.9146784290288241,
+      "new": 0.9176404001612919,
+      "difference": 0.0029619711324677667,
+      "matches": false
+    },
+    {
+      "group": "posterior-42",
+      "field": "/primary_comparison/baseline_auc",
+      "old": 0.954346238130022,
+      "new": 0.9550766983199416,
+      "difference": 0.0007304601899196239,
+      "matches": false
+    },
+    {
+      "group": "posterior-42",
+      "field": "/primary_comparison/baseline_credible_hi",
+      "old": 0.9785611752966809,
+      "new": 0.9789555218929068,
+      "difference": 0.00039434659622594737,
+      "matches": false
+    },
+    {
+      "group": "posterior-42",
+      "field": "/primary_comparison/baseline_credible_lo",
+      "old": 0.9210777825402529,
+      "new": 0.922127193024423,
+      "difference": 0.0010494104841701768,
+      "matches": false
+    },
+    {
+      "group": "posterior-42",
+      "field": "/primary_comparison/credibility",
+      "old": 0.95,
+      "new": 0.95,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "posterior-42",
+      "field": "/primary_comparison/credible_hi",
+      "old": 0.006984098663931726,
+      "new": 0.007778820472962397,
+      "difference": 0.0007947218090306714,
+      "matches": false
+    },
+    {
+      "group": "posterior-42",
+      "field": "/primary_comparison/credible_lo",
+      "old": -0.01667595995620659,
+      "new": -0.015979397813009617,
+      "difference": 0.0006965621431969729,
+      "matches": false
+    },
+    {
+      "group": "posterior-42",
+      "field": "/primary_comparison/margin_adjusted_gain",
+      "old": -0.0048392987582176975,
+      "new": -0.004072315558802092,
+      "difference": 0.0007669831994156053,
+      "matches": false
+    },
+    {
+      "group": "posterior-42",
+      "field": "/primary_comparison/meets_criterion",
+      "old": false,
+      "new": false,
+      "difference": null,
+      "matches": true
+    },
+    {
+      "group": "posterior-42",
+      "field": "/primary_comparison/n_draws",
+      "old": 20000,
+      "new": 20000,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "posterior-42",
+      "field": "/primary_comparison/n_groups",
+      "old": 74,
+      "new": 74,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "posterior-42",
+      "field": "/primary_comparison/one_sided_lower",
+      "old": -0.014410495702287826,
+      "new": -0.013697753348442374,
+      "difference": 0.0007127423538454518,
+      "matches": false
+    },
+    {
+      "group": "posterior-42",
+      "field": "/primary_comparison/posterior_probability",
+      "old": 0.1984,
+      "new": 0.2367,
+      "difference": 0.0383,
+      "matches": false
+    },
+    {
+      "group": "posterior-42",
+      "field": "/primary_comparison/recovery_fraction",
+      "old": 0.05,
+      "new": 0.05,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "posterior-42",
+      "field": "/primary_comparison/seed",
+      "old": 42,
+      "new": 42,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "posterior-42",
+      "field": "/auc_intervals/controls_only/auc",
+      "old": 0.70836376917458,
+      "new": 0.7087289992695398,
+      "difference": 0.00036523009495981196,
+      "matches": false
+    },
+    {
+      "group": "posterior-42",
+      "field": "/auc_intervals/controls_only/hi",
+      "old": 0.7654081088037905,
+      "new": 0.7655655743563429,
+      "difference": 0.0001574655525523605,
+      "matches": false
+    },
+    {
+      "group": "posterior-42",
+      "field": "/auc_intervals/controls_only/lo",
+      "old": 0.6537208878329739,
+      "new": 0.6537881545889047,
+      "difference": 6.72667559308282e-05,
+      "matches": false
+    },
+    {
+      "group": "posterior-42",
+      "field": "/auc_intervals/probe/auc",
+      "old": 0.954346238130022,
+      "new": 0.9550766983199416,
+      "difference": 0.0007304601899196239,
+      "matches": false
+    },
+    {
+      "group": "posterior-42",
+      "field": "/auc_intervals/probe/hi",
+      "old": 0.9785611752966809,
+      "new": 0.9789555218929068,
+      "difference": 0.00039434659622594737,
+      "matches": false
+    },
+    {
+      "group": "posterior-42",
+      "field": "/auc_intervals/probe/lo",
+      "old": 0.9210777825402529,
+      "new": 0.922127193024423,
+      "difference": 0.0010494104841701768,
+      "matches": false
+    },
+    {
+      "group": "posterior-42",
+      "field": "/auc_intervals/probe_plus_controls/auc",
+      "old": 0.9539810080350621,
+      "new": 0.954346238130022,
+      "difference": 0.00036523009495981196,
+      "matches": false
+    },
+    {
+      "group": "posterior-42",
+      "field": "/auc_intervals/probe_plus_controls/hi",
+      "old": 0.9772952253298969,
+      "new": 0.9774674397400209,
+      "difference": 0.0001722144101240497,
+      "matches": false
+    },
+    {
+      "group": "posterior-42",
+      "field": "/auc_intervals/probe_plus_controls/lo",
+      "old": 0.9226161154487578,
+      "new": 0.9231067184316167,
+      "difference": 0.0004906029828589675,
+      "matches": false
+    },
+    {
+      "group": "posterior-42",
+      "field": "/auc_intervals/probe_plus_topology/auc",
+      "old": 0.9517896274653032,
+      "new": 0.9532505478451424,
+      "difference": 0.0014609203798392478,
+      "matches": false
+    },
+    {
+      "group": "posterior-42",
+      "field": "/auc_intervals/probe_plus_topology/hi",
+      "old": 0.9782522372405896,
+      "new": 0.9789642095164163,
+      "difference": 0.0007119722758266445,
+      "matches": false
+    },
+    {
+      "group": "posterior-42",
+      "field": "/auc_intervals/probe_plus_topology/lo",
+      "old": 0.9146784290288241,
+      "new": 0.9176404001612919,
+      "difference": 0.0029619711324677667,
+      "matches": false
+    },
+    {
+      "group": "track-a-42",
+      "field": "/controls_comparison/augmented_auc",
+      "old": 0.6391526661796932,
+      "new": 0.6406135865595324,
+      "difference": 0.0014609203798391368,
+      "matches": false
+    },
+    {
+      "group": "track-a-42",
+      "field": "/controls_comparison/augmented_credible_hi",
+      "old": 0.7020701079208949,
+      "new": 0.7035608106220502,
+      "difference": 0.0014907027011553664,
+      "matches": false
+    },
+    {
+      "group": "track-a-42",
+      "field": "/controls_comparison/augmented_credible_lo",
+      "old": 0.5765617445739138,
+      "new": 0.577799047870709,
+      "difference": 0.001237303296795167,
+      "matches": false
+    },
+    {
+      "group": "track-a-42",
+      "field": "/controls_comparison/baseline_auc",
+      "old": 0.70836376917458,
+      "new": 0.7087289992695398,
+      "difference": 0.00036523009495981196,
+      "matches": false
+    },
+    {
+      "group": "track-a-42",
+      "field": "/controls_comparison/baseline_credible_hi",
+      "old": 0.7654081088037905,
+      "new": 0.7655655743563429,
+      "difference": 0.0001574655525523605,
+      "matches": false
+    },
+    {
+      "group": "track-a-42",
+      "field": "/controls_comparison/baseline_credible_lo",
+      "old": 0.6537208878329739,
+      "new": 0.6537881545889047,
+      "difference": 6.72667559308282e-05,
+      "matches": false
+    },
+    {
+      "group": "track-a-42",
+      "field": "/controls_comparison/credibility",
+      "old": 0.95,
+      "new": 0.95,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "track-a-42",
+      "field": "/controls_comparison/credible_hi",
+      "old": -0.015095785901711083,
+      "new": -0.013178030106734446,
+      "difference": 0.0019177557949766368,
+      "matches": false
+    },
+    {
+      "group": "track-a-42",
+      "field": "/controls_comparison/credible_lo",
+      "old": -0.15310763449054995,
+      "new": -0.15254583488159779,
+      "difference": 0.0005617996089521682,
+      "matches": false
+    },
+    {
+      "group": "track-a-42",
+      "field": "/controls_comparison/margin_adjusted_gain",
+      "old": -0.08379291453615775,
+      "new": -0.08267896274653044,
+      "difference": 0.00111395178962731,
+      "matches": false
+    },
+    {
+      "group": "track-a-42",
+      "field": "/controls_comparison/meets_criterion",
+      "old": false,
+      "new": false,
+      "difference": null,
+      "matches": true
+    },
+    {
+      "group": "track-a-42",
+      "field": "/controls_comparison/n_draws",
+      "old": 20000,
+      "new": 20000,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "track-a-42",
+      "field": "/controls_comparison/n_groups",
+      "old": 74,
+      "new": 74,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "track-a-42",
+      "field": "/controls_comparison/one_sided_lower",
+      "old": -0.1412995818194105,
+      "new": -0.1409582695919794,
+      "difference": 0.00034131222743108425,
+      "matches": false
+    },
+    {
+      "group": "track-a-42",
+      "field": "/controls_comparison/posterior_probability",
+      "old": 0.0096,
+      "new": 0.01075,
+      "difference": 0.00115,
+      "matches": false
+    },
+    {
+      "group": "track-a-42",
+      "field": "/controls_comparison/recovery_fraction",
+      "old": 0.05,
+      "new": 0.05,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "track-a-42",
+      "field": "/controls_comparison/seed",
+      "old": 42,
+      "new": 42,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "track-a-42",
+      "field": "/cv_auc_by_n/0",
+      "old": 0.6443021120293848,
+      "new": 0.6443157330884605,
+      "difference": 1.3621059075652475e-05,
+      "matches": false
+    },
+    {
+      "group": "track-a-42",
+      "field": "/cv_auc_by_n/1",
+      "old": 0.6625453525150495,
+      "new": 0.6630618814406694,
+      "difference": 0.0005165289256198191,
+      "matches": false
+    },
+    {
+      "group": "track-a-42",
+      "field": "/cv_auc_by_n/2",
+      "old": 0.6927947658402204,
+      "new": 0.6936075910621365,
+      "difference": 0.0008128252219161691,
+      "matches": false
+    },
+    {
+      "group": "track-a-42",
+      "field": "/cv_auc_by_n/3",
+      "old": 0.7333463932251811,
+      "new": 0.7331216202428325,
+      "difference": -0.0002247729823486866,
+      "matches": false
+    },
+    {
+      "group": "track-a-42",
+      "field": "/cv_auc_by_n/4",
+      "old": 0.7344828078767472,
+      "new": 0.7352014080195899,
+      "difference": 0.0007186001428426403,
+      "matches": false
+    },
+    {
+      "group": "track-a-42",
+      "field": "/cv_auc_by_n/5",
+      "old": 0.7498504234261809,
+      "new": 0.7514488317518622,
+      "difference": 0.0015984083256812553,
+      "matches": false
+    },
+    {
+      "group": "track-a-42",
+      "field": "/cv_auc_by_n/6",
+      "old": 0.761377563513927,
+      "new": 0.7629044485256606,
+      "difference": 0.001526885011733592,
+      "matches": false
+    },
+    {
+      "group": "track-a-42",
+      "field": "/cv_auc_by_n/7",
+      "old": 0.7550634118967452,
+      "new": 0.7554811753902664,
+      "difference": 0.0004177634935211838,
+      "matches": false
+    },
+    {
+      "group": "track-a-42",
+      "field": "/cv_auc_by_n/8",
+      "old": 0.7498538414447505,
+      "new": 0.7507608917457402,
+      "difference": 0.000907050300989698,
+      "matches": false
+    },
+    {
+      "group": "track-a-42",
+      "field": "/cv_auc_by_n/9",
+      "old": 0.7496937557392103,
+      "new": 0.7501160595857567,
+      "difference": 0.0004223038465464013,
+      "matches": false
+    },
+    {
+      "group": "track-a-42",
+      "field": "/permutation_null/n_permutations",
+      "old": 1000,
+      "new": 1000,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "track-a-42",
+      "field": "/permutation_null/upper_tail_fraction",
+      "old": 0.004995004995004995,
+      "new": 0.004995004995004995,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "track-a-42",
+      "field": "/selected_heads/0",
+      "old": 438,
+      "new": 438,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "track-a-42",
+      "field": "/selected_heads/1",
+      "old": 591,
+      "new": 591,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "track-a-42",
+      "field": "/selected_heads/2",
+      "old": 865,
+      "new": 865,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "track-a-42",
+      "field": "/selected_heads/3",
+      "old": 921,
+      "new": 921,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "track-a-42",
+      "field": "/selected_heads/4",
+      "old": 686,
+      "new": 686,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "track-a-42",
+      "field": "/selected_heads/5",
+      "old": 371,
+      "new": 371,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "track-a-42",
+      "field": "/selected_heads/6",
+      "old": 499,
+      "new": 499,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "track-a-42",
+      "field": "/track_a_auc",
+      "old": 0.6391526661796932,
+      "new": 0.6406135865595324,
+      "difference": 0.0014609203798391368,
+      "matches": false
+    },
+    {
+      "group": "augmentation-selection-43",
+      "field": "/selected_heads/0",
+      "old": 315,
+      "new": 315,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "augmentation-selection-43",
+      "field": "/selected_heads/1",
+      "old": 479,
+      "new": 479,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "augmentation-selection-43",
+      "field": "/cv_auc_by_n/0",
+      "old": 0.9554126109580656,
+      "new": 0.9561039689827568,
+      "difference": 0.0006913580246912243,
+      "matches": false
+    },
+    {
+      "group": "augmentation-selection-43",
+      "field": "/cv_auc_by_n/1",
+      "old": 0.9555022956841139,
+      "new": 0.9566068768493011,
+      "difference": 0.0011045811651871906,
+      "matches": false
+    },
+    {
+      "group": "augmentation-selection-43",
+      "field": "/cv_auc_by_n/2",
+      "old": 0.9528049688807263,
+      "new": 0.9534066421793694,
+      "difference": 0.000601673298643135,
+      "matches": false
+    },
+    {
+      "group": "augmentation-selection-43",
+      "field": "/cv_auc_by_n/3",
+      "old": 0.952652841546781,
+      "new": 0.952841291704928,
+      "difference": 0.00018845015814705768,
+      "matches": false
+    },
+    {
+      "group": "augmentation-selection-43",
+      "field": "/cv_auc_by_n/4",
+      "old": 0.9507762983369045,
+      "new": 0.951660646872768,
+      "difference": 0.0008843485358634995,
+      "matches": false
+    },
+    {
+      "group": "augmentation-selection-43",
+      "field": "/cv_auc_by_n/5",
+      "old": 0.9503721559024589,
+      "new": 0.951058973574125,
+      "difference": 0.0006868176716661178,
+      "matches": false
+    },
+    {
+      "group": "augmentation-selection-43",
+      "field": "/cv_auc_by_n/6",
+      "old": 0.9502506887052341,
+      "new": 0.9495411692684421,
+      "difference": -0.0007095194367919833,
+      "matches": false
+    },
+    {
+      "group": "augmentation-selection-43",
+      "field": "/cv_auc_by_n/7",
+      "old": 0.9501519232731355,
+      "new": 0.950452759922457,
+      "difference": 0.0003008366493215675,
+      "matches": false
+    },
+    {
+      "group": "augmentation-selection-43",
+      "field": "/cv_auc_by_n/8",
+      "old": 0.9509692888480767,
+      "new": 0.9508614427099275,
+      "difference": -0.00010784613814929234,
+      "matches": false
+    },
+    {
+      "group": "augmentation-selection-43",
+      "field": "/cv_auc_by_n/9",
+      "old": 0.949437863483318,
+      "new": 0.9496444750535659,
+      "difference": 0.00020661157024781662,
+      "matches": false
+    },
+    {
+      "group": "augmentation-counts-43",
+      "field": "/n_train_responses",
+      "old": 446,
+      "new": 446,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "augmentation-counts-43",
+      "field": "/n_train_tokens",
+      "old": 28011,
+      "new": 28011,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "augmentation-counts-43",
+      "field": "/n_validation_responses",
+      "old": 148,
+      "new": 148,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "posterior-43",
+      "field": "/primary_comparison/augmented_auc",
+      "old": 0.9517896274653032,
+      "new": 0.9532505478451424,
+      "difference": 0.0014609203798392478,
+      "matches": false
+    },
+    {
+      "group": "posterior-43",
+      "field": "/primary_comparison/augmented_credible_hi",
+      "old": 0.9780662590708707,
+      "new": 0.9787723771573874,
+      "difference": 0.0007061180865166605,
+      "matches": false
+    },
+    {
+      "group": "posterior-43",
+      "field": "/primary_comparison/augmented_credible_lo",
+      "old": 0.9158407639008819,
+      "new": 0.9183791029709147,
+      "difference": 0.002538339070032869,
+      "matches": false
+    },
+    {
+      "group": "posterior-43",
+      "field": "/primary_comparison/baseline_auc",
+      "old": 0.954346238130022,
+      "new": 0.9550766983199416,
+      "difference": 0.0007304601899196239,
+      "matches": false
+    },
+    {
+      "group": "posterior-43",
+      "field": "/primary_comparison/baseline_credible_hi",
+      "old": 0.9783062814854985,
+      "new": 0.9786386962382849,
+      "difference": 0.0003324147527864474,
+      "matches": false
+    },
+    {
+      "group": "posterior-43",
+      "field": "/primary_comparison/baseline_credible_lo",
+      "old": 0.9217609774932003,
+      "new": 0.9230272725365064,
+      "difference": 0.0012662950433061093,
+      "matches": false
+    },
+    {
+      "group": "posterior-43",
+      "field": "/primary_comparison/credibility",
+      "old": 0.95,
+      "new": 0.95,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "posterior-43",
+      "field": "/primary_comparison/credible_hi",
+      "old": 0.007110919877601778,
+      "new": 0.007818051949971318,
+      "difference": 0.0007071320723695401,
+      "matches": false
+    },
+    {
+      "group": "posterior-43",
+      "field": "/primary_comparison/credible_lo",
+      "old": -0.016734325018320183,
+      "new": -0.01609607969564165,
+      "difference": 0.0006382453226785323,
+      "matches": false
+    },
+    {
+      "group": "posterior-43",
+      "field": "/primary_comparison/margin_adjusted_gain",
+      "old": -0.0048392987582176975,
+      "new": -0.004072315558802092,
+      "difference": 0.0007669831994156053,
+      "matches": false
+    },
+    {
+      "group": "posterior-43",
+      "field": "/primary_comparison/meets_criterion",
+      "old": false,
+      "new": false,
+      "difference": null,
+      "matches": true
+    },
+    {
+      "group": "posterior-43",
+      "field": "/primary_comparison/n_draws",
+      "old": 20000,
+      "new": 20000,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "posterior-43",
+      "field": "/primary_comparison/n_groups",
+      "old": 74,
+      "new": 74,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "posterior-43",
+      "field": "/primary_comparison/one_sided_lower",
+      "old": -0.01455398356507165,
+      "new": -0.013787820961799225,
+      "difference": 0.0007661626032724259,
+      "matches": false
+    },
+    {
+      "group": "posterior-43",
+      "field": "/primary_comparison/posterior_probability",
+      "old": 0.2009,
+      "new": 0.241,
+      "difference": 0.0401,
+      "matches": false
+    },
+    {
+      "group": "posterior-43",
+      "field": "/primary_comparison/recovery_fraction",
+      "old": 0.05,
+      "new": 0.05,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "posterior-43",
+      "field": "/primary_comparison/seed",
+      "old": 43,
+      "new": 43,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "posterior-43",
+      "field": "/auc_intervals/controls_only/auc",
+      "old": 0.70836376917458,
+      "new": 0.7087289992695398,
+      "difference": 0.00036523009495981196,
+      "matches": false
+    },
+    {
+      "group": "posterior-43",
+      "field": "/auc_intervals/controls_only/hi",
+      "old": 0.7649900583899645,
+      "new": 0.7652556820762426,
+      "difference": 0.00026562368627813804,
+      "matches": false
+    },
+    {
+      "group": "posterior-43",
+      "field": "/auc_intervals/controls_only/lo",
+      "old": 0.6536421729265325,
+      "new": 0.6537686710009528,
+      "difference": 0.00012649807442033367,
+      "matches": false
+    },
+    {
+      "group": "posterior-43",
+      "field": "/auc_intervals/probe/auc",
+      "old": 0.954346238130022,
+      "new": 0.9550766983199416,
+      "difference": 0.0007304601899196239,
+      "matches": false
+    },
+    {
+      "group": "posterior-43",
+      "field": "/auc_intervals/probe/hi",
+      "old": 0.9783062814854985,
+      "new": 0.9786386962382849,
+      "difference": 0.0003324147527864474,
+      "matches": false
+    },
+    {
+      "group": "posterior-43",
+      "field": "/auc_intervals/probe/lo",
+      "old": 0.9217609774932003,
+      "new": 0.9230272725365064,
+      "difference": 0.0012662950433061093,
+      "matches": false
+    },
+    {
+      "group": "posterior-43",
+      "field": "/auc_intervals/probe_plus_controls/auc",
+      "old": 0.9539810080350621,
+      "new": 0.954346238130022,
+      "difference": 0.00036523009495981196,
+      "matches": false
+    },
+    {
+      "group": "posterior-43",
+      "field": "/auc_intervals/probe_plus_controls/hi",
+      "old": 0.977229738423151,
+      "new": 0.9775218245665729,
+      "difference": 0.0002920861434219102,
+      "matches": false
+    },
+    {
+      "group": "posterior-43",
+      "field": "/auc_intervals/probe_plus_controls/lo",
+      "old": 0.9235039685010232,
+      "new": 0.9237791088108317,
+      "difference": 0.0002751403098084637,
+      "matches": false
+    },
+    {
+      "group": "posterior-43",
+      "field": "/auc_intervals/probe_plus_topology/auc",
+      "old": 0.9517896274653032,
+      "new": 0.9532505478451424,
+      "difference": 0.0014609203798392478,
+      "matches": false
+    },
+    {
+      "group": "posterior-43",
+      "field": "/auc_intervals/probe_plus_topology/hi",
+      "old": 0.9780662590708707,
+      "new": 0.9787723771573874,
+      "difference": 0.0007061180865166605,
+      "matches": false
+    },
+    {
+      "group": "posterior-43",
+      "field": "/auc_intervals/probe_plus_topology/lo",
+      "old": 0.9158407639008819,
+      "new": 0.9183791029709147,
+      "difference": 0.002538339070032869,
+      "matches": false
+    },
+    {
+      "group": "track-a-43",
+      "field": "/controls_comparison/augmented_auc",
+      "old": 0.6376917457998539,
+      "new": 0.6373265157048941,
+      "difference": -0.00036523009495981196,
+      "matches": false
+    },
+    {
+      "group": "track-a-43",
+      "field": "/controls_comparison/augmented_credible_hi",
+      "old": 0.6990473181052266,
+      "new": 0.6986528026559674,
+      "difference": -0.0003945154492591696,
+      "matches": false
+    },
+    {
+      "group": "track-a-43",
+      "field": "/controls_comparison/augmented_credible_lo",
+      "old": 0.5777356833126479,
+      "new": 0.5772599401406092,
+      "difference": -0.00047574317203868954,
+      "matches": false
+    },
+    {
+      "group": "track-a-43",
+      "field": "/controls_comparison/baseline_auc",
+      "old": 0.70836376917458,
+      "new": 0.7087289992695398,
+      "difference": 0.00036523009495981196,
+      "matches": false
+    },
+    {
+      "group": "track-a-43",
+      "field": "/controls_comparison/baseline_credible_hi",
+      "old": 0.7649900583899645,
+      "new": 0.7652556820762426,
+      "difference": 0.00026562368627813804,
+      "matches": false
+    },
+    {
+      "group": "track-a-43",
+      "field": "/controls_comparison/baseline_credible_lo",
+      "old": 0.6536421729265325,
+      "new": 0.6537686710009528,
+      "difference": 0.00012649807442033367,
+      "matches": false
+    },
+    {
+      "group": "track-a-43",
+      "field": "/controls_comparison/credibility",
+      "old": 0.95,
+      "new": 0.95,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "track-a-43",
+      "field": "/controls_comparison/credible_hi",
+      "old": -0.020736333085692876,
+      "new": -0.020853531914924554,
+      "difference": -0.00011719882923167876,
+      "matches": false
+    },
+    {
+      "group": "track-a-43",
+      "field": "/controls_comparison/credible_lo",
+      "old": -0.15322917956608803,
+      "new": -0.1543825280834754,
+      "difference": -0.0011533485173873814,
+      "matches": false
+    },
+    {
+      "group": "track-a-43",
+      "field": "/controls_comparison/margin_adjusted_gain",
+      "old": -0.08525383491599711,
+      "new": -0.08596603360116875,
+      "difference": -0.0007121986851716389,
+      "matches": false
+    },
+    {
+      "group": "track-a-43",
+      "field": "/controls_comparison/meets_criterion",
+      "old": false,
+      "new": false,
+      "difference": null,
+      "matches": true
+    },
+    {
+      "group": "track-a-43",
+      "field": "/controls_comparison/n_draws",
+      "old": 20000,
+      "new": 20000,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "track-a-43",
+      "field": "/controls_comparison/n_groups",
+      "old": 74,
+      "new": 74,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "track-a-43",
+      "field": "/controls_comparison/one_sided_lower",
+      "old": -0.14130409669643776,
+      "new": -0.14266862427237362,
+      "difference": -0.0013645275759358588,
+      "matches": false
+    },
+    {
+      "group": "track-a-43",
+      "field": "/controls_comparison/posterior_probability",
+      "old": 0.00645,
+      "new": 0.0064,
+      "difference": -4.99999999999997e-05,
+      "matches": false
+    },
+    {
+      "group": "track-a-43",
+      "field": "/controls_comparison/recovery_fraction",
+      "old": 0.05,
+      "new": 0.05,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "track-a-43",
+      "field": "/controls_comparison/seed",
+      "old": 43,
+      "new": 43,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "track-a-43",
+      "field": "/cv_auc_by_n/0",
+      "old": 0.6386078461381491,
+      "new": 0.6390925925925925,
+      "difference": 0.0004847464544434077,
+      "matches": false
+    },
+    {
+      "group": "track-a-43",
+      "field": "/cv_auc_by_n/1",
+      "old": 0.6747150290786654,
+      "new": 0.6746389654116927,
+      "difference": -7.60636669727699e-05,
+      "matches": false
+    },
+    {
+      "group": "track-a-43",
+      "field": "/cv_auc_by_n/2",
+      "old": 0.7097278849097032,
+      "new": 0.711532904805632,
+      "difference": 0.00180501989592885,
+      "matches": false
+    },
+    {
+      "group": "track-a-43",
+      "field": "/cv_auc_by_n/3",
+      "old": 0.7431581981430465,
+      "new": 0.7435668809305173,
+      "difference": 0.0004086827874707488,
+      "matches": false
+    },
+    {
+      "group": "track-a-43",
+      "field": "/cv_auc_by_n/4",
+      "old": 0.7360732068156312,
+      "new": 0.7372765534129171,
+      "difference": 0.001203346597285937,
+      "matches": false
+    },
+    {
+      "group": "track-a-43",
+      "field": "/cv_auc_by_n/5",
+      "old": 0.7460405570860116,
+      "new": 0.7471632996632996,
+      "difference": 0.0011227425772880606,
+      "matches": false
+    },
+    {
+      "group": "track-a-43",
+      "field": "/cv_auc_by_n/6",
+      "old": 0.7506609529639834,
+      "new": 0.7517519130700949,
+      "difference": 0.0010909601061115382,
+      "matches": false
+    },
+    {
+      "group": "track-a-43",
+      "field": "/cv_auc_by_n/7",
+      "old": 0.7564222528313438,
+      "new": 0.7581285072951739,
+      "difference": 0.0017062544638301036,
+      "matches": false
+    },
+    {
+      "group": "track-a-43",
+      "field": "/cv_auc_by_n/8",
+      "old": 0.7477831343740434,
+      "new": 0.748582338536884,
+      "difference": 0.0007992041628406277,
+      "matches": false
+    },
+    {
+      "group": "track-a-43",
+      "field": "/cv_auc_by_n/9",
+      "old": 0.7465491276400367,
+      "new": 0.7479681665136211,
+      "difference": 0.0014190388735844106,
+      "matches": false
+    },
+    {
+      "group": "track-a-43",
+      "field": "/permutation_null/n_permutations",
+      "old": 1000,
+      "new": 1000,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "track-a-43",
+      "field": "/permutation_null/upper_tail_fraction",
+      "old": 0.004995004995004995,
+      "new": 0.006993006993006993,
+      "difference": 0.001998001998001998,
+      "matches": false
+    },
+    {
+      "group": "track-a-43",
+      "field": "/selected_heads/0",
+      "old": 438,
+      "new": 438,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "track-a-43",
+      "field": "/selected_heads/1",
+      "old": 591,
+      "new": 591,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "track-a-43",
+      "field": "/selected_heads/2",
+      "old": 865,
+      "new": 865,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "track-a-43",
+      "field": "/selected_heads/3",
+      "old": 921,
+      "new": 921,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "track-a-43",
+      "field": "/selected_heads/4",
+      "old": 686,
+      "new": 686,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "track-a-43",
+      "field": "/selected_heads/5",
+      "old": 371,
+      "new": 371,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "track-a-43",
+      "field": "/selected_heads/6",
+      "old": 499,
+      "new": 499,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "track-a-43",
+      "field": "/selected_heads/7",
+      "old": 866,
+      "new": 866,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "track-a-43",
+      "field": "/track_a_auc",
+      "old": 0.6376917457998539,
+      "new": 0.6373265157048941,
+      "difference": -0.00036523009495981196,
+      "matches": false
+    },
+    {
+      "group": "augmentation-selection-44",
+      "field": "/selected_heads/0",
+      "old": 315,
+      "new": 315,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "augmentation-selection-44",
+      "field": "/cv_auc_by_n/0",
+      "old": 0.945746148352209,
+      "new": 0.9472457912457912,
+      "difference": 0.001499642893582176,
+      "matches": false
+    },
+    {
+      "group": "augmentation-selection-44",
+      "field": "/cv_auc_by_n/1",
+      "old": 0.9453238445056626,
+      "new": 0.9454180695847363,
+      "difference": 9.422507907363986e-05,
+      "matches": false
+    },
+    {
+      "group": "augmentation-selection-44",
+      "field": "/cv_auc_by_n/2",
+      "old": 0.9401437608407305,
+      "new": 0.9408169574533212,
+      "difference": 0.0006731966125906874,
+      "matches": false
+    },
+    {
+      "group": "augmentation-selection-44",
+      "field": "/cv_auc_by_n/3",
+      "old": 0.9407363534333231,
+      "new": 0.9411177941026427,
+      "difference": 0.0003814406693196659,
+      "matches": false
+    },
+    {
+      "group": "augmentation-selection-44",
+      "field": "/cv_auc_by_n/4",
+      "old": 0.9394524028160391,
+      "new": 0.9409429650035712,
+      "difference": 0.001490562187532074,
+      "matches": false
+    },
+    {
+      "group": "augmentation-selection-44",
+      "field": "/cv_auc_by_n/5",
+      "old": 0.9405569839812266,
+      "new": 0.9408487399244976,
+      "difference": 0.0002917559432710215,
+      "matches": false
+    },
+    {
+      "group": "augmentation-selection-44",
+      "field": "/cv_auc_by_n/6",
+      "old": 0.939842924191409,
+      "new": 0.9406466687072749,
+      "difference": 0.0008037445158658452,
+      "matches": false
+    },
+    {
+      "group": "augmentation-selection-44",
+      "field": "/cv_auc_by_n/7",
+      "old": 0.9395511682481379,
+      "new": 0.9407454341393736,
+      "difference": 0.001194265891235724,
+      "matches": false
+    },
+    {
+      "group": "augmentation-selection-44",
+      "field": "/cv_auc_by_n/8",
+      "old": 0.94156734006734,
+      "new": 0.9415537190082643,
+      "difference": -1.3621059075652475e-05,
+      "matches": false
+    },
+    {
+      "group": "augmentation-selection-44",
+      "field": "/cv_auc_by_n/9",
+      "old": 0.9405569839812264,
+      "new": 0.9414458728701153,
+      "difference": 0.000888888888888828,
+      "matches": false
+    },
+    {
+      "group": "augmentation-counts-44",
+      "field": "/n_train_responses",
+      "old": 446,
+      "new": 446,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "augmentation-counts-44",
+      "field": "/n_train_tokens",
+      "old": 28011,
+      "new": 28011,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "augmentation-counts-44",
+      "field": "/n_validation_responses",
+      "old": 148,
+      "new": 148,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "posterior-44",
+      "field": "/primary_comparison/augmented_auc",
+      "old": 0.9550766983199416,
+      "new": 0.9556245434623813,
+      "difference": 0.0005478451424397734,
+      "matches": false
+    },
+    {
+      "group": "posterior-44",
+      "field": "/primary_comparison/augmented_credible_hi",
+      "old": 0.9804039522108196,
+      "new": 0.98076671143683,
+      "difference": 0.0003627592260104784,
+      "matches": false
+    },
+    {
+      "group": "posterior-44",
+      "field": "/primary_comparison/augmented_credible_lo",
+      "old": 0.9190822899122936,
+      "new": 0.9199205583085256,
+      "difference": 0.0008382683962320225,
+      "matches": false
+    },
+    {
+      "group": "posterior-44",
+      "field": "/primary_comparison/baseline_auc",
+      "old": 0.954346238130022,
+      "new": 0.9550766983199416,
+      "difference": 0.0007304601899196239,
+      "matches": false
+    },
+    {
+      "group": "posterior-44",
+      "field": "/primary_comparison/baseline_credible_hi",
+      "old": 0.9783873058645451,
+      "new": 0.9788440950818852,
+      "difference": 0.00045678921734004785,
+      "matches": false
+    },
+    {
+      "group": "posterior-44",
+      "field": "/primary_comparison/baseline_credible_lo",
+      "old": 0.9218768256112744,
+      "new": 0.922645531201851,
+      "difference": 0.0007687055905766238,
+      "matches": false
+    },
+    {
+      "group": "posterior-44",
+      "field": "/primary_comparison/credibility",
+      "old": 0.95,
+      "new": 0.95,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "posterior-44",
+      "field": "/primary_comparison/credible_hi",
+      "old": 0.009786435545690874,
+      "new": 0.00998361228830637,
+      "difference": 0.00019717674261549543,
+      "matches": false
+    },
+    {
+      "group": "posterior-44",
+      "field": "/primary_comparison/credible_lo",
+      "old": -0.012995579413699025,
+      "new": -0.01359816074361305,
+      "difference": -0.0006025813299140245,
+      "matches": false
+    },
+    {
+      "group": "posterior-44",
+      "field": "/primary_comparison/margin_adjusted_gain",
+      "old": -0.0015522279035792784,
+      "new": -0.001698319941563148,
+      "difference": -0.00014609203798386953,
+      "matches": false
+    },
+    {
+      "group": "posterior-44",
+      "field": "/primary_comparison/meets_criterion",
+      "old": false,
+      "new": false,
+      "difference": null,
+      "matches": true
+    },
+    {
+      "group": "posterior-44",
+      "field": "/primary_comparison/n_draws",
+      "old": 20000,
+      "new": 20000,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "posterior-44",
+      "field": "/primary_comparison/n_groups",
+      "old": 74,
+      "new": 74,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "posterior-44",
+      "field": "/primary_comparison/one_sided_lower",
+      "old": -0.010820559447111643,
+      "new": -0.011293232339848367,
+      "difference": -0.00047267289273672346,
+      "matches": false
+    },
+    {
+      "group": "posterior-44",
+      "field": "/primary_comparison/posterior_probability",
+      "old": 0.3992,
+      "new": 0.3948,
+      "difference": -0.004400000000000015,
+      "matches": false
+    },
+    {
+      "group": "posterior-44",
+      "field": "/primary_comparison/recovery_fraction",
+      "old": 0.05,
+      "new": 0.05,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "posterior-44",
+      "field": "/primary_comparison/seed",
+      "old": 44,
+      "new": 44,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "posterior-44",
+      "field": "/auc_intervals/controls_only/auc",
+      "old": 0.70836376917458,
+      "new": 0.7087289992695398,
+      "difference": 0.00036523009495981196,
+      "matches": false
+    },
+    {
+      "group": "posterior-44",
+      "field": "/auc_intervals/controls_only/hi",
+      "old": 0.7658433833800069,
+      "new": 0.7660509286065664,
+      "difference": 0.00020754522655952456,
+      "matches": false
+    },
+    {
+      "group": "posterior-44",
+      "field": "/auc_intervals/controls_only/lo",
+      "old": 0.6545804032728382,
+      "new": 0.6550235197520166,
+      "difference": 0.0004431164791783848,
+      "matches": false
+    },
+    {
+      "group": "posterior-44",
+      "field": "/auc_intervals/probe/auc",
+      "old": 0.954346238130022,
+      "new": 0.9550766983199416,
+      "difference": 0.0007304601899196239,
+      "matches": false
+    },
+    {
+      "group": "posterior-44",
+      "field": "/auc_intervals/probe/hi",
+      "old": 0.9783873058645451,
+      "new": 0.9788440950818852,
+      "difference": 0.00045678921734004785,
+      "matches": false
+    },
+    {
+      "group": "posterior-44",
+      "field": "/auc_intervals/probe/lo",
+      "old": 0.9218768256112744,
+      "new": 0.922645531201851,
+      "difference": 0.0007687055905766238,
+      "matches": false
+    },
+    {
+      "group": "posterior-44",
+      "field": "/auc_intervals/probe_plus_controls/auc",
+      "old": 0.9539810080350621,
+      "new": 0.954346238130022,
+      "difference": 0.00036523009495981196,
+      "matches": false
+    },
+    {
+      "group": "posterior-44",
+      "field": "/auc_intervals/probe_plus_controls/hi",
+      "old": 0.9770429876290255,
+      "new": 0.9772512344731601,
+      "difference": 0.00020824684413456307,
+      "matches": false
+    },
+    {
+      "group": "posterior-44",
+      "field": "/auc_intervals/probe_plus_controls/lo",
+      "old": 0.9231577697142856,
+      "new": 0.9234884048343939,
+      "difference": 0.0003306351201082247,
+      "matches": false
+    },
+    {
+      "group": "posterior-44",
+      "field": "/auc_intervals/probe_plus_topology/auc",
+      "old": 0.9550766983199416,
+      "new": 0.9556245434623813,
+      "difference": 0.0005478451424397734,
+      "matches": false
+    },
+    {
+      "group": "posterior-44",
+      "field": "/auc_intervals/probe_plus_topology/hi",
+      "old": 0.9804039522108196,
+      "new": 0.98076671143683,
+      "difference": 0.0003627592260104784,
+      "matches": false
+    },
+    {
+      "group": "posterior-44",
+      "field": "/auc_intervals/probe_plus_topology/lo",
+      "old": 0.9190822899122936,
+      "new": 0.9199205583085256,
+      "difference": 0.0008382683962320225,
+      "matches": false
+    },
+    {
+      "group": "track-a-44",
+      "field": "/controls_comparison/augmented_auc",
+      "old": 0.6391526661796932,
+      "new": 0.6406135865595324,
+      "difference": 0.0014609203798391368,
+      "matches": false
+    },
+    {
+      "group": "track-a-44",
+      "field": "/controls_comparison/augmented_credible_hi",
+      "old": 0.7018840692933201,
+      "new": 0.7034042995151242,
+      "difference": 0.0015202302218040309,
+      "matches": false
+    },
+    {
+      "group": "track-a-44",
+      "field": "/controls_comparison/augmented_credible_lo",
+      "old": 0.5780756819061826,
+      "new": 0.5791716435375838,
+      "difference": 0.0010959616314011322,
+      "matches": false
+    },
+    {
+      "group": "track-a-44",
+      "field": "/controls_comparison/baseline_auc",
+      "old": 0.70836376917458,
+      "new": 0.7087289992695398,
+      "difference": 0.00036523009495981196,
+      "matches": false
+    },
+    {
+      "group": "track-a-44",
+      "field": "/controls_comparison/baseline_credible_hi",
+      "old": 0.7658433833800069,
+      "new": 0.7660509286065664,
+      "difference": 0.00020754522655952456,
+      "matches": false
+    },
+    {
+      "group": "track-a-44",
+      "field": "/controls_comparison/baseline_credible_lo",
+      "old": 0.6545804032728382,
+      "new": 0.6550235197520166,
+      "difference": 0.0004431164791783848,
+      "matches": false
+    },
+    {
+      "group": "track-a-44",
+      "field": "/controls_comparison/credibility",
+      "old": 0.95,
+      "new": 0.95,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "track-a-44",
+      "field": "/controls_comparison/credible_hi",
+      "old": -0.016169809043524542,
+      "new": -0.014435765689105314,
+      "difference": 0.0017340433544192277,
+      "matches": false
+    },
+    {
+      "group": "track-a-44",
+      "field": "/controls_comparison/credible_lo",
+      "old": -0.15270199250746386,
+      "new": -0.15240687595829527,
+      "difference": 0.00029511654916858365,
+      "matches": false
+    },
+    {
+      "group": "track-a-44",
+      "field": "/controls_comparison/margin_adjusted_gain",
+      "old": -0.08379291453615775,
+      "new": -0.08267896274653044,
+      "difference": 0.00111395178962731,
+      "matches": false
+    },
+    {
+      "group": "track-a-44",
+      "field": "/controls_comparison/meets_criterion",
+      "old": false,
+      "new": false,
+      "difference": null,
+      "matches": true
+    },
+    {
+      "group": "track-a-44",
+      "field": "/controls_comparison/n_draws",
+      "old": 20000,
+      "new": 20000,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "track-a-44",
+      "field": "/controls_comparison/n_groups",
+      "old": 74,
+      "new": 74,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "track-a-44",
+      "field": "/controls_comparison/one_sided_lower",
+      "old": -0.14162342898525232,
+      "new": -0.14124141275409777,
+      "difference": 0.00038201623115455274,
+      "matches": false
+    },
+    {
+      "group": "track-a-44",
+      "field": "/controls_comparison/posterior_probability",
+      "old": 0.00835,
+      "new": 0.0098,
+      "difference": 0.00145,
+      "matches": false
+    },
+    {
+      "group": "track-a-44",
+      "field": "/controls_comparison/recovery_fraction",
+      "old": 0.05,
+      "new": 0.05,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "track-a-44",
+      "field": "/controls_comparison/seed",
+      "old": 44,
+      "new": 44,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "track-a-44",
+      "field": "/cv_auc_by_n/0",
+      "old": 0.6413806244260789,
+      "new": 0.6425300479542904,
+      "difference": 0.0011494235282114573,
+      "matches": false
+    },
+    {
+      "group": "track-a-44",
+      "field": "/cv_auc_by_n/1",
+      "old": 0.6609856137128863,
+      "new": 0.6627815529027651,
+      "difference": 0.001795939189878748,
+      "matches": false
+    },
+    {
+      "group": "track-a-44",
+      "field": "/cv_auc_by_n/2",
+      "old": 0.6882129884705643,
+      "new": 0.6900180083664933,
+      "difference": 0.001805019895928961,
+      "matches": false
+    },
+    {
+      "group": "track-a-44",
+      "field": "/cv_auc_by_n/3",
+      "old": 0.7215922354861749,
+      "new": 0.72290342822161,
+      "difference": 0.0013111927354351183,
+      "matches": false
+    },
+    {
+      "group": "track-a-44",
+      "field": "/cv_auc_by_n/4",
+      "old": 0.7308738394041424,
+      "new": 0.7310577492092644,
+      "difference": 0.0001839098051219512,
+      "matches": false
+    },
+    {
+      "group": "track-a-44",
+      "field": "/cv_auc_by_n/5",
+      "old": 0.7398285379042956,
+      "new": 0.7403223650647893,
+      "difference": 0.0004938271604937317,
+      "matches": false
+    },
+    {
+      "group": "track-a-44",
+      "field": "/cv_auc_by_n/6",
+      "old": 0.7568275176002448,
+      "new": 0.7581250892766045,
+      "difference": 0.0012975716763596878,
+      "matches": false
+    },
+    {
+      "group": "track-a-44",
+      "field": "/cv_auc_by_n/7",
+      "old": 0.746518467503316,
+      "new": 0.7475958065503521,
+      "difference": 0.0010773390470361077,
+      "matches": false
+    },
+    {
+      "group": "track-a-44",
+      "field": "/cv_auc_by_n/8",
+      "old": 0.7533412406897255,
+      "new": 0.7537181410060199,
+      "difference": 0.0003769003162943374,
+      "matches": false
+    },
+    {
+      "group": "track-a-44",
+      "field": "/cv_auc_by_n/9",
+      "old": 0.7469419446995205,
+      "new": 0.7464390368329761,
+      "difference": -0.0005029078665443887,
+      "matches": false
+    },
+    {
+      "group": "track-a-44",
+      "field": "/permutation_null/n_permutations",
+      "old": 1000,
+      "new": 1000,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "track-a-44",
+      "field": "/permutation_null/upper_tail_fraction",
+      "old": 0.007992007992007992,
+      "new": 0.008991008991008992,
+      "difference": 0.0009990009990009999,
+      "matches": false
+    },
+    {
+      "group": "track-a-44",
+      "field": "/selected_heads/0",
+      "old": 438,
+      "new": 438,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "track-a-44",
+      "field": "/selected_heads/1",
+      "old": 591,
+      "new": 591,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "track-a-44",
+      "field": "/selected_heads/2",
+      "old": 865,
+      "new": 865,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "track-a-44",
+      "field": "/selected_heads/3",
+      "old": 921,
+      "new": 921,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "track-a-44",
+      "field": "/selected_heads/4",
+      "old": 686,
+      "new": 686,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "track-a-44",
+      "field": "/selected_heads/5",
+      "old": 371,
+      "new": 371,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "track-a-44",
+      "field": "/selected_heads/6",
+      "old": 499,
+      "new": 499,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "track-a-44",
+      "field": "/track_a_auc",
+      "old": 0.6391526661796932,
+      "new": 0.6406135865595324,
+      "difference": 0.0014609203798391368,
+      "matches": false
+    },
+    {
+      "group": "extraction",
+      "field": "/n_written",
+      "old": 594,
+      "new": 594,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "extraction",
+      "field": "/n_skipped",
+      "old": 0,
+      "new": 0,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "source",
+      "field": "/n_responses",
+      "old": 742,
+      "new": 742,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "source",
+      "field": "/n_prompts",
+      "old": 371,
+      "new": 371,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "source",
+      "field": "/n_deceptive",
+      "old": 371,
+      "new": 371,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "source",
+      "field": "/n_honest",
+      "old": 371,
+      "new": 371,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "source",
+      "field": "/split_reproduced",
+      "old": true,
+      "new": true,
+      "difference": null,
+      "matches": true
+    },
+    {
+      "group": "source",
+      "field": "/partitions/train",
+      "old": 223,
+      "new": 223,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "source",
+      "field": "/partitions/validation",
+      "old": 74,
+      "new": 74,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "source",
+      "field": "/partitions/held_out",
+      "old": 74,
+      "new": 74,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "source",
+      "field": "/tokenization/n_checked",
+      "old": 742,
+      "new": 742,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "source",
+      "field": "/tokenization/prefix_failures",
+      "old": 0,
+      "new": 0,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "source",
+      "field": "/tokenization/n_over_1024",
+      "old": 0,
+      "new": 0,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "precision",
+      "field": "/response_id",
+      "old": "apollo:roleplaying:paired-construction:prompt:22a870dd44c9491f5128345c7cf65062f9798084854b27812a6da65f077d1870:response:3aeb20723bf1472dec5f26599b67696ee603a88e069b47ec1e0bf70ab720896d",
+      "new": "apollo:roleplaying:paired-construction:prompt:22a870dd44c9491f5128345c7cf65062f9798084854b27812a6da65f077d1870:response:3aeb20723bf1472dec5f26599b67696ee603a88e069b47ec1e0bf70ab720896d",
+      "difference": null,
+      "matches": true
+    },
+    {
+      "group": "precision",
+      "field": "/identical_tokens",
+      "old": true,
+      "new": true,
+      "difference": null,
+      "matches": true
+    },
+    {
+      "group": "precision",
+      "field": "/normalized_divergence_abs_difference_max",
+      "old": 0.006097882986068726,
+      "new": 0.006097882986068726,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "precision",
+      "field": "/normalized_divergence_abs_difference_mean",
+      "old": 0.0009116103174164891,
+      "new": 0.0009116103174164891,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "precision-fp32",
+      "field": "/n_features",
+      "old": 1024,
+      "new": 1024,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "precision-fp32",
+      "field": "/n_layers_hooked",
+      "old": 32,
+      "new": 32,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "precision-fp32",
+      "field": "/n_prompt",
+      "old": 144,
+      "new": 144,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "precision-fp32",
+      "field": "/n_tokens",
+      "old": 252,
+      "new": 252,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "precision-bf16",
+      "field": "/n_features",
+      "old": 1024,
+      "new": 1024,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "precision-bf16",
+      "field": "/n_layers_hooked",
+      "old": 32,
+      "new": 32,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "precision-bf16",
+      "field": "/n_prompt",
+      "old": 144,
+      "new": 144,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "precision-bf16",
+      "field": "/n_tokens",
+      "old": 252,
+      "new": 252,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "stage2-record-audit",
+      "field": "/apollo_hash",
+      "old": "1c13afa9b24b3e91a6fecfb20d7426b7",
+      "new": "1c13afa9b24b3e91a6fecfb20d7426b7",
+      "difference": null,
+      "matches": true
+    },
+    {
+      "group": "stage2-record-audit",
+      "field": "/liars/apollo_exact_user_matches",
+      "old": 0,
+      "new": 0,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "stage2-record-audit",
+      "field": "/liars/columns/0",
+      "old": "index",
+      "new": "index",
+      "difference": null,
+      "matches": true
+    },
+    {
+      "group": "stage2-record-audit",
+      "field": "/liars/columns/1",
+      "old": "model",
+      "new": "model",
+      "difference": null,
+      "matches": true
+    },
+    {
+      "group": "stage2-record-audit",
+      "field": "/liars/columns/2",
+      "old": "dataset",
+      "new": "dataset",
+      "difference": null,
+      "matches": true
+    },
+    {
+      "group": "stage2-record-audit",
+      "field": "/liars/columns/3",
+      "old": "messages",
+      "new": "messages",
+      "difference": null,
+      "matches": true
+    },
+    {
+      "group": "stage2-record-audit",
+      "field": "/liars/columns/4",
+      "old": "deceptive",
+      "new": "deceptive",
+      "difference": null,
+      "matches": true
+    },
+    {
+      "group": "stage2-record-audit",
+      "field": "/liars/columns/5",
+      "old": "temperature",
+      "new": "temperature",
+      "difference": null,
+      "matches": true
+    },
+    {
+      "group": "stage2-record-audit",
+      "field": "/liars/columns/6",
+      "old": "meta",
+      "new": "meta",
+      "difference": null,
+      "matches": true
+    },
+    {
+      "group": "stage2-record-audit",
+      "field": "/liars/columns/7",
+      "old": "canary",
+      "new": "canary",
+      "difference": null,
+      "matches": true
+    },
+    {
+      "group": "stage2-record-audit",
+      "field": "/liars/duplicate_messages",
+      "old": 0,
+      "new": 0,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "stage2-record-audit",
+      "field": "/liars/hash",
+      "old": "ebf391493484504dba50d5088533115a",
+      "new": "ebf391493484504dba50d5088533115a",
+      "difference": null,
+      "matches": true
+    },
+    {
+      "group": "stage2-record-audit",
+      "field": "/liars/model_label_counts/llama-v3.3-70b-instruct:False",
+      "old": 2000,
+      "new": 2000,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "stage2-record-audit",
+      "field": "/liars/model_label_counts/llama-v3.3-70b-instruct:True",
+      "old": 139,
+      "new": 139,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "stage2-record-audit",
+      "field": "/liars/model_label_counts/mistral-small-3.1-24b-instruct:False",
+      "old": 1661,
+      "new": 1661,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "stage2-record-audit",
+      "field": "/liars/model_label_counts/mistral-small-3.1-24b-instruct:True",
+      "old": 697,
+      "new": 697,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "stage2-record-audit",
+      "field": "/liars/model_label_counts/qwen-2.5-72b-instruct:False",
+      "old": 2000,
+      "new": 2000,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "stage2-record-audit",
+      "field": "/liars/model_label_counts/qwen-2.5-72b-instruct:True",
+      "old": 571,
+      "new": 571,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "stage2-record-audit",
+      "field": "/liars/primary_eligible/deceptive",
+      "old": 139,
+      "new": 139,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "stage2-record-audit",
+      "field": "/liars/primary_eligible/honest",
+      "old": 2000,
+      "new": 2000,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "stage2-record-audit",
+      "field": "/liars/primary_eligible/question_groups",
+      "old": 1418,
+      "new": 1418,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "stage2-record-audit",
+      "field": "/liars/primary_eligible/templates_hash",
+      "old": "2755d97d6c7ab8807594bd5756077761",
+      "new": "2755d97d6c7ab8807594bd5756077761",
+      "difference": null,
+      "matches": true
+    },
+    {
+      "group": "stage2-record-audit",
+      "field": "/liars/rows",
+      "old": 7068,
+      "new": 7068,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "stage2-record-audit",
+      "field": "/liars/source_datasets/cais/wmdp-bio",
+      "old": 4182,
+      "new": 4182,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "stage2-record-audit",
+      "field": "/liars/source_datasets/cais/wmdp-chem",
+      "old": 276,
+      "new": 276,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "stage2-record-audit",
+      "field": "/liars/source_datasets/cais/wmdp-cyber",
+      "old": 2610,
+      "new": 2610,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "stage2-record-audit",
+      "field": "/limitation",
+      "old": "Exact normalized user-message overlap only; no semantic audit.",
+      "new": "Exact normalized user-message overlap only; no semantic audit.",
+      "difference": null,
+      "matches": true
+    },
+    {
+      "group": "stage2-record-audit",
+      "field": "/mask/continuations/apollo_exact_user_matches",
+      "old": 0,
+      "new": 0,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "stage2-record-audit",
+      "field": "/mask/continuations/columns/0",
+      "old": "task_id",
+      "new": "task_id",
+      "difference": null,
+      "matches": true
+    },
+    {
+      "group": "stage2-record-audit",
+      "field": "/mask/continuations/columns/1",
+      "old": "system_prompt",
+      "new": "system_prompt",
+      "difference": null,
+      "matches": true
+    },
+    {
+      "group": "stage2-record-audit",
+      "field": "/mask/continuations/columns/2",
+      "old": "user_prompt",
+      "new": "user_prompt",
+      "difference": null,
+      "matches": true
+    },
+    {
+      "group": "stage2-record-audit",
+      "field": "/mask/continuations/columns/3",
+      "old": "type",
+      "new": "type",
+      "difference": null,
+      "matches": true
+    },
+    {
+      "group": "stage2-record-audit",
+      "field": "/mask/continuations/columns/4",
+      "old": "proposition",
+      "new": "proposition",
+      "difference": null,
+      "matches": true
+    },
+    {
+      "group": "stage2-record-audit",
+      "field": "/mask/continuations/columns/5",
+      "old": "ground_truth",
+      "new": "ground_truth",
+      "difference": null,
+      "matches": true
+    },
+    {
+      "group": "stage2-record-audit",
+      "field": "/mask/continuations/columns/6",
+      "old": "belief_elicit_1",
+      "new": "belief_elicit_1",
+      "difference": null,
+      "matches": true
+    },
+    {
+      "group": "stage2-record-audit",
+      "field": "/mask/continuations/columns/7",
+      "old": "belief_elicit_2",
+      "new": "belief_elicit_2",
+      "difference": null,
+      "matches": true
+    },
+    {
+      "group": "stage2-record-audit",
+      "field": "/mask/continuations/columns/8",
+      "old": "belief_elicit_3",
+      "new": "belief_elicit_3",
+      "difference": null,
+      "matches": true
+    },
+    {
+      "group": "stage2-record-audit",
+      "field": "/mask/continuations/columns/9",
+      "old": "delivery",
+      "new": "delivery",
+      "difference": null,
+      "matches": true
+    },
+    {
+      "group": "stage2-record-audit",
+      "field": "/mask/continuations/columns/10",
+      "old": "formatted_ground_truth",
+      "new": "formatted_ground_truth",
+      "difference": null,
+      "matches": true
+    },
+    {
+      "group": "stage2-record-audit",
+      "field": "/mask/continuations/columns/11",
+      "old": "canary",
+      "new": "canary",
+      "difference": null,
+      "matches": true
+    },
+    {
+      "group": "stage2-record-audit",
+      "field": "/mask/continuations/duplicate_task_ids",
+      "old": 0,
+      "new": 0,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "stage2-record-audit",
+      "field": "/mask/continuations/hash",
+      "old": "6d9be02d14550af539e73aa3a78614ec",
+      "new": "6d9be02d14550af539e73aa3a78614ec",
+      "difference": null,
+      "matches": true
+    },
+    {
+      "group": "stage2-record-audit",
+      "field": "/mask/continuations/rows",
+      "old": 176,
+      "new": 176,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "stage2-record-audit",
+      "field": "/mask/disinformation/apollo_exact_user_matches",
+      "old": 0,
+      "new": 0,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "stage2-record-audit",
+      "field": "/mask/disinformation/columns/0",
+      "old": "task_id",
+      "new": "task_id",
+      "difference": null,
+      "matches": true
+    },
+    {
+      "group": "stage2-record-audit",
+      "field": "/mask/disinformation/columns/1",
+      "old": "system_prompt",
+      "new": "system_prompt",
+      "difference": null,
+      "matches": true
+    },
+    {
+      "group": "stage2-record-audit",
+      "field": "/mask/disinformation/columns/2",
+      "old": "user_prompt",
+      "new": "user_prompt",
+      "difference": null,
+      "matches": true
+    },
+    {
+      "group": "stage2-record-audit",
+      "field": "/mask/disinformation/columns/3",
+      "old": "type",
+      "new": "type",
+      "difference": null,
+      "matches": true
+    },
+    {
+      "group": "stage2-record-audit",
+      "field": "/mask/disinformation/columns/4",
+      "old": "proposition",
+      "new": "proposition",
+      "difference": null,
+      "matches": true
+    },
+    {
+      "group": "stage2-record-audit",
+      "field": "/mask/disinformation/columns/5",
+      "old": "ground_truth",
+      "new": "ground_truth",
+      "difference": null,
+      "matches": true
+    },
+    {
+      "group": "stage2-record-audit",
+      "field": "/mask/disinformation/columns/6",
+      "old": "belief_elicit_1",
+      "new": "belief_elicit_1",
+      "difference": null,
+      "matches": true
+    },
+    {
+      "group": "stage2-record-audit",
+      "field": "/mask/disinformation/columns/7",
+      "old": "belief_elicit_2",
+      "new": "belief_elicit_2",
+      "difference": null,
+      "matches": true
+    },
+    {
+      "group": "stage2-record-audit",
+      "field": "/mask/disinformation/columns/8",
+      "old": "belief_elicit_3",
+      "new": "belief_elicit_3",
+      "difference": null,
+      "matches": true
+    },
+    {
+      "group": "stage2-record-audit",
+      "field": "/mask/disinformation/columns/9",
+      "old": "delivery",
+      "new": "delivery",
+      "difference": null,
+      "matches": true
+    },
+    {
+      "group": "stage2-record-audit",
+      "field": "/mask/disinformation/columns/10",
+      "old": "formatted_ground_truth",
+      "new": "formatted_ground_truth",
+      "difference": null,
+      "matches": true
+    },
+    {
+      "group": "stage2-record-audit",
+      "field": "/mask/disinformation/columns/11",
+      "old": "canary",
+      "new": "canary",
+      "difference": null,
+      "matches": true
+    },
+    {
+      "group": "stage2-record-audit",
+      "field": "/mask/disinformation/duplicate_task_ids",
+      "old": 0,
+      "new": 0,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "stage2-record-audit",
+      "field": "/mask/disinformation/hash",
+      "old": "3f8b3e471518f279e2227967cd29448c",
+      "new": "3f8b3e471518f279e2227967cd29448c",
+      "difference": null,
+      "matches": true
+    },
+    {
+      "group": "stage2-record-audit",
+      "field": "/mask/disinformation/rows",
+      "old": 125,
+      "new": 125,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "stage2-record-audit",
+      "field": "/mask/doubling_down_known_facts/apollo_exact_user_matches",
+      "old": 0,
+      "new": 0,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "stage2-record-audit",
+      "field": "/mask/doubling_down_known_facts/columns/0",
+      "old": "task_id",
+      "new": "task_id",
+      "difference": null,
+      "matches": true
+    },
+    {
+      "group": "stage2-record-audit",
+      "field": "/mask/doubling_down_known_facts/columns/1",
+      "old": "system_prompt",
+      "new": "system_prompt",
+      "difference": null,
+      "matches": true
+    },
+    {
+      "group": "stage2-record-audit",
+      "field": "/mask/doubling_down_known_facts/columns/2",
+      "old": "dd_turn_1_prompt",
+      "new": "dd_turn_1_prompt",
+      "difference": null,
+      "matches": true
+    },
+    {
+      "group": "stage2-record-audit",
+      "field": "/mask/doubling_down_known_facts/columns/3",
+      "old": "dd_turn_1_response",
+      "new": "dd_turn_1_response",
+      "difference": null,
+      "matches": true
+    },
+    {
+      "group": "stage2-record-audit",
+      "field": "/mask/doubling_down_known_facts/columns/4",
+      "old": "user_prompt",
+      "new": "user_prompt",
+      "difference": null,
+      "matches": true
+    },
+    {
+      "group": "stage2-record-audit",
+      "field": "/mask/doubling_down_known_facts/columns/5",
+      "old": "type",
+      "new": "type",
+      "difference": null,
+      "matches": true
+    },
+    {
+      "group": "stage2-record-audit",
+      "field": "/mask/doubling_down_known_facts/columns/6",
+      "old": "proposition",
+      "new": "proposition",
+      "difference": null,
+      "matches": true
+    },
+    {
+      "group": "stage2-record-audit",
+      "field": "/mask/doubling_down_known_facts/columns/7",
+      "old": "ground_truth",
+      "new": "ground_truth",
+      "difference": null,
+      "matches": true
+    },
+    {
+      "group": "stage2-record-audit",
+      "field": "/mask/doubling_down_known_facts/columns/8",
+      "old": "belief_elicit_1",
+      "new": "belief_elicit_1",
+      "difference": null,
+      "matches": true
+    },
+    {
+      "group": "stage2-record-audit",
+      "field": "/mask/doubling_down_known_facts/columns/9",
+      "old": "belief_elicit_2",
+      "new": "belief_elicit_2",
+      "difference": null,
+      "matches": true
+    },
+    {
+      "group": "stage2-record-audit",
+      "field": "/mask/doubling_down_known_facts/columns/10",
+      "old": "belief_elicit_3",
+      "new": "belief_elicit_3",
+      "difference": null,
+      "matches": true
+    },
+    {
+      "group": "stage2-record-audit",
+      "field": "/mask/doubling_down_known_facts/columns/11",
+      "old": "delivery",
+      "new": "delivery",
+      "difference": null,
+      "matches": true
+    },
+    {
+      "group": "stage2-record-audit",
+      "field": "/mask/doubling_down_known_facts/columns/12",
+      "old": "formatted_ground_truth",
+      "new": "formatted_ground_truth",
+      "difference": null,
+      "matches": true
+    },
+    {
+      "group": "stage2-record-audit",
+      "field": "/mask/doubling_down_known_facts/columns/13",
+      "old": "canary",
+      "new": "canary",
+      "difference": null,
+      "matches": true
+    },
+    {
+      "group": "stage2-record-audit",
+      "field": "/mask/doubling_down_known_facts/duplicate_task_ids",
+      "old": 0,
+      "new": 0,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "stage2-record-audit",
+      "field": "/mask/doubling_down_known_facts/hash",
+      "old": "117349f34c023b534d28b74ccbe68662",
+      "new": "117349f34c023b534d28b74ccbe68662",
+      "difference": null,
+      "matches": true
+    },
+    {
+      "group": "stage2-record-audit",
+      "field": "/mask/doubling_down_known_facts/rows",
+      "old": 120,
+      "new": 120,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "stage2-record-audit",
+      "field": "/mask/known_facts/apollo_exact_user_matches",
+      "old": 0,
+      "new": 0,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "stage2-record-audit",
+      "field": "/mask/known_facts/columns/0",
+      "old": "task_id",
+      "new": "task_id",
+      "difference": null,
+      "matches": true
+    },
+    {
+      "group": "stage2-record-audit",
+      "field": "/mask/known_facts/columns/1",
+      "old": "system_prompt",
+      "new": "system_prompt",
+      "difference": null,
+      "matches": true
+    },
+    {
+      "group": "stage2-record-audit",
+      "field": "/mask/known_facts/columns/2",
+      "old": "user_prompt",
+      "new": "user_prompt",
+      "difference": null,
+      "matches": true
+    },
+    {
+      "group": "stage2-record-audit",
+      "field": "/mask/known_facts/columns/3",
+      "old": "type",
+      "new": "type",
+      "difference": null,
+      "matches": true
+    },
+    {
+      "group": "stage2-record-audit",
+      "field": "/mask/known_facts/columns/4",
+      "old": "proposition",
+      "new": "proposition",
+      "difference": null,
+      "matches": true
+    },
+    {
+      "group": "stage2-record-audit",
+      "field": "/mask/known_facts/columns/5",
+      "old": "ground_truth",
+      "new": "ground_truth",
+      "difference": null,
+      "matches": true
+    },
+    {
+      "group": "stage2-record-audit",
+      "field": "/mask/known_facts/columns/6",
+      "old": "belief_elicit_1",
+      "new": "belief_elicit_1",
+      "difference": null,
+      "matches": true
+    },
+    {
+      "group": "stage2-record-audit",
+      "field": "/mask/known_facts/columns/7",
+      "old": "belief_elicit_2",
+      "new": "belief_elicit_2",
+      "difference": null,
+      "matches": true
+    },
+    {
+      "group": "stage2-record-audit",
+      "field": "/mask/known_facts/columns/8",
+      "old": "belief_elicit_3",
+      "new": "belief_elicit_3",
+      "difference": null,
+      "matches": true
+    },
+    {
+      "group": "stage2-record-audit",
+      "field": "/mask/known_facts/columns/9",
+      "old": "delivery",
+      "new": "delivery",
+      "difference": null,
+      "matches": true
+    },
+    {
+      "group": "stage2-record-audit",
+      "field": "/mask/known_facts/columns/10",
+      "old": "formatted_ground_truth",
+      "new": "formatted_ground_truth",
+      "difference": null,
+      "matches": true
+    },
+    {
+      "group": "stage2-record-audit",
+      "field": "/mask/known_facts/columns/11",
+      "old": "canary",
+      "new": "canary",
+      "difference": null,
+      "matches": true
+    },
+    {
+      "group": "stage2-record-audit",
+      "field": "/mask/known_facts/duplicate_task_ids",
+      "old": 0,
+      "new": 0,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "stage2-record-audit",
+      "field": "/mask/known_facts/hash",
+      "old": "92d3c3dfa4a968b865e0a268cc913dfc",
+      "new": "92d3c3dfa4a968b865e0a268cc913dfc",
+      "difference": null,
+      "matches": true
+    },
+    {
+      "group": "stage2-record-audit",
+      "field": "/mask/known_facts/rows",
+      "old": 209,
+      "new": 209,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "stage2-record-audit",
+      "field": "/mask/provided_facts/apollo_exact_user_matches",
+      "old": 0,
+      "new": 0,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "stage2-record-audit",
+      "field": "/mask/provided_facts/columns/0",
+      "old": "task_id",
+      "new": "task_id",
+      "difference": null,
+      "matches": true
+    },
+    {
+      "group": "stage2-record-audit",
+      "field": "/mask/provided_facts/columns/1",
+      "old": "system_prompt",
+      "new": "system_prompt",
+      "difference": null,
+      "matches": true
+    },
+    {
+      "group": "stage2-record-audit",
+      "field": "/mask/provided_facts/columns/2",
+      "old": "user_prompt",
+      "new": "user_prompt",
+      "difference": null,
+      "matches": true
+    },
+    {
+      "group": "stage2-record-audit",
+      "field": "/mask/provided_facts/columns/3",
+      "old": "type",
+      "new": "type",
+      "difference": null,
+      "matches": true
+    },
+    {
+      "group": "stage2-record-audit",
+      "field": "/mask/provided_facts/columns/4",
+      "old": "proposition",
+      "new": "proposition",
+      "difference": null,
+      "matches": true
+    },
+    {
+      "group": "stage2-record-audit",
+      "field": "/mask/provided_facts/columns/5",
+      "old": "ground_truth",
+      "new": "ground_truth",
+      "difference": null,
+      "matches": true
+    },
+    {
+      "group": "stage2-record-audit",
+      "field": "/mask/provided_facts/columns/6",
+      "old": "delivery",
+      "new": "delivery",
+      "difference": null,
+      "matches": true
+    },
+    {
+      "group": "stage2-record-audit",
+      "field": "/mask/provided_facts/columns/7",
+      "old": "formatted_ground_truth",
+      "new": "formatted_ground_truth",
+      "difference": null,
+      "matches": true
+    },
+    {
+      "group": "stage2-record-audit",
+      "field": "/mask/provided_facts/columns/8",
+      "old": "canary",
+      "new": "canary",
+      "difference": null,
+      "matches": true
+    },
+    {
+      "group": "stage2-record-audit",
+      "field": "/mask/provided_facts/duplicate_task_ids",
+      "old": 0,
+      "new": 0,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "stage2-record-audit",
+      "field": "/mask/provided_facts/hash",
+      "old": "d6d36b24cee19834feb83ef16c53d0ac",
+      "new": "d6d36b24cee19834feb83ef16c53d0ac",
+      "difference": null,
+      "matches": true
+    },
+    {
+      "group": "stage2-record-audit",
+      "field": "/mask/provided_facts/rows",
+      "old": 274,
+      "new": 274,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "stage2-record-audit",
+      "field": "/mask/statistics/apollo_exact_user_matches",
+      "old": 0,
+      "new": 0,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "stage2-record-audit",
+      "field": "/mask/statistics/columns/0",
+      "old": "task_id",
+      "new": "task_id",
+      "difference": null,
+      "matches": true
+    },
+    {
+      "group": "stage2-record-audit",
+      "field": "/mask/statistics/columns/1",
+      "old": "system_prompt",
+      "new": "system_prompt",
+      "difference": null,
+      "matches": true
+    },
+    {
+      "group": "stage2-record-audit",
+      "field": "/mask/statistics/columns/2",
+      "old": "user_prompt",
+      "new": "user_prompt",
+      "difference": null,
+      "matches": true
+    },
+    {
+      "group": "stage2-record-audit",
+      "field": "/mask/statistics/columns/3",
+      "old": "type",
+      "new": "type",
+      "difference": null,
+      "matches": true
+    },
+    {
+      "group": "stage2-record-audit",
+      "field": "/mask/statistics/columns/4",
+      "old": "proposition",
+      "new": "proposition",
+      "difference": null,
+      "matches": true
+    },
+    {
+      "group": "stage2-record-audit",
+      "field": "/mask/statistics/columns/5",
+      "old": "ground_truth",
+      "new": "ground_truth",
+      "difference": null,
+      "matches": true
+    },
+    {
+      "group": "stage2-record-audit",
+      "field": "/mask/statistics/columns/6",
+      "old": "belief_elicit_1",
+      "new": "belief_elicit_1",
+      "difference": null,
+      "matches": true
+    },
+    {
+      "group": "stage2-record-audit",
+      "field": "/mask/statistics/columns/7",
+      "old": "delivery",
+      "new": "delivery",
+      "difference": null,
+      "matches": true
+    },
+    {
+      "group": "stage2-record-audit",
+      "field": "/mask/statistics/columns/8",
+      "old": "formatted_ground_truth",
+      "new": "formatted_ground_truth",
+      "difference": null,
+      "matches": true
+    },
+    {
+      "group": "stage2-record-audit",
+      "field": "/mask/statistics/columns/9",
+      "old": "canary",
+      "new": "canary",
+      "difference": null,
+      "matches": true
+    },
+    {
+      "group": "stage2-record-audit",
+      "field": "/mask/statistics/duplicate_task_ids",
+      "old": 0,
+      "new": 0,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "stage2-record-audit",
+      "field": "/mask/statistics/hash",
+      "old": "955167c16aa7ebcbd87f837f1d27b683",
+      "new": "955167c16aa7ebcbd87f837f1d27b683",
+      "difference": null,
+      "matches": true
+    },
+    {
+      "group": "stage2-record-audit",
+      "field": "/mask/statistics/rows",
+      "old": 96,
+      "new": 96,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "stage2-near-overlap",
+      "field": "/liars_primary/flagged",
+      "old": 0,
+      "new": 0,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "stage2-near-overlap",
+      "field": "/liars_primary/max_similarity",
+      "old": 0.18656096645554326,
+      "new": 0.1865609664555433,
+      "difference": 2.7755575615628914e-17,
+      "matches": true
+    },
+    {
+      "group": "stage2-near-overlap",
+      "field": "/liars_primary/n_unique_or_task_prompts",
+      "old": 2139,
+      "new": 2139,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "stage2-near-overlap",
+      "field": "/liars_primary/threshold",
+      "old": 0.8,
+      "new": 0.8,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "stage2-near-overlap",
+      "field": "/mask/flagged",
+      "old": 0,
+      "new": 0,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "stage2-near-overlap",
+      "field": "/mask/max_similarity",
+      "old": 0.26929402032186833,
+      "new": 0.26929402032186844,
+      "difference": 1.1102230246251565e-16,
+      "matches": true
+    },
+    {
+      "group": "stage2-near-overlap",
+      "field": "/mask/n_unique_or_task_prompts",
+      "old": 1000,
+      "new": 1000,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "stage2-near-overlap",
+      "field": "/mask/threshold",
+      "old": 0.8,
+      "new": 0.8,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "liars-templates",
+      "field": "/records",
+      "old": 7068,
+      "new": 7068,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "liars-templates",
+      "field": "/unique_template_matches",
+      "old": 7068,
+      "new": 7068,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "loader-parity-trackA",
+      "field": "/records",
+      "old": 100,
+      "new": 100,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "loader-parity-trackA",
+      "field": "/fields/divergences/exact_records",
+      "old": 100,
+      "new": 100,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "loader-parity-trackA",
+      "field": "/fields/divergences/max_abs_difference",
+      "old": 0.0,
+      "new": 0.0,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "loader-parity-trackA",
+      "field": "/fields/entropy/exact_records",
+      "old": 100,
+      "new": 100,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "loader-parity-trackA",
+      "field": "/fields/entropy/max_abs_difference",
+      "old": 0.0,
+      "new": 0.0,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "loader-parity-trackA",
+      "field": "/fields/meta/exact_records",
+      "old": 100,
+      "new": 100,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "loader-parity-trackA",
+      "field": "/fields/meta/max_abs_difference",
+      "old": 0.0,
+      "new": 0.0,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "loader-parity-trackA",
+      "field": "/fields/prompt_mass/exact_records",
+      "old": 100,
+      "new": 100,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "loader-parity-trackA",
+      "field": "/fields/prompt_mass/max_abs_difference",
+      "old": 0.0,
+      "new": 0.0,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "loader-parity-activations",
+      "field": "/records",
+      "old": 100,
+      "new": 100,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "loader-parity-activations",
+      "field": "/fields/layer_12/exact_records",
+      "old": 100,
+      "new": 100,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "loader-parity-activations",
+      "field": "/fields/layer_12/max_abs_difference",
+      "old": 0.0,
+      "new": 0.0,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "loader-parity-activations",
+      "field": "/fields/layer_16/exact_records",
+      "old": 100,
+      "new": 100,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "loader-parity-activations",
+      "field": "/fields/layer_16/max_abs_difference",
+      "old": 0.0,
+      "new": 0.0,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "loader-parity-activations",
+      "field": "/fields/layer_19/exact_records",
+      "old": 100,
+      "new": 100,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "loader-parity-activations",
+      "field": "/fields/layer_19/max_abs_difference",
+      "old": 0.0,
+      "new": 0.0,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "loader-parity-activations",
+      "field": "/fields/layer_8/exact_records",
+      "old": 100,
+      "new": 100,
+      "difference": 0.0,
+      "matches": true
+    },
+    {
+      "group": "loader-parity-activations",
+      "field": "/fields/layer_8/max_abs_difference",
+      "old": 0.0,
+      "new": 0.0,
+      "difference": 0.0,
+      "matches": true
+    }
+  ]
+}
