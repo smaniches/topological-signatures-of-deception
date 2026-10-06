@@ -17,3 +17,11 @@ def test_question_group_is_shared_across_pressure_templates():
     assert a == b == {"question": "test", "choices": "A. yes B. no"}
     with pytest.raises(ValueError, match="uniquely"):
         question_from_template("A different source prompt", templates)
+
+
+def test_liars_adapter_declares_grouped_extraction_role():
+    """Stage 2 Liars rows are grouped examples, not matched binary prompt pairs."""
+    from pathlib import Path
+
+    source = Path("src/topodeception/data/stage2.py").read_text()
+    assert '"partition_role": "grouped"' in source
