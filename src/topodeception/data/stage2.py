@@ -77,6 +77,7 @@ def load_liars_knowledge_report(path: Path, templates_path: Path):
                 response=response,
                 metadata={
                     "scenario_id": scenario,
+                    "partition_role": "grouped",
                     "source_commit": source_commit,
                     "source_pinned_commit": LIARS_COMMIT,
                     "source_hash": LIARS_HASH,
