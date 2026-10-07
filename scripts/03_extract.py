@@ -150,9 +150,15 @@ def main() -> int:
         "tokenizer_date_string": "26 Sep 2026" if uses_structured_chat else None,
         "max_tokens": args.max_tokens,
         "dataset_role": args.dataset_role,
-        "detection_policy": "apollo_spans"
-        if args.dataset_role != "paired"
-        else f"paired_{args.boundary_policy}_policy",
+        "detection_policy": (
+            "apollo_spans"
+            if any(r.metadata is not None and "detection" in r.metadata for r in responses)
+            else (
+                "whole_response_replay"
+                if uses_structured_chat
+                else f"paired_{args.boundary_policy}_policy"
+            )
+        ),
         "n_layers": model.cfg.n_layers,
         "n_heads": model.cfg.n_heads,
         "response_serialization": (
