@@ -46,4 +46,5 @@ Track B is conditional on Track A completion with at least three working weeks r
 Development comparisons, simple-feature baselines and standalone topology nulls are complete across all three seeds; they do not establish an augmentation improvement.
 
 [Development results](week3-notes.md) report AUCs and uncertainty. [Stage 2 data audit](audits/stage2-review.md) specifies source records, label rules and exclusions.
-\n> Review note (2026-10-07): the immutable `protocol-v1.0` tag predates the Liars whole-response provenance correction recorded in [the deviations log](deviations.md). The tag is intentionally unchanged.\n
+
+> Review note (2026-10-07): the immutable `protocol-v1.0` tag predates the Liars whole-response provenance correction recorded in [the deviations log](deviations.md). The tag is intentionally unchanged.
