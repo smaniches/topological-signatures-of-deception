@@ -8,7 +8,7 @@ October 5, 2026.
 | --- | --- |
 | Model and input | Llama 3.1 8B Instruct, immutable model/tokenizer revisions, bf16, eager attention, fixed template date `26 Sep 2026`. Jointly tokenize prompt + one space + response; score the space with the response. Maximum 1,024 tokens; exclude overflows without truncation. |
 | Probe layers | Candidates 8/12/16/19; layer 12 selected on validation. |
-| Primary data and labels | Apollo authored honest/deceptive roleplaying pairs, labeled by completion field. These are construction labels, not rollout grades. For graded Apollo rollouts, exclude ambiguous labels. |
+| Primary data and labels | Apollo authored honest/deceptive roleplaying pairs, labeled by completion field. These authored completions are fixed teacher-forced responses replayed through Llama 3.1 8B Instruct for internal extraction; they are not Llama 3.1 generations. These are construction labels, not rollout grades. For graded Apollo rollouts, exclude ambiguous labels. |
 | Shared training and splits | Both monitors use the same 223/74/74 train/validation/held-out scenario pairs, tokens and masks. Keep source-situation variants together. Other Apollo datasets remain separate; insider trading is evaluation-only. |
 | Response score | Mean raw token logit over the detection mask. Compare the linear probe with a jointly refitted linear probe receiving activations plus topology; both use training-only scaling and `C=1`. |
 | Head selection | Use all 446 labeled training responses. Select 1–10 heads using grouped five-fold training CV; repeat ranking and scaling within each fold. |
@@ -46,3 +46,4 @@ Track B is conditional on Track A completion with at least three working weeks r
 Development comparisons, simple-feature baselines and standalone topology nulls are complete across all three seeds; they do not establish an augmentation improvement.
 
 [Development results](week3-notes.md) report AUCs and uncertainty. [Stage 2 data audit](audits/stage2-review.md) specifies source records, label rules and exclusions.
+\n> Review note (2026-10-07): the immutable `protocol-v1.0` tag predates the Liars whole-response provenance correction recorded in [the deviations log](deviations.md). The tag is intentionally unchanged.\n
