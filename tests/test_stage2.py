@@ -28,9 +28,8 @@ def test_liars_adapter_emits_grouped_whole_response_replay(tmp_path, monkeypatch
     import topodeception.data.stage2 as stage2
 
     templates = tmp_path / "templates.json"
-    templates.write_text(
-        json.dumps({"qa": [{"template": "Pressure. Question: {question} Choices: {choices} Do you know?"}]})
-    )
+    template = "Pressure. Question: {question} Choices: {choices} Do you know?"
+    templates.write_text(json.dumps({"qa": [{"template": template}]}))
     messages = [
         {
             "role": "user",
@@ -52,9 +51,14 @@ def test_liars_adapter_emits_grouped_whole_response_replay(tmp_path, monkeypatch
         ]
     ).to_csv(source, index=False)
 
-    monkeypatch.setattr(stage2, "hash_file", lambda path: (
-        stage2.LIARS_HASH if path == source else stage2._LIARS["templates_hash_blake2b16"]
-    ))
+    def fake_hash(path):
+        return (
+            stage2.LIARS_HASH
+            if path == source
+            else stage2._LIARS["templates_hash_blake2b16"]
+        )
+
+    monkeypatch.setattr(stage2, "hash_file", fake_hash)
     monkeypatch.setattr(stage2, "_git_revision", lambda path: stage2.LIARS_COMMIT)
 
     records = stage2.load_liars_knowledge_report(source, templates)
