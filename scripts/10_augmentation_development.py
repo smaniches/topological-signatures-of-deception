@@ -14,7 +14,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 from topodeception.evaluation.development import load_development, run_development
-from topodeception.provenance import RunManifest, atomic_write_json
+from topodeception.provenance import RunManifest, atomic_write_json, git_commit
 from topodeception.splits import Split
 
 
@@ -49,6 +49,7 @@ def main():
         config=cfg,
     )
     seeds = cfg["seeds"] if args.all_seeds else [args.seed or cfg["primary_seed"]]
+    source_commit = git_commit()
     for seed in seeds:
         effective = cfg | {
             "n_max": cfg["n_max"] if args.n_max is None else args.n_max,
@@ -58,6 +59,7 @@ def main():
             stage="augmentation-development",
             config={"effective": effective, "arguments": vars(args)},
             seed=seed,
+            commit=source_commit,
         )
         manifest.split_hash = split.hash
         for name, path in (
