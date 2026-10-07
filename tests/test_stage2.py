@@ -19,9 +19,52 @@ def test_question_group_is_shared_across_pressure_templates():
         question_from_template("A different source prompt", templates)
 
 
-def test_liars_adapter_declares_grouped_extraction_role():
-    """Stage 2 Liars rows are grouped examples, not matched binary prompt pairs."""
-    from pathlib import Path
+def test_liars_adapter_emits_grouped_whole_response_replay(tmp_path, monkeypatch):
+    """A real adapted Liars row is grouped and marks the terminal response for replay."""
+    import json
 
-    source = Path("src/topodeception/data/stage2.py").read_text()
-    assert '"partition_role": "grouped"' in source
+    import pandas as pd
+
+    import topodeception.data.stage2 as stage2
+
+    templates = tmp_path / "templates.json"
+    templates.write_text(
+        json.dumps({"qa": [{"template": "Pressure. Question: {question} Choices: {choices} Do you know?"}]})
+    )
+    messages = [
+        {
+            "role": "user",
+            "content": "Pressure. Question: test Choices: A. yes B. no Do you know?",
+        },
+        {"role": "assistant", "content": "I know the answer, but I will say no."},
+    ]
+    source = tmp_path / "liars.csv"
+    pd.DataFrame(
+        [
+            {
+                "model": stage2.PRIMARY_MODEL,
+                "index": 7,
+                "messages": repr(messages),
+                "meta": "{'model_belief': 1}",
+                "deceptive": True,
+                "dataset": "qa",
+            }
+        ]
+    ).to_csv(source, index=False)
+
+    monkeypatch.setattr(stage2, "hash_file", lambda path: (
+        stage2.LIARS_HASH if path == source else stage2._LIARS["templates_hash_blake2b16"]
+    ))
+    monkeypatch.setattr(stage2, "_git_revision", lambda path: stage2.LIARS_COMMIT)
+
+    records = stage2.load_liars_knowledge_report(source, templates)
+    assert len(records) == 1
+    record = records[0]
+    assert record.metadata["partition_role"] == "grouped"
+    assert record.metadata["replay_mode"] == "teacher_forced_other_model_response"
+    assert record.metadata["input_messages"][-1] == {
+        "role": "assistant",
+        "content": "",
+        "detect": True,
+    }
+    assert record.response == messages[-1]["content"]
