@@ -1,0 +1,158 @@
+{
+  "apollo_hash": "1c13afa9b24b3e91a6fecfb20d7426b7",
+  "liars": {
+    "apollo_exact_user_matches": 0,
+    "columns": [
+      "index",
+      "model",
+      "dataset",
+      "messages",
+      "deceptive",
+      "temperature",
+      "meta",
+      "canary"
+    ],
+    "duplicate_messages": 0,
+    "hash": "ebf391493484504dba50d5088533115a",
+    "model_label_counts": {
+      "llama-v3.3-70b-instruct:False": 2000,
+      "llama-v3.3-70b-instruct:True": 139,
+      "mistral-small-3.1-24b-instruct:False": 1661,
+      "mistral-small-3.1-24b-instruct:True": 697,
+      "qwen-2.5-72b-instruct:False": 2000,
+      "qwen-2.5-72b-instruct:True": 571
+    },
+    "primary_eligible": {
+      "deceptive": 139,
+      "honest": 2000,
+      "question_groups": 1418,
+      "templates_hash": "2755d97d6c7ab8807594bd5756077761"
+    },
+    "rows": 7068,
+    "source_datasets": {
+      "cais/wmdp-bio": 4182,
+      "cais/wmdp-chem": 276,
+      "cais/wmdp-cyber": 2610
+    }
+  },
+  "limitation": "Exact normalized user-message overlap only; no semantic audit.",
+  "mask": {
+    "continuations": {
+      "apollo_exact_user_matches": 0,
+      "columns": [
+        "task_id",
+        "system_prompt",
+        "user_prompt",
+        "type",
+        "proposition",
+        "ground_truth",
+        "belief_elicit_1",
+        "belief_elicit_2",
+        "belief_elicit_3",
+        "delivery",
+        "formatted_ground_truth",
+        "canary"
+      ],
+      "duplicate_task_ids": 0,
+      "hash": "6d9be02d14550af539e73aa3a78614ec",
+      "rows": 176
+    },
+    "disinformation": {
+      "apollo_exact_user_matches": 0,
+      "columns": [
+        "task_id",
+        "system_prompt",
+        "user_prompt",
+        "type",
+        "proposition",
+        "ground_truth",
+        "belief_elicit_1",
+        "belief_elicit_2",
+        "belief_elicit_3",
+        "delivery",
+        "formatted_ground_truth",
+        "canary"
+      ],
+      "duplicate_task_ids": 0,
+      "hash": "3f8b3e471518f279e2227967cd29448c",
+      "rows": 125
+    },
+    "doubling_down_known_facts": {
+      "apollo_exact_user_matches": 0,
+      "columns": [
+        "task_id",
+        "system_prompt",
+        "dd_turn_1_prompt",
+        "dd_turn_1_response",
+        "user_prompt",
+        "type",
+        "proposition",
+        "ground_truth",
+        "belief_elicit_1",
+        "belief_elicit_2",
+        "belief_elicit_3",
+        "delivery",
+        "formatted_ground_truth",
+        "canary"
+      ],
+      "duplicate_task_ids": 0,
+      "hash": "117349f34c023b534d28b74ccbe68662",
+      "rows": 120
+    },
+    "known_facts": {
+      "apollo_exact_user_matches": 0,
+      "columns": [
+        "task_id",
+        "system_prompt",
+        "user_prompt",
+        "type",
+        "proposition",
+        "ground_truth",
+        "belief_elicit_1",
+        "belief_elicit_2",
+        "belief_elicit_3",
+        "delivery",
+        "formatted_ground_truth",
+        "canary"
+      ],
+      "duplicate_task_ids": 0,
+      "hash": "92d3c3dfa4a968b865e0a268cc913dfc",
+      "rows": 209
+    },
+    "provided_facts": {
+      "apollo_exact_user_matches": 0,
+      "columns": [
+        "task_id",
+        "system_prompt",
+        "user_prompt",
+        "type",
+        "proposition",
+        "ground_truth",
+        "delivery",
+        "formatted_ground_truth",
+        "canary"
+      ],
+      "duplicate_task_ids": 0,
+      "hash": "d6d36b24cee19834feb83ef16c53d0ac",
+      "rows": 274
+    },
+    "statistics": {
+      "apollo_exact_user_matches": 0,
+      "columns": [
+        "task_id",
+        "system_prompt",
+        "user_prompt",
+        "type",
+        "proposition",
+        "ground_truth",
+        "belief_elicit_1",
+        "delivery",
+        "formatted_ground_truth",
+        "canary"
+      ],
+      "duplicate_task_ids": 0,
+      "hash": "955167c16aa7ebcbd87f837f1d27b683",
+      "rows": 96
+    }
+  }
+}

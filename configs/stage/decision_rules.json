@@ -1,0 +1,41 @@
+{
+  "status": "frozen",
+  "protocol_version": "1.0",
+  "rules": [
+    {
+      "week": 3,
+      "date": "2026-10-04",
+      "rule": "Lock tests a/b/c and dataset choices before final evaluation. Protocol date October5; no held-out results required at this gate."
+    },
+    {
+      "week": 5,
+      "date": "2026-10-18",
+      "rule": "Finish Stage1; if blocked, prioritize completion. Proceed to Stage2 regardless of positive or negative results; no detector retuning on held-out outcomes."
+    },
+    {
+      "week": 7,
+      "date": "2026-11-01",
+      "rule": "Finish Stage2 and prepare probe-targeted attack; unfinished core evaluation takes priority over optional work."
+    },
+    {
+      "week": 9,
+      "date": "2026-11-15",
+      "rule": "Assess LoRA readiness and prepare soft-prefix fallback; activate fallback if LoRA is not running by November22. Running means a finite-loss forward/backward/update, not merely a planned job."
+    },
+    {
+      "week": 11,
+      "date": "2026-11-29",
+      "rule": "Prioritize completing core results and report. Optional TrackB proceeds only after core work is secure and sufficient time remains; no last-minute alternative confirmatory tests."
+    }
+  ],
+  "conditional_order": [
+    "TrackB-core pilot",
+    "TrackB under Stage2 shift and Stage3a attack",
+    "Stage3b attack aimed at topology"
+  ],
+  "optional_work_rule": "Track B-core pilot remains conditional on Track A completion and at least three working weeks remaining, as specified in configs/stage/trackb_pilot.yaml. Preserve the PPT conditional order: pilot, TrackB in Stages2/3a, then Stage3b. Pilot uses training/validation only; optional work cannot replace tests a/b/c.",
+  "compute_rule": "one-batch smoke before scale; experiments exceeding one GPU-hour require authorization; no training launched by this protocol update",
+  "review_date": "2026-10-05",
+  "lock_date": "2026-10-05",
+  "rule_provenance": "Kickoff slide9 requires advance rules at weeks3/5/7/9/11; slide7 specifies conditional ordering and the November22 fallback. The week-specific actions here are protocol choices, not verbatim PPT requirements. The TrackA-completion/three-working-week pilot gate is specified in configs/stage/trackb_pilot.yaml."
+}

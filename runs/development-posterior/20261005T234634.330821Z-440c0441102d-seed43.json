@@ -1,0 +1,85 @@
+{
+  "commit": "440c0441102d",
+  "config": {
+    "credibility": 0.95,
+    "fit_commit": "440c0441102d",
+    "n_draws": 20000,
+    "recovery_fraction": 0.05
+  },
+  "config_hash": "ad74b76679ecafa621dcd38e15d9c92b",
+  "env": {
+    "cpu_count": 224,
+    "cuda": "13.0",
+    "gpu": [
+      "NVIDIA RTX PRO 6000 Blackwell Server Edition"
+    ],
+    "gudhi": "3.13.0",
+    "hostname": "4add00cde987",
+    "numpy": "2.5.3",
+    "platform": "Linux-6.8.0-138-generic-x86_64-with-glibc2.39",
+    "python": "3.12.3",
+    "ripser": "0.6.15",
+    "scipy": "1.18.1",
+    "sklearn": "1.9.1",
+    "torch": "2.14.0+cu130"
+  },
+  "finished_at": "2026-10-05T23:48:51.806011+00:00",
+  "input_sha256": {
+    "fit_manifest": "eed51713fa1bf82090c2605b92b749d91ef3f41f09fa4db97e2071b33c99fd84",
+    "validation_predictions": "a9364d48635bd34899b667703f5a3b681e3485737c979703fe69e1e5f1547321"
+  },
+  "inputs": {
+    "fit_manifest": "/workspace/topodeception/reproduction-20261005-440c044/verified-results/runs/augmentation-development/20261005T232821.814437Z-440c0441102d-seed43.json@1f4d0728d1a6a839d1aa9a252a1af25c",
+    "validation_predictions": "/workspace/topodeception/reproduction-20261005-440c044/verified-results/runs/augmentation-development/validation-20261005T232821.814437+0000-43.json@1afb2555b550ec7739e5b2bad959e3f8"
+  },
+  "metrics": {
+    "auc_intervals": {
+      "controls_only": {
+        "auc": 0.7087289992695398,
+        "hi": 0.7652556820762426,
+        "lo": 0.6537686710009528
+      },
+      "probe": {
+        "auc": 0.9550766983199416,
+        "hi": 0.9786386962382849,
+        "lo": 0.9230272725365064
+      },
+      "probe_plus_controls": {
+        "auc": 0.954346238130022,
+        "hi": 0.9775218245665729,
+        "lo": 0.9237791088108317
+      },
+      "probe_plus_topology": {
+        "auc": 0.9532505478451424,
+        "hi": 0.9787723771573874,
+        "lo": 0.9183791029709147
+      }
+    },
+    "primary_comparison": {
+      "augmented_auc": 0.9532505478451424,
+      "augmented_credible_hi": 0.9787723771573874,
+      "augmented_credible_lo": 0.9183791029709147,
+      "baseline_auc": 0.9550766983199416,
+      "baseline_credible_hi": 0.9786386962382849,
+      "baseline_credible_lo": 0.9230272725365064,
+      "credibility": 0.95,
+      "credible_hi": 0.007818051949971318,
+      "credible_lo": -0.01609607969564165,
+      "margin_adjusted_gain": -0.004072315558802092,
+      "meets_criterion": false,
+      "n_draws": 20000,
+      "n_groups": 74,
+      "one_sided_lower": -0.013787820961799225,
+      "posterior_probability": 0.241,
+      "recovery_fraction": 0.05,
+      "seed": 43
+    }
+  },
+  "notes": [],
+  "output_sha256": {},
+  "outputs": {},
+  "seed": 43,
+  "split_hash": "4a415244c836c2d3c2e2fb4de92fc4de",
+  "stage": "development-posterior",
+  "started_at": "2026-10-05T23:46:34.330821+00:00"
+}

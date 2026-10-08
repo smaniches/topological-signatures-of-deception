@@ -117,11 +117,22 @@ def test_single_response_token_is_the_cheapest_attachment():
 
 
 def test_zero_weight_edges_are_real_edges():
-    """w = 1 gives a zero-weight edge. A sparse MST would drop it; Prim must not."""
+    """Dropping a zero-cost attachment changes the connected MST from 0.4 to 1.2."""
+    p = np.array([[1.0, 0.0, 0.0], [1.0, 0.0, 0.0], [0.2, 0.6, 0.2]])
+    assert mtop_div(p, n_prompt=1) == pytest.approx(0.4, abs=1e-12)
+    assert total_h0_persistence(p, n_prompt=1) == pytest.approx(0.4, abs=RIPSER_TOL)
+
+
+def test_tiny_positive_edge_is_not_rounded_to_an_absent_edge():
+    """SciPy dense input rounds small costs away; explicit sparse edges preserve them."""
+    p = np.array([[1.0, 0.0], [1.0 - 1e-10, 1e-10]])
+    assert mtop_div(p, n_prompt=1) == pytest.approx(1.0 - p[1, 0], rel=1e-12, abs=0)
+
+
+def test_zero_cost_response_chain_has_zero_divergence():
     p = np.zeros((5, 5))
-    p[3, 0] = 1.0  # response token 3 attends the prompt fully: weight 0
-    p[4, 3] = 1.0  # response token 4 attends token 3 fully: weight 0
-    assert mtop_div(p, n_prompt=3) == pytest.approx(0.0, abs=1e-12)
+    p[3, 0] = p[4, 3] = 1.0
+    assert mtop_div(p, n_prompt=3) == 0.0
 
 
 @pytest.mark.parametrize(

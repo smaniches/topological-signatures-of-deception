@@ -1,12 +1,7 @@
-"""Provenance: the machinery that makes a number reportable.
+"""Commit, seed, split and artifact hashes for reproducible experiment manifests.
 
-Protocol rule: every reported number carries its commit hash, seed, split hash, and an
-interval over prompts. This module produces the first three and writes them next to the
-artefact they describe. `evaluation.bootstrap` produces the fourth.
-
-A `RunManifest` is written for every script in `scripts/`. It is small, it is JSON, and it
-is committed to git: the manifests are the experiment log, the artefacts they point at are
-not (they live on the RunPod volume and are content-hashed here).
+Manifests record environment and timestamps alongside results. Statistical intervals
+are supplied by the evaluation code; large artifacts remain outside the repository.
 """
 
 from __future__ import annotations
@@ -101,6 +96,14 @@ def hash_file(path: str | Path) -> str:
     return h.hexdigest()
 
 
+def sha256_file(path: str | Path) -> str:
+    h = hashlib.sha256()
+    with open(path, "rb") as stream:
+        while chunk := stream.read(_HASH_CHUNK):
+            h.update(chunk)
+    return h.hexdigest()
+
+
 def environment() -> dict[str, Any]:
     """Enough of the environment to explain a numerical difference between two machines."""
     env: dict[str, Any] = {
@@ -153,6 +156,8 @@ class RunManifest:
     split_hash: str | None = None
     inputs: dict[str, str] = field(default_factory=dict)
     outputs: dict[str, str] = field(default_factory=dict)
+    input_sha256: dict[str, str] = field(default_factory=dict)
+    output_sha256: dict[str, str] = field(default_factory=dict)
     metrics: dict[str, Any] = field(default_factory=dict)
     notes: list[str] = field(default_factory=list)
     env: dict[str, Any] = field(default_factory=environment)
@@ -168,15 +173,17 @@ class RunManifest:
 
     def add_input(self, name: str, path: str | Path) -> None:
         self.inputs[name] = f"{Path(path).as_posix()}@{hash_file(path)}"
+        self.input_sha256[name] = sha256_file(path)
 
     def add_output(self, name: str, path: str | Path) -> None:
         self.outputs[name] = f"{Path(path).as_posix()}@{hash_file(path)}"
+        self.output_sha256[name] = sha256_file(path)
 
     def finish(self, runs_dir: str | Path = "runs") -> Path:
         self.finished_at = datetime.now(UTC).isoformat()
         record = jsonable(asdict(self)) | {"config_hash": self.config_hash}
-        stamp = self.started_at.replace(":", "").replace("-", "")[:15]
-        path = Path(runs_dir) / self.stage / f"{stamp}-{self.commit}.json"
+        stamp = self.started_at.replace("+00:00", "Z").replace(":", "").replace("-", "")
+        path = Path(runs_dir) / self.stage / f"{stamp}-{self.commit}-seed{self.seed}.json"
         atomic_write_json(path, record)
         if not is_reportable(self.commit):
             print(

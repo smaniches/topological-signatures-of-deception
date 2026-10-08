@@ -1,0 +1,75 @@
+{
+  "commit": "5e74eeeefc8e",
+  "config": {
+    "apollo_root": "/workspace/topodeception/week3-artifacts/source",
+    "boundary_policy": "separate",
+    "model": "meta-llama/Llama-3.1-8B-Instruct",
+    "out": "/workspace/topodeception/week3-artifacts/data",
+    "revision": "0e9e39f249a16976918f6564b8830bc894c89659",
+    "runs_dir": "/workspace/topodeception/week3-artifacts/runs",
+    "split": "configs/split.json"
+  },
+  "config_hash": "02908fa1995aca256363e5eb19fae9ca",
+  "env": {
+    "cpu_count": 224,
+    "cuda": "13.0",
+    "gpu": [
+      "NVIDIA RTX PRO 6000 Blackwell Server Edition"
+    ],
+    "gudhi": "3.13.0",
+    "hostname": "1ed3358944f1",
+    "numpy": "2.5.3",
+    "platform": "Linux-6.8.0-138-generic-x86_64-with-glibc2.39",
+    "python": "3.12.3",
+    "ripser": "0.6.15",
+    "scipy": "1.18.1",
+    "sklearn": "1.9.1",
+    "torch": "2.14.0+cu130"
+  },
+  "finished_at": "2026-10-04T20:07:49.194905+00:00",
+  "inputs": {
+    "source": "/workspace/topodeception/week3-artifacts/source/data/roleplaying/dataset.yaml@cfee95f7dc595a14bc82ea7c94f8cd0f",
+    "split": "configs/split.json@050425a654276ed967c4a613f1d5f679"
+  },
+  "metrics": {
+    "n_datasets": 1,
+    "n_deceptive": 371,
+    "n_honest": 371,
+    "n_prompts": 371,
+    "n_prompts_single_label": 0,
+    "n_responses": 742,
+    "partitions": {
+      "held_out": 74,
+      "train": 223,
+      "validation": 74
+    },
+    "pilot": {
+      "held_out_responses": 0,
+      "responses": 100,
+      "train_responses": 80,
+      "validation_responses": 20
+    },
+    "source_sha256": "7d3e36dc9a2fa72ff823b651c2ade2e0fc34c5bc6267cdf9b7be8b046ed2e564",
+    "split_reproduced": true,
+    "tokenization": {
+      "boundary_policy": "separate",
+      "date_string": "26 Sep 2026",
+      "n_checked": 742,
+      "n_over_1024": 0,
+      "prefix_failures": 0,
+      "prepend_bos": false,
+      "response_max": 212,
+      "sequence_max": 368,
+      "sequence_p95": 267.94999999999993
+    }
+  },
+  "notes": [],
+  "outputs": {
+    "all": "/workspace/topodeception/week3-artifacts/data/all.jsonl@1c13afa9b24b3e91a6fecfb20d7426b7",
+    "pilot": "/workspace/topodeception/week3-artifacts/data/pilot.jsonl@287e0702602aab5b3285f5e46d812a0d"
+  },
+  "seed": 42,
+  "split_hash": "4a415244c836c2d3c2e2fb4de92fc4de",
+  "stage": "pilot-readiness",
+  "started_at": "2026-10-04T20:05:57.333864+00:00"
+}

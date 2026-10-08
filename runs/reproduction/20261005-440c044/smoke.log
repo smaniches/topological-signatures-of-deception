@@ -1,0 +1,14 @@
+[PASS] ripser: a noisy circle has exactly one long H1 bar  (top bars [1.439 0.029 0.023])
+[PASS] gudhi: same H1 bar as ripser
+[PASS] persim: bottleneck distance  (d=0.0500)
+[PASS] topodeception: hand-computed MTop-Div example  (0.900000 (expected 0.9))
+/tmp/topodeception-code-440c044/scripts/00_smoke_test.py:87: DeprecationWarning: HookedTransformer.from_pretrained is deprecated and will be removed in a future major release. Use TransformerBridge.boot_transformers(...) instead, then call enable_compatibility_mode() for HookedTransformer-equivalent numerics. See docs/source/content/migrating_to_v3.md.
+  model = HookedTransformer.from_pretrained("gpt2", device="cpu")
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Loading weights:   0%|          | 0/148 [00:00<?, ?it/s]Loading weights: 100%|██████████| 148/148 [00:00<00:00, 12694.16it/s]
+Loaded pretrained model gpt2 into HookedTransformer
+[PASS] Track A on real attention: MSF weight == total H0 persistence  (gpt2 in 3s, 19 tokens, 12 prompt, max gap over 4 heads 8.94e-08, L6 divergences [0.548, 4.467])
+[PASS] tokenizer: prompt is an exact token prefix of prompt+response  (n_prompt=12)
+[SKIP] nnsight: not installed (optional extra; TransformerLens is the primary path)
+
+ALL PASS

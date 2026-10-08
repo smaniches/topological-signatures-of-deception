@@ -1,0 +1,72 @@
+{
+  "before_commit": "42028af9502ed5c7339e41122cfd5f6808689143",
+  "after_commit": "440c0441102d1e72727cd38e20c7b1d5fe3aed74",
+  "primitive_comparisons": {
+    "mst": {
+      "comparisons": 112,
+      "max_abs_diff": 5.684341886080802e-14,
+      "scipy": "1.18.1",
+      "conversion": "csgraph_from_dense(null_value=np.inf)"
+    },
+    "entropy": {
+      "comparisons": 120,
+      "max_abs_diff": 0.0
+    },
+    "probe_scores": {
+      "comparisons": 120,
+      "max_abs_diff": 0.0
+    },
+    "controls_scores": {
+      "comparisons": 120,
+      "max_abs_diff": 0.0
+    }
+  },
+  "actual_training_head_selection_comparisons": [
+    {
+      "seed": 42,
+      "checked": 101,
+      "selection_differences": []
+    },
+    {
+      "seed": 43,
+      "checked": 101,
+      "selection_differences": []
+    },
+    {
+      "seed": 44,
+      "checked": 101,
+      "selection_differences": []
+    }
+  ],
+  "saved_prediction_posteriors": {
+    "42": {
+      "predictions": "runs/augmentation-development/validation-20261005T083328.992046+0000-42.json",
+      "predictions_sha256": "cd56d385956c5d0ac1dc61955582f2fa1046e949d32f1220cb51982ef51ba797",
+      "n_predictions": 148,
+      "max_posterior_difference": 2.220446049250313e-16,
+      "posterior_probability": 0.1984,
+      "meets_criterion": false
+    },
+    "43": {
+      "predictions": "runs/augmentation-development/validation-20261005T100153.136931+0000-43.json",
+      "predictions_sha256": "7975f7182d0210e5f55c945a889f36b4f77aeb164ca79ed52ea57dee0772a5e7",
+      "n_predictions": 148,
+      "max_posterior_difference": 4.440892098500626e-16,
+      "posterior_probability": 0.2009,
+      "meets_criterion": false
+    },
+    "44": {
+      "predictions": "runs/augmentation-development/validation-20261005T100153.544426+0000-44.json",
+      "predictions_sha256": "146ed0634140891fe4a9b797f79317a9964c3001c7d529be173b21b92b137894",
+      "n_predictions": 148,
+      "max_posterior_difference": 5.551115123125783e-16,
+      "posterior_probability": 0.3992,
+      "meets_criterion": false
+    }
+  },
+  "evidence_sha256": {
+    "primitive-parity.json": "6bb166cae5d57a27ba85e21307cc48ecaff6eb576c76795cdf8679cbd4d1b5f9",
+    "saved-prediction-equivalence.json": "dc9313acf756c97f8618dcfaa6bb6c19a2e1e71898c20d289e5b1f953492f712",
+    "auc-selection-equivalence.json": "91703dc4f18f7722bc64b9ca0ffecf93d2c8b01bf1f3ae7e1a92d974761cd986"
+  }
+}

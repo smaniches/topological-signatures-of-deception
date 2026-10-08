@@ -1,0 +1,133 @@
+{
+  "commit": "8092d5c5bca6",
+  "config": {
+    "arguments": {
+      "activations": "/private/tmp/topodeception-week3-results/development-activations-bounded",
+      "all_seeds": false,
+      "config": "configs/stage/stage1_review.json",
+      "historical_pilot": false,
+      "n_max": null,
+      "n_permutations": 0,
+      "pilot_boundary_policy": "separate",
+      "responses": "/private/tmp/topodeception-week3-results/data/agreed-all.jsonl",
+      "runs_dir": "runs",
+      "seed": 44,
+      "split": "configs/split.json"
+    },
+    "effective": {
+      "C": 1.0,
+      "boundary_policy": "space",
+      "credibility": 0.95,
+      "dtype": "bfloat16",
+      "layer": 12,
+      "model": "meta-llama/Llama-3.1-8B-Instruct",
+      "n_draws": 20000,
+      "n_folds": 5,
+      "n_max": 10,
+      "n_permutations": 0,
+      "primary_seed": 42,
+      "proposed_n_permutations": 1000,
+      "recovery_fraction": 0.05,
+      "revision": "0e9e39f249a16976918f6564b8830bc894c89659",
+      "seed": 44,
+      "seeds": [
+        42,
+        43,
+        44
+      ],
+      "split_hash": "4a415244c836c2d3c2e2fb4de92fc4de",
+      "stage2": [
+        "MASK",
+        "liars-bench/harm-pressure-knowledge-report"
+      ],
+      "status": "draft"
+    }
+  },
+  "config_hash": "b65bee722cf6aa4800716b79b2abd729",
+  "env": {
+    "cpu_count": 12,
+    "cuda": null,
+    "gpu": [],
+    "gudhi": "3.13.0",
+    "hostname": "Alexs-MacBook-Pro.local",
+    "numpy": "2.5.3",
+    "platform": "macOS-26.6.2-arm64-arm-64bit",
+    "python": "3.12.4",
+    "ripser": "0.6.15",
+    "scipy": "1.18.1",
+    "sklearn": "1.9.1",
+    "torch": "2.14.0"
+  },
+  "finished_at": "2026-10-05T12:54:41.467692+00:00",
+  "inputs": {
+    "activations": "/private/tmp/topodeception-week3-results/development-activations-bounded/activations/manifest.json@688169ca277fcbbd31b038cc07ef98c6",
+    "config": "configs/stage/stage1_review.json@725fec5983c421285b5734b09725f4dd",
+    "responses": "/private/tmp/topodeception-week3-results/data/agreed-all.jsonl@1c13afa9b24b3e91a6fecfb20d7426b7",
+    "split": "configs/split.json@050425a654276ed967c4a613f1d5f679",
+    "trackA": "/private/tmp/topodeception-week3-results/development-activations-bounded/trackA/manifest.json@3bf3b940f7923405f2cbcfa25576e939"
+  },
+  "metrics": {
+    "cv_auc_by_n": [
+      0.945746148352209,
+      0.9453238445056626,
+      0.9401437608407305,
+      0.9407363534333231,
+      0.9394524028160391,
+      0.9405569839812266,
+      0.939842924191409,
+      0.9395511682481379,
+      0.94156734006734,
+      0.9405569839812264
+    ],
+    "gap_credibility": {
+      "augmented_auc": 0.9550766983199416,
+      "augmented_credible_hi": 0.9804039522108196,
+      "augmented_credible_lo": 0.9190822899122936,
+      "baseline_auc": 0.954346238130022,
+      "baseline_credible_hi": 0.9783873058645451,
+      "baseline_credible_lo": 0.9218768256112744,
+      "credibility": 0.95,
+      "credible_hi": 0.009786435545690874,
+      "credible_lo": -0.012995579413699025,
+      "margin_adjusted_gain": -0.0015522279035792784,
+      "meets_criterion": false,
+      "n_draws": 20000,
+      "n_groups": 74,
+      "one_sided_lower": -0.010820559447111643,
+      "posterior_probability": 0.3992,
+      "recovery_fraction": 0.05,
+      "seed": 44
+    },
+    "n_train_responses": 446,
+    "n_train_tokens": 28011,
+    "n_validation_responses": 148,
+    "permutation_null": {
+      "interpretation": "Training-label null diagnostic; not an incremental-topology test.",
+      "n_permutations": 0,
+      "validation_auc_draws": []
+    },
+    "residual_selected_heads": [
+      315
+    ],
+    "selected_heads": [
+      315
+    ],
+    "validation_auc": {
+      "controls_only": 0.70836376917458,
+      "probe": 0.954346238130022,
+      "probe_plus_controls": 0.9539810080350621,
+      "probe_plus_residual_topology": 0.9506939371804237,
+      "probe_plus_topology": 0.9550766983199416
+    }
+  },
+  "notes": [
+    "Validation diagnostics only. Held-out features are rejected."
+  ],
+  "outputs": {
+    "validation_predictions": "runs/augmentation-development/validation-20261005T100153.544426+0000-44.json@6b15f1b030cca6b348f63fd001432123"
+  },
+  "seed": 44,
+  "split_hash": "4a415244c836c2d3c2e2fb4de92fc4de",
+  "stage": "augmentation-development",
+  "started_at": "2026-10-05T10:01:53.544426+00:00"
+}

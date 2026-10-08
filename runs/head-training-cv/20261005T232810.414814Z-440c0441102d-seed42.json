@@ -1,0 +1,155 @@
+{
+  "commit": "440c0441102d",
+  "config": {
+    "activations": "/workspace/topodeception/reproduction-20261005-440c044/verified-results/development",
+    "responses": "/workspace/topodeception/reproduction-20261005-440c044/verified-results/data/development.jsonl",
+    "runs_dir": "/workspace/topodeception/reproduction-20261005-440c044/verified-results/runs",
+    "split": "data/splits/stage1_v1.json"
+  },
+  "config_hash": "0ecb7a5c45f55288d34f097a43ee14f5",
+  "env": {
+    "cpu_count": 224,
+    "cuda": "13.0",
+    "gpu": [
+      "NVIDIA RTX PRO 6000 Blackwell Server Edition"
+    ],
+    "gudhi": "3.13.0",
+    "hostname": "4add00cde987",
+    "numpy": "2.5.3",
+    "platform": "Linux-6.8.0-138-generic-x86_64-with-glibc2.39",
+    "python": "3.12.3",
+    "ripser": "0.6.15",
+    "scipy": "1.18.1",
+    "sklearn": "1.9.1",
+    "torch": "2.14.0+cu130"
+  },
+  "finished_at": "2026-10-05T23:28:13.960759+00:00",
+  "input_sha256": {
+    "responses": "2fa5ca8d7b5e0b8eb4f84628b6ac16c4e621b62eb42707b27b42f974eab22ffd",
+    "split": "87c314eb31439b3a104cddc766139603a3aa81a544efc1c67bd7fd372d1495d5",
+    "trackA_manifest": "f8ae54a5b19dbf850176272daeb1fbc4e72ee07bd488cb98465c6afa4afab5b9"
+  },
+  "inputs": {
+    "responses": "/workspace/topodeception/reproduction-20261005-440c044/verified-results/data/development.jsonl@f853a5d630db55deb402cbcf9b230d8b",
+    "split": "data/splits/stage1_v1.json@050425a654276ed967c4a613f1d5f679",
+    "trackA_manifest": "/workspace/topodeception/reproduction-20261005-440c044/verified-results/development/trackA/manifest.json@60f4260741c764b0f6d6a50cbc5dd44f"
+  },
+  "metrics": {
+    "attention_fold_auroc_mean": 0.7492635445362718,
+    "controls_fold_auroc_mean": 0.7549046015712683,
+    "folds": [
+      {
+        "attention_auroc": 0.7758024691358024,
+        "controls_auroc": 0.7748148148148147,
+        "fold": 0,
+        "heads": [
+          865,
+          591,
+          438,
+          686,
+          921,
+          371,
+          499,
+          866
+        ],
+        "n_selected": 8,
+        "test_responses": 90,
+        "test_scenarios": 45,
+        "train_responses": 356,
+        "train_scenarios": 178
+      },
+      {
+        "attention_auroc": 0.7279012345679012,
+        "controls_auroc": 0.7674074074074074,
+        "fold": 1,
+        "heads": [
+          438,
+          591,
+          865,
+          921,
+          686,
+          371,
+          499,
+          789,
+          318,
+          899
+        ],
+        "n_selected": 10,
+        "test_responses": 90,
+        "test_scenarios": 45,
+        "train_responses": 356,
+        "train_scenarios": 178
+      },
+      {
+        "attention_auroc": 0.7674074074074074,
+        "controls_auroc": 0.8232098765432098,
+        "fold": 2,
+        "heads": [
+          921,
+          438,
+          865,
+          591,
+          686,
+          371,
+          866,
+          499
+        ],
+        "n_selected": 8,
+        "test_responses": 90,
+        "test_scenarios": 45,
+        "train_responses": 356,
+        "train_scenarios": 178
+      },
+      {
+        "attention_auroc": 0.7303719008264462,
+        "controls_auroc": 0.7195247933884297,
+        "fold": 3,
+        "heads": [
+          438,
+          921,
+          865,
+          591,
+          686,
+          866,
+          371
+        ],
+        "n_selected": 7,
+        "test_responses": 88,
+        "test_scenarios": 44,
+        "train_responses": 358,
+        "train_scenarios": 179
+      },
+      {
+        "attention_auroc": 0.7448347107438017,
+        "controls_auroc": 0.6895661157024794,
+        "fold": 4,
+        "heads": [
+          438,
+          591,
+          865,
+          921
+        ],
+        "n_selected": 4,
+        "test_responses": 88,
+        "test_scenarios": 44,
+        "train_responses": 358,
+        "train_scenarios": 179
+      }
+    ],
+    "head_jaccard_mean": 0.6539610389610389,
+    "held_out_scored": 0,
+    "scenario_groups": 223,
+    "training_responses": 446,
+    "validation_scored": 0
+  },
+  "notes": [
+    "Exploratory training-fold diagnostics; no final model choice or hypothesis claim.",
+    "N selected on scenario-disjoint inner validation; ranks refitted on outer training."
+  ],
+  "output_sha256": {},
+  "outputs": {},
+  "seed": 42,
+  "split_hash": "4a415244c836c2d3c2e2fb4de92fc4de",
+  "stage": "head-training-cv",
+  "started_at": "2026-10-05T23:28:10.414814+00:00"
+}

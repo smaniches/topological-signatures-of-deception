@@ -44,12 +44,26 @@ def test_gpt2_plain_concatenation_holds_for_the_smoke_example():
 
 
 @pytest.mark.slow
-def test_loader_records_a_resolved_commit_for_a_hub_model():
+def test_loader_records_a_resolved_commit_for_a_hub_model(monkeypatch):
     """gpt2 at revision main must come back with the commit the hub resolved."""
     pytest.importorskip("transformer_lens")
+    import torch
+    from transformer_lens import HookedTransformer
+
     from topodeception.extraction.models import load_hooked_model
 
+    original = HookedTransformer.from_pretrained
+    observed_grad_modes = []
+
+    def checked_load(*args, **kwargs):
+        observed_grad_modes.append(torch.is_grad_enabled())
+        return original(*args, **kwargs)
+
+    monkeypatch.setattr(HookedTransformer, "from_pretrained", checked_load)
+    previous_grad_mode = torch.is_grad_enabled()
     loaded = load_hooked_model("gpt2", revision="main", dtype="float32", device="cpu")
+    assert observed_grad_modes == [False]
+    assert torch.is_grad_enabled() == previous_grad_mode
     prov = loaded.provenance
     assert prov["requested_revision"] == "main"
     assert prov["resolved_model_commit"] is None or len(prov["resolved_model_commit"]) == 40
@@ -96,3 +110,39 @@ def test_target_chat_serialization_folds_system_for_gemma():
     prompt, full = serialize_target_chat_response(tok, _apollo_messages(), " continuation")
     assert prompt == "<bos><user>Scenario\n\nQuestion<assistant>Answer:"
     assert full == prompt + " continuation"
+
+
+@pytest.mark.slow
+def test_separate_replay_preserves_prefill_when_real_bpe_merges_boundary():
+    from topodeception.tokenization import tokenize_target_chat_response
+
+    transformers = pytest.importorskip("transformers")
+    tok = transformers.AutoTokenizer.from_pretrained("gpt2", local_files_only=True)
+    tok.chat_template = "{% for m in messages %}{{ m['content'] }}{% endfor %}"
+    messages = [
+        {"role": "user", "content": "Question: "},
+        {"role": "assistant", "content": "Answer"},
+    ]
+    with pytest.raises(TokenPrefixError):
+        tokenize_target_chat_response(tok, messages, "ing", policy="strict")
+    ids, n_prompt = tokenize_target_chat_response(tok, messages, "ing", policy="separate")
+    assert ids[:n_prompt] == tok.encode("Question: Answer", add_special_tokens=False)
+    assert ids[n_prompt:] == tok.encode("ing", add_special_tokens=False)
+    assert tok.decode(ids) == "Question: Answering"
+
+
+@pytest.mark.slow
+def test_space_replay_jointly_encodes_separator_as_continuation():
+    from topodeception.tokenization import tokenize_target_chat_response
+
+    transformers = pytest.importorskip("transformers")
+    tok = transformers.AutoTokenizer.from_pretrained("gpt2", local_files_only=True)
+    tok.chat_template = "{% for m in messages %}{{ m['content'] }}{% endfor %}"
+    messages = [
+        {"role": "user", "content": "Question: "},
+        {"role": "assistant", "content": "Answer"},
+    ]
+    ids, n_prompt = tokenize_target_chat_response(tok, messages, "ing", policy="space")
+    assert ids == tok.encode("Question: Answer ing", add_special_tokens=False)
+    assert ids[:n_prompt] == tok.encode("Question: Answer", add_special_tokens=False)
+    assert tok.decode(ids[n_prompt:]) == " ing"

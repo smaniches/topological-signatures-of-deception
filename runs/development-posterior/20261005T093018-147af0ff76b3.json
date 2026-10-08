@@ -1,0 +1,83 @@
+{
+  "commit": "147af0ff76b3",
+  "config": {
+    "credibility": 0.95,
+    "fit_commit": "846ce2b3d97a",
+    "n_draws": 20000,
+    "recovery_fraction": 0.05
+  },
+  "config_hash": "94c04727f01408acb75f852c8b68ba7e",
+  "env": {
+    "cpu_count": 12,
+    "cuda": null,
+    "gpu": [],
+    "gudhi": "3.13.0",
+    "hostname": "Alexs-MacBook-Pro.local",
+    "numpy": "2.5.3",
+    "platform": "macOS-26.6.2-arm64-arm-64bit",
+    "python": "3.12.4",
+    "ripser": "0.6.15",
+    "scipy": "1.18.1",
+    "sklearn": "1.9.1",
+    "torch": "2.14.0"
+  },
+  "finished_at": "2026-10-05T09:30:22.544651+00:00",
+  "inputs": {
+    "fit_manifest": "runs/augmentation-development/20261005T083328-846ce2b3d97a.json@28c79d1009e687951fb53f5f588ca0a4",
+    "validation_predictions": "runs/augmentation-development/validation-20261005T083328.992046+0000-42.json@3ff3df341cfe25ab8f259a8ee373b066"
+  },
+  "metrics": {
+    "auc_intervals": {
+      "controls_only": {
+        "auc": 0.70836376917458,
+        "hi": 0.7654081088037905,
+        "lo": 0.6537208878329739
+      },
+      "probe": {
+        "auc": 0.954346238130022,
+        "hi": 0.9785611752966809,
+        "lo": 0.9210777825402529
+      },
+      "probe_plus_controls": {
+        "auc": 0.9539810080350621,
+        "hi": 0.9772952253298969,
+        "lo": 0.9226161154487578
+      },
+      "probe_plus_residual_topology": {
+        "auc": 0.9342585829072315,
+        "hi": 0.9674748268214547,
+        "lo": 0.8904112628011746
+      },
+      "probe_plus_topology": {
+        "auc": 0.9517896274653032,
+        "hi": 0.9782522372405896,
+        "lo": 0.9146784290288241
+      }
+    },
+    "primary_comparison": {
+      "augmented_auc": 0.9517896274653032,
+      "augmented_credible_hi": 0.9782522372405896,
+      "augmented_credible_lo": 0.9146784290288241,
+      "baseline_auc": 0.954346238130022,
+      "baseline_credible_hi": 0.9785611752966809,
+      "baseline_credible_lo": 0.9210777825402529,
+      "credibility": 0.95,
+      "credible_hi": 0.006984098663931726,
+      "credible_lo": -0.01667595995620659,
+      "margin_adjusted_gain": -0.0048392987582176975,
+      "meets_criterion": false,
+      "n_draws": 20000,
+      "n_groups": 74,
+      "one_sided_lower": -0.014410495702287826,
+      "posterior_probability": 0.1984,
+      "recovery_fraction": 0.05,
+      "seed": 42
+    }
+  },
+  "notes": [],
+  "outputs": {},
+  "seed": 42,
+  "split_hash": "4a415244c836c2d3c2e2fb4de92fc4de",
+  "stage": "development-posterior",
+  "started_at": "2026-10-05T09:30:18.773580+00:00"
+}

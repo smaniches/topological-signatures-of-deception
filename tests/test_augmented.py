@@ -1,0 +1,39 @@
+import numpy as np
+import pytest
+
+from topodeception.evaluation.metrics import auroc
+from topodeception.probe.augmented import fit_augmented_probe
+
+
+def test_topology_can_add_information_and_linear_score_identity():
+    rng = np.random.default_rng(8)
+    y = np.tile([0, 1], 30)
+    groups = np.repeat(np.arange(30), 2)
+    x = rng.normal(size=(180, 3))
+    index = np.repeat(np.arange(60), 3)
+    z = np.column_stack([y, rng.normal(size=60)])
+    fit = fit_augmented_probe(x, index, z, y, groups, n_max=2)
+    base, aug = fit.score(x, index, z)
+    assert auroc(y, aug) == 1
+    assert auroc(y, base) < 0.8
+    assert fit.selected_heads[0] == 0
+    weights = fit.augmented.direction
+    means = x.reshape(60, 3, 3).mean(axis=1)
+    expected = means @ weights[:3] + z[:, fit.selected_heads] @ weights[3:]
+    expected += fit.augmented.raw_bias
+    np.testing.assert_allclose(aug, expected, atol=1e-12)
+    assert fit.baseline.fit_.n_train_tokens == fit.augmented.fit_.n_train_tokens
+
+
+def test_scoring_does_not_refit_on_evaluation_features():
+    rng = np.random.default_rng(9)
+    y = np.tile([0, 1], 10)
+    x = rng.normal(size=(40, 2))
+    z = rng.normal(size=(20, 2))
+    index = np.repeat(np.arange(20), 2)
+    fit = fit_augmented_probe(x, index, z, y, np.repeat(np.arange(10), 2), n_max=2)
+    before = fit.augmented.direction.copy()
+    fit.score(x + 1000, index, z - 1000)
+    np.testing.assert_array_equal(before, fit.augmented.direction)
+    with pytest.raises(ValueError, match="integers"):
+        fit.score(x, index + 0.5, z)

@@ -1,23 +1,10 @@
-"""Head selection, TOHA-faithful.
+"""TOHA mean-divergence selection for the nested training-CV diagnostic.
 
-TOHA selects heads on a small labelled sample and scores a response by the mean divergence
-over the selected heads. There is no learned weighting and no forward feature search:
-
-1.  Normalise: d_ij = MTopDiv_ij / |R| for response i and head j, so that a long response
-    does not look "more divergent" than a short one by virtue of summing more edges.
-2.  Rank heads by class-mean separation on the selection sample,
-        Delta_j = mean_{i deceptive} d_ij - mean_{i honest} d_ij.
-3.  For N = 1 .. N_max, the score of a response is the mean of d_ij over the top-N heads.
-    Choose the N whose score has the highest AUROC on the validation prompts.
-
-The selection sample is `selection_sample` responses drawn with a seed from the TRAINING
-prompts only; the protocol fixes its size at order 50 to 100 and this class enforces that
-range rather than trusting the caller. Validation prompts are used for exactly one thing,
-choosing N. Held-out prompts are not accepted by this class at all.
-
-Two diagnostics ship with the selector, because a signal carried by heads that change from
-seed to seed is not a signal we understand: `jaccard` (overlap of head sets across seeds)
-and `SelectionResult.gap` (selection-sample minus validation AUROC).
+Normalize by response length, rank heads by signed class-mean separation on
+training rows, and choose the head count on a separate inner validation fold.
+The caller enforces scenario separation; the selector cannot infer partitions.
+All training rows are used by default. Explicit subsampling supports pilot replay.
+The primary grouped selector is in track_a/grouped.py.
 """
 
 from __future__ import annotations
@@ -74,22 +61,21 @@ class SelectionResult:
 
 
 class TOHAHeadSelector:
-    """Mean-separation ranking on a small training sample; N chosen on validation."""
+    """Mean-separation ranking on training rows; N chosen on supplied validation rows."""
 
     def __init__(
         self,
         *,
         n_max: int = 10,
-        selection_sample: int = 100,
+        selection_sample: int | None = None,
         seed: int = 42,
     ) -> None:
         lo, hi = SELECTION_SAMPLE_RANGE
         if n_max < 1:
             raise ValueError(f"n_max must be at least 1, got {n_max}")
-        if not lo <= selection_sample <= hi:
+        if selection_sample is not None and not lo <= selection_sample <= hi:
             raise ValueError(
-                f"selection_sample must be between {lo} and {hi} (protocol: order 50 to "
-                f"100 labelled examples), got {selection_sample}"
+                f"pilot selection_sample must be between {lo} and {hi}, got {selection_sample}"
             )
         self.n_max = n_max
         self.selection_sample = selection_sample
@@ -109,10 +95,12 @@ class TOHAHeadSelector:
     def _draw_selection_sample(self, y_train: np.ndarray) -> np.ndarray:
         """Row indices of the selection sample, both classes guaranteed present."""
         n = len(y_train)
+        if self.selection_sample is None:
+            return np.arange(n)
         if n < self.selection_sample:
             raise ValueError(
                 f"training set has {n} responses but the selection sample needs "
-                f"{self.selection_sample}; the protocol range is {SELECTION_SAMPLE_RANGE}"
+                f"{self.selection_sample}; the pilot range is {SELECTION_SAMPLE_RANGE}"
             )
         rng = np.random.default_rng(self.seed)
         for _ in range(100):

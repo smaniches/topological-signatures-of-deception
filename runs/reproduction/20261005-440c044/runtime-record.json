@@ -1,0 +1,32 @@
+{
+  "recorded_at": "2026-10-05T23:12:44.750390+00:00",
+  "code_commit": "440c0441102d1e72727cd38e20c7b1d5fe3aed74",
+  "git_status": "",
+  "uv_lock_sha256": "b335aff9f8ddcbe52a5005eaba9a01d10fbb6cbe7a457dc4fcc51317ccc1dc67",
+  "python": "3.12.3 (main, Aug 14 2025, 17:47:21) [GCC 13.3.0]",
+  "platform": "Linux-6.8.0-138-generic-x86_64-with-glibc2.39",
+  "packages": {
+    "numpy": "2.5.3",
+    "scipy": "1.18.1",
+    "scikit-learn": "1.9.1",
+    "torch": "2.14.0",
+    "transformers": "5.17.0",
+    "transformer-lens": "3.9.0",
+    "huggingface-hub": "1.31.0",
+    "ripser": "0.6.15",
+    "gudhi": "3.13.0"
+  },
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition, 595.91.07, 97887 MiB",
+  "cpu_quota_us": "2380000",
+  "cpu_period_us": "100000",
+  "memory_limit_bytes": "282999996416",
+  "host_cpu_count": 224,
+  "torch": {
+    "cuda": "13.0",
+    "float32_matmul_precision": "highest",
+    "allow_tf32": false,
+    "allow_bf16_reduced_precision_reduction": true,
+    "deterministic_algorithms": false
+  },
+  "hardware_comparison": "Original full development extraction used NVIDIA A100 80GB; rerun uses RTX PRO 6000 Blackwell."
+}

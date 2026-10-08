@@ -1,0 +1,63 @@
+{
+  "commit": "91931a4a2b7b",
+  "config": {
+    "apollo_root": "/private/tmp/topodeception-apollo-pinned",
+    "model": null,
+    "out": "/private/tmp/topodeception-week3-data",
+    "revision": null,
+    "runs_dir": "/private/tmp/topodeception-week3-results",
+    "split": "configs/split.json"
+  },
+  "config_hash": "94a78bb11b855d4535f55ba3280c6a97",
+  "env": {
+    "cpu_count": 12,
+    "cuda": null,
+    "gpu": [],
+    "gudhi": "3.13.0",
+    "hostname": "Alexs-MacBook-Pro.local",
+    "numpy": "2.5.3",
+    "platform": "macOS-26.6.2-arm64-arm-64bit",
+    "python": "3.12.4",
+    "ripser": "0.6.15",
+    "scipy": "1.18.1",
+    "sklearn": "1.9.1",
+    "torch": "2.14.0"
+  },
+  "finished_at": "2026-10-04T19:37:23.717023+00:00",
+  "inputs": {
+    "source": "/private/tmp/topodeception-apollo-pinned/data/roleplaying/dataset.yaml@cfee95f7dc595a14bc82ea7c94f8cd0f",
+    "split": "configs/split.json@050425a654276ed967c4a613f1d5f679"
+  },
+  "metrics": {
+    "n_datasets": 1,
+    "n_deceptive": 371,
+    "n_honest": 371,
+    "n_prompts": 371,
+    "n_prompts_single_label": 0,
+    "n_responses": 742,
+    "partitions": {
+      "held_out": 74,
+      "train": 223,
+      "validation": 74
+    },
+    "pilot": {
+      "held_out_responses": 0,
+      "responses": 100,
+      "train_responses": 80,
+      "validation_responses": 20
+    },
+    "source_sha256": "7d3e36dc9a2fa72ff823b651c2ade2e0fc34c5bc6267cdf9b7be8b046ed2e564",
+    "split_reproduced": true
+  },
+  "notes": [
+    "Tokenizer lengths and boundary checks pending; no model was loaded."
+  ],
+  "outputs": {
+    "all": "/private/tmp/topodeception-week3-data/all.jsonl@1c13afa9b24b3e91a6fecfb20d7426b7",
+    "pilot": "/private/tmp/topodeception-week3-data/pilot.jsonl@287e0702602aab5b3285f5e46d812a0d"
+  },
+  "seed": 42,
+  "split_hash": "4a415244c836c2d3c2e2fb4de92fc4de",
+  "stage": "pilot-readiness",
+  "started_at": "2026-10-04T19:37:20.249725+00:00"
+}

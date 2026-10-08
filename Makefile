@@ -1,11 +1,11 @@
 # Entry points. `make help` lists them.
 .DEFAULT_GOAL := help
 PY := .venv/bin/python
-SPLIT := configs/split.json
+SPLIT := data/splits/stage1_v1.json
 RESPONSES := data/processed/apollo.jsonl
-ACTS := $(shell . ./.env 2>/dev/null; echo $${TOPODECEPTION_DATA_ROOT:-data}/activations)
+ACTS := $(shell if [ -f ./.env ]; then . ./.env; fi; printf '%s/activations' "$${TOPODECEPTION_DATA_ROOT:-data}")
 
-.PHONY: help setup setup-cpu lock smoke test test-all lint fmt typecheck check audit prepare-apollo splits extract-pilot stage1 clean
+.PHONY: help setup setup-cpu lock smoke test test-all lint fmt typecheck check audit prepare-apollo splits extract-pilot clean verify-splits apollo-handoff
 
 help:
 	@grep -E '^[a-z-]+:.*?## .*$$' $(MAKEFILE_LIST) | awk 'BEGIN{FS=":.*?## "}{printf "  %-16s %s\n", $$1, $$2}'
@@ -47,15 +47,18 @@ prepare-apollo:  ## normalize pinned Apollo pairs and build the scenario-grouped
 	$(PY) scripts/02_build_splits.py --responses $(RESPONSES) --out $(SPLIT) --group-metadata-key scenario_id
 
 splits:  ## build and commit the one prompt-disjoint partition
-	$(PY) scripts/02_build_splits.py --responses $(RESPONSES) --out $(SPLIT)
+	$(PY) scripts/02_build_splits.py --responses $(RESPONSES) --out $(SPLIT) --group-metadata-key scenario_id
 
-extract-pilot:  ## 100-response extraction. Always run this before a full one. MODEL=... LAYERS="12 16 20"
+extract-pilot:  ## 100-response extraction; set MODEL, REVISION (immutable commit) and LAYERS
 	$(PY) scripts/03_extract.py --responses $(RESPONSES) --split $(SPLIT) \
-		--model $(MODEL) --layers $(LAYERS) --out $(ACTS) --limit 100
-
-stage1:  ## the matched in-distribution comparison. LAYER=16 make stage1
-	$(PY) scripts/04_stage1_eval.py --activations $(ACTS) --responses $(RESPONSES) \
-		--split $(SPLIT) --layer $(LAYER)
+		--model $(MODEL) --revision $(REVISION) --layers $(LAYERS) --out $(ACTS) \
+		--boundary-policy space --partition development --limit 100
 
 clean:  ## remove caches, never data or runs
 	rm -rf .pytest_cache .ruff_cache .mypy_cache **/__pycache__
+
+verify-splits:  ## regenerate the primary split in memory and verify its SHA-256
+	$(PY) scripts/16_verify_stage1_split.py --responses $(RESPONSES) --split $(SPLIT)
+
+apollo-handoff:  ## pinned dataset adapters, exclusions and separate grouped splits
+	$(PY) scripts/15_prepare_apollo_handoff.py --apollo-root $(APOLLO_ROOT) --out $(HANDOFF_OUT)

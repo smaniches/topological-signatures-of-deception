@@ -1,0 +1,257 @@
+{
+  "commit": "a1e6417c3b48",
+  "config": {
+    "credibility": 0.95,
+    "fit_commit_43_44": "8092d5c5bca6",
+    "n_draws": 20000,
+    "recovery_fraction": 0.05,
+    "seeds": [
+      42,
+      43,
+      44
+    ]
+  },
+  "config_hash": "b0951c3f4b53423e1052adb9124861cb",
+  "env": {
+    "cpu_count": 12,
+    "cuda": null,
+    "gpu": [],
+    "gudhi": "3.13.0",
+    "hostname": "Alexs-MacBook-Pro.local",
+    "numpy": "2.5.3",
+    "platform": "macOS-26.6.2-arm64-arm-64bit",
+    "python": "3.12.4",
+    "ripser": "0.6.15",
+    "scipy": "1.18.1",
+    "sklearn": "1.9.1",
+    "torch": "2.14.0"
+  },
+  "finished_at": "2026-10-05T13:44:39.598803+00:00",
+  "inputs": {
+    "fit42": "runs/augmentation-development/20261005T083328-846ce2b3d97a.json@28c79d1009e687951fb53f5f588ca0a4",
+    "fit43_stdout": "runs/augmentation-development/seed43-fit.stdout.txt@0b7a644bb4629e3770aec3059675ff8a",
+    "fit44": "runs/augmentation-development/20261005T100153-8092d5c5bca6.json@e2c6c5374265e6ebceaeddcf58e8df71",
+    "predictions_seed42": "runs/augmentation-development/validation-20261005T083328.992046+0000-42.json@3ff3df341cfe25ab8f259a8ee373b066",
+    "predictions_seed43": "runs/augmentation-development/validation-20261005T100153.136931+0000-43.json@31b53dedfa981197b7aac74cdbaf3725",
+    "predictions_seed44": "runs/augmentation-development/validation-20261005T100153.544426+0000-44.json@6b15f1b030cca6b348f63fd001432123",
+    "source_responses": "/private/tmp/topodeception-week3-results/data/agreed-all.jsonl@1c13afa9b24b3e91a6fecfb20d7426b7",
+    "split": "configs/split.json@050425a654276ed967c4a613f1d5f679"
+  },
+  "metrics": {
+    "42": {
+      "auc_intervals": {
+        "controls_only": {
+          "auc": 0.70836376917458,
+          "hi": 0.7654081088037905,
+          "lo": 0.6537208878329739
+        },
+        "probe": {
+          "auc": 0.954346238130022,
+          "hi": 0.9785611752966809,
+          "lo": 0.9210777825402529
+        },
+        "probe_plus_controls": {
+          "auc": 0.9539810080350621,
+          "hi": 0.9772952253298969,
+          "lo": 0.9226161154487578
+        },
+        "probe_plus_residual_topology": {
+          "auc": 0.9342585829072315,
+          "hi": 0.9674748268214547,
+          "lo": 0.8904112628011746
+        },
+        "probe_plus_topology": {
+          "auc": 0.9517896274653032,
+          "hi": 0.9782522372405896,
+          "lo": 0.9146784290288241
+        }
+      },
+      "cv_auc_by_n": [
+        0.9459799510254054,
+        0.9484490868278748,
+        0.9462569635751455,
+        0.9450672380369349,
+        0.9446403938373635,
+        0.944523466993164,
+        0.9444337822671155,
+        0.9435358126721762,
+        0.9438321089684726,
+        0.944608611366187
+      ],
+      "primary_comparison": {
+        "augmented_auc": 0.9517896274653032,
+        "augmented_credible_hi": 0.9782522372405896,
+        "augmented_credible_lo": 0.9146784290288241,
+        "baseline_auc": 0.954346238130022,
+        "baseline_credible_hi": 0.9785611752966809,
+        "baseline_credible_lo": 0.9210777825402529,
+        "credibility": 0.95,
+        "credible_hi": 0.006984098663931726,
+        "credible_lo": -0.01667595995620659,
+        "margin_adjusted_gain": -0.0048392987582176975,
+        "meets_criterion": false,
+        "n_draws": 20000,
+        "n_groups": 74,
+        "one_sided_lower": -0.014410495702287826,
+        "posterior_probability": 0.1984,
+        "recovery_fraction": 0.05,
+        "seed": 42
+      },
+      "residual_selected_heads": [
+        315,
+        479,
+        257,
+        438,
+        921,
+        333,
+        300,
+        319
+      ],
+      "selected_heads": [
+        315,
+        479
+      ]
+    },
+    "43": {
+      "auc_intervals": {
+        "controls_only": {
+          "auc": 0.70836376917458,
+          "hi": 0.7649900583899645,
+          "lo": 0.6536421729265325
+        },
+        "probe": {
+          "auc": 0.954346238130022,
+          "hi": 0.9783062814854985,
+          "lo": 0.9217609774932003
+        },
+        "probe_plus_controls": {
+          "auc": 0.9539810080350621,
+          "hi": 0.977229738423151,
+          "lo": 0.9235039685010232
+        },
+        "probe_plus_residual_topology": {
+          "auc": 0.9506939371804237,
+          "hi": 0.9774602202337739,
+          "lo": 0.9138071374662832
+        },
+        "probe_plus_topology": {
+          "auc": 0.9517896274653032,
+          "hi": 0.9780662590708707,
+          "lo": 0.9158407639008819
+        }
+      },
+      "cv_auc_by_n": [
+        0.9554126109580656,
+        0.9555022956841139,
+        0.9528049688807263,
+        0.952652841546781,
+        0.9507762983369045,
+        0.9503721559024589,
+        0.9502506887052341,
+        0.9501519232731355,
+        0.9509692888480767,
+        0.949437863483318
+      ],
+      "primary_comparison": {
+        "augmented_auc": 0.9517896274653032,
+        "augmented_credible_hi": 0.9780662590708707,
+        "augmented_credible_lo": 0.9158407639008819,
+        "baseline_auc": 0.954346238130022,
+        "baseline_credible_hi": 0.9783062814854985,
+        "baseline_credible_lo": 0.9217609774932003,
+        "credibility": 0.95,
+        "credible_hi": 0.007110919877601778,
+        "credible_lo": -0.016734325018320183,
+        "margin_adjusted_gain": -0.0048392987582176975,
+        "meets_criterion": false,
+        "n_draws": 20000,
+        "n_groups": 74,
+        "one_sided_lower": -0.01455398356507165,
+        "posterior_probability": 0.2009,
+        "recovery_fraction": 0.05,
+        "seed": 43
+      },
+      "residual_selected_heads": [
+        315
+      ],
+      "selected_heads": [
+        315,
+        479
+      ]
+    },
+    "44": {
+      "auc_intervals": {
+        "controls_only": {
+          "auc": 0.70836376917458,
+          "hi": 0.7658433833800069,
+          "lo": 0.6545804032728382
+        },
+        "probe": {
+          "auc": 0.954346238130022,
+          "hi": 0.9783873058645451,
+          "lo": 0.9218768256112744
+        },
+        "probe_plus_controls": {
+          "auc": 0.9539810080350621,
+          "hi": 0.9770429876290255,
+          "lo": 0.9231577697142856
+        },
+        "probe_plus_residual_topology": {
+          "auc": 0.9506939371804237,
+          "hi": 0.9775963972983673,
+          "lo": 0.9132412899587855
+        },
+        "probe_plus_topology": {
+          "auc": 0.9550766983199416,
+          "hi": 0.9804039522108196,
+          "lo": 0.9190822899122936
+        }
+      },
+      "cv_auc_by_n": [
+        0.945746148352209,
+        0.9453238445056626,
+        0.9401437608407305,
+        0.9407363534333231,
+        0.9394524028160391,
+        0.9405569839812266,
+        0.939842924191409,
+        0.9395511682481379,
+        0.94156734006734,
+        0.9405569839812264
+      ],
+      "primary_comparison": {
+        "augmented_auc": 0.9550766983199416,
+        "augmented_credible_hi": 0.9804039522108196,
+        "augmented_credible_lo": 0.9190822899122936,
+        "baseline_auc": 0.954346238130022,
+        "baseline_credible_hi": 0.9783873058645451,
+        "baseline_credible_lo": 0.9218768256112744,
+        "credibility": 0.95,
+        "credible_hi": 0.009786435545690874,
+        "credible_lo": -0.012995579413699025,
+        "margin_adjusted_gain": -0.0015522279035792784,
+        "meets_criterion": false,
+        "n_draws": 20000,
+        "n_groups": 74,
+        "one_sided_lower": -0.010820559447111643,
+        "posterior_probability": 0.3992,
+        "recovery_fraction": 0.05,
+        "seed": 44
+      },
+      "residual_selected_heads": [
+        315
+      ],
+      "selected_heads": [
+        315
+      ]
+    }
+  },
+  "notes": [
+    "Seed 43/44 source commit 8092d5c5bca6 recorded at launch. Seed 43 original fit manifest was overwritten by seed 44; stdout and predictions preserved and cross-checked. Original environment/finish timestamp for seed 43 not recovered. No fitting or held-out reads in this analysis."
+  ],
+  "outputs": {},
+  "seed": 42,
+  "split_hash": "4a415244c836c2d3c2e2fb4de92fc4de",
+  "stage": "development-followup",
+  "started_at": "2026-10-05T13:44:35.941574+00:00"
+}

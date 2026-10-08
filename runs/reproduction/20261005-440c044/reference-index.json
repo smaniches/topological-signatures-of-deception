@@ -1,0 +1,62 @@
+{
+  "probe-pilot": {
+    "path": "runs/probe-pilot/20261005T002428-ed82ecb808d8.json",
+    "sha256": "5a30cf3054751241a72687c0f06a3ad9a2147b83bf38a5c7f947e7d864c61312"
+  },
+  "head-training-cv": {
+    "path": "runs/head-training-cv/20261005T001619-ed82ecb808d8.json",
+    "sha256": "ed02024cc5eb3fdba6aa8c63ff45f42c1d574bf47a1e64b9fa23d9a0f44149e4"
+  },
+  "precision-smoke": {
+    "path": "runs/precision-smoke/20261004T223333-441216789266.json",
+    "sha256": "fc1ef581c52e9c880f9de015c0778f4b13c8644448ef243d7e6f0bf7d45dc163"
+  },
+  "extract": {
+    "path": "runs/extract/20261005T000046-ed82ecb808d8.json",
+    "sha256": "d07d59b4875de1449d65802ab481a94a5ba151b5d718a935db77871e4d8f9d1c"
+  },
+  "loader-parity": {
+    "path": "runs/weight-processing-parity/20261004-a100.json",
+    "sha256": "7b27e9abd9580f55de8deaa61f75c5529e9c1a75b5b46fc461536a27ab57edc4"
+  },
+  "augmentation42": {
+    "path": "runs/augmentation-development/20261005T083328-846ce2b3d97a.json",
+    "sha256": "9f69347bbb57b69da9e374ed38fae57f4618f2f3b35902937cb6ca60254b2e5b"
+  },
+  "augmentation44": {
+    "path": "runs/augmentation-development/20261005T100153-8092d5c5bca6.json",
+    "sha256": "ddc08369fd08b1271f7358e675787a55c48b65b1181ce99249a94e9c220d624d"
+  },
+  "posterior-all-seeds": {
+    "path": "runs/development-followup/20261005T134435.941574Z-a1e6417c3b48-seed42.json",
+    "sha256": "b835418bc395a5eeac5a19747d7c17858e40533d4540fe882c1364102d836ba6"
+  },
+  "apollo-handoff": {
+    "path": "runs/apollo-handoff/20261005T165435.863191Z-48d1e0e53398-seed42.json",
+    "sha256": "cf46ff2ae2c51c45856c5fdb556c1ba2bd5a0dbeae3afca6e421daf56bd5eb13"
+  },
+  "apollo-mask-audit": {
+    "path": "runs/apollo-mask-audit/20261005T182014.711296Z-ca66fdfde65b-seed42.json",
+    "sha256": "28dcef47f9e50897ebec1e18aa449ddaafe865756aad6f1955a1a898e7761ff6"
+  },
+  "stage2-record-audit": {
+    "path": "docs/audits/stage2-record-audit.json",
+    "sha256": "1df42f02e26199110885201940e4ce3b34fd81d9e1248595498685ff30709245"
+  },
+  "stage2-near-overlap": {
+    "path": "docs/audits/stage2-near-overlap.json",
+    "sha256": "0af0418819318ef035138401a99fee3f22939febc4dc4173b90a5b4b0be1a056"
+  },
+  "track-a43": {
+    "path": "runs/track-a-development/20261005T123249-562316f3d83e.json",
+    "sha256": "f975152dcec311cc82ca19801c97c1be95f1115e84477d477792631f37da4acc"
+  },
+  "track-a44": {
+    "path": "runs/track-a-development/20261005T123325-562316f3d83e.json",
+    "sha256": "9801740ff0690ba1c068352bb9c197c3fd824817eca08cef33b039a920494459"
+  },
+  "track-a42": {
+    "path": "runs/track-a-development/20261005T123209-562316f3d83e.json",
+    "sha256": "d49b334dc8c916c5609432b40c047e96c945838daabc7047b985e6f163965a4a"
+  }
+}

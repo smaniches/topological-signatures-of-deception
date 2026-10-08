@@ -1,0 +1,63 @@
+{
+  "commit": "3d00d5946b27",
+  "config": {
+    "device": "cuda",
+    "dtype": "bfloat16",
+    "model": "meta-llama/Llama-3.1-8B-Instruct",
+    "n_prompt": 256,
+    "n_tokens": 512,
+    "revision": "0e9e39f249a16976918f6564b8830bc894c89659",
+    "runs_dir": "/workspace/topodeception/llama-audit-20261002"
+  },
+  "config_hash": "5ce34912f7a7f41ebf8521ff182a57a2",
+  "env": {
+    "cpu_count": 384,
+    "cuda": "13.0",
+    "gpu": [
+      "NVIDIA RTX PRO 6000 Blackwell Server Edition"
+    ],
+    "gudhi": "3.13.0",
+    "hostname": "1d47b759937f",
+    "numpy": "2.5.3",
+    "platform": "Linux-6.8.0-138-generic-x86_64-with-glibc2.39",
+    "python": "3.12.3",
+    "ripser": "0.6.15",
+    "scipy": "1.18.1",
+    "sklearn": "1.9.1",
+    "torch": "2.14.0+cu130"
+  },
+  "finished_at": "2026-10-02T18:10:53.759271+00:00",
+  "inputs": {},
+  "metrics": {
+    "d_model": 4096,
+    "device": "cuda",
+    "divergence_max": 255.09051513671875,
+    "divergence_min": 5.321533203125,
+    "divergence_vector_length": 1024,
+    "dtype": "bfloat16",
+    "extraction_seconds_per_response": 3.62,
+    "has_chat_template": true,
+    "load_seconds": 41.9,
+    "model": "meta-llama/Llama-3.1-8B-Instruct",
+    "n_head_features": 1024,
+    "n_layers_hooked": 32,
+    "pattern_shape": [
+      32,
+      512,
+      512
+    ],
+    "peak_gpu_gb": 33.05,
+    "requested_revision": "0e9e39f249a16976918f6564b8830bc894c89659",
+    "resolved_model_commit": "0e9e39f249a16976918f6564b8830bc894c89659",
+    "resolved_tokenizer_commit": "0e9e39f249a16976918f6564b8830bc894c89659",
+    "tokenizer": "meta-llama/Llama-3.1-8B-Instruct",
+    "transformer_lens_n_heads": 32,
+    "transformer_lens_n_layers": 32
+  },
+  "notes": [],
+  "outputs": {},
+  "seed": 42,
+  "split_hash": null,
+  "stage": "model-audit",
+  "started_at": "2026-10-02T18:08:38.565435+00:00"
+}

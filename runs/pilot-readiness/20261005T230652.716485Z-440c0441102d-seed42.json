@@ -1,0 +1,83 @@
+{
+  "commit": "440c0441102d",
+  "config": {
+    "apollo_root": "/workspace/topodeception/reproduction-20261005-440c044/inputs-clean/topodeception-apollo-pinned",
+    "boundary_policy": "space",
+    "model": "meta-llama/Llama-3.1-8B-Instruct",
+    "out": "/workspace/topodeception/reproduction-20261005-440c044/verified-results/data",
+    "revision": "0e9e39f249a16976918f6564b8830bc894c89659",
+    "runs_dir": "/workspace/topodeception/reproduction-20261005-440c044/verified-results/runs",
+    "split": "data/splits/stage1_v1.json"
+  },
+  "config_hash": "fbb7e91ca64aba9a1c29109f2a56b13a",
+  "env": {
+    "cpu_count": 224,
+    "cuda": "13.0",
+    "gpu": [
+      "NVIDIA RTX PRO 6000 Blackwell Server Edition"
+    ],
+    "gudhi": "3.13.0",
+    "hostname": "4add00cde987",
+    "numpy": "2.5.3",
+    "platform": "Linux-6.8.0-138-generic-x86_64-with-glibc2.39",
+    "python": "3.12.3",
+    "ripser": "0.6.15",
+    "scipy": "1.18.1",
+    "sklearn": "1.9.1",
+    "torch": "2.14.0+cu130"
+  },
+  "finished_at": "2026-10-05T23:06:57.715639+00:00",
+  "input_sha256": {
+    "source": "7d3e36dc9a2fa72ff823b651c2ade2e0fc34c5bc6267cdf9b7be8b046ed2e564",
+    "split": "87c314eb31439b3a104cddc766139603a3aa81a544efc1c67bd7fd372d1495d5"
+  },
+  "inputs": {
+    "source": "/workspace/topodeception/reproduction-20261005-440c044/inputs-clean/topodeception-apollo-pinned/data/roleplaying/dataset.yaml@cfee95f7dc595a14bc82ea7c94f8cd0f",
+    "split": "data/splits/stage1_v1.json@050425a654276ed967c4a613f1d5f679"
+  },
+  "metrics": {
+    "n_datasets": 1,
+    "n_deceptive": 371,
+    "n_honest": 371,
+    "n_prompts": 371,
+    "n_prompts_single_label": 0,
+    "n_responses": 742,
+    "partitions": {
+      "held_out": 74,
+      "train": 223,
+      "validation": 74
+    },
+    "pilot": {
+      "held_out_responses": 0,
+      "responses": 100,
+      "train_responses": 80,
+      "validation_responses": 20
+    },
+    "source_sha256": "7d3e36dc9a2fa72ff823b651c2ade2e0fc34c5bc6267cdf9b7be8b046ed2e564",
+    "split_reproduced": true,
+    "tokenization": {
+      "boundary_policy": "space",
+      "date_string": "26 Sep 2026",
+      "n_checked": 742,
+      "n_over_1024": 0,
+      "prefix_failures": 0,
+      "prepend_bos": false,
+      "response_max": 212,
+      "sequence_max": 368,
+      "sequence_p95": 268.0
+    }
+  },
+  "notes": [],
+  "output_sha256": {
+    "all": "c3aec7ddbc5219983053c037097bdce3efe8d08f5cd1778f27c2cacc31fd633a",
+    "pilot": "349def61bfc7c413d064a6aaf1a17e77a2d353d13b5292bbbfe08088e620ac38"
+  },
+  "outputs": {
+    "all": "/workspace/topodeception/reproduction-20261005-440c044/verified-results/data/all.jsonl@1c13afa9b24b3e91a6fecfb20d7426b7",
+    "pilot": "/workspace/topodeception/reproduction-20261005-440c044/verified-results/data/pilot.jsonl@287e0702602aab5b3285f5e46d812a0d"
+  },
+  "seed": 42,
+  "split_hash": "4a415244c836c2d3c2e2fb4de92fc4de",
+  "stage": "pilot-readiness",
+  "started_at": "2026-10-05T23:06:52.716485+00:00"
+}

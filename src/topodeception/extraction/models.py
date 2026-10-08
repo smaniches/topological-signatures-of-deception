@@ -52,6 +52,7 @@ def load_hooked_model(
     dtype: str = "bfloat16",
     device: str = "cuda",
     trust_remote_code: bool = False,
+    bounded_weight_processing: bool = False,
 ) -> LoadedModel:
     """Load `name` at `revision` through HuggingFace, wrap it in TransformerLens, and
     return it with a provenance record containing the resolved commit hashes."""
@@ -64,7 +65,8 @@ def load_hooked_model(
         name, revision=revision, trust_remote_code=trust_remote_code
     )
     hf_model = AutoModelForCausalLM.from_pretrained(
-        name, revision=revision, torch_dtype=torch_dtype, trust_remote_code=trust_remote_code
+        name, revision=revision, torch_dtype=torch_dtype, trust_remote_code=trust_remote_code,
+        attn_implementation="eager",
     )
     model_commit = _commit_hash(hf_model.config)
     # Tokenizers in current transformers do not carry the commit they were loaded from,
@@ -77,9 +79,19 @@ def load_hooked_model(
     if model_commit is None:
         model_commit = _hub_sha(name, revision)
 
-    model = HookedTransformer.from_pretrained(
-        name, hf_model=hf_model, tokenizer=tokenizer, device=device, dtype=torch_dtype
+    from contextlib import nullcontext
+
+    from .weight_processing import bounded_llama_weight_processing
+
+    processing_context = (
+        bounded_llama_weight_processing() if bounded_weight_processing else nullcontext()
     )
+    # Loading is an inference operation; retain no autograd graph for folding.
+    # This does not disable gradients on the returned model for future training.
+    with torch.no_grad(), processing_context:
+        model = HookedTransformer.from_pretrained(
+            name, hf_model=hf_model, tokenizer=tokenizer, device=device, dtype=torch_dtype
+        )
     provenance = {
         "model": name,
         "requested_revision": revision,
@@ -88,6 +100,9 @@ def load_hooked_model(
         "tokenizer": getattr(tokenizer, "name_or_path", name),
         "dtype": dtype,
         "device": device,
+        "hf_attention_implementation": "eager",
+        "weight_processing_grad_enabled": False,
+        "weight_processing": "bounded-llama-tl3.9-v1" if bounded_weight_processing else "upstream",
         "transformer_lens_n_layers": model.cfg.n_layers,
         "transformer_lens_n_heads": model.cfg.n_heads,
         "has_chat_template": getattr(tokenizer, "chat_template", None) is not None,

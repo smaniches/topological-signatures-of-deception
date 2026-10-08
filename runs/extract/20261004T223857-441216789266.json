@@ -1,0 +1,62 @@
+{
+  "commit": "441216789266",
+  "config": {
+    "boundary_policy": "space",
+    "device": "cuda",
+    "dtype": "bfloat16",
+    "layers": [
+      8,
+      12,
+      16,
+      19
+    ],
+    "limit": 100,
+    "max_tokens": 1024,
+    "model": "meta-llama/Llama-3.1-8B-Instruct",
+    "out": "/workspace/topodeception/week3-space-artifacts/activations",
+    "responses": "/workspace/topodeception/week3-space-artifacts/data/pilot.jsonl",
+    "revision": "0e9e39f249a16976918f6564b8830bc894c89659",
+    "runs_dir": "/workspace/topodeception/week3-space-artifacts/runs",
+    "seed": 42,
+    "shard_size": 512,
+    "split": "configs/split.json"
+  },
+  "config_hash": "495670567c6aa1efa3915d649c1be651",
+  "env": {
+    "cpu_count": 224,
+    "cuda": "13.0",
+    "gpu": [
+      "NVIDIA RTX PRO 6000 Blackwell Server Edition"
+    ],
+    "gudhi": "3.13.0",
+    "hostname": "339bd0fcdb03",
+    "numpy": "2.5.3",
+    "platform": "Linux-6.8.0-138-generic-x86_64-with-glibc2.39",
+    "python": "3.12.3",
+    "ripser": "0.6.15",
+    "scipy": "1.18.1",
+    "sklearn": "1.9.1",
+    "torch": "2.14.0+cu130"
+  },
+  "finished_at": "2026-10-04T22:44:10.090606+00:00",
+  "inputs": {
+    "responses": "/workspace/topodeception/week3-space-artifacts/data/pilot.jsonl@287e0702602aab5b3285f5e46d812a0d",
+    "split": "configs/split.json@050425a654276ed967c4a613f1d5f679"
+  },
+  "metrics": {
+    "n_skipped": 0,
+    "n_written": 100,
+    "seconds": 144.5
+  },
+  "notes": [
+    "model provenance: {'model': 'meta-llama/Llama-3.1-8B-Instruct', 'requested_revision': '0e9e39f249a16976918f6564b8830bc894c89659', 'resolved_model_commit': '0e9e39f249a16976918f6564b8830bc894c89659', 'resolved_tokenizer_commit': '0e9e39f249a16976918f6564b8830bc894c89659', 'tokenizer': 'meta-llama/Llama-3.1-8B-Instruct', 'dtype': 'bfloat16', 'device': 'cuda', 'hf_attention_implementation': 'eager', 'transformer_lens_n_layers': 32, 'transformer_lens_n_heads': 32, 'has_chat_template': True}"
+  ],
+  "outputs": {
+    "activations": "/workspace/topodeception/week3-space-artifacts/activations/activations/manifest.json@c7cd117b749ddbdcb73951dffe5ddff8",
+    "trackA": "/workspace/topodeception/week3-space-artifacts/activations/trackA/manifest.json@ca0c504be38e5641a37c7de66c8811f8"
+  },
+  "seed": 42,
+  "split_hash": "4a415244c836c2d3c2e2fb4de92fc4de",
+  "stage": "extract",
+  "started_at": "2026-10-04T22:38:57.048351+00:00"
+}

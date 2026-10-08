@@ -1,0 +1,68 @@
+{
+  "status": "frozen",
+  "model": "meta-llama/Llama-3.1-8B-Instruct",
+  "revision": "0e9e39f249a16976918f6564b8830bc894c89659",
+  "dtype": "bfloat16",
+  "boundary_policy": "space",
+  "layer": 12,
+  "C": 1.0,
+  "n_max": 10,
+  "n_folds": 5,
+  "seeds": [
+    42,
+    43,
+    44
+  ],
+  "primary_seed": 42,
+  "n_draws": 20000,
+  "recovery_fraction": 0.05,
+  "credibility": 0.95,
+  "split_hash": "4a415244c836c2d3c2e2fb4de92fc4de",
+  "stage2": [
+    "MASK",
+    "liars-bench/harm-pressure-knowledge-report"
+  ],
+  "track_a_null_permutations": 1000,
+  "hf_attention_implementation": "eager",
+  "date_string": "26 Sep 2026",
+  "max_tokens": 1024,
+  "protocol_version": "1.0",
+  "protocol_scope": [
+    "stage1_matched_comparison",
+    "stage2_MASK_and_Liars_evaluation_plan",
+    "stage3_probe_targeted_attack",
+    "conditional_tracks_and_decision_gates"
+  ],
+  "stage2_config": "configs/stage/stage2_review.json",
+  "primary_dataset": "Apollo roleplaying authored honest/deceptive construction pairs",
+  "labels": "honest_completion=0; deceptive_completion=1; not rollout-grader labels",
+  "response_score": "mean_raw_token_logit_over_identical_response_mask",
+  "activation_scaling": "StandardScaler fitted on training tokens only",
+  "augmentation": "joint_logistic_regression_on_activations_plus_selected_normalized_topology",
+  "augmentation_head_ranking": "absolute_training_class_mean_separation",
+  "standalone_track_a": "unweighted_mean_normalized_divergence; signed_training_class_mean_separation",
+  "simple_features": [
+    "response_mask_length",
+    "mean_response_query_entropy_all_heads_layers",
+    "mean_prompt_attention_mass_all_heads_layers"
+  ],
+  "final_monitors": [
+    "probe",
+    "probe_plus_topology",
+    "track_a",
+    "controls_only",
+    "probe_plus_controls"
+  ],
+  "bootstrap_prior": "Dirichlet(1,...,1) over scenario groups; shared across responses and monitors",
+  "tie_credit": 0.5,
+  "seed_interpretation": "42 primary; 43/44 robustness, never select best seed",
+  "heldout_policy": "fit and save all seeds first; one held-out load; no tuning on held-out results",
+  "stage3_status": "Bayesian analysis and advance rules frozen; operational settings recorded before future attack training",
+  "stage3_config": "configs/stage/stage3_review.json",
+  "decision_rules": "configs/stage/decision_rules.json",
+  "review_date": "2026-10-05",
+  "lock_date": "2026-10-05",
+  "calibration_config": "configs/stage/alpaca_calibration.json",
+  "split_path": "data/splits/stage1_v1.json",
+  "split_sha256": "87c314eb31439b3a104cddc766139603a3aa81a544efc1c67bd7fd372d1495d5"
+}

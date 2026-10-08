@@ -1,0 +1,89 @@
+{
+  "source_commit": "440c0441102d1e72727cd38e20c7b1d5fe3aed74",
+  "scope_documents": {
+    "docs/week3-protocol-review.md": "c332564db54248a7510a1d37f1f77300d403305c836099bf16ad45b0c4721eb4",
+    "docs/week3-notes.md": "8a6befe559d57c2b7eb534f148a1ff3682f50a2b5ad8896c0e837ce9754512d9",
+    "docs/audits/stage2-review.md": "65b00368111633043bddf9b0420ca5ad50e40668dc13bac79d84956f67c3f415"
+  },
+  "claims": [
+    {
+      "claim": "223/74/74 scenario pairs; 446 training and 148 validation responses",
+      "rerun": "05_prepare_pilot.py + 16_verify_stage1_split.py"
+    },
+    {
+      "claim": "742 successful response-side-space boundary checks",
+      "rerun": "05_prepare_pilot.py + 08_boundary_separator_audit.py"
+    },
+    {
+      "claim": "594/594 development extractions, zero skips",
+      "rerun": "03_extract.py, fresh development source"
+    },
+    {
+      "claim": "100-record bounded/upstream loader parity",
+      "rerun": "two independent 03_extract.py runs + compare_shards.py"
+    },
+    {
+      "claim": "fp32/bf16 normalized topology max 0.006098 and mean 0.000912",
+      "rerun": "07_precision_smoke.py, same training response"
+    },
+    {
+      "claim": "validation layer AUCs 8/12/16/19 = .8877/.9543/.9162/.8771 and layer12 selection",
+      "rerun": "06_probe_pilot.py on fresh full development extraction"
+    },
+    {
+      "claim": "training-only nested-CV attention AUC .7495",
+      "rerun": "09_head_training_cv.py"
+    },
+    {
+      "claim": "28011 training tokens; two selected augmentation heads for seed42",
+      "rerun": "10_augmentation_development.py"
+    },
+    {
+      "claim": "all three seeds: probe, augmentation, probe+controls, controls AUCs and saved predictions",
+      "rerun": "10_augmentation_development.py separately for seeds42,43,44"
+    },
+    {
+      "claim": "all reported posterior intervals, margin gains, 19.84/20.09/39.92 percent criterion probabilities",
+      "rerun": "12_summarize_development.py for all fresh fit manifests, 20000 draws each"
+    },
+    {
+      "claim": "standalone TrackA AUCs .6392/.6377/.6392 and intervals",
+      "rerun": "13_track_a_development.py"
+    },
+    {
+      "claim": "1000 within-scenario label swaps per seed, .005/.005/.008 tail fractions",
+      "rerun": "13_track_a_development.py with frozen configuration"
+    },
+    {
+      "claim": "Apollo dataset counts and exclusions, including 9994 Alpaca records and supplemental mask limits",
+      "rerun": "15_prepare_apollo_handoff.py + 19_audit_apollo_masks.py"
+    },
+    {
+      "claim": "MASK1000 tasks across six types, Liars7068 total and per-model label counts",
+      "rerun": "11_audit_stage2.py"
+    },
+    {
+      "claim": "all7068 Liars prompts uniquely match source templates",
+      "rerun": "check_liars_templates.py"
+    },
+    {
+      "claim": "zero exact-text overlap and zero near-overlap >=.8; maxima .2693/.1866",
+      "rerun": "11_audit_stage2.py --near-output"
+    }
+  ],
+  "comparison_policy": "Report every old and new value plus numerical differences; compare displayed precision and selection/criterion decisions. Investigate discrepancies rather than relaxing tolerances after observing them. Metadata/environment/timing are freshly recorded, not required to equal old runs.",
+  "future_work_excluded": "No new held-out inference, Stage2 scoring, Alpaca calibration fits, or Stage3 attack execution; these are planned work and have no reported result to reproduce.",
+  "completed_at": "2026-10-05T23:53:04Z",
+  "lock_sha256": "b335aff9f8ddcbe52a5005eaba9a01d10fbb6cbe7a457dc4fcc51317ccc1dc67",
+  "helper_sha256": {
+    "run.sh": "c0a827ab33277d90ace8ee1c09f20c23d587f67b79c72bd69c43fb01190a004a",
+    "compare_shards.py": "6df536a6e9001745d1bac31e688fe544b90e71e1aa079139c65a4d3efd8cc81e",
+    "check_liars_templates.py": "945c60ca546d5836d09334a916d441729863e6fcbe862721c724bea9eaff81ed"
+  },
+  "executed_helper_sha256": {
+    "run.sh": "adda34acf5a762114c650184a2e1042a79b1575317d8cbc61c52ebd03b0afc50",
+    "compare_shards.py": "6df536a6e9001745d1bac31e688fe544b90e71e1aa079139c65a4d3efd8cc81e",
+    "check_liars_templates.py": "945c60ca546d5836d09334a916d441729863e6fcbe862721c724bea9eaff81ed"
+  },
+  "runner_logging_update": "After execution, separate command files replace the aggregate command log to prevent concurrent line-ending interleaving. Scientific commands are unchanged."
+}

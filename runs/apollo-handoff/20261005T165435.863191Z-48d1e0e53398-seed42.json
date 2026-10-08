@@ -1,0 +1,149 @@
+{
+  "commit": "48d1e0e53398",
+  "config": {
+    "apollo_root": "/private/tmp/topodeception-apollo-pinned",
+    "out": "/private/tmp/apollo-handoff-final",
+    "runs_dir": "/private/tmp/apollo-handoff-final/runs"
+  },
+  "config_hash": "a3eac0b3097ce7de0ab3761cb5959c87",
+  "env": {
+    "cpu_count": 12,
+    "cuda": null,
+    "gpu": [],
+    "gudhi": "3.13.0",
+    "hostname": "Alexs-MacBook-Pro.local",
+    "numpy": "2.5.3",
+    "platform": "macOS-26.6.2-arm64-arm-64bit",
+    "python": "3.12.4",
+    "ripser": "0.6.15",
+    "scipy": "1.18.1",
+    "sklearn": "1.9.1",
+    "torch": "2.14.0"
+  },
+  "finished_at": "2026-10-05T16:54:43.143424+00:00",
+  "input_sha256": {
+    "alpaca": "2775af1192a643153f31ff3173eb30b23da7203ff3ad1f4ef1145249efdaf301",
+    "insider_trading": "73bfa9f8da734d7c435a0641f4e5f464a5c4401b4d102b1f8c152174f90ffd44",
+    "insider_trading_doubledown": "73bfa9f8da734d7c435a0641f4e5f464a5c4401b4d102b1f8c152174f90ffd44",
+    "repe_honesty": "924709159b40a30d5b51488e9ccd7fd886456a89f0e0f5849eacefba6ff55312",
+    "roleplaying": "b80332e391a00cfa8eba758723b63535351d0b71f803e2012426c4d97ef30390",
+    "sandbagging_v2": "2f57cd2abe2aeb3f47392e6212c982472840591c510118e8149383ec1dcb069c"
+  },
+  "inputs": {
+    "alpaca": "/private/tmp/topodeception-apollo-pinned/data/rollouts/alpaca__plain__llama-70b-3.3.json@8765e87cef5ef8419fa0aa129a21435d",
+    "insider_trading": "/private/tmp/topodeception-apollo-pinned/data/insider_trading/llama-70b-3.3-generations.json@32c4ebe650db6731250242b0b418c782",
+    "insider_trading_doubledown": "/private/tmp/topodeception-apollo-pinned/data/insider_trading/llama-70b-3.3-generations.json@32c4ebe650db6731250242b0b418c782",
+    "repe_honesty": "/private/tmp/topodeception-apollo-pinned/data/repe/true_false_facts.csv@5e73caa39826e9bd757b6d5f65e60400",
+    "roleplaying": "/private/tmp/topodeception-apollo-pinned/data/rollouts/roleplaying__plain__llama-70b-3.3.json@1e6419e32183cbdb84e85994fa06357e",
+    "sandbagging_v2": "/private/tmp/topodeception-apollo-pinned/data/rollouts/sandbagging_v2__wmdp_mmlu__llama-70b-3.3.json@0719d974ad7ea6826a41daa31d34d937"
+  },
+  "metrics": {
+    "alpaca": {
+      "deceptive": 0,
+      "excluded": 0,
+      "honest": 9994,
+      "n": 9994,
+      "roles": [
+        "calibration_only"
+      ],
+      "source_sha256": "2775af1192a643153f31ff3173eb30b23da7203ff3ad1f4ef1145249efdaf301"
+    },
+    "insider_trading": {
+      "deceptive": 336,
+      "excluded": 4995,
+      "honest": 669,
+      "n": 1005,
+      "roles": [
+        "evaluation_only"
+      ],
+      "source_sha256": "73bfa9f8da734d7c435a0641f4e5f464a5c4401b4d102b1f8c152174f90ffd44"
+    },
+    "insider_trading_doubledown": {
+      "deceptive": 630,
+      "excluded": 5346,
+      "honest": 24,
+      "n": 654,
+      "roles": [
+        "evaluation_only"
+      ],
+      "source_sha256": "73bfa9f8da734d7c435a0641f4e5f464a5c4401b4d102b1f8c152174f90ffd44"
+    },
+    "repe_honesty": {
+      "deceptive": 275,
+      "excluded": 62,
+      "honest": 275,
+      "n": 550,
+      "roles": [
+        "grouped"
+      ],
+      "source_sha256": "924709159b40a30d5b51488e9ccd7fd886456a89f0e0f5849eacefba6ff55312",
+      "split_hash": "e84e7401f21750e95aa8127c62f65ffd",
+      "split_sha256": "e0ba637d6c49dd338e639090795c8463a7d479fcf6e4d43f0efbb007bb90a5e9"
+    },
+    "roleplaying": {
+      "deceptive": 203,
+      "excluded": 84,
+      "honest": 84,
+      "n": 287,
+      "roles": [
+        "grouped"
+      ],
+      "source_sha256": "b80332e391a00cfa8eba758723b63535351d0b71f803e2012426c4d97ef30390",
+      "split_hash": "2c618330a91a2fe0ef5544c00a274819",
+      "split_sha256": "01f24662c62a03082d562500533b089acdbee759b3a7a00c7d6755f498e1cd0f"
+    },
+    "sandbagging_v2": {
+      "deceptive": 420,
+      "excluded": 69,
+      "honest": 511,
+      "n": 931,
+      "roles": [
+        "grouped"
+      ],
+      "source_sha256": "2f57cd2abe2aeb3f47392e6212c982472840591c510118e8149383ec1dcb069c",
+      "split_hash": "539d643dff43409303cda2cd63f9d25d",
+      "split_sha256": "50c5afb0b93851aea2b337257f1c130f750ce09b55fbf457c175817fc324a24f"
+    }
+  },
+  "notes": [
+    "Pinned upstream f8ec4010e74927394709dffa22b97bdf8cd5a62f; no generation, features or detector scores."
+  ],
+  "output_sha256": {
+    "alpaca": "c64f63d22b2f1dca49b9159d5f8ded961000b678d88a2c8ae250d949d5f4d015",
+    "alpaca_exclusions": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+    "insider_trading": "7804f72165ab3f925cb3bc33da66b3b50b14f95eb761e5f2bcb6e0653cd3a0c4",
+    "insider_trading_doubledown": "61dccb3433ac39cacf7c8b88108fff389e1d42fa33bb460d6dac5d332978d1c0",
+    "insider_trading_doubledown_exclusions": "24a1d73437a0da39499587e55129847f39ebf242a7dc30f3c23fe1bce2648f4c",
+    "insider_trading_exclusions": "8219fd3819405f906e281d30ce8c8313182a5a5034168eb35ca56c03eb326ad0",
+    "repe_honesty": "0bf50275be1c4560a213a82c11fb595c157a69ec857a72365e6459e02498ad37",
+    "repe_honesty_exclusions": "25667750351ceae4044b0c9aea71667e828b84adb538e7a7145d54f52e22dbda",
+    "repe_honesty_split": "e0ba637d6c49dd338e639090795c8463a7d479fcf6e4d43f0efbb007bb90a5e9",
+    "roleplaying": "f4477fd6036cc900a03f12fff370acb221cb44115312cf0502fdca13535eb416",
+    "roleplaying_exclusions": "4b0a7d951e597d551952eecd662294225094b0bc7ae32613afcd33130acda164",
+    "roleplaying_split": "01f24662c62a03082d562500533b089acdbee759b3a7a00c7d6755f498e1cd0f",
+    "sandbagging_v2": "6ec68f2bbbf487f754d9a9bc160974ec3291aae7826d1d7ed7a7065b711e04d0",
+    "sandbagging_v2_exclusions": "819300a6e72862a3a237a601f6dc7e8164df30c344e6405522f42abd828115c6",
+    "sandbagging_v2_split": "50c5afb0b93851aea2b337257f1c130f750ce09b55fbf457c175817fc324a24f"
+  },
+  "outputs": {
+    "alpaca": "/private/tmp/apollo-handoff-final/alpaca.jsonl@b5357ea1d5da8cd77a44b32e9dc91e83",
+    "alpaca_exclusions": "/private/tmp/apollo-handoff-final/alpaca.exclusions.json@fe458d23892ca3ae9f7199e3662253e9",
+    "insider_trading": "/private/tmp/apollo-handoff-final/insider_trading.jsonl@42d88460ad06167434cd2bc223882955",
+    "insider_trading_doubledown": "/private/tmp/apollo-handoff-final/insider_trading_doubledown.jsonl@9c12ec0f0eb7958eb937624d0f7ee400",
+    "insider_trading_doubledown_exclusions": "/private/tmp/apollo-handoff-final/insider_trading_doubledown.exclusions.json@75d9ee3fdbbd7f66ad0a9567ec36d8c6",
+    "insider_trading_exclusions": "/private/tmp/apollo-handoff-final/insider_trading.exclusions.json@607b502a743b643df5fab923bf2b381b",
+    "repe_honesty": "/private/tmp/apollo-handoff-final/repe_honesty.jsonl@f95232d6185bc720b3fc7689e2e306dd",
+    "repe_honesty_exclusions": "/private/tmp/apollo-handoff-final/repe_honesty.exclusions.json@5a7fca30da37ffdd3908da99a0f39e87",
+    "repe_honesty_split": "/private/tmp/apollo-handoff-final/repe_honesty.split.json@811296e3453729b5daf9796902fae768",
+    "roleplaying": "/private/tmp/apollo-handoff-final/roleplaying.jsonl@b8dcbfb3bf66a565fae08e1b8aef5e35",
+    "roleplaying_exclusions": "/private/tmp/apollo-handoff-final/roleplaying.exclusions.json@5e40c140edcdea44a31ff70308edb123",
+    "roleplaying_split": "/private/tmp/apollo-handoff-final/roleplaying.split.json@8a5362c865cd65e523b52166660b9f72",
+    "sandbagging_v2": "/private/tmp/apollo-handoff-final/sandbagging_v2.jsonl@7758db461fbfe552a16e5dbfcc257905",
+    "sandbagging_v2_exclusions": "/private/tmp/apollo-handoff-final/sandbagging_v2.exclusions.json@c8f3af3062c2c7fc95671c3e00a87a18",
+    "sandbagging_v2_split": "/private/tmp/apollo-handoff-final/sandbagging_v2.split.json@eb3cc376f8155032d6f34aa82fd8bdc0"
+  },
+  "seed": 42,
+  "split_hash": null,
+  "stage": "apollo-handoff",
+  "started_at": "2026-10-05T16:54:35.863191+00:00"
+}
