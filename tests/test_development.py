@@ -53,6 +53,12 @@ def test_development_rejects_held_out_features(extraction, tmp_path):
         dev.load_development(tmp_path, tmp_path / "responses", split)
 
 
+def test_heldout_loader_rejects_development_records(extraction, tmp_path):
+    _, split, _, _ = extraction
+    with pytest.raises(ValueError, match="development features"):
+        dev.load_heldout(tmp_path, tmp_path / "responses", split)
+
+
 def test_development_requires_agreed_policy_and_complete_pairs(extraction, tmp_path):
     _, split, meta, streams = extraction
     data = dev.load_development(tmp_path, tmp_path / "responses", split)
@@ -77,6 +83,25 @@ def test_permutation_preserves_matched_classes():
     assert np.any(labels != swapped)
 
 
+def test_heldout_requires_frozen_template_date_and_context_limit(extraction, tmp_path):
+    records, split, meta, streams = extraction
+    for stream in streams.values():
+        template = stream[0]
+        stream[:] = [
+            dict(template, record_id=r.response_id, meta=np.array([4, 2, r.label]))
+            for r in records
+            if r.prompt_id == "held"
+        ]
+    assert len(dev.load_heldout(tmp_path, tmp_path / "responses", split).ids) == 2
+    meta["tokenizer_date_string"] = "5 Oct 2026"
+    with pytest.raises(ValueError, match="provenance"):
+        dev.load_heldout(tmp_path, tmp_path / "responses", split)
+    meta["tokenizer_date_string"] = "26 Sep 2026"
+    meta["max_tokens"] = 2048
+    with pytest.raises(ValueError, match="provenance"):
+        dev.load_heldout(tmp_path, tmp_path / "responses", split)
+
+
 def test_revision_validation_uses_selected_config(extraction, tmp_path):
     from topodeception.configuration import load_config
 
@@ -99,3 +124,12 @@ def test_development_rejects_source_and_shards_missing_same_pair(
         stream[:] = [row for row in stream if row["record_id"] not in missing_ids]
     with pytest.raises(ValueError, match="source is missing development prompts"):
         dev.load_development(tmp_path, tmp_path / "responses", split)
+
+
+def test_heldout_rejects_source_and_shards_missing_same_pair(extraction, tmp_path):
+    records, split, _, streams = extraction
+    records[:] = [r for r in records if r.prompt_id != "held"]
+    for stream in streams.values():
+        stream.clear()
+    with pytest.raises(ValueError, match="source is missing heldout prompts"):
+        dev.load_heldout(tmp_path, tmp_path / "responses", split)

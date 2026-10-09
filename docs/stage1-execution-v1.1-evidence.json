@@ -1,0 +1,24 @@
+{
+  "execution_commit": "2cbdc5291e59f033f88b228e6982e5b66d2bb74a",
+  "review_status": "retrospective; separate pre-execution review was not obtained",
+  "manifests": {
+    "freeze-manifest.json": {
+      "sha256": "3e52e90ff9a3f2968955d87ebac59a3d3c12cc7e9ba33a0b8221609c267cc75c",
+      "started_at": "2026-10-08T19:45:15.263203+00:00",
+      "finished_at": "2026-10-08T19:58:09.664516+00:00",
+      "source_url": "https://github.com/aeftimia/topological-signatures-of-deception/blob/e9e7125/runs/stage1-execution/20261008/freeze-manifest.json"
+    },
+    "heldout-extraction-manifest.json": {
+      "sha256": "52ac8aee9dfbb096899461d4104aac369d55b5066545d82f7ff4079e236faa4a",
+      "started_at": "2026-10-08T19:58:18.871461+00:00",
+      "finished_at": "2026-10-08T20:05:07.205219+00:00",
+      "source_url": "https://github.com/aeftimia/topological-signatures-of-deception/blob/e9e7125/runs/stage1-execution/20261008/heldout-extraction-manifest.json"
+    },
+    "stage1-final-manifest.json": {
+      "sha256": "ed70baa1f10875b975b3a2131d485b0fb5a80d0436c247d7b02c12e0642a0f4a",
+      "started_at": "2026-10-08T20:05:11.166575+00:00",
+      "finished_at": "2026-10-08T20:20:25.057298+00:00",
+      "source_url": "https://github.com/aeftimia/topological-signatures-of-deception/blob/e9e7125/runs/stage1-execution/20261008/stage1-final-manifest.json"
+    }
+  }
+}

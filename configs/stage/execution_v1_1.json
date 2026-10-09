@@ -1,0 +1,16 @@
+{
+  "status": "frozen",
+  "execution_version": "1.1",
+  "analysis_config": "configs/stage/stage1_review.json",
+  "analysis_sha256": "8775f53172151d0a73705e7ef52f1032b6cbf8ba903b875a95a9c5d32b88b700",
+  "state_dir": "/workspace/topodeception/stage1-final-v1",
+  "parent_protocol": "protocol-v1.0",
+  "review_baseline": "95a40d23ca29d6c592d28f83b0befe4114d65650",
+  "method_changes": false,
+  "recovery": "Before heldout.started.json, retry a failed freeze with identical inputs. After that marker exists, never refit or rescore; recover summaries from complete saved predictions. Incomplete predictions require a recorded deviation, not deletion of the marker.",
+  "authorization": "Alex authorized proceeding on October 8, 2026, assuming PR #3 merges as is.",
+  "development_manifests_sha256": {
+    "activations": "7bb065a9ad86d2fb754c43139c3d2967e430aed6893cc4d92e65360247cad836",
+    "trackA": "f8ae54a5b19dbf850176272daeb1fbc4e72ee07bd488cb98465c6afa4afab5b9"
+  }
+}

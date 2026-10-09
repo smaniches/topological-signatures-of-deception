@@ -37,3 +37,27 @@ def assert_frozen_protocol(config, path, tag):
     if stage2.get("status") != "frozen" or hash_json(stage2) != hash_json(tagged_stage2):
         raise ValueError("Stage 2 plan is not the frozen tagged configuration")
     return sha
+
+
+def assert_frozen_execution(config, path, execution, execution_path, tag):
+    """Bind the fixed evaluation-state directory and analysis to the clean tag."""
+    if execution.get("status") != "frozen":
+        raise ValueError("execution configuration is still a draft")
+    state = Path(execution["state_dir"])
+    if not state.is_absolute():
+        raise ValueError("execution state directory must be absolute")
+    sha = assert_frozen_protocol(config, path, tag)
+    root = Path(__file__).resolve().parents[2]
+    relative = execution_path.resolve().relative_to(root)
+    tagged = json.loads(subprocess.check_output(
+        ["git", "show", f"{sha}:{relative.as_posix()}"], cwd=root, text=True
+    ))
+    if hash_json(tagged) != hash_json(execution):
+        raise ValueError("execution configuration differs from the tag")
+    from .provenance import sha256_file
+
+    if sha256_file(path) != execution["analysis_sha256"]:
+        raise ValueError("analysis configuration differs from the execution freeze")
+    if path.resolve() != (root / execution["analysis_config"]).resolve():
+        raise ValueError("execution is bound to a different analysis configuration")
+    return sha
