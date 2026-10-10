@@ -37,3 +37,7 @@ The loader requires matching model/revision/dtype/template/mask provenance, comp
 The tests exercise synthetic data only: all-seed freeze ordering, train-only fitting, serialization parity, modified input/weight rejection, cross-seed mismatch, single held-out loading, concurrency exclusion, repeated-run rejection, and recovery after summary failure. No test uses the real held-out set.
 
 Calibration, Liars/MASK evaluation, attack training, projection diagnostics, and Track B implementation are outside this PR. OpenAI API generation/grading is deferred. The broader execution branch preserves already-generated artifacts; new primary evaluation waits for review and an explicit agreed plan.
+
+## October 10 test audit
+
+The original partition-loader tests substitute in-memory readers, so they cannot establish disk-to-CLI integration. `tests/test_final_cli_disk.py` now runs the actual freeze/evaluate script in separate Python processes against real JSONL/NPZ files and a temporary clean Git tag, using only synthetic records and features. No loader, hash, Git operation, fitting, scoring, or filesystem operation is mocked. It covers ragged shards, all three saved monitors, successful scoring, corrupted-shard rejection, and rejection of repeat fit/evaluation after either success or failure. It does not load the production model or exercise production tokenization; those remain separate validation obligations.
