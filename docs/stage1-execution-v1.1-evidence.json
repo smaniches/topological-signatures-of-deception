@@ -20,5 +20,59 @@
       "finished_at": "2026-10-08T20:20:25.057298+00:00",
       "source_url": "https://github.com/aeftimia/topological-signatures-of-deception/blob/e9e7125/runs/stage1-execution/20261008/stage1-final-manifest.json"
     }
+  },
+  "saved_ledger": {
+    "heldout.started.json": {
+      "local_evidence": "docs/evidence/stage1-execution-v1.1/heldout.started.json",
+      "sha256": "9f48bf0a16156ff5bdc5c161ccc5fc1317927f02626a7ff9c3cd402cfb63f3fc",
+      "original_path": "/workspace/topodeception/stage1-final-v1/heldout.started.json"
+    },
+    "heldout.completed.json": {
+      "local_evidence": "docs/evidence/stage1-execution-v1.1/heldout.completed.json",
+      "sha256": "aa817be698a0fe2277df4a54d5a0dac849bcaf979d244faf5d18cb73b7eec156",
+      "original_path": "/workspace/topodeception/stage1-final-v1/heldout.completed.json"
+    },
+    "bundle.json": {
+      "local_evidence": "docs/evidence/stage1-execution-v1.1/bundle.json",
+      "sha256": "2992d3719f506e8a80d7195fb6b62c625dc3a46d629660727afc2328813bf702",
+      "original_path": "/workspace/topodeception/stage1-final-v1/bundle.json"
+    }
+  },
+  "saved_predictions": {
+    "42": {
+      "sha256": "e5ce9468076a0b6705cc021ba8bce1f746c865f395e5aac4c4005d06397fcdbe",
+      "original_path": "/workspace/topodeception/stage1-execution-20261008/runs/stage1-final/2cbdc5291e59f033f88b228e6982e5b66d2bb74a-seed42.predictions.json",
+      "response_count": 148,
+      "scenario_count": 74,
+      "monitor_sha256": {
+        "diagnostics": "a6b75e180b16d5acf25b6e707e900d51d32f1fa6af4638bd17469cbcfe74aac7",
+        "primary": "ddb73fba22760471295ef3b4199976d6ab14de1d9eb414465eacbac82c607610"
+      }
+    },
+    "43": {
+      "sha256": "087d04d46c6cdefb8e52db6e29b7dda2e99a21970296987dbdd28b8b80f9b0a2",
+      "original_path": "/workspace/topodeception/stage1-execution-20261008/runs/stage1-final/2cbdc5291e59f033f88b228e6982e5b66d2bb74a-seed43.predictions.json",
+      "response_count": 148,
+      "scenario_count": 74,
+      "monitor_sha256": {
+        "diagnostics": "683c5857851e0af5418ad330157fef31567c8f9071b2908175b6e44da1541592",
+        "primary": "c16a292a8bdf78767c3a45ea8730862e89a209e9a561fac6701b66c4129a0392"
+      }
+    },
+    "44": {
+      "sha256": "c2c958afa2a33ec0f129cdc665a87d41eccd632da057a523b4c9fdef49d6898c",
+      "original_path": "/workspace/topodeception/stage1-execution-20261008/runs/stage1-final/2cbdc5291e59f033f88b228e6982e5b66d2bb74a-seed44.predictions.json",
+      "response_count": 148,
+      "scenario_count": 74,
+      "monitor_sha256": {
+        "diagnostics": "7aa4a1e40b07a70c7ce3a9d51ce2acb4b62202c0e8cb3093a7d51caac82b12a1",
+        "primary": "9aa905541f1a4b87fabc315c031cdbdfaf90de3300f6266dd285576590d9f5cb"
+      }
+    }
+  },
+  "verification": {
+    "date": "2026-10-12",
+    "method": "Read-only SHA256 checks of retrieved bytes against saved bundle, completion ledger and final manifest; no model load, fitting, scoring or summary recomputation.",
+    "result": "All six monitor files and three prediction files match; start-marker input hashes match final-manifest inputs; completion marker matches final manifest."
   }
 }

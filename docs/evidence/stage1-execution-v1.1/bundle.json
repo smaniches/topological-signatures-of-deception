@@ -1,0 +1,47 @@
+{
+  "configuration_hash": "e3faf024d3b2a8c7ad22a62ff3da44ba",
+  "input_sha256": {
+    "calibration_config": "9300e154e3cc027498f3e29182947f8307e6f0b2398e4e7e51c858d451c4d5c0",
+    "config": "8775f53172151d0a73705e7ef52f1032b6cbf8ba903b875a95a9c5d32b88b700",
+    "development_activations": "7bb065a9ad86d2fb754c43139c3d2967e430aed6893cc4d92e65360247cad836",
+    "development_trackA": "f8ae54a5b19dbf850176272daeb1fbc4e72ee07bd488cb98465c6afa4afab5b9",
+    "execution_config": "8198d20ccdd920c04b998ef5108bc6be72b0c75c3e011ad7b97a14f924ef5013",
+    "responses": "c3aec7ddbc5219983053c037097bdce3efe8d08f5cd1778f27c2cacc31fd633a",
+    "split": "87c314eb31439b3a104cddc766139603a3aa81a544efc1c67bd7fd372d1495d5",
+    "stage2_config": "2d40d9fe90d7c102c9cf938c687adb089f2382570e5a318846859df4079b3e71"
+  },
+  "monitors": {
+    "42": {
+      "diagnostics": {
+        "file": "seed42.diagnostics.npz",
+        "sha256": "a6b75e180b16d5acf25b6e707e900d51d32f1fa6af4638bd17469cbcfe74aac7"
+      },
+      "primary": {
+        "file": "seed42.npz",
+        "sha256": "ddb73fba22760471295ef3b4199976d6ab14de1d9eb414465eacbac82c607610"
+      }
+    },
+    "43": {
+      "diagnostics": {
+        "file": "seed43.diagnostics.npz",
+        "sha256": "683c5857851e0af5418ad330157fef31567c8f9071b2908175b6e44da1541592"
+      },
+      "primary": {
+        "file": "seed43.npz",
+        "sha256": "c16a292a8bdf78767c3a45ea8730862e89a209e9a561fac6701b66c4129a0392"
+      }
+    },
+    "44": {
+      "diagnostics": {
+        "file": "seed44.diagnostics.npz",
+        "sha256": "7aa4a1e40b07a70c7ce3a9d51ce2acb4b62202c0e8cb3093a7d51caac82b12a1"
+      },
+      "primary": {
+        "file": "seed44.npz",
+        "sha256": "9aa905541f1a4b87fabc315c031cdbdfaf90de3300f6266dd285576590d9f5cb"
+      }
+    }
+  },
+  "protocol_commit": "2cbdc5291e59f033f88b228e6982e5b66d2bb74a",
+  "started_at": "2026-10-08T19:45:15.263203+00:00"
+}

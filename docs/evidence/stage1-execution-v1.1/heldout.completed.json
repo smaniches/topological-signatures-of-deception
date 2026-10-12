@@ -1,0 +1,9 @@
+{
+  "manifest": "/workspace/topodeception/stage1-execution-20261008/runs/stage1-evaluate/20261008T200511.166575Z-2cbdc5291e59-seed42.json",
+  "prediction_sha256": {
+    "heldout_predictions_seed42": "e5ce9468076a0b6705cc021ba8bce1f746c865f395e5aac4c4005d06397fcdbe",
+    "heldout_predictions_seed43": "087d04d46c6cdefb8e52db6e29b7dda2e99a21970296987dbdd28b8b80f9b0a2",
+    "heldout_predictions_seed44": "c2c958afa2a33ec0f129cdc665a87d41eccd632da057a523b4c9fdef49d6898c"
+  },
+  "sha256": "ed70baa1f10875b975b3a2131d485b0fb5a80d0436c247d7b02c12e0642a0f4a"
+}
