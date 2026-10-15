@@ -1,0 +1,182 @@
+{
+  "benchmark": "liars",
+  "known_only_n": 1915,
+  "known_only_sensitivity": {
+    "credibility": 0.95,
+    "monitors": {
+      "controls_only": {
+        "change": -0.17019872214058596,
+        "change_interval": [
+          -0.24120311308093623,
+          -0.10200808293105862
+        ],
+        "stage1_auc": 0.7445215485756027,
+        "stage2_auc": 0.5743228264350168,
+        "stage2_interval": [
+          0.5348522648450923,
+          0.6134324945552335
+        ]
+      },
+      "probe": {
+        "change": -0.9109041075735341,
+        "change_interval": [
+          -0.9419393927102244,
+          -0.8676746843575559
+        ],
+        "stage1_auc": 0.9532505478451425,
+        "stage2_auc": 0.042346440271608374,
+        "stage2_interval": [
+          0.03074212976778865,
+          0.055966549556168824
+        ]
+      },
+      "probe_plus_controls": {
+        "change": -0.8767939593491855,
+        "change_interval": [
+          -0.9177558350288177,
+          -0.8250673548057507
+        ],
+        "stage1_auc": 0.9506939371804237,
+        "stage2_auc": 0.07389997783123825,
+        "stage2_interval": [
+          0.046880176600060296,
+          0.11073401806753978
+        ]
+      },
+      "probe_plus_topology": {
+        "change": -0.7255537058030368,
+        "change_interval": [
+          -0.7757870892181706,
+          -0.6679372475410833
+        ],
+        "stage1_auc": 0.9559897735573412,
+        "stage2_auc": 0.23043606775430442,
+        "stage2_interval": [
+          0.1910815614426817,
+          0.2746410189721203
+        ]
+      },
+      "track_a": {
+        "change": -0.5712106727662918,
+        "change_interval": [
+          -0.6497588634281153,
+          -0.4900055828361893
+        ],
+        "stage1_auc": 0.7768444119795471,
+        "stage2_auc": 0.20563373921325528,
+        "stage2_interval": [
+          0.15716274705652764,
+          0.2621371448186039
+        ]
+      }
+    },
+    "n_draws": 20000,
+    "secondary_augmentation": {
+      "margin_interval": [
+        0.10881066144605694,
+        0.17567947487988603
+      ],
+      "probability": 1.0
+    },
+    "seed": 44,
+    "test_b": {
+      "contrast": 0.33969343480724234,
+      "interval": [
+        0.2548806741558363,
+        0.4241372406319063
+      ],
+      "meets_criterion": true,
+      "probability_positive": 1.0
+    },
+    "uncertainty": "conditional on fixed monitors; independent group weights between datasets, shared across monitors within dataset"
+  },
+  "primary": {
+    "credibility": 0.95,
+    "monitors": {
+      "controls_only": {
+        "change": -0.18191597667206005,
+        "change_interval": [
+          -0.2542646873472149,
+          -0.11417384330100319
+        ],
+        "stage1_auc": 0.7445215485756027,
+        "stage2_auc": 0.5626055719035427,
+        "stage2_interval": [
+          0.5219699838930782,
+          0.601998408386423
+        ]
+      },
+      "probe": {
+        "change": -0.8704057433203594,
+        "change_interval": [
+          -0.9039396097240316,
+          -0.8254811079178084
+        ],
+        "stage1_auc": 0.9532505478451425,
+        "stage2_auc": 0.08284480452478313,
+        "stage2_interval": [
+          0.06689576179878155,
+          0.10036989443653219
+        ]
+      },
+      "probe_plus_controls": {
+        "change": -0.842611237596979,
+        "change_interval": [
+          -0.8846253109521256,
+          -0.7909995655564624
+        ],
+        "stage1_auc": 0.9506939371804237,
+        "stage2_auc": 0.1080826995834448,
+        "stage2_interval": [
+          0.07936633542694875,
+          0.14525380877122998
+        ]
+      },
+      "probe_plus_topology": {
+        "change": -0.7017191273235353,
+        "change_interval": [
+          -0.7524703688984401,
+          -0.6427297992794195
+        ],
+        "stage1_auc": 0.9559897735573412,
+        "stage2_auc": 0.25427064623380596,
+        "stage2_interval": [
+          0.21365272200926066,
+          0.2985597666613034
+        ]
+      },
+      "track_a": {
+        "change": -0.5350360273729816,
+        "change_interval": [
+          -0.6141141294177647,
+          -0.4550413764343988
+        ],
+        "stage1_auc": 0.7768444119795471,
+        "stage2_auc": 0.24180838460656554,
+        "stage2_interval": [
+          0.19306338808929022,
+          0.29578078738346364
+        ]
+      }
+    },
+    "n_draws": 20000,
+    "secondary_augmentation": {
+      "margin_interval": [
+        0.09451820114102948,
+        0.15993974897194638
+      ],
+      "probability": 1.0
+    },
+    "seed": 44,
+    "test_b": {
+      "contrast": 0.33536971594737774,
+      "interval": [
+        0.25163020663980384,
+        0.4200844556175713
+      ],
+      "meets_criterion": true,
+      "probability_positive": 1.0
+    },
+    "uncertainty": "conditional on fixed monitors; independent group weights between datasets, shared across monitors within dataset"
+  }
+}

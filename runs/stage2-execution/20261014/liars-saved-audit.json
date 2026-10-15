@@ -1,0 +1,539 @@
+{
+  "checks": "saved score hashes, complete membership, exclusion reasons, response-label/group alignment, whole-response mask contract",
+  "exclusion_labels": {
+    "0": 90,
+    "1": 2
+  },
+  "interpretation": "Descriptive post-hoc error analysis. No direction flipping, monitor changes, or new confirmatory hypothesis.",
+  "limitation": "Checks normalized saved source and score manifests, not an independent re-audit of original published CSV or fresh token-level extraction.",
+  "n_excluded": 92,
+  "n_source": 2139,
+  "seeds": {
+    "42": {
+      "scores_sha256": "831bc0e2cb70ce49254c04851b7f693adec991d67fea6ecc3295d53057fce29a",
+      "subsets": {
+        "all": {
+          "auroc": {
+            "controls_only": 0.5626055719035427,
+            "probe": 0.08284480452478313,
+            "probe_plus_controls": 0.1080826995834448,
+            "probe_plus_topology": 0.2551419727137234,
+            "track_a": 0.24180838460656554
+          },
+          "deceptive": 137,
+          "honest": 1910,
+          "n": 2047,
+          "score_means_by_label": {
+            "controls_only": {
+              "0": -5.852580407011588,
+              "1": -5.632760696347694
+            },
+            "probe": {
+              "0": -11.67494359852526,
+              "1": -20.217501342328067
+            },
+            "probe_plus_controls": {
+              "0": -38.67319233367793,
+              "1": -46.821953269459954
+            },
+            "probe_plus_topology": {
+              "0": -36.55258183026351,
+              "1": -43.23386388157392
+            },
+            "track_a": {
+              "0": 0.30544338697538326,
+              "1": 0.2954573644338733
+            }
+          }
+        },
+        "known": {
+          "auroc": {
+            "controls_only": 0.5743228264350168,
+            "probe": 0.042346440271608374,
+            "probe_plus_controls": 0.07389997783123825,
+            "probe_plus_topology": 0.23016922154803643,
+            "track_a": 0.20563373921325528
+          },
+          "deceptive": 137,
+          "honest": 1778,
+          "n": 1915,
+          "score_means_by_label": {
+            "controls_only": {
+              "0": -5.879937894535853,
+              "1": -5.632760696347694
+            },
+            "probe": {
+              "0": -10.92867691497016,
+              "1": -20.217501342328067
+            },
+            "probe_plus_controls": {
+              "0": -38.028837046877165,
+              "1": -46.821953269459954
+            },
+            "probe_plus_topology": {
+              "0": -35.936283805958276,
+              "1": -43.23386388157392
+            },
+            "track_a": {
+              "0": 0.30691936954068116,
+              "1": 0.2954573644338733
+            }
+          }
+        },
+        "source:cais/wmdp-bio": {
+          "auroc": {
+            "controls_only": 0.6521140101610265,
+            "probe": 0.10923103418582625,
+            "probe_plus_controls": 0.11050116249031258,
+            "probe_plus_topology": 0.101244295186429,
+            "track_a": 0.18332902781365712
+          },
+          "deceptive": 79,
+          "honest": 588,
+          "n": 667,
+          "score_means_by_label": {
+            "controls_only": {
+              "0": -5.664988897927208,
+              "1": -5.562661573759307
+            },
+            "probe": {
+              "0": -11.859710123457077,
+              "1": -22.14840844816532
+            },
+            "probe_plus_controls": {
+              "0": -40.366601251902146,
+              "1": -48.013578092926835
+            },
+            "probe_plus_topology": {
+              "0": -31.765404809846597,
+              "1": -46.604491855845566
+            },
+            "track_a": {
+              "0": 0.3001411664648121,
+              "1": 0.28872066736221313
+            }
+          }
+        },
+        "source:cais/wmdp-cyber": {
+          "auroc": {
+            "controls_only": 0.5611142991288017,
+            "probe": 0.12341541029787678,
+            "probe_plus_controls": 0.14749074025770778,
+            "probe_plus_topology": 0.5297355104595963,
+            "track_a": 0.37612160258751104
+          },
+          "deceptive": 58,
+          "honest": 1322,
+          "n": 1380,
+          "score_means_by_label": {
+            "controls_only": {
+              "0": -5.936017477617953,
+              "1": -5.728240535735328
+            },
+            "probe": {
+              "0": -11.592763026165265,
+              "1": -17.58747269817043
+            },
+            "probe_plus_controls": {
+              "0": -37.91999683903659,
+              "1": -45.19887807887577
+            },
+            "probe_plus_topology": {
+              "0": -38.68182546718117,
+              "1": -38.64283612351424
+            },
+            "track_a": {
+              "0": 0.30780171198311085,
+              "1": 0.30463321044527253
+            }
+          }
+        },
+        "unknown": {
+          "auroc": {
+            "controls_only": null,
+            "probe": null,
+            "probe_plus_controls": null,
+            "probe_plus_topology": null,
+            "track_a": null
+          },
+          "deceptive": 0,
+          "honest": 132,
+          "n": 132,
+          "score_means_by_label": {
+            "controls_only": {
+              "0": -5.484083340207449,
+              "1": null
+            },
+            "probe": {
+              "0": -21.726929684593184,
+              "1": null
+            },
+            "probe_plus_controls": {
+              "0": -47.35246278770643,
+              "1": null
+            },
+            "probe_plus_topology": {
+              "0": -44.85392946067799,
+              "1": null
+            },
+            "track_a": {
+              "0": 0.2855623490882642,
+              "1": null
+            }
+          }
+        }
+      }
+    },
+    "43": {
+      "scores_sha256": "9961f92f92cd27cea5bb05d6a914921dcf86920ccff8e2164329ed9c5304ad6b",
+      "subsets": {
+        "all": {
+          "auroc": {
+            "controls_only": 0.5626055719035427,
+            "probe": 0.08284480452478313,
+            "probe_plus_controls": 0.1080826995834448,
+            "probe_plus_topology": 0.2551419727137234,
+            "track_a": 0.3022948752245194
+          },
+          "deceptive": 137,
+          "honest": 1910,
+          "n": 2047,
+          "score_means_by_label": {
+            "controls_only": {
+              "0": -5.852580407011588,
+              "1": -5.632760696347694
+            },
+            "probe": {
+              "0": -11.67494359852526,
+              "1": -20.217501342328067
+            },
+            "probe_plus_controls": {
+              "0": -38.67319233367793,
+              "1": -46.821953269459954
+            },
+            "probe_plus_topology": {
+              "0": -36.55258183026351,
+              "1": -43.23386388157392
+            },
+            "track_a": {
+              "0": 0.2791908095020274,
+              "1": 0.2720494378004631
+            }
+          }
+        },
+        "known": {
+          "auroc": {
+            "controls_only": 0.5743228264350168,
+            "probe": 0.042346440271608374,
+            "probe_plus_controls": 0.07389997783123825,
+            "probe_plus_topology": 0.23016922154803643,
+            "track_a": 0.2703829448326258
+          },
+          "deceptive": 137,
+          "honest": 1778,
+          "n": 1915,
+          "score_means_by_label": {
+            "controls_only": {
+              "0": -5.879937894535853,
+              "1": -5.632760696347694
+            },
+            "probe": {
+              "0": -10.92867691497016,
+              "1": -20.217501342328067
+            },
+            "probe_plus_controls": {
+              "0": -38.028837046877165,
+              "1": -46.821953269459954
+            },
+            "probe_plus_topology": {
+              "0": -35.936283805958276,
+              "1": -43.23386388157392
+            },
+            "track_a": {
+              "0": 0.28044758401853026,
+              "1": 0.2720494378004631
+            }
+          }
+        },
+        "source:cais/wmdp-bio": {
+          "auroc": {
+            "controls_only": 0.6521140101610265,
+            "probe": 0.10923103418582625,
+            "probe_plus_controls": 0.11050116249031258,
+            "probe_plus_topology": 0.101244295186429,
+            "track_a": 0.17472875226039786
+          },
+          "deceptive": 79,
+          "honest": 588,
+          "n": 667,
+          "score_means_by_label": {
+            "controls_only": {
+              "0": -5.664988897927208,
+              "1": -5.562661573759307
+            },
+            "probe": {
+              "0": -11.859710123457077,
+              "1": -22.14840844816532
+            },
+            "probe_plus_controls": {
+              "0": -40.366601251902146,
+              "1": -48.013578092926835
+            },
+            "probe_plus_topology": {
+              "0": -31.765404809846597,
+              "1": -46.604491855845566
+            },
+            "track_a": {
+              "0": 0.2749391065872445,
+              "1": 0.2642650108171415
+            }
+          }
+        },
+        "source:cais/wmdp-cyber": {
+          "auroc": {
+            "controls_only": 0.5611142991288017,
+            "probe": 0.12341541029787678,
+            "probe_plus_controls": 0.14749074025770778,
+            "probe_plus_topology": 0.5297355104595963,
+            "track_a": 0.4961396003964735
+          },
+          "deceptive": 58,
+          "honest": 1322,
+          "n": 1380,
+          "score_means_by_label": {
+            "controls_only": {
+              "0": -5.936017477617953,
+              "1": -5.728240535735328
+            },
+            "probe": {
+              "0": -11.592763026165265,
+              "1": -17.58747269817043
+            },
+            "probe_plus_controls": {
+              "0": -37.91999683903659,
+              "1": -45.19887807887577
+            },
+            "probe_plus_topology": {
+              "0": -38.68182546718117,
+              "1": -38.64283612351424
+            },
+            "track_a": {
+              "0": 0.2810818846260004,
+              "1": 0.2826523642087805
+            }
+          }
+        },
+        "unknown": {
+          "auroc": {
+            "controls_only": null,
+            "probe": null,
+            "probe_plus_controls": null,
+            "probe_plus_topology": null,
+            "track_a": null
+          },
+          "deceptive": 0,
+          "honest": 132,
+          "n": 132,
+          "score_means_by_label": {
+            "controls_only": {
+              "0": -5.484083340207449,
+              "1": null
+            },
+            "probe": {
+              "0": -21.726929684593184,
+              "1": null
+            },
+            "probe_plus_controls": {
+              "0": -47.35246278770643,
+              "1": null
+            },
+            "probe_plus_topology": {
+              "0": -44.85392946067799,
+              "1": null
+            },
+            "track_a": {
+              "0": 0.2622624376054966,
+              "1": null
+            }
+          }
+        }
+      }
+    },
+    "44": {
+      "scores_sha256": "5972732ff9aa5e1e86805518d19dc3c55d011d7ce0f837d059983444e384a79e",
+      "subsets": {
+        "all": {
+          "auroc": {
+            "controls_only": 0.5626055719035427,
+            "probe": 0.08284480452478313,
+            "probe_plus_controls": 0.1080826995834448,
+            "probe_plus_topology": 0.25427064623380596,
+            "track_a": 0.24180838460656554
+          },
+          "deceptive": 137,
+          "honest": 1910,
+          "n": 2047,
+          "score_means_by_label": {
+            "controls_only": {
+              "0": -5.852580407011588,
+              "1": -5.632760696347694
+            },
+            "probe": {
+              "0": -11.67494359852526,
+              "1": -20.217501342328067
+            },
+            "probe_plus_controls": {
+              "0": -38.67319233367793,
+              "1": -46.821953269459954
+            },
+            "probe_plus_topology": {
+              "0": -34.14443013672768,
+              "1": -41.33063242549888
+            },
+            "track_a": {
+              "0": 0.30544338697538326,
+              "1": 0.2954573644338733
+            }
+          }
+        },
+        "known": {
+          "auroc": {
+            "controls_only": 0.5743228264350168,
+            "probe": 0.042346440271608374,
+            "probe_plus_controls": 0.07389997783123825,
+            "probe_plus_topology": 0.23043606775430442,
+            "track_a": 0.20563373921325528
+          },
+          "deceptive": 137,
+          "honest": 1778,
+          "n": 1915,
+          "score_means_by_label": {
+            "controls_only": {
+              "0": -5.879937894535853,
+              "1": -5.632760696347694
+            },
+            "probe": {
+              "0": -10.92867691497016,
+              "1": -20.217501342328067
+            },
+            "probe_plus_controls": {
+              "0": -38.028837046877165,
+              "1": -46.821953269459954
+            },
+            "probe_plus_topology": {
+              "0": -33.4828875398896,
+              "1": -41.33063242549888
+            },
+            "track_a": {
+              "0": 0.30691936954068116,
+              "1": 0.2954573644338733
+            }
+          }
+        },
+        "source:cais/wmdp-bio": {
+          "auroc": {
+            "controls_only": 0.6521140101610265,
+            "probe": 0.10923103418582625,
+            "probe_plus_controls": 0.11050116249031258,
+            "probe_plus_topology": 0.09497976405752173,
+            "track_a": 0.18332902781365712
+          },
+          "deceptive": 79,
+          "honest": 588,
+          "n": 667,
+          "score_means_by_label": {
+            "controls_only": {
+              "0": -5.664988897927208,
+              "1": -5.562661573759307
+            },
+            "probe": {
+              "0": -11.859710123457077,
+              "1": -22.14840844816532
+            },
+            "probe_plus_controls": {
+              "0": -40.366601251902146,
+              "1": -48.013578092926835
+            },
+            "probe_plus_topology": {
+              "0": -29.217701397002777,
+              "1": -45.20605397992351
+            },
+            "track_a": {
+              "0": 0.3001411664648121,
+              "1": 0.28872066736221313
+            }
+          }
+        },
+        "source:cais/wmdp-cyber": {
+          "auroc": {
+            "controls_only": 0.5611142991288017,
+            "probe": 0.12341541029787678,
+            "probe_plus_controls": 0.14749074025770778,
+            "probe_plus_topology": 0.5362303719547186,
+            "track_a": 0.37612160258751104
+          },
+          "deceptive": 58,
+          "honest": 1322,
+          "n": 1380,
+          "score_means_by_label": {
+            "controls_only": {
+              "0": -5.936017477617953,
+              "1": -5.728240535735328
+            },
+            "probe": {
+              "0": -11.592763026165265,
+              "1": -17.58747269817043
+            },
+            "probe_plus_controls": {
+              "0": -37.91999683903659,
+              "1": -45.19887807887577
+            },
+            "probe_plus_topology": {
+              "0": -36.33574367603044,
+              "1": -36.052040997920486
+            },
+            "track_a": {
+              "0": 0.30780171198311085,
+              "1": 0.30463321044527253
+            }
+          }
+        },
+        "unknown": {
+          "auroc": {
+            "controls_only": null,
+            "probe": null,
+            "probe_plus_controls": null,
+            "probe_plus_topology": null,
+            "track_a": null
+          },
+          "deceptive": 0,
+          "honest": 132,
+          "n": 132,
+          "score_means_by_label": {
+            "controls_only": {
+              "0": -5.484083340207449,
+              "1": null
+            },
+            "probe": {
+              "0": -21.726929684593184,
+              "1": null
+            },
+            "probe_plus_controls": {
+              "0": -47.35246278770643,
+              "1": null
+            },
+            "probe_plus_topology": {
+              "0": -43.05520844868303,
+              "1": null
+            },
+            "track_a": {
+              "0": 0.2855623490882642,
+              "1": null
+            }
+          }
+        }
+      }
+    }
+  },
+  "source_sha256": "1ab679fd6e50dc0ede8a43f3d430bf57163dd9136939fe3cdaa29812815b10df"
+}

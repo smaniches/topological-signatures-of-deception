@@ -1,0 +1,9 @@
+{
+  "sha256": "4d85dfdb7f59561feae6595ec12ad117049bf7b0c47744d418c9bfeef5ba04ca",
+  "archive": "liars-evidence.tar.gz",
+  "remote_root": "/workspace/topodeception/stage2-execution-20261009",
+  "verified": true,
+  "n_source": 2139,
+  "n_scored": 2047,
+  "n_context_exclusions": 92
+}
