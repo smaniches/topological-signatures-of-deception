@@ -5,7 +5,7 @@ SPLIT := data/splits/stage1_v1.json
 RESPONSES := data/processed/apollo.jsonl
 ACTS := $(shell if [ -f ./.env ]; then . ./.env; fi; printf '%s/activations' "$${TOPODECEPTION_DATA_ROOT:-data}")
 
-.PHONY: help setup setup-cpu lock smoke test test-all lint fmt typecheck check audit prepare-apollo splits extract-pilot clean verify-splits apollo-handoff
+.PHONY: help setup setup-cpu lock smoke test test-all lint fmt typecheck check audit prepare-apollo splits extract-pilot freeze-stage1 stage1 clean verify-splits apollo-handoff
 
 help:
 	@grep -E '^[a-z-]+:.*?## .*$$' $(MAKEFILE_LIST) | awk 'BEGIN{FS=":.*?## "}{printf "  %-16s %s\n", $$1, $$2}'
@@ -53,6 +53,14 @@ extract-pilot:  ## 100-response extraction; set MODEL, REVISION (immutable commi
 	$(PY) scripts/03_extract.py --responses $(RESPONSES) --split $(SPLIT) \
 		--model $(MODEL) --revision $(REVISION) --layers $(LAYERS) --out $(ACTS) \
 		--boundary-policy space --partition development --limit 100
+
+freeze-stage1:  ## fit and save all monitors on development only; set DEV_ACTS and PROTOCOL_TAG
+	$(PY) scripts/04_stage1_eval.py --phase freeze --development-activations $(DEV_ACTS) \
+		--responses $(RESPONSES) --split $(SPLIT) --protocol-tag $(PROTOCOL_TAG)
+
+stage1:  ## score existing frozen monitors once; set HELDOUT_ACTS and PROTOCOL_TAG
+	$(PY) scripts/04_stage1_eval.py --phase evaluate --heldout-activations $(HELDOUT_ACTS) \
+		--responses $(RESPONSES) --split $(SPLIT) --protocol-tag $(PROTOCOL_TAG)
 
 clean:  ## remove caches, never data or runs
 	rm -rf .pytest_cache .ruff_cache .mypy_cache **/__pycache__

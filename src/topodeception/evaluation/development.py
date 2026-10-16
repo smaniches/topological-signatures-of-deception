@@ -31,7 +31,7 @@ class DevelopmentData:
         return np.concatenate(arrays), np.repeat(np.arange(len(rows)), [len(a) for a in arrays])
 
 
-def load_development(
+def _load_partition(
     root: Path,
     responses: Path,
     split: Split,
@@ -39,6 +39,7 @@ def load_development(
     layer=12,
     boundary_policy="space",
     allow_partial=False,
+    partition="development",
     config=None,
 ):
     """Validate provenance, labels, complete pairs and absence of held-out features.
@@ -52,10 +53,14 @@ def load_development(
     validate_responses(records)
     split.assert_covers([r.prompt_id for r in records])
     by_id = {r.response_id: r for r in records}
-    permitted = set(split.train) | set(split.validation)
+    if partition not in {"development", "heldout"}:
+        raise ValueError("unknown extraction partition")
+    permitted = (
+        set(split.held_out) if partition == "heldout" else set(split.train) | set(split.validation)
+    )
     present = {r.prompt_id for r in records if r.prompt_id in permitted}
     if not allow_partial and present != permitted:
-        raise ValueError("response source is missing development prompts from the split")
+        raise ValueError(f"response source is missing {partition} prompts from the split")
     manifests = [read_manifest(root, name) for name in ("activations", "trackA")]
     for manifest in manifests:
         meta = manifest["meta"]
@@ -68,6 +73,8 @@ def load_development(
             "hf_attention_implementation": "eager",
             "response_serialization": "target_model_chat_template",
         }
+        if partition == "heldout":
+            expected |= {"tokenizer_date_string": config["date_string"], "max_tokens": config["max_tokens"]}
         if any(meta.get(k) != v for k, v in expected.items()):
             raise ValueError(
                 "extraction provenance does not match the requested replay configuration"
@@ -83,7 +90,9 @@ def load_development(
             if rid in stream or rid not in by_id:
                 raise ValueError("unknown or duplicate shard response ID")
             if by_id[rid].prompt_id not in permitted:
-                raise ValueError("held-out features are forbidden in development diagnostics")
+                if partition == "development":
+                    raise ValueError("held-out features are forbidden in development diagnostics")
+                raise ValueError("development features are forbidden in held-out extraction")
             stream[rid] = row
         streams.append(stream)
     acts, track = streams
@@ -91,7 +100,7 @@ def load_development(
         raise ValueError("activation and topology IDs do not match")
     expected_ids = {r.response_id for r in records if r.prompt_id in permitted}
     if not allow_partial and set(acts) != expected_ids:
-        raise ValueError("incomplete development extraction")
+        raise ValueError(f"incomplete {partition} extraction")
 
     ids = sorted(acts)
     grouped = {}
@@ -139,6 +148,28 @@ def load_development(
         activations,
         np.stack(topology),
         np.array(controls, dtype=float),
+    )
+
+
+def load_development(
+    root, responses, split, *, layer=12, boundary_policy="space", allow_partial=False, config=None
+):
+    """Complete training/validation only; held-out features are always rejected."""
+    return _load_partition(
+        root,
+        responses,
+        split,
+        layer=layer,
+        boundary_policy=boundary_policy,
+        allow_partial=allow_partial,
+        config=config,
+    )
+
+
+def load_heldout(root, responses, split, *, layer=12, boundary_policy="space", config=None):
+    """Complete held-out pairs only; call solely after the protocol freeze guard."""
+    return _load_partition(
+        root, responses, split, layer=layer, boundary_policy=boundary_policy, partition="heldout", config=config
     )
 
 
