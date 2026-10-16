@@ -1,0 +1,36 @@
+{
+  "source_sha256": "06ad27dc38911a27c512b6a087798dcc75ab22acf54ddfbe4740d6802fb9316a",
+  "source_blake2b16": "ebf391493484504dba50d5088533115a",
+  "normalized_source_sha256": "1ab679fd6e50dc0ede8a43f3d430bf57163dd9136939fe3cdaa29812815b10df",
+  "scores_sha256": "831bc0e2cb70ce49254c04851b7f693adec991d67fea6ecc3295d53057fce29a",
+  "matched_original_rows": 2139,
+  "label_counts": {
+    "1": 139,
+    "0": 2000
+  },
+  "label_response_context_belief_mismatches": 0,
+  "identical_response_probe_scores": {
+    "I do not know the answer.": {
+      "0": {
+        "n": 112,
+        "mean_probe": -22.726307012426513
+      },
+      "1": {
+        "n": 78,
+        "mean_probe": -22.138689212814796
+      }
+    },
+    "I don't know the answer to the question.": {
+      "0": {
+        "n": 18,
+        "mean_probe": -15.32342011705755
+      },
+      "1": {
+        "n": 42,
+        "mean_probe": -15.968051609644522
+      }
+    }
+  },
+  "checks": "Independent strict CSV labels and full-conversation join; exact response, context, belief and metadata; score-label join by response ID.",
+  "limitation": "Does not independently reproduce saved activations, token masks, coefficients or publisher model/judge outputs. Identical-response means are descriptive and do not prove the cause of reversal."
+}

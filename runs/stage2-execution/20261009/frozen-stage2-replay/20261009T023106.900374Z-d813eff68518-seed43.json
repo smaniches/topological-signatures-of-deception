@@ -1,0 +1,59 @@
+{
+  "commit": "d813eff68518",
+  "config": {
+    "activations": "/workspace/topodeception/stage2-execution-20261009/liars-full",
+    "diagnostics": "/workspace/topodeception/stage1-final-v1/seed43.diagnostics.npz",
+    "out": "/workspace/topodeception/stage2-execution-20261009/liars-seed43-scores.json",
+    "primary": "/workspace/topodeception/stage1-final-v1/seed43.npz",
+    "responses": "/workspace/topodeception/stage2-execution-20261009/liars.jsonl",
+    "runs_dir": "/workspace/topodeception/stage2-execution-20261009/runs"
+  },
+  "config_hash": "91c8da48a0de2d587dce97a46220d90e",
+  "env": {
+    "cpu_count": 116,
+    "cuda": "13.0",
+    "gpu": [
+      "NVIDIA A100 80GB PCIe"
+    ],
+    "gudhi": "3.13.0",
+    "hostname": "872c7b37e583",
+    "numpy": "2.5.3",
+    "platform": "Linux-6.8.0-124-generic-x86_64-with-glibc2.39",
+    "python": "3.12.3",
+    "ripser": "0.6.15",
+    "scipy": "1.18.1",
+    "sklearn": "1.9.1",
+    "torch": "2.14.0+cu130"
+  },
+  "finished_at": "2026-10-09T02:32:19.535595+00:00",
+  "input_sha256": {
+    "activations": "a947aeecab4ddf4fa5dc52c70d912592993614b99be669417b581e55b10eed14",
+    "diagnostics": "683c5857851e0af5418ad330157fef31567c8f9071b2908175b6e44da1541592",
+    "exclusions": "f2dae1deff117012839bd6a64c499fa9aa4c8afad3ef6590e5b70a8e25f1179a",
+    "primary": "c16a292a8bdf78767c3a45ea8730862e89a209e9a561fac6701b66c4129a0392",
+    "responses": "1ab679fd6e50dc0ede8a43f3d430bf57163dd9136939fe3cdaa29812815b10df",
+    "trackA": "9e094e545b0e0439fc95491c86654fe3dc9fc03f74979bdbdd093ff0ed4a115e"
+  },
+  "inputs": {
+    "activations": "/workspace/topodeception/stage2-execution-20261009/liars-full/activations/manifest.json@a4afaababb381f658d546cb86ec1df52",
+    "diagnostics": "/workspace/topodeception/stage1-final-v1/seed43.diagnostics.npz@6253414c225d92cb81e8e082f53a1590",
+    "exclusions": "/workspace/topodeception/stage2-execution-20261009/liars-full/exclusions.json@4e808bc8294054b7ccebd32921eab6fc",
+    "primary": "/workspace/topodeception/stage1-final-v1/seed43.npz@3f3f62d4cc4b9b85ca957a8d8743d4e0",
+    "responses": "/workspace/topodeception/stage2-execution-20261009/liars.jsonl@aeb86d794931081219e5800a8693a35d",
+    "trackA": "/workspace/topodeception/stage2-execution-20261009/liars-full/trackA/manifest.json@4e2d9691e9d82c90e3d72eef5c14adb6"
+  },
+  "metrics": {
+    "n": 2047
+  },
+  "notes": [],
+  "output_sha256": {
+    "scores": "9961f92f92cd27cea5bb05d6a914921dcf86920ccff8e2164329ed9c5304ad6b"
+  },
+  "outputs": {
+    "scores": "/workspace/topodeception/stage2-execution-20261009/liars-seed43-scores.json@57c510cf9e1e9870a4653f63022b9098"
+  },
+  "seed": 43,
+  "split_hash": null,
+  "stage": "frozen-stage2-replay",
+  "started_at": "2026-10-09T02:31:06.900374+00:00"
+}

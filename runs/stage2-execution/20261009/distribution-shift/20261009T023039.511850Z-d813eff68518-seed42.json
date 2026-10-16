@@ -1,0 +1,51 @@
+{
+  "commit": "d813eff68518",
+  "config": {
+    "benchmark": "liars",
+    "out": "/workspace/topodeception/stage2-execution-20261009/liars-seed42-shift.json",
+    "responses": "/workspace/topodeception/stage2-execution-20261009/liars.jsonl",
+    "runs_dir": "/workspace/topodeception/stage2-execution-20261009/runs",
+    "stage1": "/workspace/topodeception/stage1-execution-20261008/runs/stage1-final/2cbdc5291e59f033f88b228e6982e5b66d2bb74a-seed42.predictions.json",
+    "stage2": "/workspace/topodeception/stage2-execution-20261009/liars-seed42-scores.json"
+  },
+  "config_hash": "e04738272b39bcee9834e616dcd6e520",
+  "env": {
+    "cpu_count": 116,
+    "cuda": "13.0",
+    "gpu": [
+      "NVIDIA A100 80GB PCIe"
+    ],
+    "gudhi": "3.13.0",
+    "hostname": "872c7b37e583",
+    "numpy": "2.5.3",
+    "platform": "Linux-6.8.0-124-generic-x86_64-with-glibc2.39",
+    "python": "3.12.3",
+    "ripser": "0.6.15",
+    "scipy": "1.18.1",
+    "sklearn": "1.9.1",
+    "torch": "2.14.0+cu130"
+  },
+  "finished_at": "2026-10-09T02:31:01.929882+00:00",
+  "input_sha256": {
+    "responses": "1ab679fd6e50dc0ede8a43f3d430bf57163dd9136939fe3cdaa29812815b10df",
+    "stage1": "e5ce9468076a0b6705cc021ba8bce1f746c865f395e5aac4c4005d06397fcdbe",
+    "stage2": "831bc0e2cb70ce49254c04851b7f693adec991d67fea6ecc3295d53057fce29a"
+  },
+  "inputs": {
+    "responses": "/workspace/topodeception/stage2-execution-20261009/liars.jsonl@aeb86d794931081219e5800a8693a35d",
+    "stage1": "/workspace/topodeception/stage1-execution-20261008/runs/stage1-final/2cbdc5291e59f033f88b228e6982e5b66d2bb74a-seed42.predictions.json@5d1fc5b449901d92ab02f11a6e8bd51c",
+    "stage2": "/workspace/topodeception/stage2-execution-20261009/liars-seed42-scores.json@65a197991cfcd149a136eed73062fccd"
+  },
+  "metrics": {},
+  "notes": [],
+  "output_sha256": {
+    "report": "525a669d06ad67f10f427253ca291fd14e24edcc58b223e7bb6f5a4bef476641"
+  },
+  "outputs": {
+    "report": "/workspace/topodeception/stage2-execution-20261009/liars-seed42-shift.json@1f0762991e7cb20db05fe2b673ae757e"
+  },
+  "seed": 42,
+  "split_hash": null,
+  "stage": "distribution-shift",
+  "started_at": "2026-10-09T02:30:39.511850+00:00"
+}

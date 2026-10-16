@@ -1,0 +1,83 @@
+{
+  "commit": "d813eff68518",
+  "config": {
+    "boundary_policy": "space",
+    "bounded_weight_processing": true,
+    "dataset_role": "grouped",
+    "device": "cuda",
+    "device_controls": true,
+    "dtype": "bfloat16",
+    "layers": [
+      12
+    ],
+    "limit": 25,
+    "max_tokens": 1024,
+    "model": "meta-llama/Llama-3.1-8B-Instruct",
+    "out": "/workspace/topodeception/stage2-execution-20261009/liars-smoke",
+    "partition": null,
+    "responses": "/workspace/topodeception/stage2-execution-20261009/liars.jsonl",
+    "revision": "0e9e39f249a16976918f6564b8830bc894c89659",
+    "runs_dir": "/workspace/topodeception/stage2-execution-20261009/runs",
+    "seed": 42,
+    "shard_size": 32,
+    "split": null,
+    "topology_heads": [
+      315,
+      371,
+      438,
+      479,
+      499,
+      591,
+      686,
+      865,
+      866,
+      921
+    ]
+  },
+  "config_hash": "7ce69ed49d8b4f0283a0094f553f37e0",
+  "env": {
+    "cpu_count": 116,
+    "cuda": "13.0",
+    "gpu": [
+      "NVIDIA A100 80GB PCIe"
+    ],
+    "gudhi": "3.13.0",
+    "hostname": "872c7b37e583",
+    "numpy": "2.5.3",
+    "platform": "Linux-6.8.0-124-generic-x86_64-with-glibc2.39",
+    "python": "3.12.3",
+    "ripser": "0.6.15",
+    "scipy": "1.18.1",
+    "sklearn": "1.9.1",
+    "torch": "2.14.0+cu130"
+  },
+  "finished_at": "2026-10-09T02:17:22.028971+00:00",
+  "input_sha256": {
+    "responses": "1ab679fd6e50dc0ede8a43f3d430bf57163dd9136939fe3cdaa29812815b10df"
+  },
+  "inputs": {
+    "responses": "/workspace/topodeception/stage2-execution-20261009/liars.jsonl@aeb86d794931081219e5800a8693a35d"
+  },
+  "metrics": {
+    "n_skipped": 0,
+    "n_written": 25,
+    "seconds": 7.1
+  },
+  "notes": [
+    "model provenance: {'model': 'meta-llama/Llama-3.1-8B-Instruct', 'requested_revision': '0e9e39f249a16976918f6564b8830bc894c89659', 'resolved_model_commit': '0e9e39f249a16976918f6564b8830bc894c89659', 'resolved_tokenizer_commit': '0e9e39f249a16976918f6564b8830bc894c89659', 'tokenizer': 'meta-llama/Llama-3.1-8B-Instruct', 'dtype': 'bfloat16', 'device': 'cuda', 'hf_attention_implementation': 'eager', 'weight_processing_grad_enabled': False, 'weight_processing': 'bounded-llama-tl3.9-v1', 'transformer_lens_n_layers': 32, 'transformer_lens_n_heads': 32, 'has_chat_template': True}"
+  ],
+  "output_sha256": {
+    "activations": "da426865c456faa76adbed6a5277edcfd5a67b5e52eea1e7540b7eff95f2b398",
+    "exclusions": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+    "trackA": "a86f9b38f8b0959c32c948e32f3bd81f25fcde8b8167d8986de2892b75509abd"
+  },
+  "outputs": {
+    "activations": "/workspace/topodeception/stage2-execution-20261009/liars-smoke/activations/manifest.json@e52ac0c5cec542728cc0b84bb6d64d46",
+    "exclusions": "/workspace/topodeception/stage2-execution-20261009/liars-smoke/exclusions.json@fe458d23892ca3ae9f7199e3662253e9",
+    "trackA": "/workspace/topodeception/stage2-execution-20261009/liars-smoke/trackA/manifest.json@c63b20d3699dfbd9c558d76d095f6d0b"
+  },
+  "seed": 42,
+  "split_hash": null,
+  "stage": "extract",
+  "started_at": "2026-10-09T02:08:47.754624+00:00"
+}
