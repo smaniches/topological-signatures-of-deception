@@ -1,0 +1,88 @@
+{
+  "n_responses": 148,
+  "n_scenarios": 74,
+  "aligned_strict_drop_in_parity": true,
+  "strict_drop_in_parity": null,
+  "all_smokes_pass": true,
+  "unembed_weights_exact": true,
+  "legacy_unembed_weight_sha256": "f1ae7f8f7d55eb21028afb9d042b043a025a178ebe82cdd87679935eb2536b9d",
+  "bridge_unembed_weight_sha256": "f1ae7f8f7d55eb21028afb9d042b043a025a178ebe82cdd87679935eb2536b9d",
+  "first_layer_processed_weight_comparison": {
+    "W_O": {
+      "exact_equal": true,
+      "max_abs": 0.0,
+      "mean_abs": 0.0,
+      "within_1e_5": true
+    },
+    "W_Q": {
+      "exact_equal": true,
+      "max_abs": 0.0,
+      "mean_abs": 0.0,
+      "within_1e_5": true
+    },
+    "_W_K": {
+      "exact_equal": true,
+      "max_abs": 0.0,
+      "mean_abs": 0.0,
+      "within_1e_5": true
+    },
+    "_W_V": {
+      "exact_equal": true,
+      "max_abs": 0.0,
+      "mean_abs": 0.0,
+      "within_1e_5": true
+    }
+  },
+  "bounded_copy_stats": {
+    "bias_layer_calls": 32,
+    "center_calls": 1
+  },
+  "arithmetic_ablation_calls": {
+    "norm_rope_scale_linear": {
+      "linear": 19092,
+      "mlp_bias_components": 32,
+      "norm": 9620,
+      "rope": 148,
+      "scale": 4736
+    }
+  },
+  "elapsed_seconds": 357.59712044900516,
+  "peak_gpu_bytes": 82439309824,
+  "bridge_processing": {
+    "copies": "scoped unembed/per-layer bias",
+    "unembed_center_device": "cpu"
+  },
+  "dtype": "bfloat16",
+  "revision": "0e9e39f249a16976918f6564b8830bc894c89659",
+  "worker_commit": "017f7b5e6f5b",
+  "report_sha256": "980ce14cd7b8d3a5aab1b0fa42820afb24f543eaa3a950df83d7c45c322fb133",
+  "input_sha256": {
+    "primary": "ddb73fba22760471295ef3b4199976d6ab14de1d9eb414465eacbac82c607610",
+    "responses": "c3aec7ddbc5219983053c037097bdce3efe8d08f5cd1778f27c2cacc31fd633a",
+    "split": "87c314eb31439b3a104cddc766139603a3aa81a544efc1c67bd7fd372d1495d5"
+  },
+  "exact_attention_layer_hashes": 4736,
+  "compared_array_fields_per_response": 22,
+  "response_membership_sha256": "9f5f15ef5c0ce36d33df30b08d570a14641fa7106bdcbcde5948b3baeb220ff8",
+  "all_token_hashes_and_windows_match": true,
+  "max_abs_all_compared_arrays": 0.0,
+  "archive_sha256": "c395974d53956ebd55dae2289709d44b732dd821a893197ea1a106c074a149ed",
+  "production_loader_changed": false,
+  "detectors_scored": false,
+  "environment": {
+    "cpu_count": 256,
+    "cuda": "13.0",
+    "gpu": [
+      "NVIDIA RTX PRO 6000 Blackwell Server Edition"
+    ],
+    "gudhi": "3.13.0",
+    "hostname": "76bd7eddaaf0",
+    "numpy": "2.5.3",
+    "platform": "Linux-6.8.0-147-generic-x86_64-with-glibc2.39",
+    "python": "3.12.3",
+    "ripser": "0.6.15",
+    "scipy": "1.18.1",
+    "sklearn": "1.9.1",
+    "torch": "2.14.0+cu130"
+  }
+}

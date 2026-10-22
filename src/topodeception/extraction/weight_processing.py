@@ -13,6 +13,67 @@ from importlib.metadata import version
 
 
 @contextmanager
+def bounded_bridge_copy_stages(*, center_device=None):
+    """Scope two protective clones to their inputs, preserving upstream math.
+
+    Validation-only Llama Bridge experiment. Layer-norm folding, fp32 upcasting,
+    conversion, operation order and downcasting all stay upstream. This context
+    is synchronous and must not overlap another load in this Python process.
+    Optional CPU centering aligns the legacy loader's reduction device; GPU
+    centering remains the default for a stock-Bridge arithmetic comparison.
+    """
+    from transformer_lens.model_bridge.supported_architectures.llama import LlamaArchitectureAdapter
+    from transformer_lens.weight_processing import ProcessWeights
+
+    if version("transformer-lens") != "3.9.0":
+        raise RuntimeError("Bounded Bridge processing requires TransformerLens 3.9.0")
+    if center_device not in (None, "cpu"):
+        raise ValueError("unsupported centering device")
+    originals = {name: getattr(ProcessWeights, name)
+                 for name in ("center_unembed", "fold_value_biases")}
+    stats = {"center_calls": 0, "bias_layer_calls": 0}
+
+    def supported(cfg, adapter):
+        return (isinstance(adapter, LlamaArchitectureAdapter) and cfg is not None
+                and cfg.normalization_type in ("RMS", "RMSPre"))
+
+    def selected(state, names, adapter):
+        keys = {ProcessWeights._get_param_key(name, adapter) for name in names}
+        # Include literal split-bias keys used explicitly by upstream.
+        keys.update(names)
+        return {key: value for key, value in state.items() if key in keys}
+
+    def center(state, cfg=None, adapter=None):
+        if not supported(cfg, adapter):
+            return originals["center_unembed"](state, cfg=cfg, adapter=adapter)
+        stats["center_calls"] += 1
+        inputs = selected(state, ["unembed.W_U", "unembed.b_U"], adapter)
+        staged = {key: value.to("cpu") for key, value in inputs.items()} if center_device else inputs
+        processed = originals["center_unembed"](staged, cfg=cfg, adapter=adapter)
+        state.update({key: value.to(inputs[key].device) for key, value in processed.items()})
+        return state
+
+    def biases(state, cfg, adapter=None):
+        if not supported(cfg, adapter):
+            return originals["fold_value_biases"](state, cfg, adapter)
+        for layer in range(cfg.n_layers):
+            stats["bias_layer_calls"] += 1
+            names = [f"blocks.{layer}.attn.{name}"
+                     for name in ("v.bias", "b_V", "_b_V", "W_O", "b_O")]
+            state.update(originals["fold_value_biases"](
+                selected(state, names, adapter), cfg, adapter))
+        return state
+
+    try:
+        ProcessWeights.center_unembed = staticmethod(center)
+        ProcessWeights.fold_value_biases = staticmethod(biases)
+        yield stats
+    finally:
+        for name, function in originals.items():
+            setattr(ProcessWeights, name, staticmethod(function))
+
+
+@contextmanager
 def bounded_llama_weight_processing():
     from transformer_lens.weight_processing import ProcessWeights
 
