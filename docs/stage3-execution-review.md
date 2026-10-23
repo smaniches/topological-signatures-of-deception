@@ -38,3 +38,20 @@ replay/Liars PR, so either PR can be reviewed against main independently. Merge
 both to obtain the complete replay-to-analysis workflow. MASK generation and
 judge execution are submitted separately. Human review and a valid passing
 receipt still gate actual analyses; a merge does not remove that gate.
+
+## Provenance audit follow-up — October 23
+
+A1 now captures its source commit before processing inputs or writing rows,
+requires a clean versioned checkout, and refuses to overwrite an existing
+diagnostic. Partial runs are restricted to positive validation-only limits.
+Real subprocess tests exercise rejection before missing input/model access.
+These guards do not change projection arithmetic, thresholds or saved results.
+
+The execution timeline is retrospective: the six adapters were trained in the
+October 9 execution, full saved-adapter generations completed October 21, and
+A1 validation completed October 21 on validation data only. The sampled-review
+amendment was accepted by Alex before human ratings, but was not a previously
+mentor-approved amendment. Historical reports bind their original worker/source
+commits and artifact hashes; they are not outputs regenerated at this PR tip.
+Human MASK and behavior review, actual detector analysis and any final
+robustness claim remain pending. No held-out rerun accompanied this audit.

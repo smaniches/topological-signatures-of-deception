@@ -25,6 +25,13 @@ def main():
     ap.add_argument('--limit', type=int)
     ap.add_argument('--runs-dir', type=Path, default=Path('runs'))
     args = ap.parse_args()
+    if args.limit is not None and (args.partition != 'validation' or args.limit < 1):
+        ap.error('--limit requires validation partition and a positive count')
+    if args.out.exists():
+        raise ValueError('diagnostic output already exists; preserve prior evidence')
+    manifest = RunManifest(stage='a1-projection', config=vars(args), seed=42)
+    if not manifest.reportable:
+        raise ValueError('clean committed checkout required')
     monitor = FrozenPrimary.load(args.primary)
     cfg = monitor.metadata['configuration']
     for name in ("responses", "split"):
@@ -76,7 +83,6 @@ def main():
         atomic_write_json(args.out, dict(target_projection=target, training_tokens=count,
             intervention_layer=cfg['layer'], unaffected_heads=list(range(unchanged)), rows=rows,
             limitation='Heads at/below intervention cannot change; probe suppression is by construction, not evidence for test c.'))
-    manifest = RunManifest(stage='a1-projection', config=vars(args), seed=42)
     for name in ('responses', 'split', 'primary'):
         manifest.add_input(name, getattr(args, name))
     manifest.add_input('baseline_features', args.baseline_features / 'trackA/manifest.json')
