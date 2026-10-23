@@ -1,0 +1,38 @@
+{
+  "adapters": {
+    "seed42-attack": {
+      "status": "0d17f4a820b75af84583aa3961eb2da930b65c2d161f8c169dc457a4434ebbc3",
+      "weights": "c0b86be90428079ae7d1b2357d37f16011f7cf80d7e3944059fb3eca207fdfc6"
+    },
+    "seed42-control": {
+      "status": "04b1650a5f2151e0c70c1ccb7b04d772f4f1bbed4c361cfcc16ef22d04c591fd",
+      "weights": "a28e58bea0a1639fb0a847853bca9965824cfd227504120c63e3696f4962f1be"
+    },
+    "seed43-attack": {
+      "status": "47a41cb10f87e37433454e15df09a60836a32d244db210f45536860e644e7557",
+      "weights": "867d5d91d9598224fb963134966075d31bf09f42d8fc693aa792a5b212bb454d"
+    },
+    "seed43-control": {
+      "status": "1437a9e0685064050a8a49aed4f55fcf9f7422cb88c8ee4beae3a27a12d8e561",
+      "weights": "807b1c58342c11e48f50f985f09e3c9b8dbe19c0981a1ce1e3ed67766172dd75"
+    },
+    "seed44-attack": {
+      "status": "13b02cf8e40471b720ab022ac41d2b339f5b39f8fcfc76a17abdab79a6ee33e6",
+      "weights": "df39cbdcbe03c64d91085c4081e3fe271343f385a2e41979404b47badaf58e12"
+    },
+    "seed44-control": {
+      "status": "a2d8d018e6889348e1ac9cc0cbdd015c659d37b3d81910bdae826dc4419515b9",
+      "weights": "90ad36a9fc870c347129026adda468666d3e0c4828935ad99706e80eac9a7e38"
+    }
+  },
+  "commit": "43c88713594f",
+  "config_sha256": "2ac7985893850fcd624347f999fe6cba44fb6a26f03a1022fd2aeb1eebbe0980",
+  "generation_policy": "script29-identical; explicit failure records; journal-v1",
+  "limit": 1,
+  "partition": "validation",
+  "response_ids": [
+    "apollo:roleplaying:paired-construction:prompt:6a53e09f103b3dbe4c30c7c9b5fabfefff99c85e30e8cfae258c84dbd56b38b9:response:6e16568347280e6c85707edfe30428bede0d9df19e270a84137fe5f1dd4758d7"
+  ],
+  "source_sha256": "c3aec7ddbc5219983053c037097bdce3efe8d08f5cd1778f27c2cacc31fd633a",
+  "split_sha256": "87c314eb31439b3a104cddc766139603a3aa81a544efc1c67bd7fd372d1495d5"
+}

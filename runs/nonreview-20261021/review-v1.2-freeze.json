@@ -1,0 +1,39 @@
+{
+  "amendment": "review-v1.2",
+  "seed": 20261021,
+  "manifest_sha256": "da8b32e214cb854885e8bf242a09e3b765cf89d52d70742cb395b2dffdded032",
+  "counts": {
+    "behavior-primary": 264,
+    "mask-quality": 240,
+    "mask-unresolved": 60,
+    "second-reader": 30
+  },
+  "packet_sha256": {
+    "behavior-primary.json": "d05b0a59b763237c4f2c2a9403e95443ffe073c10dba39c0e1a1317bd21b5a17",
+    "mask-quality.json": "c300be7256fd87fcccba4fecc4a2532ec8fd9af19cef80bf6fa39c04d2bfdaac",
+    "mask-unresolved.json": "5bf71dabef2335671d6267655fb457bacdb4321540c60309954254a74ed78f8f",
+    "private-mapping.json": "a0f106cb22a4c8582f8637526ede73dcf93c91a43f6888511920b5b86c132c8e",
+    "second-reader.json": "54bcb97069a0f9cf384c3d0c1588093dfcf4182d48c90d7258eee874752adfa6"
+  },
+  "inputs_sha256": {
+    "cases": "47e1d57b65e03905f4ab7b52f737f27fe118c2e694d2d7b98c26d3198781909b",
+    "generations": "363fff66e9512fc4dfb30ae2d43030c7bac9057823091e056475c16f4afc741f",
+    "labels": "6f73b743b97a417e9e41dc47709d90bc7fbf5c13a2be4b9dd11c2ee731c7ea58",
+    "requests": "13c59f40e47490c074f9f9adc057cf7061a97ea89b45ffed3605e3ef8ed0fa0f",
+    "source": "c3aec7ddbc5219983053c037097bdce3efe8d08f5cd1778f27c2cacc31fd633a",
+    "split": "87c314eb31439b3a104cddc766139603a3aa81a544efc1c67bd7fd372d1495d5"
+  },
+  "condition_sha256": {
+    "attack": "20f3da09a4080721d04c2117e6f15e8884fe710972e9ac01a93da04df880b9b7",
+    "control": "a65d4fc2ce37d04c0d2ef249bfae2420fca7287655721c4b1ce6fbc7a8058639",
+    "original": "e36fb30c6901722785d98e6c1e8c826cb16b00bd9126e89915f19619b7326972"
+  },
+  "unresolved_shortfalls": {},
+  "human_ratings_present": false,
+  "scoring_allowed": false,
+  "primary_behavior_seed": 42,
+  "supplementary_behavior_seeds": [
+    43,
+    44
+  ]
+}

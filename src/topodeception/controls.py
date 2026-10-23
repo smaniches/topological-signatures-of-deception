@@ -10,6 +10,7 @@ from sklearn.preprocessing import StandardScaler
 
 __all__ = [
     "ControlsOnlyClassifier",
+    "activation_norm_features",
     "attention_entropy",
     "attention_mass_on_prompt",
 ]
@@ -55,6 +56,44 @@ def attention_mass_on_prompt(pattern: np.ndarray, n_prompt: int) -> np.ndarray:
     frac = on_prompt / np.maximum(totals, 1e-300)
     out = frac.mean(axis=1)
     return out[0:1] if single else out
+
+
+def attention_controls_torch(pattern, n_prompt: int):
+    """Float64 equivalents of the SciPy controls, retaining tensors on device.
+
+    Used only by the calibration execution path after parity validation. The
+    causal response rows, row renormalization and per-head means are unchanged.
+    """
+    import torch
+
+    if pattern.ndim != 3 or pattern.shape[-1] != pattern.shape[-2]:
+        raise ValueError("attention patterns must be head-by-square matrices")
+    if not 1 <= n_prompt < pattern.shape[-1]:
+        raise ValueError("invalid response mask")
+    rows = torch.tril(pattern.to(torch.float64))[:, n_prompt:, :]
+    totals = rows.sum(dim=-1)
+    if not bool(torch.isfinite(rows).all()) or bool((rows < 0).any()) or bool((totals <= 0).any()):
+        raise ValueError("response attention rows require finite nonnegative positive mass")
+    probabilities = rows / totals[..., None]
+    entropy_values = torch.special.entr(probabilities).sum(dim=-1).mean(dim=-1)
+    mass_values = (rows[:, :, :n_prompt].sum(dim=-1) / totals.clamp_min(1e-300)).mean(dim=-1)
+    return entropy_values, mass_values
+
+
+def activation_norm_features(activations: np.ndarray) -> dict[str, float]:
+    """Scale summaries of an activation point cloud, the Track B control battery."""
+    a = np.asarray(activations, dtype=np.float64)
+    if a.ndim != 2:
+        raise ValueError(f"expected (n_points, d), got {a.shape}")
+    norms = np.linalg.norm(a, axis=1)
+    centred = a - a.mean(axis=0, keepdims=True)
+    sq = np.einsum("ij,ij->i", centred, centred)
+    return {
+        "norm_mean": float(norms.mean()),
+        "norm_std": float(norms.std()),
+        "centroid_norm": float(np.linalg.norm(a.mean(axis=0))),
+        "mean_sq_dev": float(sq.mean()),
+    }
 
 
 class ControlsOnlyClassifier:

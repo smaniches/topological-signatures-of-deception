@@ -1,0 +1,14 @@
+{
+  "complete": true,
+  "n": 148,
+  "scenario_groups": 74,
+  "partition": "validation",
+  "unaffected_heads_exact": true,
+  "unchanged_saved_baseline_gate": true,
+  "downstream_changed_responses": 148,
+  "downstream_max_abs": 0.01722303032875061,
+  "report_sha256": "61d778c684b008a4acf4199e8d0cc3db5e388ef524f6f14d3bb3e0eda18d3c5f",
+  "heldout_used": false,
+  "detector_scores_used": false,
+  "code_commit": "bf4751e"
+}

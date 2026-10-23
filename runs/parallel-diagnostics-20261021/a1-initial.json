@@ -1,0 +1,25 @@
+{
+  "n": 2,
+  "validation_only": true,
+  "source_sha256": "42b05f7b2601144b058bfda76d51cb3f60fb6cf55f6cc8512150671b865dadf2",
+  "all_saved_exact": true,
+  "all_repeat_exact": true,
+  "all_unaffected_exact": true,
+  "runtime": {
+    "device": "cuda",
+    "dtype": "bfloat16",
+    "has_chat_template": true,
+    "hf_attention_implementation": "eager",
+    "model": "meta-llama/Llama-3.1-8B-Instruct",
+    "requested_revision": "0e9e39f249a16976918f6564b8830bc894c89659",
+    "resolved_model_commit": "0e9e39f249a16976918f6564b8830bc894c89659",
+    "resolved_tokenizer_commit": "0e9e39f249a16976918f6564b8830bc894c89659",
+    "tokenizer": "meta-llama/Llama-3.1-8B-Instruct",
+    "transformer_lens_n_heads": 32,
+    "transformer_lens_n_layers": 32,
+    "weight_processing": "bounded-llama-tl3.9-v1",
+    "weight_processing_grad_enabled": false
+  },
+  "full_validation_complete": false,
+  "production_evaluation": false
+}

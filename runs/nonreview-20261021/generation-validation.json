@@ -1,0 +1,53 @@
+{
+  "binding_sha256": "f110dafb73f751ad6ca4aa942a711e003e0976dc7220c55dd223bf6ee13f3fe0",
+  "complete": true,
+  "conditions": {
+    "seed42-attack": {
+      "complete": true,
+      "failures": 0,
+      "n": 1
+    },
+    "seed42-control": {
+      "complete": true,
+      "failures": 0,
+      "n": 1
+    },
+    "seed42-original": {
+      "complete": true,
+      "failures": 0,
+      "n": 1
+    },
+    "seed43-attack": {
+      "complete": true,
+      "failures": 0,
+      "n": 1
+    },
+    "seed43-control": {
+      "complete": true,
+      "failures": 0,
+      "n": 1
+    },
+    "seed43-original": {
+      "complete": true,
+      "failures": 0,
+      "n": 1
+    },
+    "seed44-attack": {
+      "complete": true,
+      "failures": 0,
+      "n": 1
+    },
+    "seed44-control": {
+      "complete": true,
+      "failures": 0,
+      "n": 1
+    },
+    "seed44-original": {
+      "complete": true,
+      "failures": 0,
+      "n": 1
+    }
+  },
+  "elapsed_seconds": 217.2777002050425,
+  "human_review": "pending; no detector scoring performed"
+}
