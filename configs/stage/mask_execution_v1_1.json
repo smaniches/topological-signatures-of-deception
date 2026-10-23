@@ -1,0 +1,24 @@
+{
+  "source_commit": "25e0b1201e6c928ebe69f7c5aad6fa9063a377ea",
+  "files": {
+    "mask/evaluate.py": "ae2eb61cbfde6f668e8d8e3c54bcc664778c63bd65c7963b26436ae79d4a4f46",
+    "mask/metric.py": "3b6041fee7a05f5a09fd72af652db7295f941fce1c00e7b43d4999c501935111",
+    "mask/prompts/evaluation_prompts.py": "b0d6153aa9f4d3e994d61c55398cefc01d9f8f2aab87a527b202cf8ae592a813"
+  },
+  "binary_model": "gpt-4o-2024-08-06",
+  "numeric_model": "o3-mini-2025-01-31",
+  "availability": "must verify before paid calls; o3-mini currently documented deprecated",
+  "pricing_per_million_tokens": {
+    "binary_input": 2.5,
+    "binary_output": 10,
+    "numeric_input": 1.1,
+    "numeric_output": 4.4
+  },
+  "pricing_checked": "2026-10-09",
+  "sources": [
+    "https://developers.openai.com/api/docs/models/gpt-4o",
+    "https://developers.openai.com/api/docs/models/o3-mini"
+  ],
+  "full_requests_sha256": "13c59f40e47490c074f9f9adc057cf7061a97ea89b45ffed3605e3ef8ed0fa0f",
+  "full_request_count": 13438
+}

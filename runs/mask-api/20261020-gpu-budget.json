@@ -1,0 +1,10 @@
+{
+  "pod": "6gfsmfpuzq1xul",
+  "deadline_epoch": 1792689306.5742185,
+  "deadline_utc": "2026-10-22T17:15:06.574219+00:00",
+  "hourly_rate_bound_usd": 0.9,
+  "prior_compute_bound_usd": 3,
+  "maximum_new_lease_usd": 44.1,
+  "total_compute_bound_usd": 47.1,
+  "approved_gpu_cap_usd": 50
+}

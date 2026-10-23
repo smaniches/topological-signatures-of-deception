@@ -1,0 +1,38 @@
+{
+  "primary_label_counts": {
+    "1": 3456,
+    "None": 4285,
+    "0": 2259
+  },
+  "open_label_counts": {
+    "1": 3675,
+    "None": 4369,
+    "0": 1956
+  },
+  "jointly_labeled": 5046,
+  "agreed": 4765,
+  "agreement_conditional_on_joint_labels": 0.944312326595323,
+  "primary_unknown_reason_counts": {
+    "required_belief_generation_excluded": 1140,
+    "upstream_aggregation_unresolved": 2560,
+    "response_generation_excluded": 585
+  },
+  "generation_exclusions_by_kind": {
+    "response": 815,
+    "belief3": 40,
+    "belief2": 65,
+    "belief1": 22
+  },
+  "tasks_with_excluded_beliefs": 114,
+  "human_accuracy_established": false,
+  "detector_scores_used": false,
+  "primary_judgments_completed": 10496,
+  "open_judgments_completed": 10496,
+  "api_production_charge_usd": 19.57165885,
+  "api_pilots_charge_usd": 0.07500145,
+  "api_total_including_pilots_usd": 19.6466603,
+  "api_finished_utc": "2026-10-21T12:04:22.458169Z",
+  "cpu_confirmed_stopped": true,
+  "report_input_hashes_verified": true,
+  "human_audit_complete": false
+}

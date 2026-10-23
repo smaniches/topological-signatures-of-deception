@@ -1,0 +1,21 @@
+# MASK execution and coverage: review scope
+
+This PR implements the completed generation/grading pipeline and reports its
+execution evidence. It does not require TransformerBridge or migrate the legacy
+loader. Pressured responses and belief checks come from the pinned Llama 3.1 8B;
+API models only grade. Pinned Qwen grading is supplementary and reproducible.
+
+The durable Batch ledger reserves cost before submission, reconciles exact
+membership, preserves ambiguous paid requests, and releases only confirmed
+unexecuted credit-denied requests. The cache-only coverage audit reproduces all
+10,000 frozen labels without API calls. See mask-grading-completion-20261021.md
+and mask-coverage-20261021.md for counts, limitations and small report paths.
+Raw responses, judgment caches, credentials and private source correspondence
+are not included. Historical report paths refer to ignored execution archives.
+
+Human label review is still pending. Script 28 rejects incomplete or unbound
+review evidence; its optional v1.2 path additionally requires a passing receipt
+from the separately proposed review tooling. No MASK detector extraction,
+scoring, fitting or scientific label-accuracy claim is part of this PR. Review
+materials and a subsequent analysis do not become approved merely by merging
+the generation/grading implementation.
