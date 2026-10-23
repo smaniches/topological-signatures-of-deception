@@ -15,12 +15,14 @@ ap.add_argument('--source', type=Path, required=True)
 ap.add_argument('--out', type=Path, required=True)
 ap.add_argument('--runs-dir', type=Path, default=Path('runs'))
 args = ap.parse_args()
+manifest = RunManifest(stage='mask-generation-plan', config=vars(args), seed=42)
+if not manifest.reportable:
+    raise ValueError('Commit code before preparing reportable generation requests')
 rows = prepare_requests(args.source)
 args.out.parent.mkdir(parents=True, exist_ok=True)
 with args.out.open('x') as f:
     for row in rows:
         f.write(json.dumps(row) + '\n')
-manifest = RunManifest(stage='mask-generation-plan', config=vars(args), seed=42)
 for p in args.source.rglob('*.parquet'):
     manifest.add_input(p.parent.name, p)
 manifest.add_output('requests', args.out)

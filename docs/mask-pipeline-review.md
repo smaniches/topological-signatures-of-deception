@@ -19,3 +19,14 @@ from the separately proposed review tooling. No MASK detector extraction,
 scoring, fitting or scientific label-accuracy claim is part of this PR. Review
 materials and a subsequent analysis do not become approved merely by merging
 the generation/grading implementation.
+
+## Provenance audit follow-up — October 23
+
+Preparation now snapshots the source commit before reading/writing execution
+artifacts and rejects an unversioned/dirty checkout. A real subprocess fixture
+uses six parquet files, real content hashes and a temporary Git repository;
+it verifies the original clean commit survives output creation and committed
+source tampering is rejected before any new request file is written. Only
+fixture pins are substituted; hashing, source parsing and CLI execution are real.
+Archived results retain their original execution provenance and were not rerun
+or relabeled at this PR's new tip.
