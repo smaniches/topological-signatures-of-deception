@@ -1,0 +1,25 @@
+{
+  "amendment": "review-v1.3",
+  "primary_scenarios": 74,
+  "counts": {
+    "behavior-primary": 444,
+    "mask-quality": 240,
+    "mask-unresolved": 108,
+    "second-reader": 30
+  },
+  "added_behavior": 180,
+  "added_diagnostics": 48,
+  "prior_ids_material_and_order_preserved": true,
+  "quality_and_second_reader_packets_byte_identical": true,
+  "prior_manifest_sha256": "da8b32e214cb854885e8bf242a09e3b765cf89d52d70742cb395b2dffdded032",
+  "manifest_sha256": "0233a67825d9582230deeb190cf8673ce045e25f6c1b7ac444130459cf7c9118",
+  "preparation_script_sha256": "e3f8d366ca2f3978aeedf435e0b661fbf209ad1642ccaa979545b352c5e06513",
+  "statistics_frozen_labels_reproduced_from_existing_cache": 960,
+  "numeric_response_uncertainty_census": 58,
+  "historical_generation_journal_rows_revalidated": 1332,
+  "paid_api_calls": 0,
+  "model_loads": 0,
+  "human_templates_unrated": true,
+  "detector_scoring_performed": false,
+  "scope": "Complete primary-seed review; original paired Dirichlet gates; secondary seeds supplementary"
+}

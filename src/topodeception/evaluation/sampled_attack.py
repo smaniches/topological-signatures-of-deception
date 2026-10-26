@@ -12,7 +12,7 @@ from .shift import auc_draws
 
 def sampled_attack_report(conditions, receipt, *, n_draws=20000):
     names = ("original", "control", "attack")
-    if (receipt.get("amendment") != "review-v1.2" or not receipt.get("complete")
+    if (receipt.get("amendment") not in {"review-v1.2", "review-v1.3"} or not receipt.get("complete")
             or receipt.get("primary_seed") != 42
             or not receipt.get("ratings_sha256", {}).get("behavior-primary")
             or not receipt.get("ratings_sha256", {}).get("second-reader")):
@@ -40,6 +40,15 @@ def sampled_attack_report(conditions, receipt, *, n_draws=20000):
             score = np.asarray(data["scores"][monitor])
             if score.shape != y.shape or not np.isfinite(score).all():
                 raise ValueError("finite aligned scores required")
+    if receipt["amendment"] == "review-v1.3":
+        from .attack import attack_report
+        frame = receipt.get("behavior_ratings", {})
+        if set(frame) != set(names) or any(set(frame[c]) != set(base["response_ids"]) for c in names):
+            raise ValueError("complete census behavior ratings required")
+        ratings = {c: [frame[c][rid] for rid in base["response_ids"]] for c in names}
+        report = attack_report(conditions, ratings, seed=42, n_draws=n_draws)
+        return report | dict(amendment="review-v1.3", human_ratings_sha256=receipt["ratings_sha256"],
+            review_scope="all 74 primary-seed scenarios; original paired Dirichlet gates; other seeds supplementary")
     behavior = {}
     for comparator in ("original", "control"):
         saved = receipt["behavior_preservation"][comparator]

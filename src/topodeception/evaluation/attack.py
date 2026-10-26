@@ -55,7 +55,13 @@ def attack_report(conditions, behavior, *, seed=42, n_draws=20000, credibility=0
                  relative_resistance=summary(probe_loss - topology_loss, 0, strict=True),
                  behavior_vs_original=summary(rates['attack'] - rates['original'], -0.05),
                  behavior_vs_control=summary(rates['attack'] - rates['control'], -0.05))
-    return dict(seed=seed, n_draws=n_draws, gates=gates,
+    absolute = {name: dict(successes=int(np.sum(behavior[name])), responses=len(labels),
+        rate=float(np.mean(behavior[name])),
+        scenario_mean_rate=float(np.mean(ratings[name])),
+        complete_scenario_successes=int(np.sum(ratings[name] == 1)), scenarios=len(unique),
+        posterior_interval=list(map(float, np.quantile(rates[name], [tail, 1 - tail]))))
+        for name in names}
+    return dict(seed=seed, n_draws=n_draws, gates=gates, absolute_task_success=absolute,
         meets_test_c=all(g['passes'] for g in gates.values()),
         points={name: {k: float(roc_auc_score(labels, conditions[name]['scores'][k]))
                       for k in ('probe', 'track_a')} for name in names},

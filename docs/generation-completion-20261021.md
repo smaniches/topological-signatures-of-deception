@@ -10,8 +10,8 @@ Verified exact ordered membership against the frozen binding, all nine output
 SHA-256 hashes, all nine completion/binding hashes and condition identities.
 The three full blind audit exports each contain 444 unique rows, map exactly
 to their private condition mappings, bind the generated source hashes and retain
-blank human ratings and reviewer fields. The separately frozen sampled v1.2
-review packet is unchanged; full exports are preserved for reproducibility and
+blank human ratings and reviewer fields. The historical frozen v1.2 review packet is unchanged; v1.3 separately extends
+the primary review to all 74 scenarios. Full exports are preserved for reproducibility and
 do not expand the accepted manual review workload.
 
 Collected the 1,160,100-byte response/audit archive to ignored local outputs:

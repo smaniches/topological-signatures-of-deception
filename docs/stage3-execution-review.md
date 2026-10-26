@@ -23,15 +23,16 @@ are not separately isolated. This is technical validation, not held-out detector
 analysis or causal evidence about deception. Small reports are in
 runs/parallel-diagnostics-20261021/a1-{initial,full-validation}.json.
 
-Review amendment v1.2 was accepted by Alex before ratings and is submitted for
-Santiago's methodological review; no mentor approval is implied. The fixed
-packets require 240 MASK quality ratings, 60 unresolved diagnostics, 264
-primary-seed behavior ratings and 30 independent second-reader overlaps. Full
-exports remain archived without requiring all 1,332 responses to be rated.
-Scripts 47-49 prepare forms and validate unchanged membership, human identities,
-adjudications and predeclared confidence bounds. Script 50 consumes a bound
-review receipt; its analysis has only been tested on synthetic fixtures.
-Actual human ratings are blank. No detector or robustness scoring was executed.
+Review v1.3 follows Santiago's request and Alex's instruction to review all
+74 seed-42 scenarios. The fixed workload is 240 MASK quality ratings, 108
+unresolved diagnostics (including a census of the small 58-case category),
+444 primary behavior ratings and the unchanged 30 second-reader overlaps.
+V1.2's packets and prior review IDs remain preserved. Script 53 extends them
+without redrawing existing samples; forms import saved exports without silently
+overwriting conflicting ratings. Complete behavior review restores the original
+paired Dirichlet gates and adds absolute task-success counts/rates/intervals.
+No actual human rating or detector analysis has been performed by this code.
+No prior mentor approval of the amendment is implied.
 
 The weighted-AUC helper and its tests are also included unchanged in the frozen
 replay/Liars PR, so either PR can be reviewed against main independently. Merge
@@ -55,3 +56,14 @@ mentor-approved amendment. Historical reports bind their original worker/source
 commits and artifact hashes; they are not outputs regenerated at this PR tip.
 Human MASK and behavior review, actual detector analysis and any final
 robustness claim remain pending. No held-out rerun accompanied this audit.
+
+## Resume and analysis follow-up — October 26
+
+Journal rows now bind condition, adapter hash, deterministic generation seed
+and source identity/metadata, including completed journals. Adapter status
+seed/condition is checked even before a completed condition is skipped, and
+completion hashes must match the journal and global binding. Regression tests
+swap conditions/weights/seeds/source fields and require rejection. Prior
+completed generation archives remain unchanged. Final analysis reports absolute
+successes, denominators, rates, complete-scenario counts and paired posterior
+intervals, so uniformly poor conditions cannot hide behind small relative loss.

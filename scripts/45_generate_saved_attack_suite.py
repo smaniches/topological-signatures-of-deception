@@ -18,12 +18,25 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from topodeception.provenance import atomic_write_json, git_commit, sha256_file
 
 
-def read_journal(path, expected):
+def read_journal(path, expected, *, condition=None, adapter_sha256=None, seed=None, sources=None):
     rows = [json.loads(line) for line in path.read_text().splitlines()] if path.exists() else []
     ids = [r["response_id"] for r in rows]
     # Prefix-only recovery preserves canonical ordering, and refuses damaged tails.
     if ids != expected[:len(ids)]:
         raise ValueError("journal is not an exact prefix of the requested membership")
+    if condition is not None:
+        for row in rows:
+            meta = row.get("metadata", {})
+            rid = row["response_id"]
+            request_seed = int.from_bytes(hashlib.sha256(f"{seed}:{rid}".encode()).digest()[:4], "big")
+            if (meta.get("condition") != condition or meta.get("adapter_sha256") != adapter_sha256
+                    or meta.get("generation_seed") != request_seed or meta.get("partition_role") != "grouped"):
+                raise ValueError("journal adapter/condition/seed differs from frozen run")
+            source = sources[rid]
+            if any(row.get(k) != source[k] for k in ("prompt_id", "dataset", "label", "prompt")):
+                raise ValueError("journal source identity differs")
+            if any(meta.get(k) != v for k, v in source["metadata"].items() if k not in {"detection", "partition_role", "condition", "adapter_sha256", "generation_seed", "generation_failure"}):
+                raise ValueError("journal source metadata differs")
     return rows
 
 
@@ -84,8 +97,20 @@ def main():
             directory = args.out / name
             directory.mkdir(exist_ok=True)
             journal = directory / "responses.jsonl"
-            rows = read_journal(journal, ids)
+            adapter = adapters.get(name)
+            if adapter:
+                status = json.loads(adapter.with_name("status.json").read_text())
+                if status["seed"] != seed or status["condition"] != condition:
+                    raise ValueError("adapter status condition differs")
+            rows = read_journal(journal, ids, condition=condition,
+                adapter_sha256=sha256_file(adapter) if adapter else None, seed=seed,
+                sources={r.response_id: asdict(r) for r in records})
             if len(rows) == len(ids):
+                completion_path = directory / "completion.json"
+                receipt = dict(n=len(rows), sha256=sha256_file(journal), binding_sha256=sha256_file(path))
+                if completion_path.exists() and json.loads(completion_path.read_text()) != receipt:
+                    raise ValueError("completed journal hash or binding differs")
+                atomic_write_json(completion_path, receipt)
                 progress[name] = dict(complete=True, n=len(rows), sha256=sha256_file(journal))
                 continue
             adapter = adapters.get(name)

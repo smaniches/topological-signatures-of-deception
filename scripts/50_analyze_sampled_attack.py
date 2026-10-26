@@ -16,6 +16,8 @@ def main():
         ap.add_argument("--" + name.replace("_", "-"), type=Path, required=True)
     args = ap.parse_args()
     receipt = json.loads(args.receipt.read_text())
+    if receipt.get("amendment") != "review-v1.3":
+        raise ValueError("current analysis requires the full v1.3 primary census")
     frozen = json.loads(args.review_manifest.read_text())
     if (receipt.get("manifest_sha256") != sha256_file(args.review_manifest)
             or receipt.get("condition_sha256") != frozen.get("condition_sha256")):

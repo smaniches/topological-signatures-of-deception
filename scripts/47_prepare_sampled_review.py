@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""Freeze blinded review amendment v1.2 packets; never supply human ratings."""
+"""Freeze blinded review amendment v1.3 packets; never supply human ratings."""
 import argparse
 import hashlib
 import json
@@ -57,6 +57,10 @@ def main():
     rng = np.random.default_rng(SEED + 2)
     unresolved, shortfalls = [], {}
     for reason, frame in sorted(grouped.items()):
+        all_ids = sorted(rid for ids in frame.values() for rid in ids)
+        if len(all_ids) < 100:
+            unresolved.extend(mask_row(rid, "mask_unresolved") for rid in all_ids)
+            continue
         if len(frame) < 10:
             shortfalls[reason] = dict(available_tasks=len(frame), requested=10)
         for task in choose(frame, min(10, len(frame)), rng):
@@ -105,14 +109,14 @@ def main():
     atomic_write_json(args.out / "private-mapping.json", private)
     membership = {name: [r["audit_id"] for r in rows] for name, rows in
                   (("mask-quality", resolved), ("mask-unresolved", unresolved), ("behavior-primary", behavior), ("second-reader", overlaps))}
-    manifest = dict(amendment="review-v1.2", approved_by="Alex", seed=SEED,
+    manifest = dict(amendment="review-v1.3", approved_by="Alex", seed=SEED,
         complete=False, human_ratings_present=False, behavior_seed=42,
         supplementary_behavior_seeds=[43, 44], membership=membership,
         mask_class_ids=classes, selected_scenarios=selected, unresolved_shortfalls=shortfalls,
         condition_sha256=condition_hashes,
         inputs_sha256={k: sha256_file(getattr(args, k)) for k in ("requests", "generations", "labels", "cases", "source", "split")},
         packet_sha256={p.name: sha256_file(p) for p in args.out.glob("*.json")},
-        statistical_scope="separate simultaneous95% class-quality and primary-comparator bounds; not joint across all claims",
+        statistical_scope="simultaneous95% MASK class quality; full primary behavior census; original paired Dirichlet behavior analysis",
         scoring_allowed=False, stopping="fixed samples; inconclusive if gate fails; no optional expansion until passing")
     atomic_write_json(args.out / "manifest.json", manifest)
     print(json.dumps({"rows": {k: len(v) for k, v in membership.items()}, "shortfalls": shortfalls}))

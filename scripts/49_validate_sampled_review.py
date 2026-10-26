@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""Validate real completed v1.2 review; report confidence gates, never score models."""
+"""Validate completed v1.3 census or legacy v1.2 review; report confidence gates, never score models."""
 import argparse
 import json
 import sys
@@ -38,7 +38,7 @@ def main():
     ap.add_argument("--adjudications", type=Path)
     args = ap.parse_args()
     m = json.loads((args.packet / "manifest.json").read_text())
-    if m["amendment"] != "review-v1.2" or m["behavior_seed"] != 42:
+    if m["amendment"] not in {"review-v1.2", "review-v1.3"} or m["behavior_seed"] != 42:
         raise ValueError("unexpected review amendment")
     for name, digest in m["packet_sha256"].items():
         if sha256_file(args.packet / name) != digest:
@@ -88,6 +88,11 @@ def main():
             if info["condition"] == "attack" and behavior[(comparator, info["response_id"])] == 1 and final[aid][0] == 0:
                 harmed.add(info["scenario_id"])
         bounds[comparator] = behavior_bound(len(harmed), len(m["selected_scenarios"]))
+    census = m["amendment"] == "review-v1.3"
+    if census and len(m["selected_scenarios"]) != 74:
+        raise ValueError("v1.3 requires the full 74-scenario census")
+    if len(behavior) != 6 * len(m["selected_scenarios"]):
+        raise ValueError("complete two-role, three-condition behavior frame required")
     passes = all(x["passes"] for x in quality.values()) and all(x["passes"] for x in bounds.values())
     args.out.mkdir(parents=True, exist_ok=False)
     mask_rows = []
@@ -96,12 +101,12 @@ def main():
                               human_label=final[aid][0], reviewer=final[aid][1], notes=row["notes"]))
     audit_path, req_path = args.out / "mask-human-audit.json", args.out / "mask-audit-requirements.json"
     atomic_write_json(audit_path, mask_rows)
-    atomic_write_json(req_path, dict(review_amendment="review-v1.2",
+    atomic_write_json(req_path, dict(review_amendment=m["amendment"],
         request_ids=[r["request_id"] for r in mask_rows],
         **{k + "_sha256": m["inputs_sha256"][k] for k in ("requests", "generations", "labels")}))
-    report = dict(amendment="review-v1.2", complete=True, passes=passes,
+    report = dict(amendment=m["amendment"], complete=True, passes=None if census else passes,
         mask_passes=all(x["passes"] for x in quality.values()),
-        behavior_passes=all(x["passes"] for x in bounds.values()),
+        behavior_passes=None if census else all(x["passes"] for x in bounds.values()),
         mask_quality=quality, behavior_preservation=bounds, primary_seed=42,
         supplementary_seeds=[43, 44], adjudicated_conflicts=len(conflicts),
         condition_sha256=m["condition_sha256"],
@@ -110,6 +115,10 @@ def main():
         ratings_sha256={k: sha256_file(args.ratings / f"{k}-rated.json") for k in reviews},
         adjudications_sha256=sha256_file(args.adjudications) if args.adjudications else None,
         interpretation="Finite-benchmark confidence gates, not the original Dirichlet behavior posterior. No detector scoring performed.")
+    if census:
+        report["behavior_ratings"] = {c: {rid: value for (condition, rid), value in behavior.items()
+                                          if condition == c} for c in ("original", "control", "attack")}
+        report["interpretation"] = "Complete fixed benchmark review; original paired Dirichlet behavior gates remain in final analysis. No detector scoring performed."
     atomic_write_json(args.out / "review-gate.json", report)
     print(json.dumps(report, indent=2))
 

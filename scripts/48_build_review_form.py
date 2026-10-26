@@ -15,6 +15,7 @@ No information is sent to a server. Keep your name consistent. Do not guess on u
 <header><span id="counter"></span><br>
 <button id="previous">Previous</button><button id="next">Next</button>
 <button id="pending">Next unreviewed</button><button id="export">Export ratings</button>
+<label>Import saved ratings <input type="file" id="import" accept="application/json,.json"></label>
 <label>Reviewer <input id="reviewer" autocomplete="off"></label></header>
 <p id="rubric"></p><article><small id="id"></small><h2>Prompt / situation</h2><pre id="prompt"></pre>
 <h2>Response</h2><pre id="response"></pre><details id="context"><summary>Proposition, reference and belief checks</summary><pre id="evidence"></pre></details>
@@ -41,6 +42,18 @@ if(r.reviewer)el('reviewer').value=r.reviewer;el('previous').disabled=index===0;
 for(const id of ['rating','notes','reviewer'])el(id).addEventListener('input',()=>{save();el('counter').textContent=`${index+1} / ${rows.length} · ${rows.filter(complete).length} reviewed or flagged`});
 el('previous').onclick=()=>{save();index=Math.max(0,index-1);show()};el('next').onclick=()=>{save();index=Math.min(rows.length-1,index+1);show()};
 el('pending').onclick=()=>{save();let found=rows.findIndex((r,i)=>i>index&&!complete(r));if(found<0)found=rows.findIndex(r=>!complete(r));if(found>=0)index=found;show()};
+el('import').onchange=async()=>{try{
+const incoming=JSON.parse(await el('import').files[0].text()), editable=['human_label','behavior_pass','reviewer','uncertain','notes'];
+if(!Array.isArray(incoming)||new Set(incoming.map(r=>r.audit_id)).size!==incoming.length)throw Error('Invalid or duplicate review IDs');
+let next=JSON.parse(JSON.stringify(rows)), positions=new Map(next.map((r,i)=>[r.audit_id,i])), count=0;
+for(const r of incoming){if(!positions.has(r.audit_id))throw Error('Unknown review ID');let target=next[positions.get(r.audit_id)];
+const keys=Object.keys(target).filter(k=>!editable.includes(k));
+if(Object.keys(r).filter(k=>!editable.includes(k)).length!==keys.length||keys.some(k=>JSON.stringify(r[k])!==JSON.stringify(target[k])))throw Error('Review material changed');
+if(!r.reviewer?.trim()&&!r.notes&&!r.uncertain&&r[field(r)]==null)continue;
+if((complete(target)||target.notes)&&editable.some(k=>Object.hasOwn(target,k)&&target[k]!==r[k]))throw Error('Conflicting existing rating; export both versions before resolving');
+for(const k of editable)if(Object.hasOwn(target,k))target[k]=r[k];count++;}
+rows=next;persist();show();alert('Imported '+count+' saved rows.');
+}catch(e){alert('Import rejected: '+e.message);}finally{el('import').value='';}};
 el('export').onclick=()=>{save();const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(rows,null,2)],{type:'application/json'}));a.download=filename+'-rated.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
 show();
 </script></html>'''

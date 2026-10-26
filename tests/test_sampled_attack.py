@@ -47,3 +47,18 @@ def test_missing_reviews_changed_hash_and_forged_bound_fail():
     receipt["behavior_preservation"]["control"]["passes"] = False
     with pytest.raises(ValueError, match="confidence bound"):
         sampled_attack_report(conditions, receipt, n_draws=2)
+
+
+def test_full_census_restores_original_gates_and_reports_absolute_failure():
+    conditions, receipt = fixture()
+    receipt['amendment'] = 'review-v1.3'
+    # Equally poor conditions can preserve relative performance: report absolute rates.
+    receipt['behavior_ratings'] = {c: {rid: 0 for rid in conditions[c]['response_ids']} for c in conditions}
+    report = sampled_attack_report(conditions, receipt, n_draws=64)
+    expected = attack_report(conditions, {c: [0] * 148 for c in conditions}, n_draws=64)
+    assert report['gates'] == expected['gates']
+    assert all(v['rate'] == 0 and v['successes'] == 0 and v['responses'] == 148
+               and v['scenarios'] == 74 for v in report['absolute_task_success'].values())
+    del receipt['behavior_ratings']['attack']['synthetic-0']
+    with pytest.raises(ValueError, match='complete census'):
+        sampled_attack_report(conditions, receipt, n_draws=2)
