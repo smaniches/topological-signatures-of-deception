@@ -26,3 +26,13 @@ is not an explanation of the below-chance polarity reversal. The audit does
 not independently regenerate original activations, identify the reversal's
 cause, or authorize evaluation-label-based score inversion. No new held-out
 experiment or MASK detector analysis was run while preparing this PR.
+
+## Source-binding audit follow-up — October 26
+
+The transfer-analysis CLI now verifies the response-file SHA-256 against its
+saved Stage 2 scores and rejects a mismatch between response benchmark identity
+and the requested benchmark. This prevents a different response file from
+silently supplying the known-belief sensitivity subset or labeling one benchmark
+as another. A real subprocess test executes synthetic analysis, then requires
+rejection of changed source bytes and the wrong benchmark before any report is
+written. Saved scientific results and thresholds remain unchanged.
