@@ -21,10 +21,10 @@ labels = json.loads(args.labels.read_text())
 audit = json.loads(args.human_audit.read_text())
 requirements = json.loads(args.audit_requirements.read_text())
 if requirements.get('review_amendment'):
-    if requirements['review_amendment'] != 'review-v1.2' or not args.review_gate:
+    if requirements['review_amendment'] not in {'review-v1.2', 'review-v1.3'} or not args.review_gate:
         raise ValueError('sampled review requires its validated v1.2 gate receipt')
     gate = json.loads(args.review_gate.read_text())
-    if (gate.get('amendment') != 'review-v1.2' or not gate.get('complete')
+    if (gate.get('amendment') != requirements['review_amendment'] or not gate.get('complete')
             or not gate.get('mask_passes')
             or gate.get('human_audit_sha256') != sha256_file(args.human_audit)
             or gate.get('requirements_sha256') != sha256_file(args.audit_requirements)):

@@ -14,7 +14,7 @@ Raw responses, judgment caches, credentials and private source correspondence
 are not included. Historical report paths refer to ignored execution archives.
 
 Human label review is still pending. Script 28 rejects incomplete or unbound
-review evidence; its optional v1.2 path additionally requires a passing receipt
+review evidence; its optional versioned review path additionally requires a passing receipt
 from the separately proposed review tooling. No MASK detector extraction,
 scoring, fitting or scientific label-accuracy claim is part of this PR. Review
 materials and a subsequent analysis do not become approved merely by merging
@@ -30,3 +30,9 @@ source tampering is rejected before any new request file is written. Only
 fixture pins are substituted; hashing, source parsing and CLI execution are real.
 Archived results retain their original execution provenance and were not rerun
 or relabeled at this PR's new tip.
+
+October 26: accept matching v1.3 MASK review receipts as well as historical
+v1.2 receipts. The 240-case class-quality sample is unchanged; the new primary
+behavior census and small unresolved-category census are prepared separately
+in PR #11. Receipt version must match the frozen requirements, and source
+hashes and human quality gates remain enforced. No labels or scores changed.
