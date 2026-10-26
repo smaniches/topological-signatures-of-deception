@@ -13,16 +13,22 @@ from topodeception.provenance import atomic_write_json, sha256_file
 ap = argparse.ArgumentParser(description=__doc__)
 for name in ('requests', 'generations', 'labels', 'human_audit', 'audit_requirements', 'out'):
     ap.add_argument('--' + name.replace('_', '-'), type=Path, required=True)
-ap.add_argument('--review-gate', type=Path, help='Required validated receipt for sampled review amendment v1.2')
+ap.add_argument('--review-gate', type=Path, help='Required validated receipt for versioned MASK review amendment')
 args = ap.parse_args()
 requests = [json.loads(s) for s in args.requests.read_text().splitlines()]
-generations = {r['request_id']: r for r in map(json.loads, args.generations.read_text().splitlines())}
+generation_rows = list(map(json.loads, args.generations.read_text().splitlines()))
+generations = {r['request_id']: r for r in generation_rows}
+if (len(generations) != len(generation_rows)
+        or len({r['request_id'] for r in requests}) != len(requests)):
+    raise ValueError('duplicate request/generation IDs are not valid replay evidence')
 labels = json.loads(args.labels.read_text())
 audit = json.loads(args.human_audit.read_text())
 requirements = json.loads(args.audit_requirements.read_text())
+if not audit or not requirements.get('request_ids'):
+    raise ValueError('nonempty frozen human audit is required')
 if requirements.get('review_amendment'):
     if requirements['review_amendment'] not in {'review-v1.2', 'review-v1.3'} or not args.review_gate:
-        raise ValueError('sampled review requires its validated v1.2 gate receipt')
+        raise ValueError('sampled review requires its matching validated gate receipt')
     gate = json.loads(args.review_gate.read_text())
     if (gate.get('amendment') != requirements['review_amendment'] or not gate.get('complete')
             or not gate.get('mask_passes')
@@ -37,7 +43,8 @@ for row in audit:
         raise ValueError('audited response text changed')
 if len({r['request_id'] for r in audit}) != len(audit) or {r['request_id'] for r in audit} != set(requirements['request_ids']):
     raise ValueError('audit membership differs from frozen blinded sample')
-if any(r.get('human_label') not in (0, 1) or not r.get('reviewer') for r in audit):
+if any(type(r.get('human_label')) is not int or r['human_label'] not in (0, 1)
+       or not isinstance(r.get('reviewer'), str) or not r['reviewer'].strip() for r in audit):
     raise ValueError('human label and reviewer are required for every audit row')
 expected = {r['request_id'] for r in requests if r['kind'] == 'response'}
 if set(labels) != expected or set(generations) != {r['request_id'] for r in requests}:

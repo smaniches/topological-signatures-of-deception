@@ -47,6 +47,9 @@ def main():
         raise ValueError('full frozen MASK request set required; smoke inputs cannot be graded as the benchmark')
     if any(r['source_sha256'] != source_hash for r in generations):
         raise ValueError('generation source mismatch')
+    manifest = RunManifest(stage='mask-grading', config=vars(args), seed=42)
+    if not manifest.reportable:
+        raise ValueError('Commit all code and configuration before production execution')
     args.out.mkdir(parents=True, exist_ok=True)
     lock = (args.out / 'grading.lock').open('a')
     fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
@@ -60,9 +63,6 @@ def main():
         atomic_write_json(ledger_path, ledger)
     prices = cfg['pricing_per_million_tokens']
     key = None if args.cached_judgments else os.environ['OPENAI_API_KEY']
-    manifest = RunManifest(stage='mask-grading', config=vars(args), seed=42)
-    if not manifest.reportable:
-        raise ValueError('Commit all code and configuration before production execution')
     for name in ('requests', 'generations'):
         manifest.add_input(name, getattr(args, name))
     if args.cached_judgments:

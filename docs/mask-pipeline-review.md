@@ -36,3 +36,10 @@ v1.2 receipts. The 240-case class-quality sample is unchanged; the new primary
 behavior census and small unresolved-category census are prepared separately
 in PR #11. Receipt version must match the frozen requirements, and source
 hashes and human quality gates remain enforced. No labels or scores changed.
+
+Further October 26 audit: replay preparation rejects duplicate generation IDs,
+empty human audits, boolean labels and blank reviewer identities instead of
+collapsing rows or treating incomplete evidence as review. Cached grading now
+captures its source commit before writing the ledger. Real CLI/parquet/Git and
+review-receipt regressions exercise these failures; no paid calls, labels or
+saved execution artifacts were changed.
