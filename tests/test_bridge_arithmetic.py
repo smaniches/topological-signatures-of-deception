@@ -1,4 +1,5 @@
 """Exact tiny-model legacy forward parity and restoration, no downloaded weights."""
+import pytest
 
 
 def test_legacy_bridge_arithmetic_matches_full_forward():
@@ -86,7 +87,17 @@ def test_legacy_bridge_arithmetic_matches_full_forward():
             ):
                 assert torch.equal(ca[key], cb[key]), key
         assert torch.equal(la, lb), "logits"
-        # Overrides and hooks must restore stock output, without touching weights.
+        mask = torch.ones_like(tokens)
+        mask[:, 0] = 0
+        with pytest.raises(ValueError, match="unpadded"), legacy_bridge_arithmetic(
+            bridge, sin=legacy.blocks[0].attn.rotary_sin, cos=legacy.blocks[0].attn.rotary_cos
+        ):
+            bridge(tokens, attention_mask=mask)
+        with pytest.raises(ValueError, match="KV-cached"), legacy_bridge_arithmetic(
+            bridge, sin=legacy.blocks[0].attn.rotary_sin, cos=legacy.blocks[0].attn.rotary_cos
+        ):
+            bridge(tokens, past_key_values=object())
+        # Overrides and hooks must restore stock output, including after exceptions.
         with torch.no_grad():
             after = bridge(tokens)
         assert torch.equal(after.logits if hasattr(after, "logits") else after, stock)

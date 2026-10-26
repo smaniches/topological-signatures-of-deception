@@ -82,3 +82,12 @@ No model weights or attention caches are included in the PR.
 The GPU run completed in 357.60 seconds excluding startup, peaking at 76.78 GiB
 on a 96 GB RTX PRO 6000 Server. Compute was stopped and verified at $0/hour;
 monitoring is paused. No additional GPU is needed to review this change.
+
+## Input-scope audit follow-up — October 26
+
+The opt-in arithmetic context now rejects a supplied padding mask or KV cache
+before forward execution. These were outside its documented full, unpadded
+sequence scope; accepting them could otherwise silently apply unsupported
+attention arithmetic. Tiny real-model tests require both rejections, retain
+exact unpadded forward parity and verify restoration after exceptions. No
+production loader, saved parity result or supported forward math changed.

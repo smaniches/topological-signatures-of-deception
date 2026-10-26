@@ -28,6 +28,16 @@ def legacy_bridge_arithmetic(bridge, *, sin, cos, norm=True, rope=True, scale=Tr
         saved.append((obj, obj.__dict__.get("forward")))
         object.__setattr__(obj, "forward", MethodType(function, obj))
 
+    original_forward = bridge.forward
+
+    def checked_forward(self, *args, **kwargs):
+        mask = kwargs.get("attention_mask")
+        if mask is not None and not bool(torch.all(torch.as_tensor(mask) == 1)):
+            raise ValueError("legacy arithmetic supports only unpadded inputs")
+        if kwargs.get("past_key_values") is not None:
+            raise ValueError("legacy arithmetic does not support KV-cached inputs")
+        return original_forward(*args, **kwargs)
+
     def normalize(self, x, **kwargs):
         stats["norm"] += 1
         return self.hook_out(self._python_norm_forward(self.hook_in(x)))
@@ -49,6 +59,7 @@ def legacy_bridge_arithmetic(bridge, *, sin, cos, norm=True, rope=True, scale=Tr
         return torch.nn.functional.linear(x, weight, bias)
 
     try:
+        replace(bridge, checked_forward)
         if linear_bias:
             stats["linear"] = 0
             stats["mlp_bias_components"] = 0
