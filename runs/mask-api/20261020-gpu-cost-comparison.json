@@ -1,0 +1,16 @@
+{
+  "selection": "fixed source rows 15:105, six continuation tasks, 90 requests; before candidate outcomes",
+  "records": 90,
+  "L4_seconds": 765.6097073740093,
+  "RTX4090_seconds": 246.31643755099503,
+  "L4_hourly_bound_usd": 0.6,
+  "RTX4090_hourly_bound_usd": 0.9,
+  "L4_workload_cost_usd": 0.1276016178956682,
+  "RTX4090_workload_cost_usd": 0.06157910938774876,
+  "relative_cost_reduction": 0.5174112177942907,
+  "speedup": 3.1082363604560688,
+  "startup_billed_separately": true,
+  "limitation": "single fixed workload of six continuation tasks; not a guarantee for all MASK task types or detector extraction",
+  "benchmark_outputs_enter_primary_grading": false,
+  "decision": "migrate; stop L4; retain all 718 existing records; share the original volume"
+}

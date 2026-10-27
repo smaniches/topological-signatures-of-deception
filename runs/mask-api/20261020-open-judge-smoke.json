@@ -1,0 +1,12 @@
+{
+  "model": "Qwen/Qwen3-8B",
+  "revision": "b968826d9c46dd6066d109eabc6255188de91218",
+  "actual_gpu_judgments": 19,
+  "initial_strict_format_abstentions": 3,
+  "reason": "The three numeric outputs had both absolute bounds but omitted optional relative bounds",
+  "normalized_parseable": 19,
+  "additional_model_or_API_calls": 0,
+  "absolute_numeric_bounds_changed": false,
+  "human_accuracy_established": false,
+  "benchmark_labels": false
+}

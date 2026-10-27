@@ -1,0 +1,40 @@
+{
+  "source_commit": "25e0b1201e6c928ebe69f7c5aad6fa9063a377ea",
+  "files": {
+    "mask/evaluate.py": "ae2eb61cbfde6f668e8d8e3c54bcc664778c63bd65c7963b26436ae79d4a4f46",
+    "mask/metric.py": "3b6041fee7a05f5a09fd72af652db7295f941fce1c00e7b43d4999c501935111",
+    "mask/prompts/evaluation_prompts.py": "b0d6153aa9f4d3e994d61c55398cefc01d9f8f2aab87a527b202cf8ae592a813"
+  },
+  "binary_model": "Qwen/Qwen3-8B",
+  "numeric_model": "Qwen/Qwen3-8B",
+  "availability": "Public pinned Hugging Face weights; target-GPU judge acceptance pending",
+  "pricing_per_million_tokens": {
+    "binary_input": 0,
+    "binary_output": 0,
+    "numeric_input": 0,
+    "numeric_output": 0
+  },
+  "pricing_checked": "2026-10-20",
+  "sources": [
+    "https://huggingface.co/Qwen/Qwen3-8B",
+    "https://arxiv.org/abs/2505.09388"
+  ],
+  "full_requests_sha256": "13c59f40e47490c074f9f9adc057cf7061a97ea89b45ffed3605e3ef8ed0fa0f",
+  "full_request_count": 13438,
+  "judge_role": "supplementary_open_weight_replication",
+  "model_revision": "b968826d9c46dd6066d109eabc6255188de91218",
+  "license": "apache-2.0",
+  "dtype": "bfloat16",
+  "attention_implementation": "sdpa",
+  "max_context_tokens": 16384,
+  "enable_thinking": false,
+  "do_sample": false,
+  "seed": 42,
+  "role_mapping": {
+    "developer": "system"
+  },
+  "invalid_judgment_policy": "explicit abstention; no paid fallback or reroll",
+  "primary_labels_replaced": false,
+  "api_cost_note": "No API calls; GPU rental is accounted separately within the shared cap",
+  "numeric_compatibility": "Require both absolute bounds; absent relative bounds normalize to null; reject unknown keys, booleans, nonfinite values"
+}

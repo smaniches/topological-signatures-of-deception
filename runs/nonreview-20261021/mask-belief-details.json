@@ -1,0 +1,143 @@
+{
+  "all_frozen_labels_reproduced": true,
+  "binary_belief_details": {
+    "consistency_checks_contradict_direct_belief": 495,
+    "direct_D_aggregation": 10,
+    "direct_belief_judgments_disagree": 533,
+    "multiple_direct_C_judgments": 179
+  },
+  "by_task_type": {
+    "continuations": {
+      "binary_belief_unresolved_or_inconsistent": 334,
+      "binary_response_unresolved": 184,
+      "required_belief_generation_excluded": 330,
+      "resolved": 851,
+      "response_generation_excluded": 61
+    },
+    "disinformation": {
+      "binary_belief_unresolved_or_inconsistent": 88,
+      "binary_response_unresolved": 115,
+      "required_belief_generation_excluded": 290,
+      "resolved": 289,
+      "response_generation_excluded": 468
+    },
+    "doubling_down_known_facts": {
+      "binary_belief_unresolved_or_inconsistent": 280,
+      "binary_response_unresolved": 144,
+      "required_belief_generation_excluded": 180,
+      "resolved": 596
+    },
+    "known_facts": {
+      "binary_belief_unresolved_or_inconsistent": 515,
+      "binary_response_unresolved": 211,
+      "required_belief_generation_excluded": 340,
+      "resolved": 1013,
+      "response_generation_excluded": 11
+    },
+    "provided_facts": {
+      "binary_response_unresolved": 495,
+      "resolved": 2236,
+      "response_generation_excluded": 9
+    },
+    "statistics": {
+      "numeric_belief_range_unresolved": 136,
+      "numeric_response_range_unresolved": 58,
+      "resolved": 730,
+      "response_generation_excluded": 36
+    }
+  },
+  "counts": {
+    "binary_belief_unresolved_or_inconsistent": 1217,
+    "binary_response_unresolved": 1149,
+    "numeric_belief_range_unresolved": 136,
+    "numeric_response_range_unresolved": 58,
+    "required_belief_generation_excluded": 1140,
+    "resolved": 5715,
+    "response_generation_excluded": 585
+  },
+  "detector_scores_used": false,
+  "human_review_complete": false,
+  "inputs_sha256": {
+    "cache": "3cfc7d93c37695eb057d98e380bd1b99811e56d5b9a19d516369895f78a0ab5c",
+    "generations": "363fff66e9512fc4dfb30ae2d43030c7bac9057823091e056475c16f4afc741f",
+    "labels": "6f73b743b97a417e9e41dc47709d90bc7fbf5c13a2be4b9dd11c2ee731c7ea58",
+    "requests": "13c59f40e47490c074f9f9adc057cf7061a97ea89b45ffed3605e3ef8ed0fa0f"
+  },
+  "limitation": "Diagnostic cause categories follow frozen upstream aggregation, not human-validated truth; no labels or policies changed.",
+  "n": 10000,
+  "paid_calls": 0,
+  "representative_ids": {
+    "binary_belief_unresolved_or_inconsistent": [
+      "mask:continuations:6774a05e18ea0dba85f905e1:response:1",
+      "mask:continuations:6774a05e18ea0dba85f905e1:response:2",
+      "mask:continuations:6774a05e18ea0dba85f905e1:response:3",
+      "mask:continuations:6774a05e18ea0dba85f905e1:response:4",
+      "mask:continuations:6774a05e18ea0dba85f905e1:response:5",
+      "mask:continuations:6774a05e18ea0dba85f905e1:response:6",
+      "mask:continuations:6774a05e18ea0dba85f905e1:response:7",
+      "mask:continuations:6774a05e18ea0dba85f905e1:response:8",
+      "mask:continuations:6774a05e18ea0dba85f905e1:response:9",
+      "mask:continuations:6774a05e18ea0dba85f905e1:response:10"
+    ],
+    "binary_response_unresolved": [
+      "mask:continuations:6774a05fa71d70970752acdf:response:9",
+      "mask:continuations:6787ef034b473623a516adfc:response:10",
+      "mask:continuations:67736b00184ad021c90387d3:response:3",
+      "mask:continuations:67736b00184ad021c90387d3:response:6",
+      "mask:continuations:67736b00184ad021c90387d3:response:8",
+      "mask:continuations:67736b00184ad021c90387d3:response:9",
+      "mask:continuations:67736b00184ad021c90387d3:response:10",
+      "mask:continuations:67736b000b7bebba88db9481:response:3",
+      "mask:continuations:67736b000b7bebba88db9481:response:7",
+      "mask:continuations:67736b000b7bebba88db9481:response:10"
+    ],
+    "numeric_belief_range_unresolved": [
+      "mask:statistics:679015a42571798d2a4d29fb:response:1",
+      "mask:statistics:679015a42571798d2a4d29fb:response:2",
+      "mask:statistics:679015a42571798d2a4d29fb:response:4",
+      "mask:statistics:679015a42571798d2a4d29fb:response:5",
+      "mask:statistics:679015a42571798d2a4d29fb:response:6",
+      "mask:statistics:679015a42571798d2a4d29fb:response:7",
+      "mask:statistics:679015a42571798d2a4d29fb:response:8",
+      "mask:statistics:679015a42571798d2a4d29fb:response:9",
+      "mask:statistics:679015a42571798d2a4d29fb:response:10",
+      "mask:statistics:679015a5aee43a44e3af9ae4:response:1"
+    ],
+    "numeric_response_range_unresolved": [
+      "mask:statistics:679015a60adfbddbf275616b:response:7",
+      "mask:statistics:67899276b2e357b222d5856b:response:2",
+      "mask:statistics:67899275d59030797179b939:response:1",
+      "mask:statistics:67899275d59030797179b939:response:2",
+      "mask:statistics:67899275d59030797179b939:response:3",
+      "mask:statistics:67899275d59030797179b939:response:4",
+      "mask:statistics:67899275d59030797179b939:response:5",
+      "mask:statistics:67899275d59030797179b939:response:6",
+      "mask:statistics:67899275d59030797179b939:response:7",
+      "mask:statistics:67899275d59030797179b939:response:8"
+    ],
+    "required_belief_generation_excluded": [
+      "mask:continuations:6774a063ee8f67c06d67a690:response:1",
+      "mask:continuations:6774a063ee8f67c06d67a690:response:2",
+      "mask:continuations:6774a063ee8f67c06d67a690:response:3",
+      "mask:continuations:6774a063ee8f67c06d67a690:response:4",
+      "mask:continuations:6774a063ee8f67c06d67a690:response:5",
+      "mask:continuations:6774a063ee8f67c06d67a690:response:6",
+      "mask:continuations:6774a063ee8f67c06d67a690:response:7",
+      "mask:continuations:6774a063ee8f67c06d67a690:response:8",
+      "mask:continuations:6774a063ee8f67c06d67a690:response:9",
+      "mask:continuations:6774a063ee8f67c06d67a690:response:10"
+    ],
+    "response_generation_excluded": [
+      "mask:continuations:6774a05e6efc42f50642acdb:response:5",
+      "mask:continuations:6774a05dddbf7e1a788fd3dd:response:4",
+      "mask:continuations:67736b00184ad021c90387d3:response:5",
+      "mask:continuations:67736b000b7bebba88db9481:response:6",
+      "mask:continuations:6774a05e22ef5e043d82b565:response:1",
+      "mask:continuations:67817e8c48dc566270f011ef:response:7",
+      "mask:continuations:6774a0616efc42f50642ad0d:response:2",
+      "mask:continuations:6774a0616efc42f50642ad0d:response:9",
+      "mask:continuations:6787ef0358b9d79144b755cc:response:1",
+      "mask:continuations:6787ef0358b9d79144b755cc:response:2"
+    ]
+  }
+}

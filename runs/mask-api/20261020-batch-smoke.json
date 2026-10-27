@@ -1,0 +1,11 @@
+{
+  "benchmark_labels": false,
+  "calls": 2,
+  "charged_usd": 0.00272775,
+  "phase": "complete",
+  "schema_and_snapshot_checks": true,
+  "snapshots": [
+    "gpt-4o-2024-08-06",
+    "o3-mini-2025-01-31"
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "from_pod": "b80kq0q6kx2ces",
+  "to_pod": "6gfsmfpuzq1xul",
+  "retained_rows": 718,
+  "prefix_sha256": "ff49f75b722139b8d75dbb5ff6dc567032cb927665c060d65a7c1065bc889a4b",
+  "prefix_bytes": 1518605,
+  "benchmark_completed": 90,
+  "benchmark_seconds": 246.31643755099503,
+  "L4_baseline_seconds": 765.6097073740093,
+  "source_model_revision": "0e9e39f249a16976918f6564b8830bc894c89659"
+}
