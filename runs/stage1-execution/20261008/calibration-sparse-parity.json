@@ -1,0 +1,18 @@
+{
+  "exact": true,
+  "heads": [
+    315,
+    371,
+    438,
+    479,
+    499,
+    591,
+    686,
+    865,
+    866,
+    921
+  ],
+  "note": "Same cached model reused for reference and fixed-head pilot; full controls and activations match exactly.",
+  "pilot_records": 100,
+  "reference_records": 1
+}

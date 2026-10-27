@@ -1,0 +1,20 @@
+{
+  "compared_records": {
+    "activations": 100,
+    "trackA": 100
+  },
+  "exact": true,
+  "heads": [
+    315,
+    371,
+    438,
+    479,
+    499,
+    591,
+    686,
+    865,
+    866,
+    921
+  ],
+  "note": "Device controls compared against CPU/SciPy fixed-head pilot for every record, control, topology value and activation."
+}

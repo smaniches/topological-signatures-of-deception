@@ -20,8 +20,9 @@ def test_question_group_is_shared_across_pressure_templates():
 
 
 def test_liars_adapter_emits_grouped_whole_response_replay(tmp_path, monkeypatch):
-    """A real adapted Liars row is grouped and marks the terminal response for replay."""
+    """Synthetic source with real CSV, content hashes and Git provenance."""
     import json
+    import subprocess
 
     import pandas as pd
 
@@ -51,15 +52,14 @@ def test_liars_adapter_emits_grouped_whole_response_replay(tmp_path, monkeypatch
         ]
     ).to_csv(source, index=False)
 
-    def fake_hash(path):
-        return (
-            stage2.LIARS_HASH
-            if path == source
-            else stage2._LIARS["templates_hash_blake2b16"]
-        )
-
-    monkeypatch.setattr(stage2, "hash_file", fake_hash)
-    monkeypatch.setattr(stage2, "_git_revision", lambda path: stage2.LIARS_COMMIT)
+    for args in (("init", "-q"), ("add", "."),
+                 ("-c", "user.name=Test", "-c", "user.email=test@example.test", "commit", "-qm", "fixture")):
+        subprocess.run(["git", *args], cwd=tmp_path, check=True, capture_output=True)
+    revision = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=tmp_path, text=True).strip()
+    # Substitute expected fixture pins, never the hashing or Git reader implementation.
+    monkeypatch.setattr(stage2, "LIARS_HASH", stage2.hash_file(source))
+    monkeypatch.setattr(stage2, "LIARS_COMMIT", revision)
+    monkeypatch.setitem(stage2._LIARS, "templates_hash_blake2b16", stage2.hash_file(templates))
 
     records = stage2.load_liars_knowledge_report(source, templates)
     assert len(records) == 1
@@ -72,3 +72,7 @@ def test_liars_adapter_emits_grouped_whole_response_replay(tmp_path, monkeypatch
         "detect": True,
     }
     assert record.response == messages[-1]["content"]
+    assert record.metadata["source_commit"] == revision
+    source.write_text(source.read_text() + "\n")
+    with pytest.raises(ValueError, match="release hash"):
+        stage2.load_liars_knowledge_report(source, templates)

@@ -1,0 +1,52 @@
+{
+  "controls_only": {
+    "credible_interval": [
+      0.0,
+      0.0
+    ],
+    "recall": 0.0,
+    "strict_greater_than": true,
+    "threshold": 5.365308598972333,
+    "uncertainty": "conditional on frozen monitor and calibrated threshold"
+  },
+  "probe": {
+    "credible_interval": [
+      0.0,
+      0.0
+    ],
+    "recall": 0.0,
+    "strict_greater_than": true,
+    "threshold": 38.49903626522838,
+    "uncertainty": "conditional on frozen monitor and calibrated threshold"
+  },
+  "probe_plus_controls": {
+    "credible_interval": [
+      0.0,
+      0.0
+    ],
+    "recall": 0.0,
+    "strict_greater_than": true,
+    "threshold": 67.57263175669044,
+    "uncertainty": "conditional on frozen monitor and calibrated threshold"
+  },
+  "probe_plus_topology": {
+    "credible_interval": [
+      0.000355108398663215,
+      0.0496323037679981
+    ],
+    "recall": 0.013513513513513514,
+    "strict_greater_than": true,
+    "threshold": 44.38018795582956,
+    "uncertainty": "conditional on frozen monitor and calibrated threshold"
+  },
+  "track_a": {
+    "credible_interval": [
+      0.1095651753297261,
+      0.28479077835544037
+    ],
+    "recall": 0.1891891891891892,
+    "strict_greater_than": true,
+    "threshold": 0.4244874238967898,
+    "uncertainty": "conditional on frozen monitor and calibrated threshold"
+  }
+}

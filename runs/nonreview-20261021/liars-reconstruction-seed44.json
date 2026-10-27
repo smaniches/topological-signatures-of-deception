@@ -1,0 +1,45 @@
+{
+  "n": 2047,
+  "monitors": {
+    "controls_only": {
+      "max_abs_error": 0.0,
+      "matches": true
+    },
+    "probe": {
+      "max_abs_error": 7.105427357601002e-15,
+      "matches": true
+    },
+    "probe_plus_controls": {
+      "max_abs_error": 1.2789769243681803e-13,
+      "matches": true
+    },
+    "probe_plus_topology": {
+      "max_abs_error": 1.4210854715202004e-14,
+      "matches": true
+    },
+    "track_a": {
+      "max_abs_error": 0.0,
+      "matches": true
+    }
+  },
+  "tokenizer_check": {
+    "checked": 2139,
+    "retained": 2047,
+    "excluded": 92,
+    "all_windows_and_exclusions_match": true,
+    "revision": "0e9e39f249a16976918f6564b8830bc894c89659"
+  },
+  "all_match": true,
+  "input_sha256": {
+    "source": "1ab679fd6e50dc0ede8a43f3d430bf57163dd9136939fe3cdaa29812815b10df",
+    "primary": "9aa905541f1a4b87fabc315c031cdbdfaf90de3300f6266dd285576590d9f5cb",
+    "diagnostics": "7aa4a1e40b07a70c7ce3a9d51ce2acb4b62202c0e8cb3093a7d51caac82b12a1",
+    "scores": "5972732ff9aa5e1e86805518d19dc3c55d011d7ce0f837d059983444e384a79e"
+  },
+  "feature_manifest_sha256": {
+    "activations": "a947aeecab4ddf4fa5dc52c70d912592993614b99be669417b581e55b10eed14",
+    "trackA": "9e094e545b0e0439fc95491c86654fe3dc9fc03f74979bdbdd093ff0ed4a115e"
+  },
+  "normalization": "stored dtype division, then float64 probe arithmetic; stored dtype standalone topology mean",
+  "limitation": "Verifies saved-feature arithmetic and, when requested, tokenizer windows. Does not independently regenerate model activations."
+}
