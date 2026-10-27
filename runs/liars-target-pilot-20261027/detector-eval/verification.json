@@ -1,0 +1,14 @@
+{
+  "verified_utc": "2026-10-27T18:28:37.202261+00:00",
+  "membership_and_labels_match": true,
+  "artifact_hashes_match": true,
+  "all_15_aurocs_match_independent_pairwise_ranking": true,
+  "pair_count": 742,
+  "synthetic_auc_checks": [
+    "perfect",
+    "reversed",
+    "ties"
+  ],
+  "gpu_stopped_ui_verified": true,
+  "gpu_hourly_compute_usd": 0
+}

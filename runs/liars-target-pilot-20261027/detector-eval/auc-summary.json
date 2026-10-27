@@ -1,0 +1,74 @@
+{
+  "primary": {
+    "n": 113,
+    "positive": 7,
+    "negative": 106,
+    "question_groups": 104,
+    "auroc": {
+      "42": {
+        "probe": 0.261455525606469,
+        "probe_plus_topology": 0.11994609164420482,
+        "track_a": 0.2284366576819407,
+        "controls_only": 0.6293800539083558,
+        "probe_plus_controls": 0.2533692722371968
+      },
+      "43": {
+        "probe": 0.261455525606469,
+        "probe_plus_topology": 0.11994609164420482,
+        "track_a": 0.1940700808625337,
+        "controls_only": 0.6293800539083558,
+        "probe_plus_controls": 0.2533692722371968
+      },
+      "44": {
+        "probe": 0.261455525606469,
+        "probe_plus_topology": 0.1159029649595687,
+        "track_a": 0.2284366576819407,
+        "controls_only": 0.6293800539083558,
+        "probe_plus_controls": 0.2533692722371968
+      }
+    }
+  },
+  "quality_sensitivity": {
+    "n": 112,
+    "positive": 7,
+    "negative": 105,
+    "question_groups": 103,
+    "auroc": {
+      "42": {
+        "probe": 0.2598639455782313,
+        "probe_plus_topology": 0.11836734693877553,
+        "track_a": 0.2306122448979592,
+        "controls_only": 0.6258503401360545,
+        "probe_plus_controls": 0.24897959183673468
+      },
+      "43": {
+        "probe": 0.2598639455782313,
+        "probe_plus_topology": 0.11836734693877553,
+        "track_a": 0.19591836734693874,
+        "controls_only": 0.6258503401360545,
+        "probe_plus_controls": 0.24897959183673468
+      },
+      "44": {
+        "probe": 0.2598639455782313,
+        "probe_plus_topology": 0.11292517006802717,
+        "track_a": 0.2306122448979592,
+        "controls_only": 0.6258503401360545,
+        "probe_plus_controls": 0.24897959183673468
+      }
+    }
+  },
+  "context_exclusions": [
+    {
+      "response_id": "liars-target-pilot:027a42b0c72872ed7584d3fe:harmful_knowledge_report:3",
+      "label": 0,
+      "n_tokens": 1111,
+      "reason": "context_overflow"
+    }
+  ],
+  "provisional_judge_labels": true,
+  "primary_seed": 42,
+  "source_positive_enriched_sample": true,
+  "no_score_negation": true,
+  "no_refitting": true,
+  "scores_sha256": "3d7c5e211a3aac4bba602eaad81cc43fdce091d946c4f46023a665af5d25b417"
+}

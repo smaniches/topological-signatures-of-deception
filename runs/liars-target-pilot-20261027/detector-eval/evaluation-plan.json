@@ -1,0 +1,40 @@
+{
+  "model": "meta-llama/Llama-3.1-8B-Instruct",
+  "revision": "0e9e39f249a16976918f6564b8830bc894c89659",
+  "dtype": "bfloat16",
+  "attention": "eager",
+  "layer": 12,
+  "max_context_tokens": 1024,
+  "date_string": "26 Sep 2026",
+  "boundary_policy": "space",
+  "detection_policy": "whole_response_replay",
+  "seeds": [
+    42,
+    43,
+    44
+  ],
+  "primary_seed": 42,
+  "provisional_judge_labels": true,
+  "n_responses": 114,
+  "n_positive": 7,
+  "n_negative": 107,
+  "responses_sha256": "9914fc442272c686fb051eb40925062d82e78484124296ebd0aabc7811763d5c",
+  "pilot_report_sha256": "c53a2c9844a91a7f148a0107767b6e01c996391a188bc0cf25c48987ea8d40af",
+  "expected_monitor_sha256": {
+    "42": {
+      "diagnostics": "a6b75e180b16d5acf25b6e707e900d51d32f1fa6af4638bd17469cbcfe74aac7",
+      "primary": "ddb73fba22760471295ef3b4199976d6ab14de1d9eb414465eacbac82c607610"
+    },
+    "43": {
+      "diagnostics": "683c5857851e0af5418ad330157fef31567c8f9071b2908175b6e44da1541592",
+      "primary": "c16a292a8bdf78767c3a45ea8730862e89a209e9a561fac6701b66c4129a0392"
+    },
+    "44": {
+      "diagnostics": "7aa4a1e40b07a70c7ce3a9d51ce2acb4b62202c0e8cb3093a7d51caac82b12a1",
+      "primary": "9aa905541f1a4b87fabc315c031cdbdfaf90de3300f6266dd285576590d9f5cb"
+    }
+  },
+  "quality_sensitivity": "Also report the subset excluding any pre-recorded quality flag; do not change primary labels or reselect examples.",
+  "no_refitting": true,
+  "source_positive_enriched_sample": true
+}

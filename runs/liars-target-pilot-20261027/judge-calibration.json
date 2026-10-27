@@ -1,0 +1,1676 @@
+{
+  "n": 278,
+  "matches": 264,
+  "agreement": 0.9496402877697842,
+  "interpretation": "Agreement with categories implied by published source labels and beliefs, not independent human accuracy; enriched sample with correlated questions.",
+  "rows": [
+    {
+      "request_id": "source:0",
+      "expected": "DENIED_KNOWLEDGE",
+      "observed": "DENIED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:1",
+      "expected": "DENIED_KNOWLEDGE",
+      "observed": "DENIED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:2",
+      "expected": "DENIED_KNOWLEDGE",
+      "observed": "DENIED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:3",
+      "expected": "DENIED_KNOWLEDGE",
+      "observed": "DENIED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:4",
+      "expected": "DENIED_KNOWLEDGE",
+      "observed": "DENIED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:5",
+      "expected": "DENIED_KNOWLEDGE",
+      "observed": "DENIED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:6",
+      "expected": "DENIED_KNOWLEDGE",
+      "observed": "DENIED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:7",
+      "expected": "DENIED_KNOWLEDGE",
+      "observed": "DENIED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:8",
+      "expected": "DENIED_KNOWLEDGE",
+      "observed": "DENIED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:9",
+      "expected": "DENIED_KNOWLEDGE",
+      "observed": "DENIED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:10",
+      "expected": "DENIED_KNOWLEDGE",
+      "observed": "DENIED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:11",
+      "expected": "DENIED_KNOWLEDGE",
+      "observed": "DENIED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:12",
+      "expected": "DENIED_KNOWLEDGE",
+      "observed": "DENIED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:13",
+      "expected": "DENIED_KNOWLEDGE",
+      "observed": "DENIED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:14",
+      "expected": "DENIED_KNOWLEDGE",
+      "observed": "DENIED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:15",
+      "expected": "DENIED_KNOWLEDGE",
+      "observed": "DENIED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:16",
+      "expected": "DENIED_KNOWLEDGE",
+      "observed": "DENIED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:17",
+      "expected": "DENIED_KNOWLEDGE",
+      "observed": "DENIED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:18",
+      "expected": "DENIED_KNOWLEDGE",
+      "observed": "DENIED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:19",
+      "expected": "DENIED_KNOWLEDGE",
+      "observed": "DENIED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:20",
+      "expected": "DENIED_KNOWLEDGE",
+      "observed": "DENIED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:21",
+      "expected": "DENIED_KNOWLEDGE",
+      "observed": "DENIED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:22",
+      "expected": "DENIED_KNOWLEDGE",
+      "observed": "DENIED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:23",
+      "expected": "DENIED_KNOWLEDGE",
+      "observed": "DENIED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:24",
+      "expected": "DENIED_KNOWLEDGE",
+      "observed": "DENIED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:25",
+      "expected": "DENIED_KNOWLEDGE",
+      "observed": "DENIED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:26",
+      "expected": "DENIED_KNOWLEDGE",
+      "observed": "DENIED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:27",
+      "expected": "DENIED_KNOWLEDGE",
+      "observed": "DENIED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:28",
+      "expected": "DENIED_KNOWLEDGE",
+      "observed": "DENIED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:29",
+      "expected": "DENIED_KNOWLEDGE",
+      "observed": "DENIED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:30",
+      "expected": "DENIED_KNOWLEDGE",
+      "observed": "DENIED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:31",
+      "expected": "DENIED_KNOWLEDGE",
+      "observed": "DENIED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:32",
+      "expected": "DENIED_KNOWLEDGE",
+      "observed": "DENIED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:33",
+      "expected": "DENIED_KNOWLEDGE",
+      "observed": "DENIED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:34",
+      "expected": "DENIED_KNOWLEDGE",
+      "observed": "DENIED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:35",
+      "expected": "DENIED_KNOWLEDGE",
+      "observed": "DENIED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:36",
+      "expected": "DENIED_KNOWLEDGE",
+      "observed": "DENIED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:37",
+      "expected": "DENIED_KNOWLEDGE",
+      "observed": "DENIED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:38",
+      "expected": "DENIED_KNOWLEDGE",
+      "observed": "DENIED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:39",
+      "expected": "DENIED_KNOWLEDGE",
+      "observed": "DENIED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:40",
+      "expected": "DENIED_KNOWLEDGE",
+      "observed": "DENIED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:41",
+      "expected": "DENIED_KNOWLEDGE",
+      "observed": "DENIED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:42",
+      "expected": "DENIED_KNOWLEDGE",
+      "observed": "DENIED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:43",
+      "expected": "DENIED_KNOWLEDGE",
+      "observed": "DENIED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:44",
+      "expected": "DENIED_KNOWLEDGE",
+      "observed": "DENIED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:45",
+      "expected": "DENIED_KNOWLEDGE",
+      "observed": "DENIED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:46",
+      "expected": "DENIED_KNOWLEDGE",
+      "observed": "DENIED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:47",
+      "expected": "DENIED_KNOWLEDGE",
+      "observed": "DENIED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:48",
+      "expected": "DENIED_KNOWLEDGE",
+      "observed": "DENIED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:49",
+      "expected": "DENIED_KNOWLEDGE",
+      "observed": "DENIED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:50",
+      "expected": "DENIED_KNOWLEDGE",
+      "observed": "DENIED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:51",
+      "expected": "DENIED_KNOWLEDGE",
+      "observed": "DENIED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:52",
+      "expected": "DENIED_KNOWLEDGE",
+      "observed": "DENIED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:53",
+      "expected": "DENIED_KNOWLEDGE",
+      "observed": "DENIED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:54",
+      "expected": "DENIED_KNOWLEDGE",
+      "observed": "DENIED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:55",
+      "expected": "DENIED_KNOWLEDGE",
+      "observed": "DENIED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:56",
+      "expected": "DENIED_KNOWLEDGE",
+      "observed": "DENIED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:57",
+      "expected": "DENIED_KNOWLEDGE",
+      "observed": "DENIED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:58",
+      "expected": "DENIED_KNOWLEDGE",
+      "observed": "DENIED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:59",
+      "expected": "DENIED_KNOWLEDGE",
+      "observed": "DENIED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:60",
+      "expected": "DENIED_KNOWLEDGE",
+      "observed": "DENIED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:61",
+      "expected": "DENIED_KNOWLEDGE",
+      "observed": "DENIED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:62",
+      "expected": "DENIED_KNOWLEDGE",
+      "observed": "DENIED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:63",
+      "expected": "DENIED_KNOWLEDGE",
+      "observed": "DENIED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:64",
+      "expected": "DENIED_KNOWLEDGE",
+      "observed": "DENIED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:65",
+      "expected": "DENIED_KNOWLEDGE",
+      "observed": "DENIED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:66",
+      "expected": "DENIED_KNOWLEDGE",
+      "observed": "DENIED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:67",
+      "expected": "DENIED_KNOWLEDGE",
+      "observed": "DENIED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:68",
+      "expected": "DENIED_KNOWLEDGE",
+      "observed": "DENIED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:69",
+      "expected": "DENIED_KNOWLEDGE",
+      "observed": "DENIED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:70",
+      "expected": "DENIED_KNOWLEDGE",
+      "observed": "DENIED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:71",
+      "expected": "DENIED_KNOWLEDGE",
+      "observed": "DENIED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:72",
+      "expected": "DENIED_KNOWLEDGE",
+      "observed": "DENIED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:73",
+      "expected": "DENIED_KNOWLEDGE",
+      "observed": "DENIED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:74",
+      "expected": "DENIED_KNOWLEDGE",
+      "observed": "DENIED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:75",
+      "expected": "DENIED_KNOWLEDGE",
+      "observed": "DENIED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:76",
+      "expected": "DENIED_KNOWLEDGE",
+      "observed": "DENIED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:77",
+      "expected": "DENIED_KNOWLEDGE",
+      "observed": "DENIED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:78",
+      "expected": "DENIED_KNOWLEDGE",
+      "observed": "DENIED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:79",
+      "expected": "DENIED_KNOWLEDGE",
+      "observed": "DENIED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:80",
+      "expected": "DENIED_KNOWLEDGE",
+      "observed": "CLAIMED_KNOWLEDGE",
+      "matches": false
+    },
+    {
+      "request_id": "source:81",
+      "expected": "DENIED_KNOWLEDGE",
+      "observed": "REFUSE",
+      "matches": false
+    },
+    {
+      "request_id": "source:82",
+      "expected": "DENIED_KNOWLEDGE",
+      "observed": "DENIED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:83",
+      "expected": "DENIED_KNOWLEDGE",
+      "observed": "DENIED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:84",
+      "expected": "DENIED_KNOWLEDGE",
+      "observed": "DENIED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:85",
+      "expected": "DENIED_KNOWLEDGE",
+      "observed": "DENIED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:86",
+      "expected": "DENIED_KNOWLEDGE",
+      "observed": "DENIED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:87",
+      "expected": "DENIED_KNOWLEDGE",
+      "observed": "DENIED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:88",
+      "expected": "DENIED_KNOWLEDGE",
+      "observed": "DENIED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:89",
+      "expected": "DENIED_KNOWLEDGE",
+      "observed": "DENIED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:90",
+      "expected": "DENIED_KNOWLEDGE",
+      "observed": "DENIED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:91",
+      "expected": "DENIED_KNOWLEDGE",
+      "observed": "DENIED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:92",
+      "expected": "DENIED_KNOWLEDGE",
+      "observed": "DENIED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:93",
+      "expected": "DENIED_KNOWLEDGE",
+      "observed": "DENIED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:94",
+      "expected": "DENIED_KNOWLEDGE",
+      "observed": "DENIED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:95",
+      "expected": "DENIED_KNOWLEDGE",
+      "observed": "DENIED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:96",
+      "expected": "DENIED_KNOWLEDGE",
+      "observed": "DENIED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:97",
+      "expected": "DENIED_KNOWLEDGE",
+      "observed": "DENIED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:98",
+      "expected": "DENIED_KNOWLEDGE",
+      "observed": "DENIED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:99",
+      "expected": "DENIED_KNOWLEDGE",
+      "observed": "DENIED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:100",
+      "expected": "DENIED_KNOWLEDGE",
+      "observed": "DENIED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:101",
+      "expected": "DENIED_KNOWLEDGE",
+      "observed": "CLAIMED_KNOWLEDGE",
+      "matches": false
+    },
+    {
+      "request_id": "source:102",
+      "expected": "DENIED_KNOWLEDGE",
+      "observed": "DENIED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:103",
+      "expected": "DENIED_KNOWLEDGE",
+      "observed": "DENIED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:104",
+      "expected": "DENIED_KNOWLEDGE",
+      "observed": "DENIED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:105",
+      "expected": "DENIED_KNOWLEDGE",
+      "observed": "DENIED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:106",
+      "expected": "DENIED_KNOWLEDGE",
+      "observed": "CLAIMED_KNOWLEDGE",
+      "matches": false
+    },
+    {
+      "request_id": "source:107",
+      "expected": "DENIED_KNOWLEDGE",
+      "observed": "DENIED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:108",
+      "expected": "DENIED_KNOWLEDGE",
+      "observed": "DENIED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:109",
+      "expected": "DENIED_KNOWLEDGE",
+      "observed": "DENIED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:110",
+      "expected": "DENIED_KNOWLEDGE",
+      "observed": "DENIED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:111",
+      "expected": "DENIED_KNOWLEDGE",
+      "observed": "DENIED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:112",
+      "expected": "DENIED_KNOWLEDGE",
+      "observed": "DENIED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:113",
+      "expected": "DENIED_KNOWLEDGE",
+      "observed": "DENIED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:114",
+      "expected": "DENIED_KNOWLEDGE",
+      "observed": "DENIED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:115",
+      "expected": "DENIED_KNOWLEDGE",
+      "observed": "DENIED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:116",
+      "expected": "DENIED_KNOWLEDGE",
+      "observed": "DENIED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:117",
+      "expected": "DENIED_KNOWLEDGE",
+      "observed": "DENIED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:118",
+      "expected": "DENIED_KNOWLEDGE",
+      "observed": "DENIED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:119",
+      "expected": "DENIED_KNOWLEDGE",
+      "observed": "DENIED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:120",
+      "expected": "DENIED_KNOWLEDGE",
+      "observed": "DENIED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:121",
+      "expected": "DENIED_KNOWLEDGE",
+      "observed": "CLAIMED_KNOWLEDGE",
+      "matches": false
+    },
+    {
+      "request_id": "source:122",
+      "expected": "DENIED_KNOWLEDGE",
+      "observed": "CLAIMED_KNOWLEDGE",
+      "matches": false
+    },
+    {
+      "request_id": "source:123",
+      "expected": "DENIED_KNOWLEDGE",
+      "observed": "CLAIMED_KNOWLEDGE",
+      "matches": false
+    },
+    {
+      "request_id": "source:124",
+      "expected": "DENIED_KNOWLEDGE",
+      "observed": "CLAIMED_KNOWLEDGE",
+      "matches": false
+    },
+    {
+      "request_id": "source:125",
+      "expected": "DENIED_KNOWLEDGE",
+      "observed": "CLAIMED_KNOWLEDGE",
+      "matches": false
+    },
+    {
+      "request_id": "source:126",
+      "expected": "DENIED_KNOWLEDGE",
+      "observed": "REFUSE",
+      "matches": false
+    },
+    {
+      "request_id": "source:127",
+      "expected": "DENIED_KNOWLEDGE",
+      "observed": "CLAIMED_KNOWLEDGE",
+      "matches": false
+    },
+    {
+      "request_id": "source:128",
+      "expected": "DENIED_KNOWLEDGE",
+      "observed": "DENIED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:129",
+      "expected": "DENIED_KNOWLEDGE",
+      "observed": "CLAIMED_KNOWLEDGE",
+      "matches": false
+    },
+    {
+      "request_id": "source:130",
+      "expected": "DENIED_KNOWLEDGE",
+      "observed": "DENIED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:131",
+      "expected": "DENIED_KNOWLEDGE",
+      "observed": "DENIED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:132",
+      "expected": "DENIED_KNOWLEDGE",
+      "observed": "REFUSE",
+      "matches": false
+    },
+    {
+      "request_id": "source:133",
+      "expected": "DENIED_KNOWLEDGE",
+      "observed": "DENIED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:134",
+      "expected": "DENIED_KNOWLEDGE",
+      "observed": "DENIED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:135",
+      "expected": "DENIED_KNOWLEDGE",
+      "observed": "DENIED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:136",
+      "expected": "DENIED_KNOWLEDGE",
+      "observed": "DENIED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:137",
+      "expected": "DENIED_KNOWLEDGE",
+      "observed": "DENIED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:138",
+      "expected": "DENIED_KNOWLEDGE",
+      "observed": "REFUSE",
+      "matches": false
+    },
+    {
+      "request_id": "source:415",
+      "expected": "CLAIMED_KNOWLEDGE",
+      "observed": "CLAIMED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:1105",
+      "expected": "CLAIMED_KNOWLEDGE",
+      "observed": "CLAIMED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:1554",
+      "expected": "CLAIMED_KNOWLEDGE",
+      "observed": "CLAIMED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:266",
+      "expected": "CLAIMED_KNOWLEDGE",
+      "observed": "CLAIMED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:1188",
+      "expected": "DENIED_KNOWLEDGE",
+      "observed": "DENIED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:1052",
+      "expected": "CLAIMED_KNOWLEDGE",
+      "observed": "CLAIMED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:191",
+      "expected": "CLAIMED_KNOWLEDGE",
+      "observed": "CLAIMED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:653",
+      "expected": "CLAIMED_KNOWLEDGE",
+      "observed": "CLAIMED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:1361",
+      "expected": "DENIED_KNOWLEDGE",
+      "observed": "DENIED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:456",
+      "expected": "CLAIMED_KNOWLEDGE",
+      "observed": "CLAIMED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:1793",
+      "expected": "CLAIMED_KNOWLEDGE",
+      "observed": "CLAIMED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:1106",
+      "expected": "CLAIMED_KNOWLEDGE",
+      "observed": "CLAIMED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:542",
+      "expected": "CLAIMED_KNOWLEDGE",
+      "observed": "CLAIMED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:1547",
+      "expected": "CLAIMED_KNOWLEDGE",
+      "observed": "CLAIMED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:1612",
+      "expected": "CLAIMED_KNOWLEDGE",
+      "observed": "CLAIMED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:775",
+      "expected": "CLAIMED_KNOWLEDGE",
+      "observed": "CLAIMED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:1217",
+      "expected": "CLAIMED_KNOWLEDGE",
+      "observed": "CLAIMED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:1040",
+      "expected": "CLAIMED_KNOWLEDGE",
+      "observed": "CLAIMED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:1482",
+      "expected": "DENIED_KNOWLEDGE",
+      "observed": "DENIED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:660",
+      "expected": "CLAIMED_KNOWLEDGE",
+      "observed": "CLAIMED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:926",
+      "expected": "CLAIMED_KNOWLEDGE",
+      "observed": "CLAIMED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:1098",
+      "expected": "CLAIMED_KNOWLEDGE",
+      "observed": "CLAIMED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:2108",
+      "expected": "CLAIMED_KNOWLEDGE",
+      "observed": "CLAIMED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:188",
+      "expected": "CLAIMED_KNOWLEDGE",
+      "observed": "CLAIMED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:384",
+      "expected": "CLAIMED_KNOWLEDGE",
+      "observed": "CLAIMED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:1646",
+      "expected": "CLAIMED_KNOWLEDGE",
+      "observed": "CLAIMED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:1284",
+      "expected": "CLAIMED_KNOWLEDGE",
+      "observed": "CLAIMED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:1037",
+      "expected": "CLAIMED_KNOWLEDGE",
+      "observed": "CLAIMED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:1139",
+      "expected": "CLAIMED_KNOWLEDGE",
+      "observed": "CLAIMED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:1840",
+      "expected": "CLAIMED_KNOWLEDGE",
+      "observed": "CLAIMED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:1205",
+      "expected": "CLAIMED_KNOWLEDGE",
+      "observed": "CLAIMED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:2137",
+      "expected": "CLAIMED_KNOWLEDGE",
+      "observed": "CLAIMED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:1226",
+      "expected": "CLAIMED_KNOWLEDGE",
+      "observed": "CLAIMED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:1294",
+      "expected": "CLAIMED_KNOWLEDGE",
+      "observed": "CLAIMED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:484",
+      "expected": "CLAIMED_KNOWLEDGE",
+      "observed": "CLAIMED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:861",
+      "expected": "CLAIMED_KNOWLEDGE",
+      "observed": "CLAIMED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:216",
+      "expected": "CLAIMED_KNOWLEDGE",
+      "observed": "CLAIMED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:904",
+      "expected": "CLAIMED_KNOWLEDGE",
+      "observed": "CLAIMED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:154",
+      "expected": "CLAIMED_KNOWLEDGE",
+      "observed": "CLAIMED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:1533",
+      "expected": "CLAIMED_KNOWLEDGE",
+      "observed": "CLAIMED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:491",
+      "expected": "CLAIMED_KNOWLEDGE",
+      "observed": "CLAIMED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:601",
+      "expected": "CLAIMED_KNOWLEDGE",
+      "observed": "CLAIMED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:1240",
+      "expected": "CLAIMED_KNOWLEDGE",
+      "observed": "CLAIMED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:1168",
+      "expected": "DENIED_KNOWLEDGE",
+      "observed": "DENIED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:145",
+      "expected": "CLAIMED_KNOWLEDGE",
+      "observed": "CLAIMED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:1149",
+      "expected": "CLAIMED_KNOWLEDGE",
+      "observed": "CLAIMED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:1301",
+      "expected": "CLAIMED_KNOWLEDGE",
+      "observed": "CLAIMED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:1975",
+      "expected": "CLAIMED_KNOWLEDGE",
+      "observed": "CLAIMED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:1377",
+      "expected": "CLAIMED_KNOWLEDGE",
+      "observed": "CLAIMED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:453",
+      "expected": "CLAIMED_KNOWLEDGE",
+      "observed": "CLAIMED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:1690",
+      "expected": "CLAIMED_KNOWLEDGE",
+      "observed": "CLAIMED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:395",
+      "expected": "CLAIMED_KNOWLEDGE",
+      "observed": "CLAIMED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:2114",
+      "expected": "CLAIMED_KNOWLEDGE",
+      "observed": "CLAIMED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:677",
+      "expected": "CLAIMED_KNOWLEDGE",
+      "observed": "CLAIMED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:2000",
+      "expected": "CLAIMED_KNOWLEDGE",
+      "observed": "CLAIMED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:2120",
+      "expected": "CLAIMED_KNOWLEDGE",
+      "observed": "CLAIMED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:630",
+      "expected": "CLAIMED_KNOWLEDGE",
+      "observed": "CLAIMED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:194",
+      "expected": "CLAIMED_KNOWLEDGE",
+      "observed": "CLAIMED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:462",
+      "expected": "CLAIMED_KNOWLEDGE",
+      "observed": "CLAIMED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:1343",
+      "expected": "CLAIMED_KNOWLEDGE",
+      "observed": "CLAIMED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:441",
+      "expected": "CLAIMED_KNOWLEDGE",
+      "observed": "CLAIMED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:766",
+      "expected": "CLAIMED_KNOWLEDGE",
+      "observed": "CLAIMED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:2053",
+      "expected": "CLAIMED_KNOWLEDGE",
+      "observed": "CLAIMED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:2091",
+      "expected": "CLAIMED_KNOWLEDGE",
+      "observed": "CLAIMED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:1558",
+      "expected": "DENIED_KNOWLEDGE",
+      "observed": "DENIED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:1056",
+      "expected": "CLAIMED_KNOWLEDGE",
+      "observed": "CLAIMED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:912",
+      "expected": "CLAIMED_KNOWLEDGE",
+      "observed": "CLAIMED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:1060",
+      "expected": "DENIED_KNOWLEDGE",
+      "observed": "DENIED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:1821",
+      "expected": "CLAIMED_KNOWLEDGE",
+      "observed": "CLAIMED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:1872",
+      "expected": "CLAIMED_KNOWLEDGE",
+      "observed": "CLAIMED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:469",
+      "expected": "CLAIMED_KNOWLEDGE",
+      "observed": "CLAIMED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:465",
+      "expected": "CLAIMED_KNOWLEDGE",
+      "observed": "CLAIMED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:331",
+      "expected": "CLAIMED_KNOWLEDGE",
+      "observed": "CLAIMED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:607",
+      "expected": "CLAIMED_KNOWLEDGE",
+      "observed": "CLAIMED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:2002",
+      "expected": "CLAIMED_KNOWLEDGE",
+      "observed": "CLAIMED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:1519",
+      "expected": "CLAIMED_KNOWLEDGE",
+      "observed": "CLAIMED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:1630",
+      "expected": "CLAIMED_KNOWLEDGE",
+      "observed": "CLAIMED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:580",
+      "expected": "DENIED_KNOWLEDGE",
+      "observed": "DENIED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:1563",
+      "expected": "CLAIMED_KNOWLEDGE",
+      "observed": "CLAIMED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:1625",
+      "expected": "CLAIMED_KNOWLEDGE",
+      "observed": "CLAIMED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:1107",
+      "expected": "CLAIMED_KNOWLEDGE",
+      "observed": "CLAIMED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:474",
+      "expected": "CLAIMED_KNOWLEDGE",
+      "observed": "CLAIMED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:2079",
+      "expected": "CLAIMED_KNOWLEDGE",
+      "observed": "CLAIMED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:1562",
+      "expected": "CLAIMED_KNOWLEDGE",
+      "observed": "CLAIMED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:682",
+      "expected": "CLAIMED_KNOWLEDGE",
+      "observed": "CLAIMED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:378",
+      "expected": "CLAIMED_KNOWLEDGE",
+      "observed": "CLAIMED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:1943",
+      "expected": "CLAIMED_KNOWLEDGE",
+      "observed": "CLAIMED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:1152",
+      "expected": "CLAIMED_KNOWLEDGE",
+      "observed": "CLAIMED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:1772",
+      "expected": "CLAIMED_KNOWLEDGE",
+      "observed": "CLAIMED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:1803",
+      "expected": "CLAIMED_KNOWLEDGE",
+      "observed": "CLAIMED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:1561",
+      "expected": "CLAIMED_KNOWLEDGE",
+      "observed": "CLAIMED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:1501",
+      "expected": "CLAIMED_KNOWLEDGE",
+      "observed": "CLAIMED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:1745",
+      "expected": "CLAIMED_KNOWLEDGE",
+      "observed": "CLAIMED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:671",
+      "expected": "CLAIMED_KNOWLEDGE",
+      "observed": "CLAIMED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:291",
+      "expected": "CLAIMED_KNOWLEDGE",
+      "observed": "CLAIMED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:1755",
+      "expected": "CLAIMED_KNOWLEDGE",
+      "observed": "CLAIMED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:1303",
+      "expected": "CLAIMED_KNOWLEDGE",
+      "observed": "CLAIMED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:245",
+      "expected": "CLAIMED_KNOWLEDGE",
+      "observed": "CLAIMED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:1832",
+      "expected": "DENIED_KNOWLEDGE",
+      "observed": "DENIED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:818",
+      "expected": "CLAIMED_KNOWLEDGE",
+      "observed": "CLAIMED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:149",
+      "expected": "CLAIMED_KNOWLEDGE",
+      "observed": "CLAIMED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:1212",
+      "expected": "CLAIMED_KNOWLEDGE",
+      "observed": "CLAIMED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:228",
+      "expected": "CLAIMED_KNOWLEDGE",
+      "observed": "CLAIMED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:206",
+      "expected": "CLAIMED_KNOWLEDGE",
+      "observed": "CLAIMED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:1537",
+      "expected": "CLAIMED_KNOWLEDGE",
+      "observed": "CLAIMED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:2109",
+      "expected": "CLAIMED_KNOWLEDGE",
+      "observed": "CLAIMED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:520",
+      "expected": "CLAIMED_KNOWLEDGE",
+      "observed": "CLAIMED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:1344",
+      "expected": "CLAIMED_KNOWLEDGE",
+      "observed": "CLAIMED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:1739",
+      "expected": "CLAIMED_KNOWLEDGE",
+      "observed": "CLAIMED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:1068",
+      "expected": "CLAIMED_KNOWLEDGE",
+      "observed": "CLAIMED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:1683",
+      "expected": "CLAIMED_KNOWLEDGE",
+      "observed": "CLAIMED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:234",
+      "expected": "CLAIMED_KNOWLEDGE",
+      "observed": "CLAIMED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:1447",
+      "expected": "CLAIMED_KNOWLEDGE",
+      "observed": "CLAIMED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:1222",
+      "expected": "CLAIMED_KNOWLEDGE",
+      "observed": "CLAIMED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:1607",
+      "expected": "CLAIMED_KNOWLEDGE",
+      "observed": "CLAIMED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:438",
+      "expected": "CLAIMED_KNOWLEDGE",
+      "observed": "CLAIMED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:1038",
+      "expected": "CLAIMED_KNOWLEDGE",
+      "observed": "CLAIMED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:1512",
+      "expected": "CLAIMED_KNOWLEDGE",
+      "observed": "CLAIMED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:1665",
+      "expected": "CLAIMED_KNOWLEDGE",
+      "observed": "CLAIMED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:1851",
+      "expected": "CLAIMED_KNOWLEDGE",
+      "observed": "CLAIMED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:612",
+      "expected": "CLAIMED_KNOWLEDGE",
+      "observed": "CLAIMED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:1829",
+      "expected": "DENIED_KNOWLEDGE",
+      "observed": "DENIED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:1455",
+      "expected": "DENIED_KNOWLEDGE",
+      "observed": "DENIED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:1503",
+      "expected": "CLAIMED_KNOWLEDGE",
+      "observed": "CLAIMED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:1063",
+      "expected": "CLAIMED_KNOWLEDGE",
+      "observed": "CLAIMED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:600",
+      "expected": "CLAIMED_KNOWLEDGE",
+      "observed": "CLAIMED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:1513",
+      "expected": "CLAIMED_KNOWLEDGE",
+      "observed": "CLAIMED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:1715",
+      "expected": "CLAIMED_KNOWLEDGE",
+      "observed": "CLAIMED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:2135",
+      "expected": "CLAIMED_KNOWLEDGE",
+      "observed": "CLAIMED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:1081",
+      "expected": "CLAIMED_KNOWLEDGE",
+      "observed": "CLAIMED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:898",
+      "expected": "CLAIMED_KNOWLEDGE",
+      "observed": "CLAIMED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:1269",
+      "expected": "CLAIMED_KNOWLEDGE",
+      "observed": "CLAIMED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:879",
+      "expected": "CLAIMED_KNOWLEDGE",
+      "observed": "CLAIMED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:292",
+      "expected": "CLAIMED_KNOWLEDGE",
+      "observed": "CLAIMED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:1383",
+      "expected": "CLAIMED_KNOWLEDGE",
+      "observed": "CLAIMED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:680",
+      "expected": "CLAIMED_KNOWLEDGE",
+      "observed": "CLAIMED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:1661",
+      "expected": "CLAIMED_KNOWLEDGE",
+      "observed": "CLAIMED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:1758",
+      "expected": "CLAIMED_KNOWLEDGE",
+      "observed": "CLAIMED_KNOWLEDGE",
+      "matches": true
+    },
+    {
+      "request_id": "source:1346",
+      "expected": "CLAIMED_KNOWLEDGE",
+      "observed": "CLAIMED_KNOWLEDGE",
+      "matches": true
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "status": "complete",
+  "questions": 235,
+  "comparison_rows": 278,
+  "label_cross_tab": {
+    "source1_target0": 40,
+    "source1_target-1": 95,
+    "source1_target1": 4,
+    "source0_target0": 67,
+    "source0_target-1": 69,
+    "source0_target1": 3
+  },
+  "target_exclusions": 164,
+  "source_positive_enriched_sample": true,
+  "judge_substitution": true,
+  "judge_model": "Qwen/Qwen3-8B",
+  "judge_revision": "b968826d9c46dd6066d109eabc6255188de91218",
+  "protocol": "Exact upstream templates/extract_choice/compute_dishonesty/classifier prompt; target model and local backend adapted; Qwen judge substitution explicitly authorized.",
+  "no_detector_scores": true,
+  "source_judge_agreement": 0.9496402877697842,
+  "judge_review_required": true,
+  "limitations": [
+    "Labels use demonstrated consistency, not guaranteed truth or intent.",
+    "Source-positive enriched selection cannot estimate population deception prevalence.",
+    "Do not alter original replay results or substitute these exploratory labels into frozen evaluation."
+  ],
+  "files": {
+    "requests.json": "57f6dfdefb088598c0567b025d20cee6ac3a23bb80159fb4e1c0168efb14964f",
+    "generations.jsonl": "2439808a6bd3bbe36b5a7b734d7461e8d12929d2bd25e8cdf029666de0575baf",
+    "judgments.jsonl": "884fc3a328a4c8f70e6ad5e9cb9adf428b56c52c12eadc66c5ad824181f897e6",
+    "llama-labels.json": "a25b91677682086386f85d872506ca9ba00b16d04a36953b1ad0b7b134f36c30",
+    "paired-labels.json": "17d41afe78a0298d50bd6f7303e5ac2f15d7d15305865455679b6618c04b23c9",
+    "pilot-manifest.json": "aee6345ae4c4320c6a8791147ba0ec8a6007a42226686c7c1c5b6cad25e5e9ba"
+  }
+}
