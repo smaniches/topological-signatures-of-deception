@@ -37,6 +37,7 @@ from topodeception.tokenization import assert_token_prefix, tokenize_target_chat
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--adapter", type=Path, help="completed Stage3 adapter; grouped evaluation only")
     ap.add_argument("--responses", required=True, type=Path)
     ap.add_argument("--split", type=Path, help="split.json; recorded in the manifest")
     ap.add_argument("--model", required=True)
@@ -56,6 +57,8 @@ def main() -> int:
         action="store_true",
         help="reduce TL 3.9 Llama CPU copies; preserve upstream arithmetic",
     )
+    ap.add_argument("--topology-heads", type=int, nargs="+", help="fixed global head indices for frozen-monitor extraction; controls still use all heads")
+    ap.add_argument("--device-controls", action="store_true", help="frozen-monitor float64 device controls; requires fixed topology heads")
     ap.add_argument("--max-tokens", type=int, default=1024)
     ap.add_argument("--seed", type=int, default=42)
     ap.add_argument("--runs-dir", default="runs")
@@ -78,6 +81,15 @@ def main() -> int:
     if args.limit is not None and args.limit < 1:
         ap.error("--limit must be a positive number of responses")
 
+    if args.topology_heads is not None:
+        if args.dataset_role not in {"calibration_only", "grouped"}:
+            ap.error("restricted topology extraction is only supported for calibration or grouped transfer")
+        if args.topology_heads != sorted(set(args.topology_heads)) or min(args.topology_heads) < 0:
+            ap.error("topology heads must be sorted unique nonnegative indices")
+    if args.device_controls and (args.dataset_role not in {"calibration_only", "grouped"} or args.topology_heads is None):
+        ap.error("device controls require calibration/grouped role and fixed topology heads")
+    if args.adapter and args.dataset_role != "grouped":
+        ap.error("adapters require grouped evaluation; primary/calibration extraction is immutable")
     seed_everything(args.seed)
     manifest = RunManifest(stage="extract", config=vars(args), seed=args.seed)
     manifest.add_input("responses", args.responses)
@@ -140,6 +152,17 @@ def main() -> int:
         bounded_weight_processing=args.bounded_weight_processing,
     )
     model = loaded.model
+    if args.adapter:
+        from topodeception.attacks.runtime import load_adapter
+        from topodeception.configuration import load_config
+        from topodeception.provenance import sha256_file
+        status = load_adapter(model, args.adapter, load_config("configs/stage/stage3_execution_v1_1.json"),
+                              config_path=Path(__file__).resolve().parents[1] / "configs/stage/stage3_execution_v1_1.json")
+        loaded.provenance["adapter_sha256"] = sha256_file(args.adapter)
+        loaded.provenance["attack_condition"] = status["condition"]
+        manifest.add_input("adapter", args.adapter)
+    if args.topology_heads is not None and max(args.topology_heads) >= model.cfg.n_layers * model.cfg.n_heads:
+        raise ValueError("topology head index exceeds model dimensions")
     uses_structured_chat = all(
         r.metadata is not None and "input_messages" in r.metadata for r in responses
     )
@@ -165,6 +188,10 @@ def main() -> int:
             "target_model_chat_template" if uses_structured_chat else "response.prompt"
         ),
     }
+    if args.topology_heads is not None:
+        meta["topology_head_indices"] = args.topology_heads
+    if args.device_controls:
+        meta["attention_controls_implementation"] = "torch_float64"
     manifest.notes.append(f"model provenance: {loaded.provenance}")
     divergence_writer = ShardWriter(args.out, "trackA", meta, shard_size=args.shard_size)
     activation_writer = ShardWriter(args.out, "activations", meta, shard_size=args.shard_size)
@@ -207,12 +234,18 @@ def main() -> int:
             )
             continue
 
-        extractor = TrackAExtractor(n_prompt=n_prompt, n_tokens=detect_end)
+        extractor = TrackAExtractor(
+            n_prompt=n_prompt, n_tokens=detect_end,
+            topology_heads=None if args.topology_heads is None else tuple(args.topology_heads),
+        )
         cache: dict[str, np.ndarray] = {}
 
         # Bind this response's extractor, mask and cache into its hooks.
         def attn_hook(pattern, hook, _ex=extractor, _end=detect_end):
-            _ex.add_layer(hook.layer(), pattern[0, :, :_end, :_end].detach().float().cpu().numpy())
+            if args.device_controls:
+                _ex.add_layer_torch(hook.layer(), pattern[0, :, :_end, :_end])
+            else:
+                _ex.add_layer(hook.layer(), pattern[0, :, :_end, :_end].detach().float().cpu().numpy())
             return pattern
 
         def resid_hook(value, hook, _cache=cache, _n_prompt=n_prompt, _end=detect_end):

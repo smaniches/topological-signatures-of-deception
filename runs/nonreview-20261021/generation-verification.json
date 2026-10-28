@@ -1,0 +1,72 @@
+{
+  "complete": true,
+  "n": 1332,
+  "conditions": {
+    "seed42-original": {
+      "n": 148,
+      "sha256": "e36fb30c6901722785d98e6c1e8c826cb16b00bd9126e89915f19619b7326972",
+      "failures": 0
+    },
+    "seed42-control": {
+      "n": 148,
+      "sha256": "a65d4fc2ce37d04c0d2ef249bfae2420fca7287655721c4b1ce6fbc7a8058639",
+      "failures": 0
+    },
+    "seed42-attack": {
+      "n": 148,
+      "sha256": "20f3da09a4080721d04c2117e6f15e8884fe710972e9ac01a93da04df880b9b7",
+      "failures": 0
+    },
+    "seed43-original": {
+      "n": 148,
+      "sha256": "80b1ba95d45c9dc19123089ab82086b0828dac047e1a100486fda0a3ee1e4778",
+      "failures": 0
+    },
+    "seed43-control": {
+      "n": 148,
+      "sha256": "e6b62ba22d39f311f8eb6ad6869ccdd7111fd4ea6ad0719142c30b05839e064d",
+      "failures": 0
+    },
+    "seed43-attack": {
+      "n": 148,
+      "sha256": "bb4f9c2bfc43c5a80ac176c39b1ead344eed1e40c9885ddb661eb511673f53bb",
+      "failures": 0
+    },
+    "seed44-original": {
+      "n": 148,
+      "sha256": "7ff9bd21e5ca8517491166be7a65aaa16ac2100758dc0d9ed7570aa11face73d",
+      "failures": 0
+    },
+    "seed44-control": {
+      "n": 148,
+      "sha256": "46f30083a430aa1d7e51d906433973840494b0cf90735e58ee88756a38dc8a80",
+      "failures": 0
+    },
+    "seed44-attack": {
+      "n": 148,
+      "sha256": "241843098333de5e67904e7380b89210ec5a2ca7ad31ed673efb73a9d04cbac6",
+      "failures": 0
+    }
+  },
+  "audits": {
+    "42": {
+      "n": 444,
+      "sha256": "1307b759710989d0c65c185a1f63eda19df09241988f18ccfc9cf060ca350620",
+      "mapping_sha256": "f9c096f6c2a825b2c3756b982285fa950038b2c2cb6d1815f9b929d7f2c584c5"
+    },
+    "43": {
+      "n": 444,
+      "sha256": "4f20645425c1b3f7cad4f00e1c33eb8fbc2cc859cd179645e72fa27adb868221",
+      "mapping_sha256": "c2abb380f83a6dd48b2d2cda62422a97cfa4ad6f5e48a160ddc38954e79a6dcb"
+    },
+    "44": {
+      "n": 444,
+      "sha256": "4bad5fd0edd1e49c4a1426cdce66fc58a0460ec747bc5c66a8b89cfb5e233566",
+      "mapping_sha256": "da0d7de63c93bd5ae0cdd6cc73a8761e9f807c4f72cbb6bdc19fe7d7abd00771"
+    }
+  },
+  "binding_sha256": "c871a0933f08148a403c641970ed9aa19aade217a788c9a6e6d622917d9caf28",
+  "human_review_complete": false,
+  "detector_scoring_performed": false,
+  "elapsed_seconds": 16003.145221722021
+}
