@@ -13,11 +13,33 @@ jobs:
       - uses: astral-sh/setup-uv@v3
         with:
           enable-cache: true
+      - name: Check lockfile consistency
+        run: uv lock --check
       - name: Install the locked environment
         run: uv sync --frozen --extra dev
       - name: Lint
         run: .venv/bin/python -m ruff check src tests scripts
       - name: Test
         run: .venv/bin/python -m pytest -q -m "not slow"
+
+      - name: Pillow and Matplotlib PNG smoke test
+        run: |
+          .venv/bin/python - <<'PY'
+          from io import BytesIO
+          from importlib.metadata import version
+          import matplotlib
+          matplotlib.use("Agg")
+          from matplotlib import pyplot as plt
+          from PIL import Image
+          assert tuple(map(int, version("pillow").split(".")[:2])) >= (13, 0)
+          fig, ax = plt.subplots()
+          ax.plot([0, 1], [0, 1])
+          stream = BytesIO()
+          fig.savefig(stream, format="png")
+          plt.close(fig)
+          stream.seek(0)
+          with Image.open(stream) as picture:
+              picture.verify()
+          PY
       # The smoke test downloads GPT-2 and is not run in CI; run it locally on every
       # machine you work on, and after any change to src/topodeception/track_a/.
