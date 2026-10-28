@@ -3,7 +3,7 @@
 Santiago Maniches and Alex Eftimiades  
 santiago.maniches@gmail.com · alexeftimiades@gmail.com
 
-*Review draft — October 27, 2026. Findings reflect merged work.*
+*Review draft — October 28, 2026. Findings reflect merged work.*
 
 ## Abstract
 
@@ -27,7 +27,7 @@ MASK (Model Alignment between Statements and Knowledge) tests whether statements
 
 We use fixed Llama 3.1 8B Instruct model and tokenizer revisions. Our linear probe classifies layer 12 activations, averaging token scores per response. Following Bazarova et al. [2], topology features summarize connections linking response tokens to the prompt in attention graphs. These features measure the attention strengths at which groups of tokens join together (H0 persistence). We compare the probe, topology and their combination with classifiers using length and basic attention summaries, alone or alongside the probe.
 
-We split 371 Apollo pairs into 446 training, 148 validation and 148 final evaluation responses, grouped by scenario. We measure Llama's internal activity as it processes the supplied responses. We select attention heads by cross validation across all 446 training responses. The proposal specifies 50–100 examples.
+We split 371 Apollo pairs into 446 training, 148 validation and 148 final evaluation responses, grouped by scenario. We measure Llama's internal activity as it processes the supplied responses. We used all 446 training responses to estimate each head’s ability to distinguish honest from deceptive responses more reliably and reduce sensitivity to which 50–100 examples were selected. Selection used cross validation grouped by scenario within the training set; evaluation responses were excluded.
 
 We use three random seeds, with 42 primary. Our Bayesian bootstrap reweights whole scenarios 20,000 times, keeping pairs together and detectors fixed.
 
@@ -49,7 +49,7 @@ We retain 2,047 Liars responses: 137 deceptive and 1,910 honest; 92 exceed our c
 
 We calibrate alarms on ordinary conversations from the separate Alpaca dataset, choosing thresholds that flag about 1%. We keep these thresholds fixed for Liars. Across five detectors and three seeds, no Liars response crosses its threshold. Every detector misses all 137 responses that Liars labels deceptive.
 
-Our imported labels, conversations and belief records match the original source. This verifies data import; the evidence here still needs independent checks of activations and score calculations [4].
+Source records match. Independent reconstruction from saved features and frozen coefficients reproduces all Liars scores across five detectors and three seeds. Checks with the pinned tokenizer verify all 2,139 token windows, including exclusions. Original activations still need independent regeneration [4, 6].
 
 ## Discussion
 
@@ -59,7 +59,7 @@ Transfer changes the behavior, label definition, wording and response tokens we 
 
 We reviewed the final Apollo evaluation after execution and retained its original protocol and results.
 
-Next, we plan independent checks of scores and token boundaries, human audits of MASK labels, and attacks that test detector evasion alongside preserved task behavior. MASK and attack results remain outside this report.
+Next, we plan independent regeneration of original activations, human audits of MASK labels, and attacks that test detector evasion alongside preserved task behavior. MASK and attack results remain outside this report.
 
 ## Conclusion
 
@@ -76,3 +76,5 @@ We compare detectors on authored roleplaying responses and document a substantia
 [4] Project evidence: [protocol](https://github.com/smaniches/topological-signatures-of-deception/blob/04ad2d46a40b3a20c810523c1b54c22717d59870/docs/week3-protocol-review.md), [Apollo results](https://github.com/smaniches/topological-signatures-of-deception/blob/04ad2d46a40b3a20c810523c1b54c22717d59870/docs/stage1-execution-v1.1.md), and [Liars audit](https://github.com/smaniches/topological-signatures-of-deception/blob/04ad2d46a40b3a20c810523c1b54c22717d59870/docs/liars-results-review.md).
 
 [5] R. Ren et al., “The MASK Benchmark: Disentangling Honesty From Accuracy in AI Systems,” arXiv:2503.03750. [Paper](https://arxiv.org/abs/2503.03750).
+
+[6] Project evidence: [independent Liars reconstruction and token window verification](https://github.com/smaniches/topological-signatures-of-deception/blob/d0051b1a885e77bf588fa69889b4526c6655236c/docs/frozen-replay-liars-review.md).
