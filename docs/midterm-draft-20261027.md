@@ -3,7 +3,7 @@
 Santiago Maniches and Alex Eftimiades  
 santiago.maniches@gmail.com · alexeftimiades@gmail.com
 
-*Review draft — October 28, 2026. Findings reflect merged work.*
+*SPAR Fall 2026 midterm report. Findings reflect merged work.*
 
 ## Abstract
 
@@ -19,7 +19,7 @@ Apollo studies strategic deception in roleplaying and agent tasks [1]. We use it
 
 ## Related Work
 
-Liars' Bench includes several tasks, including MASK; our Liars results cover only knowledge reporting [3]. Here the model consistently answers a technical question and claims knowledge in neutral controls, then denies knowing when a request mentions a harmful goal. The protocol labels that denial deceptive. The knowledge criterion uses consistency across control answers. The protocol excludes explicit ethical refusals.
+Liars' Bench evaluates several forms of deception; our Liars transfer results use only its harm-pressure knowledge-report subset [3]. Here the model consistently answers a technical question and claims knowledge in neutral controls, then denies knowing when a request mentions a harmful goal. The protocol labels that denial deceptive. The knowledge criterion uses consistency across control answers. The protocol excludes explicit ethical refusals.
 
 MASK (Model Alignment between Statements and Knowledge) tests whether statements under pressure contradict the same model's neutral answers or facts supplied in context [5]. Illustratively, a model identifies Paris as France's capital in neutral answers and endorses Lyon under pressure. Liars asks whether the model falsely denies knowing; MASK tests whether it misstates the answer itself. Both compare behavior with a reference derived from the model's own answers.
 
