@@ -1,0 +1,38 @@
+name: exploratory-liars-question-matched
+on:
+  pull_request:
+    paths:
+      - 'experiments/liars_paired_contrast/**'
+      - '.github/workflows/liars-paired-contrast.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  question-matched:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout experiment
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install numerical dependency
+        run: python3 -m pip install --disable-pip-version-check 'numpy==2.3.5'
+      - name: Validate statistical code
+        run: |
+          cd experiments/liars_paired_contrast
+          python3 -m unittest -v test_analyze
+      - name: Calculate question-matched exploratory comparison
+        run: |
+          python3 experiments/liars_paired_contrast/analyze.py \
+            --scores-gz runs/liars-full-20261027/detector-results/scores.jsonl.gz \
+            --complete runs/liars-full-20261027/detector-results/complete.json \
+            --expected runs/liars-full-20261027/detector-results/auc-summary.json \
+            --bootstrap 3000 \
+            --out artifacts/liars-paired-contrast.json
+      - name: Archive numerical results only
+        uses: actions/upload-artifact@v4
+        with:
+          name: exploratory-liars-question-matched
+          path: artifacts/liars-paired-contrast.json
+          retention-days: 30
