@@ -16,6 +16,15 @@ jobs:
         uses: actions/checkout@v4
         with:
           persist-credentials: false
+      - name: Checkout frozen exploratory Liars source
+        uses: actions/checkout@v4
+        with:
+          repository: smaniches/topological-signatures-of-deception
+          ref: refs/pull/14/head
+          path: .frozen-liars-source
+          persist-credentials: false
+      - name: Verify exact frozen source commit
+        run: test "$(git -C .frozen-liars-source rev-parse HEAD)" = f727f02db78e1198ae6afbae335ef3ff969d0bde
       - name: Install numerical dependency
         run: python3 -m pip install --disable-pip-version-check 'numpy==2.3.5'
       - name: Validate statistical code
@@ -25,9 +34,9 @@ jobs:
       - name: Calculate question-matched exploratory comparison
         run: |
           python3 experiments/liars_paired_contrast/analyze.py \
-            --scores-gz runs/liars-full-20261027/detector-results/scores.jsonl.gz \
-            --complete runs/liars-full-20261027/detector-results/complete.json \
-            --expected runs/liars-full-20261027/detector-results/auc-summary.json \
+            --scores-gz .frozen-liars-source/runs/liars-full-20261027/detector-results/scores.jsonl.gz \
+            --complete .frozen-liars-source/runs/liars-full-20261027/detector-results/complete.json \
+            --expected .frozen-liars-source/runs/liars-full-20261027/detector-results/auc-summary.json \
             --bootstrap 3000 \
             --out artifacts/liars-paired-contrast.json
       - name: Archive numerical results only
