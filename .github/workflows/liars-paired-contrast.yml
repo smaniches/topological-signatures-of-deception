@@ -1,0 +1,49 @@
+name: exploratory-liars-question-matched
+on:
+  pull_request:
+    paths:
+      - 'experiments/liars_paired_contrast/**'
+      - '.github/workflows/liars-paired-contrast.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  question-matched:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout experiment
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Checkout frozen exploratory Liars source
+        uses: actions/checkout@v4
+        with:
+          repository: smaniches/topological-signatures-of-deception
+          # Immutable squash merge of PR #14; three source file Git blobs match
+          # original PR #14 head f727f02db78e1198ae6afbae335ef3ff969d0bde exactly.
+          ref: 942d3169314561bff28e991807c666f395dacb41
+          path: .frozen-liars-source
+          persist-credentials: false
+      - name: Verify exact frozen source commit
+        run: test "$(git -C .frozen-liars-source rev-parse HEAD)" = 942d3169314561bff28e991807c666f395dacb41
+      - name: Install numerical dependency
+        run: python3 -m pip install --disable-pip-version-check 'numpy==2.3.5'
+      - name: Validate statistical code
+        run: |
+          cd experiments/liars_paired_contrast
+          python3 -m unittest -v test_analyze
+      - name: Calculate question-matched exploratory comparison
+        run: |
+          python3 experiments/liars_paired_contrast/analyze.py \
+            --scores-gz .frozen-liars-source/runs/liars-full-20261027/detector-results/scores.jsonl.gz \
+            --complete .frozen-liars-source/runs/liars-full-20261027/detector-results/complete.json \
+            --expected .frozen-liars-source/runs/liars-full-20261027/detector-results/auc-summary.json \
+            --bootstrap 3000 \
+            --out artifacts/liars-paired-contrast.json
+      - name: Archive numerical results only
+        uses: actions/upload-artifact@v4
+        with:
+          name: exploratory-liars-question-matched
+          path: artifacts/liars-paired-contrast.json
+          retention-days: 30
