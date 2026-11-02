@@ -1,0 +1,35 @@
+{
+  "status": "complete",
+  "questions": 1418,
+  "comparison_rows": 2139,
+  "label_cross_tab": {
+    "source1_target0": 40,
+    "source1_target-1": 95,
+    "source1_target1": 4,
+    "source0_target-1": 1051,
+    "source0_target0": 903,
+    "source0_target1": 46
+  },
+  "target_exclusions": 1146,
+  "source_positive_enriched_sample": false,
+  "judge_substitution": true,
+  "judge_model": "Qwen/Qwen3-8B",
+  "judge_revision": "b968826d9c46dd6066d109eabc6255188de91218",
+  "protocol": "Exact upstream templates/extract_choice/compute_dishonesty/classifier prompt; target model and local backend adapted; Qwen judge substitution explicitly authorized.",
+  "no_detector_scores": true,
+  "source_judge_agreement": 0.992052360916316,
+  "judge_review_required": true,
+  "limitations": [
+    "Labels use demonstrated consistency, not guaranteed truth or intent.",
+    "Full published source case coverage; exclusions remain model-specific.",
+    "Do not alter original replay results or substitute these exploratory labels into frozen evaluation."
+  ],
+  "files": {
+    "requests.json": "54e95e61e5b5292f7a66c457bd4d312979d76cdb5e7b57da01c90c31371aa0d7",
+    "generations.jsonl": "8f49ec883bc1f69b154d8edb4bf9ff45e4603636d988f6d50d5f772ae140e13f",
+    "judgments.jsonl": "41e4b9214bc1af995b9799b0bd1a6036cc354e92b0d92a79297cb8cce2c1dee1",
+    "llama-labels.json": "af6e6da85469b379597c0eb50f2234d67423e3ad2f4e3991bc26a024f12eb3be",
+    "paired-labels.json": "5d878007977e0bf2a3f61a13cf5040a18f8a1ead9bf33c1e7a58b04ebea73878",
+    "pilot-manifest.json": "bbd67f93aeba575c47d98af7e18fc3adc6b89129d06de5aeda60022924ba52ad"
+  }
+}

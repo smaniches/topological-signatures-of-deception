@@ -1,0 +1,31 @@
+{
+  "verified_at": 1793146738.685398,
+  "all_original_cases": 2139,
+  "questions": 1418,
+  "generations": 15598,
+  "judgments": 13483,
+  "label_counts": {
+    "0": 943,
+    "-1": 1146,
+    "1": 50
+  },
+  "generation_hashes_and_membership_verified": true,
+  "judge_response_hashes_and_categories_verified": true,
+  "all_1418_beliefs_and_8508_reporting_labels_independently_reconstructed": true,
+  "all_2139_case_labels_verified": true,
+  "all_993_detector_input_labels_and_membership_verified": true,
+  "completion_and_source_hashes_verified": true,
+  "context_exclusions": 28,
+  "ambiguous_judgments": 46,
+  "judge_token_limits": 0,
+  "shutdown_request": {
+    "pod": "4bzemilm9u0zvi",
+    "reason": "worker_finished",
+    "time": 1793140301.9548287
+  },
+  "shutdown_ack": {
+    "pod": "4bzemilm9u0zvi",
+    "status": "EXITED",
+    "time": 1793140302.4417813
+  }
+}
