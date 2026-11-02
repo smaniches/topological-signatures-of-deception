@@ -1,0 +1,14 @@
+{
+  "generations": 2585,
+  "judgments": 2158,
+  "source_generation_sha256": "2439808a6bd3bbe36b5a7b734d7461e8d12929d2bd25e8cdf029666de0575baf",
+  "source_judgment_sha256": "884fc3a328a4c8f70e6ad5e9cb9adf428b56c52c12eadc66c5ad824181f897e6",
+  "source_runtime": {
+    "torch": "2.14.0+cu130",
+    "transformers": "5.17.0",
+    "gpu": "NVIDIA GeForce RTX 4090",
+    "model_revision": "0e9e39f249a16976918f6564b8830bc894c89659",
+    "manifest_sha256": "aee6345ae4c4320c6a8791147ba0ec8a6007a42226686c7c1c5b6cad25e5e9ba"
+  },
+  "explanation": "Original requests and sampling seeds match exactly. Original outputs and hashes retained; requests_sha256 rebound to exhaustive membership with old value retained. GPU origin retained explicitly."
+}

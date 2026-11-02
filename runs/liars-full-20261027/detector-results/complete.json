@@ -1,0 +1,10 @@
+{
+  "complete": true,
+  "rows": 993,
+  "excluded": 28,
+  "scores_sha256": "bacf3391ca01c605854d51642f6ddd76f1546913dae2a13643e17b0a24be859b",
+  "provenance_sha256": "c9d2331fb338955ddcb4c5e5637675a1dc5c45b7cd93c4aeb12a8a05273d3376",
+  "elapsed_seconds": 467.20345759391785,
+  "no_refitting": true,
+  "provisional_judge_labels": true
+}

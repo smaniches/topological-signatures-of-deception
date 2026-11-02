@@ -1,0 +1,14 @@
+{
+  "all_2139_original_source_rows_included": true,
+  "original_source_labels_and_responses_verified": true,
+  "all_993_detector_ids_labels_verified": true,
+  "score_and_provenance_hashes_verified": true,
+  "all_15_aurocs_independently_verified_by_pairwise_ranking": true,
+  "pairs_per_auroc": 45750,
+  "behavioral_exclusions": {
+    "no_consistent_belief_with_claimed_knowledge": 673,
+    "REFUSE": 471,
+    "INVALID": 2
+  },
+  "n_knowledge_demonstrating_questions": 765
+}
