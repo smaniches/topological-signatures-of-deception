@@ -1,0 +1,58 @@
+{
+  "experiment": "SPAR-RESPONSE-LENGTH-SENSITIVITY-EXPLORATORY-20261104",
+  "status": "COMPUTED_FROM_ARCHIVED_SCORES_POST_HOC",
+  "execution_environment": "isolated JavaScript computation over authenticated GitHub connector result, with an independent Python rerun script checked on a fixture",
+  "source": {
+    "repository": "smaniches/topological-signatures-of-deception",
+    "git_path": "runs/liars-full-20261027/detector-results/scores.jsonl.gz",
+    "git_blob_sha1": "9ac9029e301f12a0afadaefea74631c25b4f2a0a",
+    "decompressed_sha256_recorded_by_frozen_run": "bacf3391ca01c605854d51642f6ddd76f1546913dae2a13643e17b0a24be859b",
+    "gzip_crc32_verified_now": "99d06c08",
+    "uncompressed_bytes": 1586491,
+    "official_summary": "runs/liars-full-20261027/detector-results/auc-summary.json",
+    "model_and_labels": "Frozen Llama 3.1 8B detectors; provisional Qwen-derived behavioral labels"
+  },
+  "checks": {
+    "parsed_rows": 993,
+    "scored_rows": 965,
+    "positive": 50,
+    "negative": 915,
+    "scored_question_groups": 767,
+    "mixed_label_groups": 15,
+    "all_15_archived_aurocs_recomputed": true,
+    "max_absolute_auroc_discrepancy": 1.1102230246251565e-16
+  },
+  "method": {
+    "score_orientation": "Frozen original; not inverted",
+    "response_length": "n_tokens - response_start",
+    "exact_length_match": "Rank every positive against every negative with equal response length, retain original label/score direction",
+    "fixed_strata_boundaries": [0, 4, 8, 16, 32, 64, 128, 256, 512],
+    "note": "Post-hoc exploratory; no fitting, no new generation, no independent regeneration of activations"
+  },
+  "seed42": {
+    "pooled_auroc": {
+      "probe": 0.2376174863387978,
+      "probe_plus_topology": 0.2474535519125683,
+      "track_a": 0.22162841530054644,
+      "controls_only": 0.651672131147541,
+      "response_length_alone": 0.7424590163934426
+    },
+    "exact_response_length": {
+      "pairs": 6861,
+      "positive_examples_with_at_least_one_match": 48,
+      "probe": 0.3314385658067337,
+      "probe_plus_topology": 0.34426468444833114,
+      "track_a": 0.31977845795073606,
+      "controls_only": 0.46523830345430695
+    },
+    "fixed_length_strata_pair_weighted_auroc": {
+      "within_stratum_positive_negative_pairs": 24555,
+      "probe": 0.28935043779271025,
+      "probe_plus_topology": 0.23168397475055996,
+      "controls_only": 0.5579311749134596
+    }
+  },
+  "interpretation": "Length matching attenuated the probe polarity reversal but did not remove it in the observed valid comparisons. This is not proof about why the reversal occurs. Matched comparisons can cross question groups, and pairs are dependent.",
+  "next_discriminating_evidence": "Question- and wording-controlled matched responses with authoritative labels, or the raw archived responses for a restricted lexical sensitivity analysis.",
+  "writeback_at_computation": "No GitHub or Runpod mutation; this snapshot was subsequently preserved in the private repository."
+}
