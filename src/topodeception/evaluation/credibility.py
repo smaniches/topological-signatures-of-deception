@@ -9,6 +9,8 @@ from dataclasses import dataclass
 import numpy as np
 from sklearn.metrics import roc_auc_score
 
+from .shift import auc_draws
+
 
 @dataclass(frozen=True)
 class CredibilityResult:
@@ -46,8 +48,9 @@ def paired_gap_credibility(
 
     Supports variable-size scenario groups and binary labels. All observations in
     a group share its weight; positive/negative mass is normalized separately.
-    Scikit-learn computes each weighted AUROC, including ties. The custom logic
-    assigns one Dirichlet weight per scenario and applies the recovery criterion.
+    Scikit-learn computes the point AUROCs; auc_draws computes each batch of weighted
+    draws, including ties, and is tested against scikit-learn. The custom logic assigns
+    one Dirichlet weight per scenario and applies the recovery criterion.
     """
     y = np.asarray(labels)
     b, a = np.asarray(baseline, dtype=float), np.asarray(augmented, dtype=float)
@@ -69,14 +72,13 @@ def paired_gap_credibility(
     point_b, point_a = float(roc_auc_score(y, b)), float(roc_auc_score(y, a))
     rng = np.random.default_rng(seed)
     base_draws, aug_draws = np.empty(n_draws), np.empty(n_draws)
-    # Bound the weight allocation; loop over posterior draws, never response pairs.
+    labels_int = y.astype(int)
+    # Bound the weight allocation; the batch size also fixes the seeded draw sequence.
     for start in range(0, n_draws, 512):
         count = min(512, n_draws - start)
-        weights = rng.dirichlet(np.ones(n), size=count)
-        for draw, group_weights in enumerate(weights, start=start):
-            response_weights = group_weights[inverse]
-            base_draws[draw] = roc_auc_score(y, b, sample_weight=response_weights)
-            aug_draws[draw] = roc_auc_score(y, a, sample_weight=response_weights)
+        weights = rng.dirichlet(np.ones(n), size=count)[:, inverse]
+        base_draws[start : start + count] = auc_draws(labels_int, b, weights)
+        aug_draws[start : start + count] = auc_draws(labels_int, a, weights)
     draws = aug_draws - base_draws - recovery_fraction * (1 - base_draws)
     probability = float(np.mean(draws >= 0))
     tail = 1 - credibility
