@@ -2,8 +2,11 @@
 
 from __future__ import annotations
 
+import warnings
+
 import numpy as np
 from scipy.stats import entropy
+from sklearn.exceptions import ConvergenceWarning
 from sklearn.linear_model import LogisticRegression
 from sklearn.pipeline import Pipeline, make_pipeline
 from sklearn.preprocessing import StandardScaler
@@ -115,7 +118,10 @@ class ControlsOnlyClassifier:
             StandardScaler(),
             LogisticRegression(C=self.C, max_iter=2000, random_state=self.seed, solver="lbfgs"),
         )
-        self._pipeline.fit(x, np.asarray(y_train))
+        # Fail on nonconvergence, matching fit_linear, rather than report an unfinished fit.
+        with warnings.catch_warnings():
+            warnings.simplefilter("error", ConvergenceWarning)
+            self._pipeline.fit(x, np.asarray(y_train))
         return self
 
     def score(self, controls: np.ndarray) -> np.ndarray:

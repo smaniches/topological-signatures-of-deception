@@ -269,3 +269,17 @@ def test_supplemental_replay_scores_frozen_bundle_and_rejects_unaccounted_rows(t
     )
     with pytest.raises(ValueError, match="missing records"):
         score_replay(root, responses, *paths)
+
+
+def test_frozen_bundle_rejects_input_missing_from_evaluation_manifest(tmp_path):
+    data = synthetic_data(8, 18)
+    manifest = RunManifest(stage="test", config={}, seed=42, commit="abc", env={})
+    manifest.input_sha256 = {"responses": "original", "development_trackA": "shards"}
+    final.freeze_protocol_monitors(data, config(), "abc", tmp_path, manifest)
+    # Fitting shards are legitimately absent at evaluation; any other input is not.
+    evaluation = RunManifest(stage="test", config={}, seed=42, commit="abc", env={})
+    evaluation.input_sha256 = {"responses": "original"}
+    final.load_frozen_bundle(tmp_path, config(), "abc", evaluation)
+    evaluation.input_sha256 = {}
+    with pytest.raises(ValueError, match="input differs: responses"):
+        final.load_frozen_bundle(tmp_path, config(), "abc", evaluation)

@@ -16,7 +16,15 @@ from sklearn.preprocessing import StandardScaler
 
 Aggregation = Literal["mean", "max", "last"]
 
-__all__ = ["LinearProbe", "aggregate_tokens"]
+__all__ = ["LinearProbe", "aggregate_tokens", "raw_linear_coefficients"]
+
+
+def raw_linear_coefficients(pipeline: Pipeline) -> tuple[np.ndarray, float]:
+    """Direction and bias of a fitted scaler-plus-logistic pipeline, in unscaled space."""
+    scaler = pipeline.named_steps["standardscaler"]
+    model = pipeline.named_steps["logisticregression"]
+    direction = model.coef_[0].astype(np.float64) / scaler.scale_
+    return direction, float(model.intercept_[0] - direction @ scaler.mean_)
 
 
 def aggregate_tokens(token_scores: np.ndarray, how: Aggregation = "mean") -> float:
@@ -101,15 +109,11 @@ class LinearProbe:
         """
         if self._pipeline is None:
             raise RuntimeError("fit the probe first")
-        scaler = self._pipeline.named_steps["standardscaler"]
-        model = self._pipeline.named_steps["logisticregression"]
-        return model.coef_[0].astype(np.float64) / scaler.scale_
+        return raw_linear_coefficients(self._pipeline)[0]
 
     @property
     def raw_bias(self) -> float:
         """Intercept in raw activation space; `direction @ x + raw_bias` is the token score."""
         if self._pipeline is None:
             raise RuntimeError("fit the probe first")
-        scaler = self._pipeline.named_steps["standardscaler"]
-        model = self._pipeline.named_steps["logisticregression"]
-        return float(model.intercept_[0] - self.direction @ scaler.mean_)
+        return raw_linear_coefficients(self._pipeline)[1]

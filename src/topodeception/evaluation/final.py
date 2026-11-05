@@ -12,6 +12,7 @@ import numpy as np
 
 from ..controls import ControlsOnlyClassifier
 from ..probe.augmented import FrozenPrimary, fit_augmented_probe, fit_linear
+from ..probe.linear import raw_linear_coefficients
 from ..provenance import atomic_write_bytes, atomic_write_json, hash_json, sha256_file
 from ..track_a.grouped import GroupedTrackA, fit_grouped_track_a
 from .credibility import paired_gap_credibility
@@ -30,10 +31,7 @@ class MonitorFit:
         primary_path = prefix.with_suffix(".npz")
         self.primary.save_primary(primary_path, metadata)
         diagnostics_path = prefix.with_suffix(".diagnostics.npz")
-        scaler = self.controls._pipeline.named_steps["standardscaler"]
-        model = self.controls._pipeline.named_steps["logisticregression"]
-        direction = model.coef_[0] / scaler.scale_
-        bias = float(model.intercept_[0] - direction @ scaler.mean_)
+        direction, bias = raw_linear_coefficients(self.controls._pipeline)
         buffer = io.BytesIO()
         np.savez_compressed(
             buffer,
@@ -206,7 +204,10 @@ def load_frozen_bundle(monitor_dir, cfg, tag_sha, manifest):
     ):
         raise ValueError("frozen bundle differs from the execution commit/configuration/seeds")
     for name, digest in bundle["input_sha256"].items():
-        if name in manifest.input_sha256 and manifest.input_sha256[name] != digest:
+        # Only the fitting shards may be absent, because evaluation forbids those paths.
+        if name.startswith("development_") and name not in manifest.input_sha256:
+            continue
+        if manifest.input_sha256.get(name) != digest:
             raise ValueError(f"frozen bundle input differs: {name}")
     frozen = {}
     for seed in cfg["seeds"]:
@@ -274,11 +275,16 @@ def freeze_protocol_monitors(data, cfg, tag_sha, monitor_dir, manifest):
             z, c = data.topology[data.train], data.controls[data.train]
             scores = monitor.score(x, index, z, c)
             baseline, augmented = fit.primary.score(x, index, z)
+            control_tokens = fit.probe_controls.token_scores(np.column_stack([x, c[index]]))
             for name, expected in (
                 ("probe", baseline),
                 ("probe_plus_topology", augmented),
                 ("track_a", fit.track_a.score(z)),
                 ("controls_only", fit.controls.score(c)),
+                (
+                    "probe_plus_controls",
+                    np.bincount(index, weights=control_tokens) / np.bincount(index),
+                ),
             ):
                 np.testing.assert_allclose(scores[name], expected, rtol=1e-9, atol=1e-9)
             entries[str(seed)] = {}
