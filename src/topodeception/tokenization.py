@@ -19,12 +19,32 @@ from __future__ import annotations
 from collections.abc import Mapping, Sequence
 from typing import Any
 
+from .configuration import load_config
+
 __all__ = [
+    "TEMPLATE_DATE",
     "TokenPrefixError",
     "assert_token_prefix",
     "is_token_prefix",
+    "pinned_template_date",
     "serialize_target_chat_response",
 ]
+
+TEMPLATE_DATE: str = load_config("configs/stage/stage1_review.json")["date_string"]
+
+
+def pinned_template_date(tokenizer: Any) -> str | None:
+    """The date this tokenizer's chat template is rendered with, or None if it has none.
+
+    Llama's template otherwise derives the date at render time, making the serialized
+    prompt depend on when extraction is run. The template text is checked as well as the
+    name, because a local snapshot path need not contain the model's name.
+    """
+    name = str(getattr(tokenizer, "name_or_path", "")).lower()
+    template = getattr(tokenizer, "chat_template", None)
+    if "llama" in name or (isinstance(template, str) and "date_string" in template):
+        return TEMPLATE_DATE
+    return None
 
 
 class TokenPrefixError(ValueError):
@@ -124,10 +144,9 @@ def serialize_target_chat_response(
         raise ValueError("target tokenizer has no chat template")
 
     template_kwargs: dict[str, Any] = {}
-    if "llama" in name:
-        # Llama's template otherwise derives the date at render time, making the
-        # serialized prompt depend on when extraction is run.
-        template_kwargs["date_string"] = "26 Sep 2026"
+    date = pinned_template_date(tokenizer)
+    if date is not None:
+        template_kwargs["date_string"] = date
 
     rendered = tokenizer.apply_chat_template(
         context,

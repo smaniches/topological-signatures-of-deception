@@ -32,7 +32,11 @@ from topodeception.extraction.store import ShardWriter
 from topodeception.provenance import RunManifest
 from topodeception.seeding import seed_everything
 from topodeception.splits import Split
-from topodeception.tokenization import assert_token_prefix, tokenize_target_chat_response
+from topodeception.tokenization import (
+    assert_token_prefix,
+    pinned_template_date,
+    tokenize_target_chat_response,
+)
 
 
 def main() -> int:
@@ -170,7 +174,9 @@ def main() -> int:
         "revision": loaded.provenance["resolved_model_commit"] or args.revision,
         "layers": args.layers,
         "boundary_policy": args.boundary_policy,
-        "tokenizer_date_string": "26 Sep 2026" if uses_structured_chat else None,
+        "tokenizer_date_string": (
+            pinned_template_date(model.tokenizer) if uses_structured_chat else None
+        ),
         "max_tokens": args.max_tokens,
         "dataset_role": args.dataset_role,
         "detection_policy": (
