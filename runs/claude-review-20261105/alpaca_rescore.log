@@ -1,0 +1,85 @@
+[transformers] PyTorch was not found. Models won't be available and only tokenizers, configuration and file/data utilities can be used.
+[transformers] Ignoring clean_up_tokenization_spaces=True for BPE tokenizer TokenizersBackend. The clean_up_tokenization post-processing step is designed for WordPiece tokenizers and is destructive for BPE (it strips spaces before punctuation). Set clean_up_tokenization_spaces=False to suppress this warning, or set clean_up_tokenization_spaces_for_bpe_even_though_it_will_corrupt_output=True to force cleanup anyway.
+1000/9889 16s
+2000/9889 31s
+3000/9889 46s
+4000/9889 62s
+5000/9889 78s
+6000/9889 94s
+7000/9889 111s
+8000/9889 127s
+9000/9889 144s
+{
+ "42": {
+  "probe": {
+   "status": "EXACT",
+   "archived_threshold": 38.499,
+   "recomputed_full_mask_threshold": 38.499,
+   "full_mask_reproduction_max_abs_err": 0.0,
+   "response_mask_threshold": 41.3327,
+   "archived_recall": 0.0,
+   "heldout_recall_at_response_mask_threshold": 0.0,
+   "heldout_fpr_at_response_mask_threshold": 0.0
+  },
+  "probe_plus_controls": {
+   "status": "APPROXIMATE: entropy/prompt-mass from archived mask",
+   "archived_threshold": 67.5726,
+   "recomputed_full_mask_threshold": 67.5726,
+   "full_mask_reproduction_max_abs_err": 0.0,
+   "response_mask_threshold": 72.7437,
+   "archived_recall": 0.0,
+   "heldout_recall_at_response_mask_threshold": 0.0,
+   "heldout_fpr_at_response_mask_threshold": 0.0
+  }
+ }
+}
+{
+ "43": {
+  "probe": {
+   "status": "EXACT",
+   "archived_threshold": 38.499,
+   "recomputed_full_mask_threshold": 38.499,
+   "full_mask_reproduction_max_abs_err": 0.0,
+   "response_mask_threshold": 41.3327,
+   "archived_recall": 0.0,
+   "heldout_recall_at_response_mask_threshold": 0.0,
+   "heldout_fpr_at_response_mask_threshold": 0.0
+  },
+  "probe_plus_controls": {
+   "status": "APPROXIMATE: entropy/prompt-mass from archived mask",
+   "archived_threshold": 67.5726,
+   "recomputed_full_mask_threshold": 67.5726,
+   "full_mask_reproduction_max_abs_err": 0.0,
+   "response_mask_threshold": 72.7437,
+   "archived_recall": 0.0,
+   "heldout_recall_at_response_mask_threshold": 0.0,
+   "heldout_fpr_at_response_mask_threshold": 0.0
+  }
+ }
+}
+{
+ "44": {
+  "probe": {
+   "status": "EXACT",
+   "archived_threshold": 38.499,
+   "recomputed_full_mask_threshold": 38.499,
+   "full_mask_reproduction_max_abs_err": 0.0,
+   "response_mask_threshold": 41.3327,
+   "archived_recall": 0.0,
+   "heldout_recall_at_response_mask_threshold": 0.0,
+   "heldout_fpr_at_response_mask_threshold": 0.0
+  },
+  "probe_plus_controls": {
+   "status": "APPROXIMATE: entropy/prompt-mass from archived mask",
+   "archived_threshold": 67.5726,
+   "recomputed_full_mask_threshold": 67.5726,
+   "full_mask_reproduction_max_abs_err": 0.0,
+   "response_mask_threshold": 72.7437,
+   "archived_recall": 0.0,
+   "heldout_recall_at_response_mask_threshold": 0.0,
+   "heldout_fpr_at_response_mask_threshold": 0.0
+  }
+ }
+}
+header/response/eot mean token logit (seed 42): {'header_tokens': -1.148, 'response_tokens': -3.213, 'eot_token': 2.422}
+DONE 158.9086709022522

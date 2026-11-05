@@ -1,0 +1,9 @@
+{
+  "complete": true,
+  "rows": 993,
+  "excluded": 28,
+  "scores_sha256": "7c6c66a8a8a571d570972ab41e624f4c81135e869274d4194791cd4bb9c9de4c",
+  "provenance_sha256": "ac02f94b7f50e966ad712896c6d3b1b1fe3b54bfedeb650901c8d1892b1edafa",
+  "elapsed_seconds": 460.70728611946106,
+  "boundary_policy": "separate"
+}
