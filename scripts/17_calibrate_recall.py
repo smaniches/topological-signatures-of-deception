@@ -20,12 +20,22 @@ from topodeception.evaluation.calibration import (
 from topodeception.provenance import RunManifest, atomic_write_json
 
 
-def report(control, evaluation):
+def report(control, evaluation, *, allow_unrecorded_mask=False):
     if control.get("dataset_role") != "calibration_only":
         raise ValueError("thresholds must use independent calibration controls")
     provenance = control.get("monitor_sha256")
     if not provenance or provenance != evaluation.get("monitor_sha256"):
         raise ValueError("control and evaluation must use identical frozen monitors")
+    # A mean token score depends on the detection mask. Apollo deliberately calibrates
+    # on a wider Alpaca window (four header tokens plus end-of-turn) than it evaluates
+    # on, so differing masks are allowed but always recorded; unrecorded masks are not.
+    control_mask = control.get("detection_policy")
+    evaluation_mask = evaluation.get("detection_policy")
+    if (control_mask is None or evaluation_mask is None) and not allow_unrecorded_mask:
+        raise ValueError(
+            f"detection mask unrecorded: controls {control_mask!r}, evaluation "
+            f"{evaluation_mask!r}; pass --allow-unrecorded-mask to report anyway"
+        )
     if len(set(control["response_ids"])) != len(control["response_ids"]) or len(
         set(evaluation["response_ids"])
     ) != len(evaluation["response_ids"]):
@@ -53,6 +63,9 @@ def report(control, evaluation):
             uncertainty="conditional on frozen monitor and calibrated threshold",
             threshold=threshold,
             strict_greater_than=True,
+            control_detection_policy=control_mask,
+            evaluation_detection_policy=evaluation_mask,
+            detection_masks_differ=control_mask != evaluation_mask,
             recall=calibrated_recall(
                 evaluation["scores"][monitor], evaluation["labels"], threshold
             ),
@@ -66,6 +79,11 @@ def main():
     ap.add_argument("--evaluation", type=Path, required=True)
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--runs-dir", type=Path, default=Path("runs"))
+    ap.add_argument(
+        "--allow-unrecorded-mask",
+        action="store_true",
+        help="report recall when a score file does not record its detection mask",
+    )
     args = ap.parse_args()
     controls = json.loads(args.controls.read_text())
     evaluation = json.loads(args.evaluation.read_text())
@@ -74,7 +92,7 @@ def main():
     )
     manifest.add_input("controls", args.controls)
     manifest.add_input("evaluation", args.evaluation)
-    results = report(controls, evaluation)
+    results = report(controls, evaluation, allow_unrecorded_mask=args.allow_unrecorded_mask)
     atomic_write_json(args.out, results)
     manifest.metrics = results
     manifest.add_output("recall", args.out)
