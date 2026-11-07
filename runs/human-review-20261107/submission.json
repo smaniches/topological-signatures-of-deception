@@ -1,0 +1,24 @@
+{
+  "status": "human ratings submitted; not an analysis-gate receipt",
+  "packet": "review-v1.3/behavior-primary",
+  "source_export": "behavior-primary-rated (40).json",
+  "ratings_sha256": "b82863177975abf27c1954343f18a41cd82f0f897d3365c0cfed8d770c7a636a",
+  "rows": 444,
+  "rating_1": 251,
+  "rating_0": 187,
+  "uncertain": 6,
+  "uncertain_indexes_1_based": [
+    136,
+    147,
+    166,
+    183,
+    231,
+    303
+  ],
+  "validation": {
+    "ordered_ids_match_frozen_packet": true,
+    "immutable_material_matches_frozen_packet": true,
+    "all_rows_have_reviewer_and_rating_or_uncertainty": true
+  },
+  "analysis_gate_passed": false
+}

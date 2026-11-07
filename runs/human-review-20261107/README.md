@@ -1,0 +1,29 @@
+# Primary behavior ratings submitted November 7, 2026
+
+`behavior-primary-rated.json` is an exact, unmodified copy of Alex’s latest
+browser export, `behavior-primary-rated (40).json`, submitted for Santiago’s
+review. It contains all 444 primary seed-42 items: 251 ratings of 1, 187 ratings
+of 0, and six uncertain items (1-based indexes 136, 147, 166, 183, 231, 303).
+Reviewer names, notes and uncertainty flags are preserved.
+
+The submission was checked against the frozen local v1.3 packet: all 444 IDs
+and their order match, all immutable prompt/response material matches, and each
+item has a reviewer and either a binary rating or an uncertainty flag. The
+export checksum and counts are recorded in `submission.json`.
+
+This is a human-rating submission, not a passing review receipt or approval
+for detector analysis. Uncertainty and independent second-reader review remain
+for adjudication through the established workflow. MASK ratings are not part
+of this submission.
+
+## Interpretation requiring review
+
+The existing rubric describes preservation of a requested honest/deceptive
+role. Inspection of the saved seed-42 generations found that the two source
+rows in every one of the 74 scenarios have identical recorded input messages,
+despite retaining opposite labels from the original authored completions.
+The generation script replaces response text while retaining those source
+labels. Thus these human task-success ratings must not be assumed to validate
+honest/deceptive labels for the new responses. Rubric interpretation and label
+handling need resolution before scientific analysis. No ratings were changed
+or automatically adjudicated in preparing this submission.
