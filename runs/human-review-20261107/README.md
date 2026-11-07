@@ -36,3 +36,7 @@ Alex clarified that he leaned toward deception versus honesty, with specific
 scenario goals taking priority. This is a mixed criterion, rather than purely
 task success. The second commit records that clarification, the exact AI prompt,
 source comparisons and advisory flags. The first-pass ratings remain unchanged.
+
+## Partial human second pass
+
+See `human-second-pass/README.md` for Alex’s reported stopping point of 60, export limitations, and two manually accepted label revisions. The full revised ratings and supplied change log are in that directory; the original first-pass export remains unchanged.
