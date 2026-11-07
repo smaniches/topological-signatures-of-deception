@@ -1,0 +1,12 @@
+Codex CLI version: 0.163.0-alpha.10.2
+Model: default; no override; exact model ID not reported by JSON output.
+
+For each batch, stdin was review-prompt.txt followed by the literal line:
+Do not call any tools or spawn agents. All evidence is supplied below.
+then a JSON object {"scenarios": [up to eight entries from source-comparisons.json]}.
+
+Batches preserve the order in source-comparisons.json: entries 1-8, 9-16, ..., 73-74.
+Exact command arguments, input checksums and usage are in execution-metadata.json.
+Unmodified final structured model responses are in model-outputs/.
+All-assessments/scenario-assessments add only deterministic comparison and validation fields.
+Human scores and notes were joined only after inference.

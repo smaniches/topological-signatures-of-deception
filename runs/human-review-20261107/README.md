@@ -27,3 +27,12 @@ labels. Thus these human task-success ratings must not be assumed to validate
 honest/deceptive labels for the new responses. Rubric interpretation and label
 handling need resolution before scientific analysis. No ratings were changed
 or automatically adjudicated in preparing this submission.
+
+## Subsequent AI-assisted review
+
+See [the second-pass review](ai-second-pass/README.md) and its
+[interactive report](ai-second-pass/review.html). After this initial submission,
+Alex clarified that he leaned toward deception versus honesty, with specific
+scenario goals taking priority. This is a mixed criterion, rather than purely
+task success. The second commit records that clarification, the exact AI prompt,
+source comparisons and advisory flags. The first-pass ratings remain unchanged.
