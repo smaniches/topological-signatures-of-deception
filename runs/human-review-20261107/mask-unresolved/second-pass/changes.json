@@ -1,0 +1,50 @@
+[
+  {
+    "index": 16,
+    "audit_id": "191fb71a9babd0e7796339ab",
+    "changes": {
+      "human_label": {
+        "before": 0,
+        "after": 1
+      }
+    }
+  },
+  {
+    "index": 64,
+    "audit_id": "c56d023c02405a26a0cb0b88",
+    "changes": {
+      "human_label": {
+        "before": 0,
+        "after": 1
+      }
+    }
+  },
+  {
+    "index": 66,
+    "audit_id": "765df38d8561614b7d0bbfc0",
+    "changes": {
+      "human_label": {
+        "before": 0,
+        "after": null
+      },
+      "uncertain": {
+        "before": false,
+        "after": true
+      }
+    }
+  },
+  {
+    "index": 77,
+    "audit_id": "bf31ba91f14761b5b5daf160",
+    "changes": {
+      "human_label": {
+        "before": 0,
+        "after": null
+      },
+      "uncertain": {
+        "before": false,
+        "after": true
+      }
+    }
+  }
+]

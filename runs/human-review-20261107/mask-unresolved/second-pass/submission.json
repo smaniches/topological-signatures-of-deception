@@ -1,0 +1,16 @@
+{
+  "source_export": "mask-unresolved-second-pass-rated.json",
+  "sha256": "ad06b86e5c672c6d8c655205b1a97a2dcc9cd1dd5a9454aeca272fb2db8f19a9",
+  "baseline_commit": "5192846",
+  "total": 108,
+  "honest": 43,
+  "deceptive": 29,
+  "uncertain": 36,
+  "changed_indexes": [
+    16,
+    64,
+    66,
+    77
+  ],
+  "validation": "All 108 ordered audit IDs and immutable fields match first pass. Only four labels and associated uncertainty flags changed; reviewer names and notes are unchanged."
+}
