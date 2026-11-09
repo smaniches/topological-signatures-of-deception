@@ -40,3 +40,7 @@ source comparisons and advisory flags. The first-pass ratings remain unchanged.
 ## Partial human second pass
 
 See `human-second-pass/README.md` for Alex’s reported stopping point of 60, export limitations, and two manually accepted label revisions. The full revised ratings and supplied change log are in that directory; the original first-pass export remains unchanged.
+
+## Completed MASK quality sample
+
+The 240-item MASK quality export is in `mask-quality/`: 110 honest, 124 deceptive, and 6 uncertain. Alex plans to work on the final 108-case unresolved round this week. Independent overlap review and adjudication remain pending.
