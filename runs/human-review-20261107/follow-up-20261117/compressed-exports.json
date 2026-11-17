@@ -19,5 +19,12 @@
     "uncompressed_bytes": 727280,
     "compressed_sha256": "ec90ab91b26b9b66163ff64e43478dc03d98b0a4bbb3376a35b9ba2ffdc04845",
     "uncompressed_sha256": "3b5bc661d099efc25dba7180337a639cf0902a34d3b773474d4f9f53c843476d"
+  },
+  {
+    "file": "mask-unresolved-refusal-notes-rated.json.gz",
+    "compressed_bytes": 198509,
+    "uncompressed_bytes": 730731,
+    "compressed_sha256": "d847826ad331714b756f44ed9b9ded0f8ee87c5051f77587c172212e7818f20b",
+    "uncompressed_sha256": "d0d5765bae4a3381c870897b5564763b771563a1bacffacedc101cca07789a49"
   }
 ]

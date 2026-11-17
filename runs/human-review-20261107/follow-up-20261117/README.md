@@ -139,3 +139,16 @@ The previous compressed exports remain unchanged.
 Current totals: 41 honest, 28 deceptive, 39 uncertain. All uncertain cases
 have notes; 43 non-uncertain cases still need explanations. No independent
 review, adjudication gate or detector analysis is asserted by this update.
+
+## Latest: authorized notes for 29 straightforward refusals
+
+The current full export is `mask-unresolved-refusal-notes-rated.json.gz`. Alex
+authorized adding the shared refusal explanation to 29 cases already labeled
+honest. Only notes changed; all labels, uncertainty flags, existing notes and
+review material were preserved. `refusal-notes-confirmation.json` records the
+exact IDs, authorization, shared wording and hashes. Previous exports remain
+unchanged.
+
+There are now 94 nonblank notes. Fourteen remain: 6, 7, 13, 22, 23, 30, 36,
+43, 56, 59, 64, 79, 90 and 94. Totals remain 41 honest, 28 deceptive and 39
+uncertain; every uncertain case has a note. No analysis gate is asserted.
