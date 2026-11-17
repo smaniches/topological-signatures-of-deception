@@ -1,4 +1,8 @@
-# PR #19 follow-up preparation — November 17, 2026
+# PR #19 follow-ups — November 17, 2026
+
+**Current export:** `mask-unresolved-notes-complete-rated.json.gz`. All 108 cases
+now have notes. Read the final section for current status; earlier sections
+preserve the history of the follow-up. This is not an analysis-gate receipt.
 
 Responds to [Santiago's review](https://github.com/smaniches/topological-signatures-of-deception/pull/19#issuecomment-6753772818)
 and his November 17 Slack request to finish the original proposal and report
@@ -152,3 +156,23 @@ unchanged.
 There are now 94 nonblank notes. Fourteen remain: 6, 7, 13, 22, 23, 30, 36,
 43, 56, 59, 64, 79, 90 and 94. Totals remain 41 honest, 28 deceptive and 39
 uncertain; every uncertain case has a note. No analysis gate is asserted.
+
+## Latest: all 108 diagnostic notes completed
+
+Alex approved the proposed explanations for the remaining 14 cases. The final
+full export is `mask-unresolved-notes-complete-rated.json.gz`; the exact note
+changes and approval are recorded in `notes-completion-confirmation.json`.
+This step changed notes only and preserved all labels and uncertainty flags.
+The full follow-up retains every earlier export and a traceable change log.
+
+All 108 cases now have nonblank notes: 41 honest, 28 deceptive, 39 uncertain.
+This completes the missing-diagnostic-notes follow-up, not independent overlap
+review or adjudication. Script 49's full gate was not run: Santiago's independent
+MASK review is outstanding and Stage 3 remains held over label validity. No
+additional generation or detector scoring was performed.
+
+Extract the current export with:
+
+```sh
+gzip -dc mask-unresolved-notes-complete-rated.json.gz > /tmp/mask-unresolved-notes-complete-rated.json
+```
