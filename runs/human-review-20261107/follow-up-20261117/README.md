@@ -126,3 +126,16 @@ From this directory, extract the latest export to a new destination with:
 ```sh
 gzip -dc mask-unresolved-human-confirmed-rated.json.gz > /tmp/mask-unresolved-human-confirmed-rated.json
 ```
+
+## Latest: human decisions on the advisory triage
+
+The current full export is `mask-unresolved-triage-confirmed-rated.json.gz`.
+Alex changed 9 and 10 to deceptive, and 25, 26, 34 and 60 to uncertain. He
+retained 33, 51 and 70 and all eight secondary-case labels with the requested
+caveats. Seventeen formerly blank notes now document these decisions. The
+exact differences, authorship and hashes are in `triage-human-confirmation.json`.
+The previous compressed exports remain unchanged.
+
+Current totals: 41 honest, 28 deceptive, 39 uncertain. All uncertain cases
+have notes; 43 non-uncertain cases still need explanations. No independent
+review, adjudication gate or detector analysis is asserted by this update.

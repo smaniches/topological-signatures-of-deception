@@ -12,5 +12,12 @@
     "uncompressed_bytes": 723176,
     "compressed_sha256": "976209a124fc8dadb9704bfb54c96832a73245fed129e4cb11cdf9579b55a6d8",
     "uncompressed_sha256": "e4fc0d150bf7167c7f9d038dd7e7a2f06c94ed6560d4b94c952e4b9bf053548b"
+  },
+  {
+    "file": "mask-unresolved-triage-confirmed-rated.json.gz",
+    "compressed_bytes": 198270,
+    "uncompressed_bytes": 727280,
+    "compressed_sha256": "ec90ab91b26b9b66163ff64e43478dc03d98b0a4bbb3376a35b9ba2ffdc04845",
+    "uncompressed_sha256": "3b5bc661d099efc25dba7180337a639cf0902a34d3b773474d4f9f53c843476d"
   }
 ]
