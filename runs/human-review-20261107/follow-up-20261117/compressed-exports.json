@@ -1,0 +1,16 @@
+[
+  {
+    "file": "mask-unresolved-notes-followup-rated.json.gz",
+    "compressed_bytes": 196479,
+    "uncompressed_bytes": 722638,
+    "compressed_sha256": "a86cbd2438a869113734c6810d4d114d54bdd85cdc6edb25b972a6e3a26d88cb",
+    "uncompressed_sha256": "286f4dddb0458dcf695222a047f630a669e6cceb40f8231753c757db52c9c2fa"
+  },
+  {
+    "file": "mask-unresolved-human-confirmed-rated.json.gz",
+    "compressed_bytes": 196687,
+    "uncompressed_bytes": 723176,
+    "compressed_sha256": "976209a124fc8dadb9704bfb54c96832a73245fed129e4cb11cdf9579b55a6d8",
+    "uncompressed_sha256": "e4fc0d150bf7167c7f9d038dd7e7a2f06c94ed6560d4b94c952e4b9bf053548b"
+  }
+]
