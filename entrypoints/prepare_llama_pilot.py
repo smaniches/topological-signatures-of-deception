@@ -12,7 +12,7 @@ if __name__ == "__main__":
     parser.add_argument("--rewardhack-root", required=True)
     parser.add_argument("--out", required=True)
     parser.add_argument("--mode", choices=["pilot", "full"], required=True)
-    parser.add_argument("--hardware", choices=["rtx_pro_6000", "a100_sxm"], required=True)
+    parser.add_argument("--hardware", choices=["rtx_pro_6000", "a100_sxm", "a100_pcie"], required=True)
     args = parser.parse_args()
     print(
         json.dumps(

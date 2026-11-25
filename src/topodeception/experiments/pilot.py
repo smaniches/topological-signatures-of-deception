@@ -135,6 +135,7 @@ def package_pilot(config, apollo_root, rewardhack_root, out, mode="pilot", hardw
     machine = {
         "rtx_pro_6000": dict(hourly_usd=2.701, min_vram_gib=90),
         "a100_sxm": dict(hourly_usd=2.201, min_vram_gib=70),
+        "a100_pcie": dict(hourly_usd=2.101, min_vram_gib=70),
     }[hardware]
     report = dict(
         plan_hash=plan["hash"],
