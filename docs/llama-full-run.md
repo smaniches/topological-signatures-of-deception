@@ -33,7 +33,7 @@ JSONL line and verifies that saved rows match the planned prefix before resuming
 Inspect from the laptop at any point:
 
 ```bash
-.venv/bin/python entrypoints/inspect_llama_run.py --run data/llama-benchmark/full-launch-20261125/launch.json
+.venv/bin/python entrypoints/inspect_llama_run.py --run data/llama-benchmark/active-run.json
 ```
 
 The connection record contains the pod ID, SSH endpoint and persistent output
@@ -46,3 +46,20 @@ The first pilot pod was removed automatically after a packaging error placed
 its entrypoint in the wrong directory; no responses were generated. The
 packager now verifies required entrypoint/build paths before producing its
 archive. The account displayed a $0.09 reduction after removal.
+
+## Active deployment
+
+Pod `q4ielcvj2jn1d3` launched on SPAR in US-NC-2 using the existing `codex-home`
+volume, after the attempted EU-RO-1 allocation lost capacity. It runs an RTX
+PRO 6000 at $2.701/hour including the 80 GB container disk. The pod-side timer
+was verified at 2026-11-25 21:05:38 UTC. The 72-hour job deadline is November
+28 at 16:05:38 Eastern; removal is scheduled by 16:16:08 Eastern, with earlier
+removal on completion or error. The maximum planning estimate including the
+prior attempt reserve is $195.65.
+
+Persistent outputs: `/workspace/llama-pilot-q4ielcvj2jn1d3`.
+Local source/preflight bundle: `data/llama-benchmark/full-ready-rtx_pro_6000-20261125`.
+The active connection record is ignored by Git and can be used for later
+inspection without reconstructing this chat. Full-run intermediate files are
+`full/generations/progress.json` and `full/features/progress.json`; the initial
+smoke stage has the same layout under `smoke/`.
