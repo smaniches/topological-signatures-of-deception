@@ -17,6 +17,8 @@ def staged(tmp_path):
             dict(
                 capped_estimate_usd=25.456925,
                 hourly_usd=2.701,
+                mode="pilot",
+                job_minutes=540,
                 payload_hash=hash_file(tmp_path / "pilot.tar.gz"),
             )
         )
@@ -54,3 +56,17 @@ def test_setup_failure_arms_immediate_repeated_removal(staged, monkeypatch):
     with pytest.raises(RuntimeError, match="volume absent"):
         pilot_launch.launch(staged, "example.test", 22, "pod1", pilot_launch.time.time())
     assert "--arm-only 1" in calls[-1]
+
+
+def test_full_launch_uses_authorized_72_hour_deadline(staged, monkeypatch):
+    report = json.loads((staged / "preflight.json").read_text())
+    report.update(mode="full", job_minutes=4320, capped_estimate_usd=195.65)
+    (staged / "preflight.json").write_text(json.dumps(report))
+    monkeypatch.setenv("HFTOKEN", "test-private-value")
+    monkeypatch.setattr(pilot_launch.time, "sleep", lambda _: None)
+    calls = []
+    monkeypatch.setattr(pilot_launch.subprocess, "run", lambda cmd, **kw: calls.append(cmd[-1]))
+    pilot_launch.launch(staged, "example.test", 22, "pod1", pilot_launch.time.time())
+    assert any("LLAMA_RUN_MODE=full" in c and "259200" in c for c in calls)
+    assert any("259830s" in c for c in calls)
+    assert json.loads((staged / "launch.json").read_text())["mode"] == "full"

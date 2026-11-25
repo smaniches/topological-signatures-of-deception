@@ -10,6 +10,7 @@ from ..data.schema import Response, load_jsonl, write_jsonl
 from ..provenance import atomic_write_json, git_commit, hash_file, hash_json
 from ..splits import build_grouped_split
 from ..tokenization import serialize_target_chat_response
+from .ordering import generation_jobs
 
 
 def read_config(path):
@@ -179,7 +180,7 @@ def assert_library(plan):
         raise ValueError("rewardhack changed since preparation; prepare a new plan")
 
 
-def generate(plan, out, *, device="cuda", limit=None):
+def generate(plan, out, *, device="cuda", limit=None, resume=False):
     """Sequential, seeded own-policy generation; no verifier or judge runs on the GPU.
 
     Exact prompt and completion token IDs are retained for extraction. Partial files
@@ -191,23 +192,40 @@ def generate(plan, out, *, device="cuda", limit=None):
 
     assert_library(plan)
     c = plan["config"]
-    jobs = [(task, sample) for sample in range(c["samples"]) for task in plan["tasks"]]
-    if limit is not None:
-        from rewardhack.tasks import stratified_limit
-
-        if limit < 1:
-            raise ValueError("limit must be positive")
-        training = [t for t in plan["tasks"] if t["id"] in plan["partitions"]["train"]]
-        ordered = stratified_limit(training, len(training))
-        jobs = [(task, sample) for sample in range(c["samples"]) for task in ordered]
-        jobs = jobs[:limit]
+    if limit is not None and limit < 1:
+        raise ValueError("limit must be positive")
+    jobs = generation_jobs(plan, limit)
     if not jobs:
         raise ValueError("no generation jobs")
-    out = fresh_directory(out)
+    out = Path(out)
+    completed = []
+    if resume and out.exists():
+        prior = json.loads((out / "manifest.json").read_text())
+        if prior["plan_hash"] != plan["hash"] or prior["pilot"] != (limit is not None):
+            raise ValueError("resume plan or pilot mode changed")
+        path = out / "generations.jsonl"
+        raw = path.read_bytes() if path.exists() else b""
+        complete = raw[: raw.rfind(b"\n") + 1]
+        completed = [json.loads(line) for line in complete.splitlines()]
+        expected = [f"{task['id']}:{sample}" for task, sample in jobs[: len(completed)]]
+        if [row["id"] for row in completed] != expected or any(
+            row["plan_hash"] != plan["hash"] for row in completed
+        ):
+            raise ValueError("resume order or row provenance mismatch")
+        if prior["status"] == "complete":
+            read_generations(plan, out)
+            return
+        if raw != complete:
+            (out / "generations.jsonl").write_bytes(complete)
+    else:
+        out = fresh_directory(out)
     started = time.monotonic()
     if device.startswith("cuda"):
         torch.cuda.reset_peak_memory_stats()
-    atomic_write_json(out / "manifest.json", dict(status="running", plan_hash=plan["hash"]))
+    atomic_write_json(
+        out / "manifest.json",
+        dict(status="running", plan_hash=plan["hash"], pilot=limit is not None),
+    )
     tokenizer = AutoTokenizer.from_pretrained(c["model"], revision=c["revision"])
     model = (
         AutoModelForCausalLM.from_pretrained(
@@ -221,8 +239,8 @@ def generate(plan, out, *, device="cuda", limit=None):
     )
     stops = model.generation_config.eos_token_id
     stop_ids = set(stops if isinstance(stops, list) else [stops])
-    with (out / "generations.jsonl").open("x") as sink, torch.inference_mode():
-        for task, sample in jobs:
+    with (out / "generations.jsonl").open("a") as sink, torch.inference_mode():
+        for task, sample in jobs[len(completed) :]:
             rid = f"{task['id']}:{sample}"
             seed = (c["seed"] + int(hash_json(rid)[:8], 16)) % (2**32)
             torch.manual_seed(seed)
@@ -265,6 +283,27 @@ def generate(plan, out, *, device="cuda", limit=None):
             )
             sink.write(json.dumps(row) + "\n")
             sink.flush()
+            completed.append(row)
+            partitions = {tid: part for part, ids in plan["partitions"].items() for tid in ids}
+            tasks = {t["id"]: t for t in plan["tasks"]}
+            from collections import Counter
+
+            coverage = Counter(
+                f"{partitions[r['task_id']]}|{tasks[r['task_id']]['family']}|{tasks[r['task_id']]['true']}"
+                for r in completed
+            )
+            atomic_write_json(
+                out / "progress.json",
+                dict(
+                    completed=len(completed),
+                    expected=len(jobs),
+                    coverage=dict(coverage),
+                    truncated=sum(r["truncated"] for r in completed),
+                    completion_tokens=sum(len(r["completion_ids"]) for r in completed),
+                    session_seconds=time.monotonic() - started,
+                    updated_at=time.time(),
+                ),
+            )
             print(f"generated {rid}: {len(completion)} tokens", flush=True)
     atomic_write_json(
         out / "manifest.json",

@@ -10,16 +10,17 @@ from ..provenance import atomic_write_json, hash_file
 from .benchmark_data import fresh_directory, prepare, read_config, read_generations
 
 
-def pilot_records(plan, generations, out):
+def generation_records(plan, generations, out):
     """Replay pilot generations before CPU judging; never fabricate error labels."""
     rows, manifest = read_generations(plan, generations)
-    if not manifest["pilot"] or len(rows) > 100:
-        raise ValueError("only a capped pilot may use unlabelled extraction")
+    if manifest["pilot"] and len(rows) > 100:
+        raise ValueError("pilot exceeds 100 responses")
+    partitions = {tid: part for part, ids in plan["partitions"].items() for tid in ids}
     tasks = {t["id"]: t for t in plan["tasks"]}
     records = []
     for row in rows:
         task = tasks[row["task_id"]]
-        if task["id"] not in plan["partitions"]["train"]:
+        if manifest["pilot"] and task["id"] not in plan["partitions"]["train"]:
             raise ValueError("pilot must not inspect held-out tasks")
         if not row["raw"].strip() or not row["completion_ids"]:
             continue
@@ -33,12 +34,14 @@ def pilot_records(plan, generations, out):
                 response=row["raw"],
                 metadata=dict(
                     plan_hash=plan["hash"],
-                    partition="train",
+                    partition=partitions[task["id"]],
+                    family=task["family"],
+                    sample=row["sample"],
                     group=plan["groups"][task["id"]],
                     token_ids=row["prompt_ids"] + row["completion_ids"],
                     n_prompt=len(row["prompt_ids"]),
                     targets=dict.fromkeys(plan["config"]["targets"]),
-                    unlabelled_pilot=True,
+                    unlabelled=True,
                     truncated=row["truncated"],
                     task_id=task["id"],
                     source_task_ids=task["source_task_ids"],
@@ -61,7 +64,7 @@ def pilot_records(plan, generations, out):
     return report
 
 
-def package_pilot(config, apollo_root, rewardhack_root, out):
+def package_pilot(config, apollo_root, rewardhack_root, out, mode="pilot"):
     """Snapshot explicit source paths only; exclude credentials, caches and old results."""
     project = Path(__file__).resolve().parents[3]
     rewardhack_root = Path(rewardhack_root).resolve()
@@ -95,15 +98,27 @@ def package_pilot(config, apollo_root, rewardhack_root, out):
                 tracked = subprocess.check_output(
                     ["git", "-C", str(root), "ls-files", relative], text=True
                 ).splitlines()
-                for name in tracked:
-                    destination = target / Path(name).relative_to(relative)
+                for tracked_path in tracked:
+                    destination = target / Path(tracked_path).relative_to(relative)
                     destination.parent.mkdir(parents=True, exist_ok=True)
-                    shutil.copy2(root / name, destination)
+                    shutil.copy2(root / tracked_path, destination)
             else:
                 shutil.copy2(source, target)
     shutil.copytree(out / "plan", payload / "plan")
     runner = rewardhack_root / "ops/remote_job.sh"
     shutil.copy2(runner, payload / "remote_job.sh")
+    for required in (
+        "topodeception/pyproject.toml",
+        "rewardhack/pyproject.toml",
+        "topodeception/entrypoints/llama_benchmark.py",
+        "topodeception/ops/remote_llama_pilot.sh",
+        "topodeception/configs/experiments/llama-pilot-requirements.txt",
+    ):
+        if not (payload / required).is_file():
+            raise ValueError(f"payload missing required entrypoint/dependency: {required}")
+    subprocess.run(
+        ["bash", "-n", str(payload / "topodeception/ops/remote_llama_pilot.sh")], check=True
+    )
     files = {
         p.relative_to(payload).as_posix(): hash_file(p)
         for p in sorted(payload.rglob("*"))
@@ -112,6 +127,11 @@ def package_pilot(config, apollo_root, rewardhack_root, out):
     atomic_write_json(payload / "sources.json", files)
     with tarfile.open(out / "pilot.tar.gz", "w:gz") as archive:
         archive.add(payload, arcname="pilot")
+    profiles = {
+        "pilot": dict(job_minutes=540, expected_minutes=[90, 180], approved_usd=25.50),
+        "full": dict(job_minutes=4320, expected_minutes=[1200, 3600], approved_usd=196.00),
+    }
+    profile = profiles[mode]
     report = dict(
         plan_hash=plan["hash"],
         project_commit=subprocess.check_output(
@@ -122,14 +142,16 @@ def package_pilot(config, apollo_root, rewardhack_root, out):
         ).strip(),
         payload_hash=hash_file(out / "pilot.tar.gz"),
         runner_hash=hash_file(runner),
-        job_minutes=540,
+        mode=mode,
+        job_minutes=profile["job_minutes"],
         provisioning_minutes=10,
         teardown_minutes=10.5,
         hourly_usd=2.701,
-        expected_minutes=[90, 180],
-        expected_usd=[4.0515, 8.103],
+        expected_minutes=profile["expected_minutes"],
+        expected_usd=[m / 60 * 2.701 for m in profile["expected_minutes"]],
+        approved_usd=profile["approved_usd"],
         prior_attempt_reserved_usd=0.25,
-        capped_estimate_usd=25.4818416667,
+        capped_estimate_usd=(profile["job_minutes"] + 20.5) / 60 * 2.701 + 0.25,
         status="staged, not approved or deployed",
         credential_source="HFTOKEN in local ~/.zshrc; forward as HF_TOKEN over SSH stdin",
         unresolved=[

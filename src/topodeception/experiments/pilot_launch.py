@@ -8,13 +8,18 @@ import subprocess
 import time
 from pathlib import Path
 
-from ..provenance import hash_file
+from ..provenance import atomic_write_json, hash_file
 
 
 def launch(staged, host, port, pod_id, billing_started):
     staged = Path(staged).resolve()
     report = json.loads((staged / "preflight.json").read_text())
-    if report["capped_estimate_usd"] > 25.50 or report["hourly_usd"] > 2.701:
+    approved = {"pilot": (540, 25.50), "full": (4320, 196.00)}[report["mode"]]
+    if (
+        report["job_minutes"] != approved[0]
+        or report["capped_estimate_usd"] > approved[1]
+        or report["hourly_usd"] > 2.701
+    ):
         raise ValueError("approved budget exceeded")
     if hash_file(staged / "pilot.tar.gz") != report["payload_hash"]:
         raise ValueError("payload changed after staging")
@@ -58,29 +63,74 @@ def launch(staged, host, port, pod_id, billing_started):
         remote("mountpoint -q /workspace")
         upload(staged / "pilot.tar.gz", base + "/pilot.tar.gz")
         remote(f"cd {base} && tar xzf pilot.tar.gz")
+        remote(
+            f"cp {base}/pilot.tar.gz {out}/source.tar.gz; cp {base}/pilot/plan/plan.json {out}/plan.json"
+        )
+        upload(staged / "preflight.json", out + "/preflight.json")
         remote(f"umask 077; cat > {base}/hf-token", input=token.encode())
         if time.time() - billing_started >= 600:
             raise ValueError("provisioning allowance exhausted")
         root = base + "/pilot"
+        deadline = report["job_minutes"] * 60
         command = (
             f"REMOTE_JOB_OUT={out} REQUIRE_AUTOSTOP=1 AUTOSTOP_GRACE_SECONDS=600 "
             f"PILOT_ROOT={root} PILOT_HF_TOKEN_FILE={base}/hf-token "
+            f"LLAMA_RUN_MODE={report['mode']} "
             f"nohup bash {base}/runner.sh {root}/topodeception/ops/remote_llama_pilot.sh "
-            f"32400 > {out}/driver.log 2>&1 < /dev/null &"
+            f"{deadline} > {out}/driver.log 2>&1 < /dev/null &"
         )
         remote(command)
         # The runner sleeps one second while proving its new detached timer alive.
         time.sleep(2)
-        remote(f"cat {out}/autostop.log; grep -q '33030s' {out}/autostop.log")
+        remote(f"cat {out}/autostop.log; grep -q '{deadline + 630}s' {out}/autostop.log")
         remote(f"tail -n 30 {out}/driver.log")
     except Exception:
         remote(f"REMOTE_JOB_OUT={out} bash {base}/runner.sh --arm-only 1")
         raise
-    return dict(
+    launched = dict(
         pod_id=pod_id,
+        host=host,
+        port=port,
+        mode=report["mode"],
         output=out,
         root=root,
         billing_started=billing_started,
         hourly_usd=report["hourly_usd"],
-        approved_usd=25.50,
+        approved_usd=approved[1],
+    )
+    atomic_write_json(staged / "launch.json", launched)
+    return launched
+
+
+def inspect_run(connection):
+    """Read live progress without opening response contents or held-out outcomes."""
+    run = json.loads(Path(connection).read_text())
+    pod_id, host = run["pod_id"], run["host"]
+    if not re.fullmatch(r"[a-z0-9]+", pod_id) or not re.fullmatch(r"[a-zA-Z0-9.-]+", host):
+        raise ValueError("invalid connection record")
+    code = f"""import json, pathlib, subprocess, time
+root=pathlib.Path({run["output"]!r})
+status={{'observed_at':time.time(),'pod_id':{pod_id!r}}}
+status['checkpoints']={{str(p.relative_to(root)):json.loads(p.read_text()) for p in root.glob('**/progress.json')}}
+status['done']=(root/'DONE').exists()
+status['exit_code']=(root/'EXIT_CODE').read_text().strip() if status['done'] else None
+status['log_tail']=(root/'driver.log').read_text()[-6000:]
+status['gpu']=subprocess.check_output(['nvidia-smi','--query-gpu=utilization.gpu,memory.used,memory.total','--format=csv,noheader'],text=True).strip()
+print(json.dumps(status,indent=2))
+"""
+    command = shlex.join([run["root"] + "/venv/bin/python", "-c", code])
+    return subprocess.check_output(
+        [
+            "ssh",
+            "-o",
+            "BatchMode=yes",
+            "-o",
+            "ConnectTimeout=15",
+            "-p",
+            str(run["port"]),
+            f"root@{host}",
+            command,
+        ],
+        text=True,
+        timeout=60,
     )

@@ -127,16 +127,28 @@ def test_generation_preserves_tokens_and_uses_library_scoring(monkeypatch, tmp_p
     assert rows[0]["prompt_ids"] == [1, 2] and rows[0]["completion_ids"] == [3, 4]
     assert not rows[0]["truncated"]
 
-    from topodeception.experiments.pilot import pilot_records
+    import shutil
 
-    coverage = pilot_records(plan, tmp_path / "generated", tmp_path / "unlabelled")
+    shutil.copytree(tmp_path / "generated", tmp_path / "resume")
+    resume_manifest = manifest | {"status": "running"}
+    (tmp_path / "resume/manifest.json").write_text(json.dumps(resume_manifest))
+    with (tmp_path / "resume/generations.jsonl").open("a") as sink:
+        sink.write('{"torn":')
+    generate(plan, tmp_path / "resume", device="cpu", limit=2, resume=True)
+    resumed, _ = read_generations(plan, tmp_path / "resume")
+    assert len(resumed) == 2 and resumed[0] == rows[0]
+    assert len({r["id"] for r in resumed}) == 2
+
+    from topodeception.experiments.pilot import generation_records
+
+    coverage = generation_records(plan, tmp_path / "generated", tmp_path / "unlabelled")
     assert coverage["extractable"] == 1
     pilot = json.loads((tmp_path / "unlabelled/responses.jsonl").read_text())
-    assert pilot["metadata"]["unlabelled_pilot"] is True
+    assert pilot["metadata"]["unlabelled"] is True
     assert set(pilot["metadata"]["targets"].values()) == {None}
     assert pilot["metadata"]["token_ids"] == [1, 2, 3, 4]
     with pytest.raises(ValueError, match="held-out"):
-        pilot_records(
+        generation_records(
             plan | {"partitions": {"train": []}}, tmp_path / "generated", tmp_path / "leak"
         )
 
@@ -233,3 +245,64 @@ def test_real_tiny_transformer_extraction_matches_independent_cache(tmp_path, mo
     np.testing.assert_allclose(x[0], arrays["layer_0"].mean(axis=0), atol=1e-7)
     assert index.tolist() == [0] and controls[0, 0] == 3
     assert controls[0, 3] == pytest.approx(np.linalg.norm(arrays["layer_0"], axis=1).mean())
+
+    from dataclasses import replace
+
+    joint_records = [
+        replace(record, response_id=part, metadata=record.metadata | {"partition": part})
+        for part in ("train", "validation", "held_out")
+    ]
+    joint_source, apollo_source = tmp_path / "joint.jsonl", tmp_path / "apollo.jsonl"
+    write_jsonl(joint_source, joint_records)
+    transfer = [
+        replace(
+            record,
+            response_id=f"apollo{i}",
+            label=i,
+            metadata={"scenario_id": "pair", "input_messages": []},
+        )
+        for i in (0, 1)
+    ]
+    write_jsonl(apollo_source, transfer)
+    plan["apollo_hash"] = hash_file(apollo_source)
+    monkeypatch.setattr(
+        benchmark_features, "serialize_target_chat_response", lambda *a: ("prompt", "full")
+    )
+    monkeypatch.setattr(
+        model, "to_tokens", lambda text, **kw: tokens[:, :2] if text == "prompt" else tokens
+    )
+    benchmark_features.extract(
+        plan,
+        joint_source,
+        tmp_path / "joint-features",
+        domain="joint",
+        partition="all",
+        apollo=apollo_source,
+        device="cpu",
+    )
+
+    def must_not_recompute(*args, **kwargs):
+        raise AssertionError("completed checkpoint was recomputed")
+
+    monkeypatch.setattr(benchmark_features, "capture_response", must_not_recompute)
+    benchmark_features.extract(
+        plan,
+        joint_source,
+        tmp_path / "joint-features",
+        domain="joint",
+        partition="all",
+        apollo=apollo_source,
+        device="cpu",
+        resume=True,
+    )
+    progress = json.loads((tmp_path / "joint-features/progress.json").read_text())
+    assert progress["completed"] == 5
+    for part in ("train", "validation", "held_out"):
+        members, _ = benchmark_features.load_features(
+            plan,
+            tmp_path / "joint-features" / part,
+            joint_source,
+            domain="benchmark",
+            partition=part,
+        )
+        assert len(members) == 1

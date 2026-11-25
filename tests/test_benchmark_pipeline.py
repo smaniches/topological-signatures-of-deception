@@ -18,6 +18,7 @@ from topodeception.experiments.benchmark_eval import (
 )
 from topodeception.experiments.benchmark_features import (
     feature_contract,
+    feature_input_hash,
     load_features,
 )
 from topodeception.extraction.store import ShardWriter
@@ -81,7 +82,7 @@ def experiment(tmp_path):
             plan_hash="plan",
             domain=domain,
             partition=partition,
-            responses_hash=hash_file(source),
+            responses_hash=feature_input_hash(source),
             pilot=False,
         )
         writer = ShardWriter(root / partition, "features", meta, shard_size=3)

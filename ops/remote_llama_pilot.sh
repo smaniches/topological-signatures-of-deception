@@ -37,14 +37,20 @@ assert torch.cuda.get_device_properties(0).total_memory >= 90 * 1024**3, 'quoted
 PY
 CLI="$PILOT_ROOT/topodeception/entrypoints/llama_benchmark.py"
 PLAN="$PILOT_ROOT/plan/plan.json"
-for PHASE in smoke pilot; do
-  case "$PHASE" in smoke) LIMIT=1;; pilot) LIMIT=100;; esac
+for PHASE in smoke "$LLAMA_RUN_MODE"; do
+  case "$PHASE" in smoke) LIMIT=(--limit 1);; pilot) LIMIT=(--limit 100);; full) LIMIT=();; *) exit 2;; esac
   BASE="$REMOTE_JOB_OUT/$PHASE"
-  mkdir "$BASE"
+  mkdir -p "$BASE"
   date -u +%FT%TZ > "$BASE/started.txt"
-  "$PYTHON" "$CLI" generate --plan "$PLAN" --out "$BASE/generations" --limit "$LIMIT"
-  "$PYTHON" "$CLI" pilot-records --plan "$PLAN" --generations "$BASE/generations" --out "$BASE/records"
+  "$PYTHON" "$CLI" generate --plan "$PLAN" --out "$BASE/generations" "${LIMIT[@]}" --resume
+  if [[ ! -f $BASE/records/coverage.json ]]; then
+    "$PYTHON" "$CLI" generation-records --plan "$PLAN" --generations "$BASE/generations" --out "$BASE/records"
+  fi
+  case "$PHASE" in
+    full) DOMAIN=(--domain joint --partition all --apollo "$PILOT_ROOT/plan/apollo.jsonl");;
+    *) DOMAIN=(--domain benchmark --partition train);;
+  esac
   "$PYTHON" "$CLI" extract --plan "$PLAN" --responses "$BASE/records/responses.jsonl" \
-    --domain benchmark --partition train --limit "$LIMIT" --out "$BASE/features"
+    "${DOMAIN[@]}" "${LIMIT[@]}" --out "$BASE/features" --resume
   date -u +%FT%TZ > "$BASE/finished.txt"
 done

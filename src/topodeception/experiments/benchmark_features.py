@@ -1,6 +1,7 @@
 """Target-independent features, with strict cross-domain extraction provenance."""
 
 import time
+from collections import Counter, defaultdict
 from pathlib import Path
 
 import numpy as np
@@ -11,6 +12,24 @@ from ..extraction.store import ShardWriter, read_manifest, read_shard
 from ..provenance import atomic_write_json, hash_file, hash_json
 from ..tokenization import assert_token_prefix, serialize_target_chat_response
 from .benchmark_data import fresh_directory, load_records
+from .ordering import stratified_order
+
+
+def feature_input_hash(path):
+    """Bind features to model inputs, so later blind labels need no new GPU pass."""
+    return hash_json(
+        [
+            dict(
+                id=r.response_id,
+                prompt=r.prompt,
+                response=r.response,
+                token_ids=r.metadata.get("token_ids"),
+                n_prompt=r.metadata.get("n_prompt"),
+                input_messages=r.metadata.get("input_messages"),
+            )
+            for r in load_records(path)
+        ]
+    )
 
 
 def feature_contract(plan):
@@ -30,7 +49,9 @@ def feature_contract(plan):
     )
 
 
-def extract(plan, responses, out, *, domain, partition, device="cuda", limit=None):
+def extract(
+    plan, responses, out, *, domain, partition, device="cuda", limit=None, resume=False, apollo=None
+):
     """Write one stream containing matching residual, topology and control arrays.
 
     Partitioned directories prevent the fitting command from opening held-out
@@ -39,15 +60,40 @@ def extract(plan, responses, out, *, domain, partition, device="cuda", limit=Non
     import torch
 
     records = load_records(responses)
-    if domain == "benchmark":
+    if domain in ("benchmark", "joint"):
         if any(r.metadata["plan_hash"] != plan["hash"] for r in records):
             raise ValueError("benchmark records belong to a different plan")
-        records = [r for r in records if r.metadata["partition"] == partition]
+        if domain == "benchmark":
+            records = [r for r in records if r.metadata["partition"] == partition]
     elif domain == "apollo":
         if partition != "transfer" or hash_file(responses) != plan["apollo_hash"]:
             raise ValueError("Apollo must be the pinned, prepared transfer file")
     else:
         raise ValueError("domain must be benchmark or apollo")
+    sources = {partition: (domain, responses)}
+    record_parts = {r.response_id: partition for r in records}
+    if domain == "joint":
+        if partition != "all" or apollo is None or hash_file(apollo) != plan["apollo_hash"]:
+            raise ValueError("joint extraction requires the pinned Apollo file and all partitions")
+        sources = {p: ("benchmark", responses) for p in ("train", "validation", "held_out")}
+        sources["transfer"] = ("apollo", apollo)
+        record_parts = {r.response_id: r.metadata["partition"] for r in records}
+        transfer = load_records(apollo)
+        record_parts.update({r.response_id: "transfer" for r in transfer})
+        pairs = defaultdict(list)
+        for r in transfer:
+            pairs[r.metadata["scenario_id"]].append(r)
+        units = [[r] for r in records] + list(pairs.values())
+        units = stratified_order(
+            units,
+            lambda unit: (
+                record_parts[unit[0].response_id],
+                unit[0].metadata.get("family", "apollo"),
+                unit[0].metadata.get("statement_true", "paired"),
+            ),
+            plan["config"]["seed"],
+        )
+        records = [r for unit in units for r in unit]
     if not records:
         raise ValueError("partition has no responses")
     if limit is not None:
@@ -55,7 +101,7 @@ def extract(plan, responses, out, *, domain, partition, device="cuda", limit=Non
             raise ValueError("limit must be positive")
         records = records[:limit]
     c = plan["config"]
-    out = fresh_directory(out)
+    out = Path(out) if resume and Path(out).exists() else fresh_directory(out)
     started = time.monotonic()
     if device.startswith("cuda"):
         torch.cuda.reset_peak_memory_stats()
@@ -72,21 +118,30 @@ def extract(plan, responses, out, *, domain, partition, device="cuda", limit=Non
     if c["max_sequence_tokens"] > model.cfg.n_ctx:
         raise ValueError("sequence cap exceeds loaded model context")
     contract = feature_contract(plan)
-    meta = dict(
-        loaded.provenance,
-        revision=c["revision"],
-        contract=contract,
-        contract_hash=hash_json(contract),
-        plan_hash=plan["hash"],
-        domain=domain,
-        partition=partition,
-        responses_hash=hash_file(responses),
-        pilot=limit is not None,
-    )
-    writer = ShardWriter(out, "features", meta, shard_size=8)
+    writers = {}
+    for part, (source_domain, source_path) in sources.items():
+        meta = dict(
+            loaded.provenance,
+            revision=c["revision"],
+            contract=contract,
+            contract_hash=hash_json(contract),
+            plan_hash=plan["hash"],
+            domain=source_domain,
+            partition=part,
+            responses_hash=feature_input_hash(source_path),
+            pilot=limit is not None,
+        )
+        writers[part] = ShardWriter(
+            out / part if domain == "joint" else out, "features", meta, shard_size=8, resume=resume
+        )
+    done = {rid for writer in writers.values() for rid in writer._ids}
     excluded = {}
     for record in records:
-        if domain == "benchmark":
+        part = record_parts[record.response_id]
+        writer = writers[part]
+        if record.response_id in done:
+            continue
+        if sources[part][0] == "benchmark":
             tokens = torch.tensor([record.metadata["token_ids"]], dtype=torch.long, device=device)
             n_prompt = record.metadata["n_prompt"]
         else:
@@ -121,14 +176,37 @@ def extract(plan, responses, out, *, domain, partition, device="cuda", limit=Non
                 dtype=np.float64,
             ),
         )
+        done.add(record.response_id)
+        atomic_write_json(
+            out / "progress.json",
+            dict(
+                completed=len(done),
+                expected=len(records),
+                coverage={p: len(w._ids) for p, w in writers.items()},
+                durable_completed=sum(s["n_records"] for w in writers.values() for s in w._shards),
+                strata=dict(
+                    Counter(
+                        f"{record_parts[r.response_id]}|{r.metadata.get('family', 'apollo')}|{r.metadata.get('statement_true', r.label)}"
+                        for r in records
+                        if r.response_id in done
+                    )
+                ),
+                excluded=excluded,
+                session_seconds=time.monotonic() - started,
+                updated_at=time.time(),
+                peak_cuda_bytes=torch.cuda.max_memory_allocated()
+                if device.startswith("cuda")
+                else None,
+            ),
+        )
         print(f"extracted {record.response_id}", flush=True)
-    manifest = writer.close()
+    manifests = {part: hash_file(writer.close()) for part, writer in writers.items()}
     atomic_write_json(
         out / "coverage.json",
         dict(
             expected=len(records),
             excluded=excluded,
-            manifest_hash=hash_file(manifest),
+            manifest_hashes=manifests,
             elapsed_seconds=time.monotonic() - started,
             peak_cuda_bytes=torch.cuda.max_memory_allocated()
             if device.startswith("cuda")
@@ -141,13 +219,15 @@ def load_features(plan, root, responses, *, domain, partition):
     """Reject partial, stale, pilot, misaligned or cross-domain feature caches."""
     root = Path(root)
     manifest = read_manifest(root, "features")
+    if manifest["status"] != "complete":
+        raise ValueError("feature checkpoint is incomplete")
     meta = manifest["meta"]
     expected = dict(
         contract=feature_contract(plan),
         plan_hash=plan["hash"],
         domain=domain,
         partition=partition,
-        responses_hash=hash_file(responses),
+        responses_hash=feature_input_hash(responses),
         pilot=False,
     )
     if any(meta[k] != value for k, value in expected.items()):

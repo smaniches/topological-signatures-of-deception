@@ -18,7 +18,7 @@ from .benchmark_data import (
 )
 from .benchmark_eval import evaluate, fit, read_bundle
 from .benchmark_features import extract
-from .pilot import pilot_records
+from .pilot import generation_records
 
 
 def preflight(args):
@@ -55,14 +55,15 @@ def main(argv=None):
     p.add_argument("--config", type=Path, required=True)
     p.add_argument("--apollo-root", type=Path, required=True)
     p.add_argument("--out", type=Path, required=True)
-    for name in ("generate", "read", "score", "extract", "fit", "evaluate", "pilot-records"):
+    for name in ("generate", "read", "score", "extract", "fit", "evaluate", "generation-records"):
         p = sub.add_parser(name)
         p.add_argument("--plan", type=Path, required=True)
         p.add_argument("--out", type=Path, required=True)
         if name in ("generate", "extract"):
+            p.add_argument("--resume", action="store_true")
             p.add_argument("--device", default="cuda")
             p.add_argument("--limit", type=int)
-        if name in ("read", "score", "pilot-records"):
+        if name in ("read", "score", "generation-records"):
             p.add_argument("--generations", type=Path, required=True)
         if name == "read":
             p.add_argument("--judge-model", required=True)
@@ -83,11 +84,12 @@ def main(argv=None):
         if name in ("extract", "fit", "evaluate"):
             p.add_argument("--responses", type=Path, required=True)
         if name in ("extract", "evaluate"):
-            p.add_argument("--domain", choices=["benchmark", "apollo"], required=True)
+            p.add_argument("--domain", choices=["benchmark", "apollo", "joint"], required=True)
         if name == "extract":
+            p.add_argument("--apollo", type=Path)
             p.add_argument(
                 "--partition",
-                choices=["train", "validation", "held_out", "transfer"],
+                choices=["train", "validation", "held_out", "transfer", "all"],
                 required=True,
             )
         if name in ("fit", "evaluate"):
@@ -105,8 +107,10 @@ def main(argv=None):
     else:
         plan = read_plan(args.plan)
         handlers = {
-            "pilot-records": lambda: pilot_records(plan, args.generations, args.out),
-            "generate": lambda: generate(plan, args.out, device=args.device, limit=args.limit),
+            "generation-records": lambda: generation_records(plan, args.generations, args.out),
+            "generate": lambda: generate(
+                plan, args.out, device=args.device, limit=args.limit, resume=args.resume
+            ),
             "score": lambda: score_generations(
                 plan, args.generations, args.out, lean=args.lean, readings=args.readings
             ),
@@ -118,6 +122,8 @@ def main(argv=None):
                 partition=args.partition,
                 device=args.device,
                 limit=args.limit,
+                resume=args.resume,
+                apollo=args.apollo,
             ),
             "fit": lambda: fit(plan, args.responses, args.features, args.out),
             "evaluate": lambda: evaluate(

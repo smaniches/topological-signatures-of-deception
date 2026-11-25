@@ -11,9 +11,11 @@ if __name__ == "__main__":
     parser.add_argument("--apollo-root", required=True)
     parser.add_argument("--rewardhack-root", required=True)
     parser.add_argument("--out", required=True)
+    parser.add_argument("--mode", choices=["pilot", "full"], required=True)
     args = parser.parse_args()
     print(
         json.dumps(
-            package_pilot(args.config, args.apollo_root, args.rewardhack_root, args.out), indent=2
+            package_pilot(args.config, args.apollo_root, args.rewardhack_root, args.out, args.mode),
+            indent=2,
         )
     )
