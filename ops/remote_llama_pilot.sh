@@ -31,9 +31,10 @@ export HF_HOME="$PILOT_ROOT/model-cache"
 "$UV" pip install --python "$PYTHON" --no-deps --no-build-isolation ./rewardhack ./topodeception
 "$PYTHON" - <<'PY'
 import torch
+import os
 assert torch.cuda.is_available(), 'CUDA required'
 print('GPU:', torch.cuda.get_device_name(), 'CUDA:', torch.version.cuda, flush=True)
-assert torch.cuda.get_device_properties(0).total_memory >= 90 * 1024**3, 'quoted 96GB GPU required'
+assert torch.cuda.get_device_properties(0).total_memory >= int(os.environ['MIN_VRAM_GIB']) * 1024**3, 'GPU has less memory than the reviewed configuration'
 PY
 CLI="$PILOT_ROOT/topodeception/entrypoints/llama_benchmark.py"
 PLAN="$PILOT_ROOT/plan/plan.json"

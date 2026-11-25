@@ -76,6 +76,7 @@ def launch(staged, host, port, pod_id, billing_started):
             f"REMOTE_JOB_OUT={out} REQUIRE_AUTOSTOP=1 AUTOSTOP_GRACE_SECONDS=600 "
             f"PILOT_ROOT={root} PILOT_HF_TOKEN_FILE={base}/hf-token "
             f"LLAMA_RUN_MODE={report['mode']} "
+            f"MIN_VRAM_GIB={int(report['min_vram_gib'])} "
             f"nohup bash {base}/runner.sh {root}/topodeception/ops/remote_llama_pilot.sh "
             f"{deadline} > {out}/driver.log 2>&1 < /dev/null &"
         )

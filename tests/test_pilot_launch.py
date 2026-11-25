@@ -17,6 +17,7 @@ def staged(tmp_path):
             dict(
                 capped_estimate_usd=25.456925,
                 hourly_usd=2.701,
+                min_vram_gib=90,
                 mode="pilot",
                 job_minutes=540,
                 payload_hash=hash_file(tmp_path / "pilot.tar.gz"),

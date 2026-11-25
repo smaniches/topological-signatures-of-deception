@@ -64,7 +64,7 @@ def generation_records(plan, generations, out):
     return report
 
 
-def package_pilot(config, apollo_root, rewardhack_root, out, mode="pilot"):
+def package_pilot(config, apollo_root, rewardhack_root, out, mode="pilot", hardware="rtx_pro_6000"):
     """Snapshot explicit source paths only; exclude credentials, caches and old results."""
     project = Path(__file__).resolve().parents[3]
     rewardhack_root = Path(rewardhack_root).resolve()
@@ -132,6 +132,10 @@ def package_pilot(config, apollo_root, rewardhack_root, out, mode="pilot"):
         "full": dict(job_minutes=4320, expected_minutes=[1200, 3600], approved_usd=196.00),
     }
     profile = profiles[mode]
+    machine = {
+        "rtx_pro_6000": dict(hourly_usd=2.701, min_vram_gib=90),
+        "a100_sxm": dict(hourly_usd=2.201, min_vram_gib=70),
+    }[hardware]
     report = dict(
         plan_hash=plan["hash"],
         project_commit=subprocess.check_output(
@@ -146,12 +150,14 @@ def package_pilot(config, apollo_root, rewardhack_root, out, mode="pilot"):
         job_minutes=profile["job_minutes"],
         provisioning_minutes=10,
         teardown_minutes=10.5,
-        hourly_usd=2.701,
+        hardware=hardware,
+        min_vram_gib=machine["min_vram_gib"],
+        hourly_usd=machine["hourly_usd"],
         expected_minutes=profile["expected_minutes"],
-        expected_usd=[m / 60 * 2.701 for m in profile["expected_minutes"]],
+        expected_usd=[m / 60 * machine["hourly_usd"] for m in profile["expected_minutes"]],
         approved_usd=profile["approved_usd"],
         prior_attempt_reserved_usd=0.25,
-        capped_estimate_usd=(profile["job_minutes"] + 20.5) / 60 * 2.701 + 0.25,
+        capped_estimate_usd=(profile["job_minutes"] + 20.5) / 60 * machine["hourly_usd"] + 0.25,
         status="staged, not approved or deployed",
         credential_source="HFTOKEN in local ~/.zshrc; forward as HF_TOKEN over SSH stdin",
         unresolved=[
