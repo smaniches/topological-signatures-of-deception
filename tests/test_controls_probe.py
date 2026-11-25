@@ -126,3 +126,21 @@ def test_controls_only_classifier_is_a_real_bar():
 
 
 
+
+
+def test_controls_classifier_fails_on_nonconvergence(monkeypatch):
+    import warnings
+
+    from sklearn.exceptions import ConvergenceWarning
+    from sklearn.linear_model import LogisticRegression
+
+    from topodeception.controls import ControlsOnlyClassifier
+
+    def unfinished(self, x, y, sample_weight=None):
+        warnings.warn("did not converge", ConvergenceWarning, stacklevel=1)
+        return self
+
+    monkeypatch.setattr(LogisticRegression, "fit", unfinished)
+    x, y = np.arange(8.0).reshape(4, 2), np.array([0, 1, 0, 1])
+    with pytest.raises(ConvergenceWarning):
+        ControlsOnlyClassifier().fit(x, y)

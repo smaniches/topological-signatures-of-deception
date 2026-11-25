@@ -59,6 +59,12 @@ def shift_report(id_data, ood_data, *, seed=42, n_draws=20000, credibility=0.95)
     contrast = delta["track_a"] - delta["probe"]
     probability = float(np.mean(contrast > 0))
     augmentation = d_ood["probe_plus_topology"] - d_ood["probe"] - 0.05 * (1 - d_ood["probe"])
+
+    def separation_change(ood, in_distribution):
+        return np.abs(ood - 0.5) - np.abs(in_distribution - 0.5)
+
+    separation = (separation_change(d_ood["track_a"], d_id["track_a"])
+                  - separation_change(d_ood["probe"], d_id["probe"]))
     return {
         "seed": seed, "n_draws": n_draws, "credibility": credibility,
         "uncertainty": "conditional on fixed monitors; independent group weights between datasets, shared across monitors within dataset",
@@ -72,4 +78,12 @@ def shift_report(id_data, ood_data, *, seed=42, n_draws=20000, credibility=0.95)
                    "meets_criterion": probability >= credibility},
         "secondary_augmentation": {"margin_interval": interval(augmentation),
                                    "probability": float(np.mean(augmentation >= 0))},
+        # Not a protocol test and never a substitute for test_b. test_b uses frozen score
+        # direction, so a reversal counts as loss; this shows direction-free ranking change.
+        "diagnostic_direction_free_separation": {
+            "contrast": float(separation_change(p_ood["track_a"], p_id["track_a"])
+                              - separation_change(p_ood["probe"], p_id["probe"])),
+            "interval": interval(separation),
+            "probability_positive": float(np.mean(separation > 0)),
+        },
     }

@@ -6,6 +6,7 @@ from topodeception.tokenization import (
     TokenPrefixError,
     assert_token_prefix,
     is_token_prefix,
+    pinned_template_date,
     serialize_target_chat_response,
 )
 
@@ -103,6 +104,20 @@ def test_target_chat_serialization_preserves_assistant_prefix_and_response():
     prompt, full = serialize_target_chat_response(tok, _apollo_messages(), " continuation")
     assert prompt == "<bos><system>Scenario<user>Question<assistant>Answer:"
     assert full == prompt + " continuation"
+
+
+def test_template_date_is_pinned_for_a_local_path_without_the_model_name():
+    class LocalSnapshot:
+        name_or_path = "/workspace/snapshots/0e9e39f"
+        chat_template = "{{ date_string }}"
+
+        def apply_chat_template(self, messages, *, tokenize, add_generation_prompt, **kwargs):
+            return kwargs["date_string"] + "|"
+
+    prompt, _ = serialize_target_chat_response(LocalSnapshot(), _apollo_messages(), " x")
+    assert prompt == "26 Sep 2026|Answer:"
+    assert pinned_template_date(LocalSnapshot()) == "26 Sep 2026"
+    assert pinned_template_date(_FakeChatTokenizer("google/gemma-2-9b-it")) is None
 
 
 def test_target_chat_serialization_folds_system_for_gemma():

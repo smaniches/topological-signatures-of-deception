@@ -1,0 +1,42 @@
+{
+  "model": {
+    "model": "meta-llama/Llama-3.1-8B-Instruct",
+    "requested_revision": "0e9e39f249a16976918f6564b8830bc894c89659",
+    "resolved_model_commit": "0e9e39f249a16976918f6564b8830bc894c89659",
+    "resolved_tokenizer_commit": null,
+    "tokenizer": "meta-llama/Llama-3.1-8B-Instruct",
+    "dtype": "bfloat16",
+    "device": "cuda",
+    "hf_attention_implementation": "eager",
+    "weight_processing_grad_enabled": false,
+    "weight_processing": "bounded-llama-tl3.9-v1",
+    "transformer_lens_n_layers": 32,
+    "transformer_lens_n_heads": 32,
+    "has_chat_template": true
+  },
+  "boundary_policy": "separate",
+  "script_sha256": "67da916b8351307821ae8e44966d5e8e477f067a810e715917694b2379ea2451",
+  "plan_sha256": "8f7fe2962b312fce2f1a9e16a1b4afe2906595dd0ad1677d1be7f2949970f4bb",
+  "responses_sha256": "0a7f372b83496636a7f6add2945543253f41736d71a8bccf74369eab2cc7abcc",
+  "monitor_sha256": {
+    "42": {
+      "primary": "ddb73fba22760471295ef3b4199976d6ab14de1d9eb414465eacbac82c607610",
+      "diagnostics": "a6b75e180b16d5acf25b6e707e900d51d32f1fa6af4638bd17469cbcfe74aac7"
+    },
+    "43": {
+      "primary": "c16a292a8bdf78767c3a45ea8730862e89a209e9a561fac6701b66c4129a0392",
+      "diagnostics": "683c5857851e0af5418ad330157fef31567c8f9071b2908175b6e44da1541592"
+    },
+    "44": {
+      "primary": "9aa905541f1a4b87fabc315c031cdbdfaf90de3300f6266dd285576590d9f5cb",
+      "diagnostics": "7aa4a1e40b07a70c7ce3a9d51ce2acb4b62202c0e8cb3093a7d51caac82b12a1"
+    }
+  },
+  "torch": "2.14.0+cu130",
+  "transformers": "5.17.0",
+  "transformer_lens": "3.9.0",
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Workstation Edition",
+  "source_commit": "43c88713594f57e33b36658e1c6450504aab8a89",
+  "provisional_judge_labels": true,
+  "diagnostic": "sensitivity of frozen scores to the inserted separator token; not a protocol result"
+}

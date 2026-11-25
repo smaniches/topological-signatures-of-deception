@@ -67,3 +67,24 @@ def test_shared_scenario_weights_with_unequal_group_sizes(monkeypatch):
     np.testing.assert_allclose(
         [result.credible_lo, result.credible_hi], np.quantile(margins, [0.025, 0.975])
     )
+
+
+def test_vectorized_draws_match_sklearn_with_ties_and_unequal_groups():
+    rng = np.random.default_rng(11)
+    y = rng.integers(0, 2, 90)
+    y[:2] = [0, 1]
+    b, a = rng.integers(0, 6, 90).astype(float), rng.normal(size=90).round(1)
+    groups = np.sort(rng.integers(0, 25, 90))
+    unique, inverse = np.unique(groups, return_inverse=True)
+    # 600 draws crosses the 512 batch boundary, so the expected weights are drawn in the same order.
+    generator = np.random.default_rng(3)
+    weights = np.vstack([generator.dirichlet(np.ones(len(unique)), size=n) for n in (512, 88)])
+    base = np.array([roc_auc_score(y, b, sample_weight=w[inverse]) for w in weights])
+    aug = np.array([roc_auc_score(y, a, sample_weight=w[inverse]) for w in weights])
+    draws = aug - base - .05 * (1 - base)
+    r = paired_gap_credibility(y, b, a, groups, n_draws=600, seed=3)
+    assert r.posterior_probability == np.mean(draws >= 0)
+    assert r.credible_lo == pytest.approx(np.quantile(draws, .025), abs=1e-12)
+    assert r.credible_hi == pytest.approx(np.quantile(draws, .975), abs=1e-12)
+    assert r.baseline_credible_lo == pytest.approx(np.quantile(base, .025), abs=1e-12)
+    assert r.augmented_credible_hi == pytest.approx(np.quantile(aug, .975), abs=1e-12)

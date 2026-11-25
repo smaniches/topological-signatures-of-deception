@@ -38,6 +38,7 @@ def test_calibration_report_rejects_eval_leakage_and_mixed_monitor_versions():
         monitor_sha256={"primary": "abc"},
         response_ids=["c1", "c2"],
         scores={"probe": [0.0, 1.0]},
+        detection_policy="apollo_spans",
     )
     evaluation = dict(
         dataset_role="held_out",
@@ -46,6 +47,7 @@ def test_calibration_report_rejects_eval_leakage_and_mixed_monitor_versions():
         groups=["a", "b"],
         labels=[1, 1],
         scores={"probe": [0.0, 2.0]},
+        detection_policy="apollo_spans",
     )
     result = m.report(controls, evaluation)["probe"]
     assert result["threshold"] == 0.99 and result["recall"] == 0.5
@@ -53,6 +55,46 @@ def test_calibration_report_rejects_eval_leakage_and_mixed_monitor_versions():
         m.report(controls, evaluation | {"monitor_sha256": {"primary": "def"}})
     with pytest.raises(ValueError, match="overlap"):
         m.report(controls, evaluation | {"response_ids": ["c1", "e2"]})
+
+
+def test_calibration_report_records_masks_and_rejects_unrecorded_ones():
+    import importlib.util
+    from pathlib import Path
+
+    p = Path(__file__).resolve().parents[1] / "scripts/17_calibrate_recall.py"
+    spec = importlib.util.spec_from_file_location("calibration_masks", p)
+    m = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(m)
+    controls = dict(
+        dataset_role="calibration_only",
+        monitor_sha256={"primary": "abc"},
+        response_ids=["c1", "c2"],
+        scores={"probe": [0.0, 1.0]},
+        detection_policy="apollo_spans",
+    )
+    evaluation = dict(
+        monitor_sha256={"primary": "abc"},
+        response_ids=["e1", "e2"],
+        groups=["a", "b"],
+        labels=[1, 1],
+        scores={"probe": [0.0, 2.0]},
+    )
+    # Differing masks are Apollo's own convention: allowed, but recorded on the result.
+    whole = evaluation | {"detection_policy": "whole_response_replay"}
+    result = m.report(controls, whole)["probe"]
+    assert result["control_detection_policy"] == "apollo_spans"
+    assert result["evaluation_detection_policy"] == "whole_response_replay"
+    assert result["detection_masks_differ"] is True
+    same = m.report(controls, evaluation | {"detection_policy": "apollo_spans"})["probe"]
+    assert same["detection_masks_differ"] is False
+    # An unrecorded mask on either side fails unless explicitly allowed.
+    with pytest.raises(ValueError, match="mask unrecorded"):
+        m.report(controls, evaluation)
+    unrecorded = {k: v for k, v in controls.items() if k != "detection_policy"}
+    with pytest.raises(ValueError, match="mask unrecorded"):
+        m.report(unrecorded, whole)
+    allowed = m.report(controls, evaluation, allow_unrecorded_mask=True)["probe"]
+    assert allowed["evaluation_detection_policy"] is None
 
 
 @pytest.mark.parametrize("seed", [42, 43, 44])
@@ -75,6 +117,7 @@ def test_calibration_cli_records_evaluation_seed(tmp_path, monkeypatch, seed):
                 "monitor_sha256": {"primary": "abc"},
                 "response_ids": ["c1", "c2"],
                 "scores": {"probe": [0.0, 1.0]},
+                "detection_policy": "apollo_spans",
             }
         )
     )
@@ -87,6 +130,7 @@ def test_calibration_cli_records_evaluation_seed(tmp_path, monkeypatch, seed):
                 "groups": ["a", "b"],
                 "labels": [1, 1],
                 "scores": {"probe": [0.0, 2.0]},
+                "detection_policy": "apollo_spans",
                 "seed": seed,
             }
         )

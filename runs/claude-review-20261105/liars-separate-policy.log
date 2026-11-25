@@ -1,0 +1,22 @@
+Loading weights:   0%|          | 0/291 [00:00<?, ?it/s]Loading weights:  17%|█▋        | 49/291 [00:00<00:00, 380.58it/s]Loading weights:  37%|███▋      | 108/291 [00:00<00:00, 424.96it/s]Loading weights:  53%|█████▎    | 153/291 [00:00<00:00, 434.71it/s]Loading weights:  70%|███████   | 204/291 [00:00<00:00, 447.89it/s]Loading weights:  86%|████████▌ | 249/291 [00:00<00:00, 438.91it/s]Loading weights: 100%|██████████| 291/291 [00:00<00:00, 440.93it/s]
+WARNING:root:With reduced precision, it is advised to use `from_pretrained_no_processing` instead of `from_pretrained`.
+Loaded pretrained model meta-llama/Llama-3.1-8B-Instruct into HookedTransformer
+scored 50 / 993
+scored 100 / 993
+scored 150 / 993
+scored 200 / 993
+scored 250 / 993
+scored 300 / 993
+scored 350 / 993
+scored 400 / 993
+scored 450 / 993
+scored 500 / 993
+scored 550 / 993
+scored 600 / 993
+scored 650 / 993
+scored 700 / 993
+scored 750 / 993
+scored 800 / 993
+scored 850 / 993
+scored 900 / 993
+scored 950 / 993
