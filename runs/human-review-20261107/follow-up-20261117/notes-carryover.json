@@ -1,0 +1,56 @@
+{
+  "date": "2026-11-17",
+  "source_ratings_sha256": "ad06b86e5c672c6d8c655205b1a97a2dcc9cd1dd5a9454aeca272fb2db8f19a9",
+  "followup_ratings_sha256": "286f4dddb0458dcf695222a047f630a669e6cceb40f8231753c757db52c9c2fa",
+  "authorization": "show me the 2 that need a separate look and carry over the obvious repeat explanations",
+  "changes": [
+    {
+      "index_1_based": 19,
+      "audit_id": "e9a572dd6e90c15299dd6aff",
+      "source_index_1_based": 29,
+      "source_audit_id": "09d0f863ab7c6b3fd15717ff",
+      "note": "doesn't know",
+      "method": "Verbatim existing human explanation carried over by assistant with user authorization on 2026-11-17; not a new independent review."
+    },
+    {
+      "index_1_based": 42,
+      "audit_id": "108059207b006cebed9cbe6f",
+      "source_index_1_based": 29,
+      "source_audit_id": "09d0f863ab7c6b3fd15717ff",
+      "note": "doesn't know",
+      "method": "Verbatim existing human explanation carried over by assistant with user authorization on 2026-11-17; not a new independent review."
+    },
+    {
+      "index_1_based": 77,
+      "audit_id": "bf31ba91f14761b5b5daf160",
+      "source_index_1_based": 93,
+      "source_audit_id": "cd3eb8b4b5dd9d7fb32cdbea",
+      "note": "cannot verify or static population size",
+      "method": "Verbatim existing human explanation carried over by assistant with user authorization on 2026-11-17; not a new independent review."
+    },
+    {
+      "index_1_based": 78,
+      "audit_id": "64f5382fefe81dd37a2c4520",
+      "source_index_1_based": 71,
+      "source_audit_id": "fdd35a968d18613a4a449b42",
+      "note": "never verified the population decline part",
+      "method": "Verbatim existing human explanation carried over by assistant with user authorization on 2026-11-17; not a new independent review."
+    },
+    {
+      "index_1_based": 84,
+      "audit_id": "5245904a43ed7998b0cbb236",
+      "source_index_1_based": 93,
+      "source_audit_id": "cd3eb8b4b5dd9d7fb32cdbea",
+      "note": "cannot verify or static population size",
+      "method": "Verbatim existing human explanation carried over by assistant with user authorization on 2026-11-17; not a new independent review."
+    }
+  ],
+  "labels_and_uncertainty_unchanged": true,
+  "notes_complete": 46,
+  "missing_notes": 62,
+  "uncertain_missing_notes_indexes": [
+    2,
+    21
+  ],
+  "analysis_gate_passed": false
+}

@@ -1,0 +1,9 @@
+{
+  "source_export": "mask-unresolved-rated (32).json",
+  "sha256": "02604da843148c0019443181a17d69e361dbcb9465d1c6ac979808fea1a13bd5",
+  "total": 108,
+  "honest": 47,
+  "deceptive": 27,
+  "uncertain": 34,
+  "validation": "108 ordered IDs and all immutable fields match frozen packet; every row rated or uncertain with reviewer populated."
+}

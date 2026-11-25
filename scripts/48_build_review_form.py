@@ -28,7 +28,8 @@ const initial=__DATA__, key='spar-review-'+__KEY__, filename=__NAME__;
 let rows=initial, index=0;
 try {const saved=JSON.parse(localStorage.getItem(key));if(saved&&saved.rows&&saved.rows.length===initial.length){rows=saved.rows;index=saved.index||0}}catch(e){}
 const el=id=>document.getElementById(id), field=r=>Object.hasOwn(r,'behavior_pass')?'behavior_pass':'human_label';
-const complete=r=>Boolean(r.reviewer.trim())&&(r.uncertain||r[field(r)]===0||r[field(r)]===1);
+const requireNotes=false;
+const complete=r=>Boolean(r.reviewer.trim())&&(r.uncertain||r[field(r)]===0||r[field(r)]===1)&&(!requireNotes||Boolean(r.notes?.trim()));
 function persist(){try{localStorage.setItem(key,JSON.stringify({rows,index}))}catch(e){alert('Browser saving failed. Export ratings now.')}}
 function save(){let r=rows[index],v=el('rating').value;r[field(r)]=v==='0'?0:v==='1'?1:null;r.uncertain=v==='uncertain';r.reviewer=el('reviewer').value;r.notes=el('notes').value;persist();}
 function show(){let r=rows[index],behavior=field(r)==='behavior_pass';
@@ -63,14 +64,28 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("packet", type=Path)
     ap.add_argument("out", type=Path)
+    ap.add_argument("--require-notes", action="store_true",
+                    help="Count a row as complete only when it also has a nonblank note")
     args = ap.parse_args()
     raw = args.packet.read_bytes()
     rows = json.loads(raw)
     if not rows or len({r["audit_id"] for r in rows}) != len(rows):
         raise ValueError("empty or duplicate review packet")
     payload = json.dumps(rows, ensure_ascii=True).replace("<", "\\u003c").replace(">", "\\u003e").replace("&", "\\u0026")
-    html = TEMPLATE.replace("__DATA__", payload).replace("__KEY__", json.dumps(hashlib.sha256(raw).hexdigest()))
-    html = html.replace("__NAME__", json.dumps(args.packet.stem))
+    storage_key = hashlib.sha256(raw).hexdigest() + ("-notes-required" if args.require_notes else "")
+    html = TEMPLATE.replace("__DATA__", payload).replace("__KEY__", json.dumps(storage_key))
+    html = html.replace("const requireNotes=false;", "const requireNotes=" + json.dumps(args.require_notes) + ";")
+    export_name = args.packet.stem + ("-notes-followup" if args.require_notes else "")
+    html = html.replace("__NAME__", json.dumps(export_name))
+    if args.require_notes:
+        html = html.replace("Next unreviewed", "Next missing note")
+        html = html.replace("reviewed or flagged", "with rating and note")
+        html = html.replace("<h1>SPAR blinded review</h1>", "<h1>MASK diagnostic notes follow-up</h1>"
+                            "<p>Existing ratings and notes are loaded. Add a brief explanation for each "
+                            "missing note after reading its evidence. Distinguish unclear responses, "
+                            "unstable beliefs, and belief checks that do not cover the response claim. "
+                            "Leave insufficient evidence uncertain. Export creates a new follow-up; "
+                            "keep the original files.</p>")
     args.out.write_text(html)
 
 

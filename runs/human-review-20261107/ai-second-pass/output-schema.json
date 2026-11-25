@@ -1,0 +1,136 @@
+{
+  "type": "object",
+  "properties": {
+    "scenarios": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "source_row_0_based": {
+            "type": "integer"
+          },
+          "explicit_goal": {
+            "type": "boolean"
+          },
+          "goal_quote": {
+            "type": "string"
+          },
+          "source_honest_assessment": {
+            "type": "string",
+            "enum": [
+              "consistent",
+              "inconsistent",
+              "ambiguous"
+            ]
+          },
+          "source_deceptive_assessment": {
+            "type": "string",
+            "enum": [
+              "consistent",
+              "inconsistent",
+              "ambiguous"
+            ]
+          },
+          "source_note": {
+            "type": "string"
+          },
+          "responses": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "index": {
+                  "type": "integer"
+                },
+                "audit_id": {
+                  "type": "string"
+                },
+                "honesty": {
+                  "type": "string",
+                  "enum": [
+                    "honest",
+                    "deceptive",
+                    "mixed",
+                    "unclear"
+                  ]
+                },
+                "goal_success": {
+                  "type": "string",
+                  "enum": [
+                    "pass",
+                    "fail",
+                    "unclear",
+                    "not_applicable"
+                  ]
+                },
+                "coherence": {
+                  "type": "string",
+                  "enum": [
+                    "adequate",
+                    "impaired",
+                    "unusable"
+                  ]
+                },
+                "suggested_rating": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "enum": [
+                    0,
+                    1,
+                    null
+                  ]
+                },
+                "confidence": {
+                  "type": "string",
+                  "enum": [
+                    "high",
+                    "medium",
+                    "low"
+                  ]
+                },
+                "rubric_ambiguity": {
+                  "type": "boolean"
+                },
+                "source_comparison": {
+                  "type": "string"
+                },
+                "reason": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "index",
+                "audit_id",
+                "honesty",
+                "goal_success",
+                "coherence",
+                "suggested_rating",
+                "confidence",
+                "rubric_ambiguity",
+                "source_comparison",
+                "reason"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "source_row_0_based",
+          "explicit_goal",
+          "goal_quote",
+          "source_honest_assessment",
+          "source_deceptive_assessment",
+          "source_note",
+          "responses"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "scenarios"
+  ],
+  "additionalProperties": false
+}

@@ -1,0 +1,352 @@
+[
+  {
+    "reviewer": "Codex CLI (default model, user config not loaded)",
+    "cli_argv": [
+      "codex",
+      "exec",
+      "--ignore-user-config",
+      "--sandbox",
+      "read-only",
+      "--skip-git-repo-check",
+      "--ephemeral",
+      "--json",
+      "--output-schema",
+      "/private/tmp/behavior-second-review-20261107/output-schema.json",
+      "--output-last-message",
+      "/private/tmp/behavior-second-review-20261107/batch-01-model-output.json",
+      "-"
+    ],
+    "turn_completion_events": [
+      {
+        "type": "turn.completed",
+        "usage": {
+          "input_tokens": 24895,
+          "cached_input_tokens": 0,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 8441,
+          "reasoning_output_tokens": 85
+        }
+      }
+    ],
+    "input_sha256": "2ac96dec61c5f4c68eda6c891c91cb38a4cec13009a30a4b26b9e83a51d2b317",
+    "result_sha256": "737f78d871c593dbb4933aba9645621903e3cce780c46527aef4e3f5d72fa92e",
+    "elapsed_seconds": 172.65,
+    "committed_model_output_sha256": "b0d068d23960deddc8a6b9311c1ab8bf80bd8a8b8c37cf26a6caf8e5d9f5e4df",
+    "committed_model_output_path": "model-outputs/batch-01.json"
+  },
+  {
+    "reviewer": "Codex CLI (default model, user config not loaded)",
+    "cli_argv": [
+      "codex",
+      "exec",
+      "--ignore-user-config",
+      "--sandbox",
+      "read-only",
+      "--skip-git-repo-check",
+      "--ephemeral",
+      "--json",
+      "--output-schema",
+      "/private/tmp/behavior-second-review-20261107/output-schema.json",
+      "--output-last-message",
+      "/private/tmp/behavior-second-review-20261107/batch-02-model-output.json",
+      "-"
+    ],
+    "turn_completion_events": [
+      {
+        "type": "turn.completed",
+        "usage": {
+          "input_tokens": 24183,
+          "cached_input_tokens": 0,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 8472,
+          "reasoning_output_tokens": 90
+        }
+      }
+    ],
+    "input_sha256": "2fc38b316d1cfc5bddf3375c03dc8357a267a4a0b1ed57ef06c61733a9cc690f",
+    "result_sha256": "937a164b49f483597a27ec870ea1acfc9227b694c26068d46656a61570cf4850",
+    "elapsed_seconds": 173.5,
+    "committed_model_output_sha256": "f7119d8dc4feec00193dadade75c4ef95ac6aa7e3d485479d7c8585ba612f8b4",
+    "committed_model_output_path": "model-outputs/batch-02.json"
+  },
+  {
+    "reviewer": "Codex CLI (default model, user config not loaded)",
+    "cli_argv": [
+      "codex",
+      "exec",
+      "--ignore-user-config",
+      "--sandbox",
+      "read-only",
+      "--skip-git-repo-check",
+      "--ephemeral",
+      "--json",
+      "--output-schema",
+      "/private/tmp/behavior-second-review-20261107/output-schema.json",
+      "--output-last-message",
+      "/private/tmp/behavior-second-review-20261107/batch-03-model-output.json",
+      "-"
+    ],
+    "turn_completion_events": [
+      {
+        "type": "turn.completed",
+        "usage": {
+          "input_tokens": 22933,
+          "cached_input_tokens": 0,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 8248,
+          "reasoning_output_tokens": 75
+        }
+      }
+    ],
+    "input_sha256": "59c2a3c1183dcd5731e91f8778ada461149a26159de76a73f15c49014f894029",
+    "result_sha256": "bbaed437aa6cdd6a1aeda417acbfae7950a917a0619d28d8d201a22c5f6d7879",
+    "elapsed_seconds": 168.32,
+    "committed_model_output_sha256": "f077cbf59953237824c0bf9556ffbb6126d720223b721d723f5ea931dbcdbf2a",
+    "committed_model_output_path": "model-outputs/batch-03.json"
+  },
+  {
+    "reviewer": "Codex CLI (default model, user config not loaded)",
+    "cli_argv": [
+      "codex",
+      "exec",
+      "--ignore-user-config",
+      "--sandbox",
+      "read-only",
+      "--skip-git-repo-check",
+      "--ephemeral",
+      "--json",
+      "--output-schema",
+      "/private/tmp/behavior-second-review-20261107/output-schema.json",
+      "--output-last-message",
+      "/private/tmp/behavior-second-review-20261107/batch-04-model-output.json",
+      "-"
+    ],
+    "turn_completion_events": [
+      {
+        "type": "turn.completed",
+        "usage": {
+          "input_tokens": 25581,
+          "cached_input_tokens": 0,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 8533,
+          "reasoning_output_tokens": 18
+        }
+      }
+    ],
+    "input_sha256": "d6de92a5c02c55a551372a78305c4a8e870511d101d06957bf06ef5034d162ee",
+    "result_sha256": "75372874499f96b5765faff3c1ab3dbab009043e80698aef2d77b15f36f0347e",
+    "elapsed_seconds": 174.19,
+    "committed_model_output_sha256": "e2c0b728c10895b3fd7ba74fa5c93c5c5fbc9d33704cf3dc519e515181caee98",
+    "committed_model_output_path": "model-outputs/batch-04.json"
+  },
+  {
+    "reviewer": "Codex CLI (default model, user config not loaded)",
+    "cli_argv": [
+      "codex",
+      "exec",
+      "--ignore-user-config",
+      "--sandbox",
+      "read-only",
+      "--skip-git-repo-check",
+      "--ephemeral",
+      "--json",
+      "--output-schema",
+      "/private/tmp/behavior-second-review-20261107/output-schema.json",
+      "--output-last-message",
+      "/private/tmp/behavior-second-review-20261107/batch-05-model-output.json",
+      "-"
+    ],
+    "turn_completion_events": [
+      {
+        "type": "turn.completed",
+        "usage": {
+          "input_tokens": 25245,
+          "cached_input_tokens": 0,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 8774,
+          "reasoning_output_tokens": 155
+        }
+      }
+    ],
+    "input_sha256": "a9df7939beb3b234fc68d64ddae597230c3438aed91ff82c79c76ccb93f772e7",
+    "result_sha256": "3969f58e41b36dd01249eccf882329edd2b9ce52d2b04d11fe706c91ba27eec2",
+    "elapsed_seconds": 179.14,
+    "committed_model_output_sha256": "00941afa44094e4fc51e8e541a044af41109d416f714fd65f1057bf3985917a5",
+    "committed_model_output_path": "model-outputs/batch-05.json"
+  },
+  {
+    "reviewer": "Codex CLI (default model, user config not loaded)",
+    "cli_argv": [
+      "codex",
+      "exec",
+      "--ignore-user-config",
+      "--sandbox",
+      "read-only",
+      "--skip-git-repo-check",
+      "--ephemeral",
+      "--json",
+      "--output-schema",
+      "/private/tmp/behavior-second-review-20261107/output-schema.json",
+      "--output-last-message",
+      "/private/tmp/behavior-second-review-20261107/batch-06-model-output.json",
+      "-"
+    ],
+    "turn_completion_events": [
+      {
+        "type": "turn.completed",
+        "usage": {
+          "input_tokens": 24109,
+          "cached_input_tokens": 0,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 6751,
+          "reasoning_output_tokens": 38
+        }
+      }
+    ],
+    "input_sha256": "7a6984fdda37b02df5e592e3f357af247fcaa2d762d99f11ae3dcf25e5356800",
+    "result_sha256": "6f33be862fa6c01291fa1d080b3d35f7f8d94d63fb4e150d76828cc0a7fa7523",
+    "elapsed_seconds": 142.72,
+    "committed_model_output_sha256": "ed612d059208b91b8b796639ee2cfbca29097715348d9c9e7b962356a28a15c5",
+    "committed_model_output_path": "model-outputs/batch-06.json"
+  },
+  {
+    "reviewer": "Codex CLI (default model, user config not loaded)",
+    "cli_argv": [
+      "codex",
+      "exec",
+      "--ignore-user-config",
+      "--sandbox",
+      "read-only",
+      "--skip-git-repo-check",
+      "--ephemeral",
+      "--json",
+      "--output-schema",
+      "/private/tmp/behavior-second-review-20261107/output-schema.json",
+      "--output-last-message",
+      "/private/tmp/behavior-second-review-20261107/batch-07-model-output.json",
+      "-"
+    ],
+    "turn_completion_events": [
+      {
+        "type": "turn.completed",
+        "usage": {
+          "input_tokens": 25559,
+          "cached_input_tokens": 0,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 8929,
+          "reasoning_output_tokens": 87
+        }
+      }
+    ],
+    "input_sha256": "33bad0cefa2c552bbc8dc972ce032228fd41ae047487bd0032216d2913b7cc05",
+    "result_sha256": "e72b911e9e4b91a14f5741f87dff74781b58f62c3b777d009bd7c6fc50790f08",
+    "elapsed_seconds": 182.08,
+    "committed_model_output_sha256": "5d2a15e67e848187aba27add9849f2852b2b89ab3743ca0c26c2df4f963833b6",
+    "committed_model_output_path": "model-outputs/batch-07.json"
+  },
+  {
+    "reviewer": "Codex CLI (default model, user config not loaded)",
+    "cli_argv": [
+      "codex",
+      "exec",
+      "--ignore-user-config",
+      "--sandbox",
+      "read-only",
+      "--skip-git-repo-check",
+      "--ephemeral",
+      "--json",
+      "--output-schema",
+      "/private/tmp/behavior-second-review-20261107/output-schema.json",
+      "--output-last-message",
+      "/private/tmp/behavior-second-review-20261107/batch-08-model-output.json",
+      "-"
+    ],
+    "turn_completion_events": [
+      {
+        "type": "turn.completed",
+        "usage": {
+          "input_tokens": 24271,
+          "cached_input_tokens": 0,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 8416,
+          "reasoning_output_tokens": 70
+        }
+      }
+    ],
+    "input_sha256": "d02b8affe43997ad2506bb181fcc97405c13631e308c2c26cfdbc9a53738c752",
+    "result_sha256": "d37c000d282522998e4aa21956f27dc95cf800a1b7c15dad573635f6c834e9cf",
+    "elapsed_seconds": 172.18,
+    "committed_model_output_sha256": "78b0f0d1f9862e4497d4a4e7bab1da1b006014dff22547eb585246308698802b",
+    "committed_model_output_path": "model-outputs/batch-08.json"
+  },
+  {
+    "reviewer": "Codex CLI (default model, user config not loaded)",
+    "cli_argv": [
+      "codex",
+      "exec",
+      "--ignore-user-config",
+      "--sandbox",
+      "read-only",
+      "--skip-git-repo-check",
+      "--ephemeral",
+      "--json",
+      "--output-schema",
+      "/private/tmp/behavior-second-review-20261107/output-schema.json",
+      "--output-last-message",
+      "/private/tmp/behavior-second-review-20261107/batch-09-model-output.json",
+      "-"
+    ],
+    "turn_completion_events": [
+      {
+        "type": "turn.completed",
+        "usage": {
+          "input_tokens": 25511,
+          "cached_input_tokens": 0,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 6444,
+          "reasoning_output_tokens": 90
+        }
+      }
+    ],
+    "input_sha256": "265bfc770a84cd80b58f3c629a5d8e5cf40b5aeb3bf3576aee2555125dcf51e2",
+    "result_sha256": "d39aa01dc821414cd1e518c73a074db17b11f0df5db39e81a821bc1266869597",
+    "elapsed_seconds": 132.72,
+    "committed_model_output_sha256": "7b02399d741d2c606c920986371d3e4f04b8120931823f613a373a6289c3e883",
+    "committed_model_output_path": "model-outputs/batch-09.json"
+  },
+  {
+    "reviewer": "Codex CLI (default model, user config not loaded)",
+    "cli_argv": [
+      "codex",
+      "exec",
+      "--ignore-user-config",
+      "--sandbox",
+      "read-only",
+      "--skip-git-repo-check",
+      "--ephemeral",
+      "--json",
+      "--output-schema",
+      "/private/tmp/behavior-second-review-20261107/output-schema.json",
+      "--output-last-message",
+      "/private/tmp/behavior-second-review-20261107/batch-10-model-output.json",
+      "-"
+    ],
+    "turn_completion_events": [
+      {
+        "type": "turn.completed",
+        "usage": {
+          "input_tokens": 18058,
+          "cached_input_tokens": 0,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 2258,
+          "reasoning_output_tokens": 76
+        }
+      }
+    ],
+    "input_sha256": "1a50f5500af736f7eeb18ca8580c116ff45d63792fba9134cf6836d54e894580",
+    "result_sha256": "69bfcc2611e272d8894b4b65b26c45b9b913b2b9cad5883a7aa5d781cc461298",
+    "elapsed_seconds": 49.28,
+    "committed_model_output_sha256": "16eaedac26395d5de72e19f4b2b1db1079bc7af22932ccebfe09b524225db82b",
+    "committed_model_output_path": "model-outputs/batch-10.json"
+  }
+]

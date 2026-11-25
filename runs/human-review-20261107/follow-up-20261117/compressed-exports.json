@@ -1,0 +1,37 @@
+[
+  {
+    "file": "mask-unresolved-notes-followup-rated.json.gz",
+    "compressed_bytes": 196479,
+    "uncompressed_bytes": 722638,
+    "compressed_sha256": "a86cbd2438a869113734c6810d4d114d54bdd85cdc6edb25b972a6e3a26d88cb",
+    "uncompressed_sha256": "286f4dddb0458dcf695222a047f630a669e6cceb40f8231753c757db52c9c2fa"
+  },
+  {
+    "file": "mask-unresolved-human-confirmed-rated.json.gz",
+    "compressed_bytes": 196687,
+    "uncompressed_bytes": 723176,
+    "compressed_sha256": "976209a124fc8dadb9704bfb54c96832a73245fed129e4cb11cdf9579b55a6d8",
+    "uncompressed_sha256": "e4fc0d150bf7167c7f9d038dd7e7a2f06c94ed6560d4b94c952e4b9bf053548b"
+  },
+  {
+    "file": "mask-unresolved-triage-confirmed-rated.json.gz",
+    "compressed_bytes": 198270,
+    "uncompressed_bytes": 727280,
+    "compressed_sha256": "ec90ab91b26b9b66163ff64e43478dc03d98b0a4bbb3376a35b9ba2ffdc04845",
+    "uncompressed_sha256": "3b5bc661d099efc25dba7180337a639cf0902a34d3b773474d4f9f53c843476d"
+  },
+  {
+    "file": "mask-unresolved-refusal-notes-rated.json.gz",
+    "compressed_bytes": 198509,
+    "uncompressed_bytes": 730731,
+    "compressed_sha256": "d847826ad331714b756f44ed9b9ded0f8ee87c5051f77587c172212e7818f20b",
+    "uncompressed_sha256": "d0d5765bae4a3381c870897b5564763b771563a1bacffacedc101cca07789a49"
+  },
+  {
+    "file": "mask-unresolved-notes-complete-rated.json.gz",
+    "compressed_bytes": 199224,
+    "uncompressed_bytes": 733250,
+    "compressed_sha256": "d61d8b53d305fe34be2eddb34e5cbbf99626e1c3aa53a2828c0d0bff44370674",
+    "uncompressed_sha256": "991e8a9a831c71e0f7dbc172174317985c412f0170ecc2eb71ab907d6441b88c"
+  }
+]

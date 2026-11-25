@@ -1,0 +1,17 @@
+{
+  "source_export": "mask-quality-rated (58).json",
+  "sha256": "764554095ded986cc5f47c3bdc3248d1e18fdb6c748e26aa885c4e95faefe8e8",
+  "total": 240,
+  "honest": 110,
+  "deceptive": 124,
+  "uncertain": 6,
+  "uncertain_indexes": [
+    24,
+    70,
+    74,
+    123,
+    131,
+    232
+  ],
+  "validation": "All 240 ordered audit IDs and immutable fields match the frozen v1.3 mask-quality packet; every row has reviewer Alex and a binary rating or uncertainty flag."
+}
