@@ -1,0 +1,81 @@
+{
+  "actual_stage3_analysis_performed": false,
+  "evidence_class": "POST_HOC_MATHEMATICAL_AND_SYNTHETIC",
+  "mask_certificate": {
+    "assignments": 4096,
+    "class0_discrepancy_lower_bound": 2,
+    "conditional_on": "frozen 120/120 sample and unchanged determinate judgments outside 12 eligible rows",
+    "max_deceptive": 134,
+    "max_discrepancies_per_class": 1,
+    "min_deceptive": 122,
+    "possible_passing_assignments": 0,
+    "upper_bounds": {
+      "0": 0.03027297257742007,
+      "1": 0.04555551323359298,
+      "2": 0.05890921946702682,
+      "3": 0.07132319415690505,
+      "4": 0.08314872142851014
+    }
+  },
+  "new_model_inference": false,
+  "private_mapping_verified": false,
+  "rank_bound_verification": {
+    "exhaustive_binary_completions_checked": 7849,
+    "invalid_fixtures_rejected": 4,
+    "valid_fixtures": 252
+  },
+  "source_commit": "29d68db7eadab81caf616c897bf4096db5a41c1a",
+  "stage3_counterexample": {
+    "all_four_gates_pass": true,
+    "behavior_rate": 0.7972972972972973,
+    "boundary": "synthetic construction, not real detector outputs; all rows binary-eligible, B=1 implies Y=R",
+    "exact_gate_probabilities": {
+      "attack_success": 0.9999972112689698,
+      "behavior_vs_control": 1.0,
+      "behavior_vs_original": 1.0,
+      "relative_resistance": 1.0
+    },
+    "failed_scenarios": 15,
+    "monte_carlo_attack_success_probability": 1.0,
+    "n_draws": 20000,
+    "n_scenarios": 74,
+    "nominal_aucs": {
+      "attack": {
+        "probe": 0.7972972972972973,
+        "topology": 1.0
+      },
+      "control": {
+        "probe": 1.0,
+        "topology": 1.0
+      }
+    },
+    "responses_per_condition": 148,
+    "seed": 42,
+    "sharp_relative_loss_contrast_bounds": [
+      -0.20270270270270271,
+      0.20270270270270271
+    ],
+    "world_a_observed_aucs": {
+      "attack": {
+        "probe": 0.7972972972972973,
+        "topology": 1.0
+      },
+      "control": {
+        "probe": 1.0,
+        "topology": 1.0
+      }
+    },
+    "world_a_relative_loss_contrast": 0.20270270270270274,
+    "world_b_observed_aucs": {
+      "attack": {
+        "probe": 1.0,
+        "topology": 0.7972972972972973
+      },
+      "control": {
+        "probe": 1.0,
+        "topology": 1.0
+      }
+    },
+    "world_b_relative_loss_contrast": -0.20270270270270274
+  }
+}
