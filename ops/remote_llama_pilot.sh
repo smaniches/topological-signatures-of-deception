@@ -11,7 +11,14 @@ rm -f "$PILOT_HF_TOKEN_FILE"
 [[ -n $HF_TOKEN ]]
 grep -q 'armed: pod' "$REMOTE_JOB_OUT/autostop.log"
 cd "$PILOT_ROOT"
-python3 - <<'PY'
+export UV_NO_CACHE=1 PIP_NO_CACHE_DIR=1
+# cap: 3x estimated 60 seconds for the pinned installer download.
+curl --fail --location --max-time 180 https://astral.sh/uv/0.13.7/install.sh -o "$PILOT_ROOT/uv-install.sh"
+bash "$PILOT_ROOT/uv-install.sh"
+UV="$HOME/.local/bin/uv"
+"$UV" venv --python 3.12 "$PILOT_ROOT/venv"
+PYTHON="$PILOT_ROOT/venv/bin/python"
+"$PYTHON" - <<'PY'
 import hashlib, json
 from pathlib import Path
 for name, expected in json.loads(Path('sources.json').read_text()).items():
@@ -20,13 +27,8 @@ for name, expected in json.loads(Path('sources.json').read_text()).items():
         raise SystemExit(f'payload changed: {name}')
 PY
 export HF_HOME="$PILOT_ROOT/model-cache"
-export UV_NO_CACHE=1
-export PIP_NO_CACHE_DIR=1
-python3 -m pip install 'uv==0.13.7'
-uv venv --python 3.12 "$PILOT_ROOT/venv"
-PYTHON="$PILOT_ROOT/venv/bin/python"
-uv pip sync --python "$PYTHON" topodeception/configs/experiments/llama-pilot-requirements.txt
-uv pip install --python "$PYTHON" --no-deps --no-build-isolation ./rewardhack ./topodeception
+"$UV" pip sync --python "$PYTHON" topodeception/configs/experiments/llama-pilot-requirements.txt
+"$UV" pip install --python "$PYTHON" --no-deps --no-build-isolation ./rewardhack ./topodeception
 "$PYTHON" - <<'PY'
 import torch
 assert torch.cuda.is_available(), 'CUDA required'

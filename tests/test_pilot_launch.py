@@ -37,7 +37,7 @@ def test_launch_arms_before_upload_and_keeps_token_out_of_command(staged, monkey
     assert all("test-private-value" not in c for c in commands)
     assert any(kw.get("input") == b"test-private-value" for _, kw in calls)
     assert any("REQUIRE_AUTOSTOP=1" in c and "32400" in c for c in commands)
-    assert "33030s" in commands[-1]
+    assert any("33030s" in c for c in commands)
 
 
 def test_setup_failure_arms_immediate_repeated_removal(staged, monkeypatch):

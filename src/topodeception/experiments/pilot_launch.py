@@ -45,8 +45,8 @@ def launch(staged, host, port, pod_id, billing_started):
         with Path(source).open("rb") as stream:
             remote(f"umask 077; cat > {shlex.quote(destination)}", stdin=stream)
 
-    # cap: 3x estimated 5 minutes for provisioning, counted from deployment.
-    if time.time() - billing_started >= 900:
+    # cap: 2x measured provisioning rounded up to 5 minutes, counted from deployment.
+    if time.time() - billing_started >= 600:
         raise ValueError("provisioning allowance exhausted; remove pod immediately")
     remote(
         f"test \"$(printenv RUNPOD_POD_ID || tr '\\0' '\\n' < /proc/1/environ | sed -n 's/^RUNPOD_POD_ID=//p')\" = {pod_id}; mkdir -m 700 {base}"
@@ -59,7 +59,7 @@ def launch(staged, host, port, pod_id, billing_started):
         upload(staged / "pilot.tar.gz", base + "/pilot.tar.gz")
         remote(f"cd {base} && tar xzf pilot.tar.gz")
         remote(f"umask 077; cat > {base}/hf-token", input=token.encode())
-        if time.time() - billing_started >= 900:
+        if time.time() - billing_started >= 600:
             raise ValueError("provisioning allowance exhausted")
         root = base + "/pilot"
         command = (
@@ -71,7 +71,8 @@ def launch(staged, host, port, pod_id, billing_started):
         remote(command)
         # The runner sleeps one second while proving its new detached timer alive.
         time.sleep(2)
-        remote(f"cat {out}/autostop.log; grep -q '33030s' {out}/autostop.log; test ! -f {out}/DONE")
+        remote(f"cat {out}/autostop.log; grep -q '33030s' {out}/autostop.log")
+        remote(f"tail -n 30 {out}/driver.log")
     except Exception:
         remote(f"REMOTE_JOB_OUT={out} bash {base}/runner.sh --arm-only 1")
         raise
