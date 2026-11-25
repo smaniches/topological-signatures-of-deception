@@ -1,0 +1,12 @@
+{
+  "purpose": "Independent local reproduction on 2026-11-25; not repository CI or production runtime",
+  "python": "3.13.5",
+  "platform": "Linux-6.18.57-x86_64-with-glibc2.41",
+  "numpy": "2.3.5",
+  "scipy": "1.17.0",
+  "scikit_learn": "1.8.0",
+  "command": "OPENBLAS_NUM_THREADS=1 python verify.py",
+  "original_package_sha256_checks": "4/4 passed",
+  "results_byte_identical": true,
+  "scope": "standalone synthetic diagnostic; local Python version is outside the main package's declared >=3.11,<3.13 range"
+}
