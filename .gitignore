@@ -19,3 +19,5 @@ outputs/
 *.npy
 *.npz
 !tests/fixtures/*.npz
+data/rewardhack/
+data/llama-benchmark/

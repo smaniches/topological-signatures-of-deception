@@ -29,7 +29,7 @@ test-all:  ## also the slow tests (real tokenizer and loader on gpt2)
 	$(PY) -m pytest -q
 
 lint:  ## ruff
-	$(PY) -m ruff check src tests scripts
+	$(PY) -m ruff check src tests scripts entrypoints
 
 fmt:  ## ruff format and import sort
 	$(PY) -m ruff format src tests scripts && $(PY) -m ruff check --fix src tests scripts

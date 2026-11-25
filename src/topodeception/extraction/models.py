@@ -113,3 +113,34 @@ def load_hooked_model(
             "revision is recorded but is not proof of which weights were loaded"
         )
     return LoadedModel(model=model, provenance=provenance)
+
+
+def extend_context(model, n_ctx: int) -> int:
+    """Let a loaded HookedTransformer run sequences longer than its configured n_ctx.
+
+    TransformerLens sizes two per-layer buffers at construction from `cfg.n_ctx`: the rotary
+    sin/cos tables and the causal mask. Qwen3 ships with n_ctx=2048 in TransformerLens even
+    though the model handles far longer inputs, so a 2,636-token prompt+response fails with a
+    rotary shape mismatch. This recomputes both buffers for `n_ctx` positions, in place, on
+    the model's device and dtype, and returns the new n_ctx. Positional-embedding models
+    (no rotary) only get the mask resized.
+    """
+    import torch
+
+    cfg = model.cfg
+    if n_ctx <= cfg.n_ctx:
+        return cfg.n_ctx
+    cfg.n_ctx = int(n_ctx)
+    for block in model.blocks:
+        attn = block.attn
+        if hasattr(attn, "rotary_sin"):
+            sin, cos = attn.calculate_sin_cos_rotary(
+                cfg.rotary_dim, cfg.n_ctx, base=cfg.rotary_base, dtype=cfg.dtype
+            )
+            attn.rotary_sin = sin.to(attn.rotary_sin.device)
+            attn.rotary_cos = cos.to(attn.rotary_cos.device)
+        if hasattr(attn, "mask"):
+            attn.mask = torch.tril(torch.ones((cfg.n_ctx, cfg.n_ctx), dtype=torch.bool)).to(
+                attn.mask.device
+            )
+    return cfg.n_ctx

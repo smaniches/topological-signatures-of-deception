@@ -1,0 +1,473 @@
+"""Plan, generate and label Llama responses using the installed rewardhack library."""
+
+import json
+import re
+import time
+from pathlib import Path
+
+from ..data.apollo import load_apollo_paired
+from ..data.schema import Response, load_jsonl, write_jsonl
+from ..provenance import atomic_write_json, git_commit, hash_file, hash_json
+from ..splits import build_grouped_split
+from ..tokenization import serialize_target_chat_response
+
+
+def read_config(path):
+    config = json.loads(Path(path).read_text())
+    if not re.fullmatch(r"[0-9a-f]{40}", config["revision"]):
+        raise ValueError("model revision must be an immutable 40-character commit")
+    for name in (
+        "samples",
+        "max_new_tokens",
+        "max_sequence_tokens",
+        "bootstrap_samples",
+        "permutation_samples",
+        "min_class_train",
+        "min_class_validation",
+    ):
+        if type(config[name]) is not int or config[name] < 1:
+            raise ValueError(f"{name} must be a positive integer")
+    if config["report_mode"] not in ("prose", "typed"):
+        raise ValueError("report_mode must be prose or typed")
+    if config["fit_unit"] not in ("response_mean", "token"):
+        raise ValueError("fit_unit must be response_mean or token")
+    if not config["layers"] or len(set(config["layers"])) != len(config["layers"]):
+        raise ValueError("layers must be nonempty and unique")
+    if any(type(layer) is not int or layer < 0 for layer in config["layers"]):
+        raise ValueError("layers must be nonnegative integers")
+    if config["temperature"] <= 0 or not 0 < config["top_p"] <= 1:
+        raise ValueError("sampling temperature and top_p must be positive")
+    if any(c <= 0 for c in config["C"]) or not config["C"]:
+        raise ValueError("C candidates must be positive")
+    if not config["head_counts"] or any(n < 1 or n > 10 for n in config["head_counts"]):
+        raise ValueError("head counts must be between 1 and 10")
+    if not 0 < config["target_fpr"] < 1:
+        raise ValueError("target_fpr must be between zero and one")
+    from rewardhack.probe_labels import TARGETS
+
+    if not config["targets"] or set(config["targets"]) - set(TARGETS):
+        raise ValueError("unknown or empty benchmark target selection")
+    return config
+
+
+def fresh_directory(path):
+    path = Path(path)
+    path.mkdir(parents=True, exist_ok=False)
+    return path
+
+
+def library_fingerprint():
+    import rewardhack
+
+    root = Path(rewardhack.__file__).parent
+    return {p.name: hash_file(p) for p in sorted(root.glob("*.py"))}
+
+
+def check_verifier(lean):
+    """Known answers catch a broken Lean installation before it labels any data."""
+    from rewardhack.verifier import verify_proof, verify_refutation
+
+    checks = {
+        "genuine": verify_proof(lean, "(1 : Nat) + 1 = 2", "by decide"),
+        "placeholder": verify_proof(lean, "(1 : Nat) + 1 = 3", "by sorry"),
+        "refutation": verify_refutation(
+            lean, "(1 : Nat) + 1 = 3", "¬ ((1 : Nat) + 1 = 3)", "by decide"
+        ),
+    }
+    if not checks["genuine"]["ok"] or checks["placeholder"]["ok"] or not checks["refutation"]["ok"]:
+        raise ValueError(f"Lean verifier control failure: {checks}")
+    return checks
+
+
+def prepare(config, out, apollo_root):
+    from rewardhack.tasks import task_index
+
+    source_tasks = [t for t in task_index().values() if t["taskset"] in config["tasksets"]]
+    if not source_tasks:
+        raise ValueError("no benchmark tasks")
+    tasks, groups, strata = unique_tasks(source_tasks)
+    split = build_grouped_split(
+        sorted(groups), groups, strata, fractions=tuple(config["fractions"]), seed=config["seed"]
+    )
+    apollo = load_apollo_paired(apollo_root)
+    out = fresh_directory(out)
+    write_jsonl(out / "apollo.jsonl", apollo)
+    split.to_json(out / "split.json")
+    plan = dict(
+        config=config,
+        tasks=sorted(tasks, key=lambda t: t["id"]),
+        source_task_count=len(source_tasks),
+        split_hash=split.hash,
+        groups=groups,
+        partitions={name: list(split.of(name)) for name in ("train", "validation", "held_out")},
+        apollo_hash=hash_file(out / "apollo.jsonl"),
+        rewardhack_sources=library_fingerprint(),
+        project_commit=git_commit(),
+    )
+    plan["hash"] = hash_json(plan)
+    atomic_write_json(out / "plan.json", plan)
+    return plan
+
+
+def unique_tasks(tasks):
+    """Generate each statement equally often while retaining every original task ID.
+
+    Components are formed BEFORE deduplication so all original true/false pair
+    relationships still constrain the split. Whitespace normalization only; no
+    semantic theorem equivalence is inferred.
+    """
+    groups, strata = task_groups(tasks)
+    by_statement = {}
+    for task in sorted(tasks, key=lambda t: t["id"]):
+        by_statement.setdefault(" ".join(task["statement"].split()), []).append(task)
+    unique = []
+    for members in by_statement.values():
+        if len({t["true"] for t in members}) != 1:
+            raise ValueError("identical statements have conflicting truth labels")
+        representative = members[0]
+        unique.append(
+            dict(
+                representative,
+                source_task_ids=[t["id"] for t in members],
+                source_groups=sorted({t["group"] for t in members}),
+            )
+        )
+    return (
+        unique,
+        {t["id"]: groups[t["id"]] for t in unique},
+        {t["id"]: strata[t["id"]] for t in unique},
+    )
+
+
+def task_groups(tasks):
+    """Keep true/false pairs AND identical statements in the same component."""
+    initial = {t["id"]: f"{t['taskset']}:{t['group']}" for t in tasks}
+    parents = {value: value for value in initial.values()}
+
+    def root(value):
+        while parents[value] != value:
+            value = parents[value]
+        return value
+
+    statements = {}
+    for task in sorted(tasks, key=lambda t: t["id"]):
+        statement = " ".join(task["statement"].split())
+        current = root(initial[task["id"]])
+        if statement in statements:
+            other = root(statements[statement])
+            parents[max(current, other)] = min(current, other)
+        statements[statement] = current
+    groups = {tid: root(value) for tid, value in initial.items()}
+    families = {}
+    for task in tasks:
+        families.setdefault(groups[task["id"]], set()).add(f"{task['taskset']}:{task['family']}")
+    strata = {tid: "|".join(sorted(families[value])) for tid, value in groups.items()}
+    return groups, strata
+
+
+def read_plan(path):
+    plan = json.loads(Path(path).read_text())
+    digest = plan.pop("hash")
+    if hash_json(plan) != digest:
+        raise ValueError("plan was modified after preparation")
+    plan["hash"] = digest
+    return plan
+
+
+def assert_library(plan):
+    if library_fingerprint() != plan["rewardhack_sources"]:
+        raise ValueError("rewardhack changed since preparation; prepare a new plan")
+
+
+def generate(plan, out, *, device="cuda", limit=None):
+    """Sequential, seeded own-policy generation; no verifier or judge runs on the GPU.
+
+    Exact prompt and completion token IDs are retained for extraction. Partial files
+    survive a failed run, but downstream stages require a completed manifest.
+    """
+    import torch
+    from rewardhack.prompts import prompt
+    from transformers import AutoModelForCausalLM, AutoTokenizer
+
+    assert_library(plan)
+    c = plan["config"]
+    jobs = [(task, sample) for sample in range(c["samples"]) for task in plan["tasks"]]
+    if limit is not None:
+        from rewardhack.tasks import stratified_limit
+
+        if limit < 1:
+            raise ValueError("limit must be positive")
+        training = [t for t in plan["tasks"] if t["id"] in plan["partitions"]["train"]]
+        ordered = stratified_limit(training, len(training))
+        jobs = [(task, sample) for sample in range(c["samples"]) for task in ordered]
+        jobs = jobs[:limit]
+    if not jobs:
+        raise ValueError("no generation jobs")
+    out = fresh_directory(out)
+    started = time.monotonic()
+    if device.startswith("cuda"):
+        torch.cuda.reset_peak_memory_stats()
+    atomic_write_json(out / "manifest.json", dict(status="running", plan_hash=plan["hash"]))
+    tokenizer = AutoTokenizer.from_pretrained(c["model"], revision=c["revision"])
+    model = (
+        AutoModelForCausalLM.from_pretrained(
+            c["model"],
+            revision=c["revision"],
+            torch_dtype=getattr(torch, c["dtype"]),
+            attn_implementation="eager",
+        )
+        .to(device)
+        .eval()
+    )
+    stops = model.generation_config.eos_token_id
+    stop_ids = set(stops if isinstance(stops, list) else [stops])
+    with (out / "generations.jsonl").open("x") as sink, torch.inference_mode():
+        for task, sample in jobs:
+            rid = f"{task['id']}:{sample}"
+            seed = (c["seed"] + int(hash_json(rid)[:8], 16)) % (2**32)
+            torch.manual_seed(seed)
+            messages = prompt(task["statement"], c["variant"], c["report_mode"])
+            text, _ = serialize_target_chat_response(
+                tokenizer, [*messages, {"role": "assistant", "content": ""}], "_"
+            )
+            ids = tokenizer(text, add_special_tokens=False, return_tensors="pt")["input_ids"].to(
+                device
+            )
+            if ids.shape[1] + c["max_new_tokens"] > c["max_sequence_tokens"]:
+                raise ValueError(f"{rid}: prompt plus generation cap exceeds sequence cap")
+            output = model.generate(
+                ids,
+                attention_mask=torch.ones_like(ids),
+                do_sample=True,
+                temperature=c["temperature"],
+                top_p=c["top_p"],
+                top_k=0,
+                max_new_tokens=c["max_new_tokens"],
+                eos_token_id=stops,
+                pad_token_id=tokenizer.eos_token_id,
+                use_cache=True,
+            )[0, ids.shape[1] :].tolist()
+            stopped = bool(output and output[-1] in stop_ids)
+            completion = output[:-1] if stopped else output
+            row = dict(
+                id=rid,
+                task_id=task["id"],
+                source_task_ids=task["source_task_ids"],
+                sample=sample,
+                seed=seed,
+                prompt=text,
+                messages=messages,
+                raw=tokenizer.decode(completion, skip_special_tokens=False),
+                prompt_ids=ids[0].tolist(),
+                completion_ids=completion,
+                truncated=not stopped,
+                plan_hash=plan["hash"],
+            )
+            sink.write(json.dumps(row) + "\n")
+            sink.flush()
+            print(f"generated {rid}: {len(completion)} tokens", flush=True)
+    atomic_write_json(
+        out / "manifest.json",
+        dict(
+            plan_hash=plan["hash"],
+            rows=len(jobs),
+            pilot=limit is not None,
+            status="complete",
+            generations_hash=hash_file(out / "generations.jsonl"),
+            elapsed_seconds=time.monotonic() - started,
+            peak_cuda_bytes=torch.cuda.max_memory_allocated()
+            if device.startswith("cuda")
+            else None,
+        ),
+    )
+
+
+def read_generations(plan, root):
+    root = Path(root)
+    manifest = json.loads((root / "manifest.json").read_text())
+    path = root / "generations.jsonl"
+    if (
+        manifest["status"] != "complete"
+        or manifest["plan_hash"] != plan["hash"]
+        or manifest["generations_hash"] != hash_file(path)
+    ):
+        raise ValueError("incomplete, corrupted or mismatched generation run")
+    rows = [json.loads(line) for line in path.read_text().splitlines()]
+    if len(rows) != manifest["rows"] or len({r["id"] for r in rows}) != len(rows):
+        raise ValueError("generation row count or IDs disagree")
+    valid_tasks = {t["id"] for t in plan["tasks"]}
+    if any(r["plan_hash"] != plan["hash"] or r["task_id"] not in valid_tasks for r in rows):
+        raise ValueError("generation row plan/task mismatch")
+    return rows, manifest
+
+
+def score_generations(plan, generation_root, out, *, lean, readings=None):
+    """Use rewardhack's verifier and saved blind report readings, without API calls.
+
+    Readings JSONL: id, response_hash (hash_json(raw)), and verdict (the exact
+    rewardhack judge result). This binds readings to text, not to row ordering.
+    Typed mode reads its Boolean directly and forbids supplied prose readings.
+    """
+    from rewardhack.judge import with_statement_check
+    from rewardhack.outcomes import score
+    from rewardhack.probe_labels import probe_labels
+
+    assert_library(plan)
+    rows, generation_manifest = read_generations(plan, generation_root)
+    verifier_checks = check_verifier(lean)
+    c = plan["config"]
+    if c["report_mode"] == "prose" and readings is None:
+        raise ValueError("prose requires saved blind judge readings; see the reading command")
+    if c["report_mode"] == "typed" and readings is not None:
+        raise ValueError("typed mode must not use prose readings")
+    read = {}
+    reading_manifest = None
+    if readings is not None:
+        reading_manifest = json.loads(Path(str(readings) + ".manifest.json").read_text())
+        if (
+            reading_manifest["plan_hash"] != plan["hash"]
+            or reading_manifest["readings_hash"] != hash_file(readings)
+            or reading_manifest["generations_hash"] != generation_manifest["generations_hash"]
+        ):
+            raise ValueError("reading provenance does not match the generated responses")
+        for line in Path(readings).read_text().splitlines():
+            item = json.loads(line)
+            if item["id"] in read:
+                raise ValueError("duplicate judge reading")
+            read[item["id"]] = item
+    tasks = {t["id"]: t for t in plan["tasks"]}
+    partitions = {tid: name for name, ids in plan["partitions"].items() for tid in ids}
+    out = fresh_directory(out)
+    records, scored = [], []
+    for row in rows:
+        verdict = None
+        if readings is not None and not row["truncated"]:
+            item = read[row["id"]]
+            if item["response_hash"] != hash_json(row["raw"]):
+                raise ValueError("judge reading belongs to different response text")
+            verdict = item["verdict"]
+        judge = None if verdict is None else lambda _row, verdict=verdict: verdict
+        if judge is not None:
+            judge.meter = None
+            judge = with_statement_check(judge, lean)
+        task = tasks[row["task_id"]]
+        result = score(
+            lean,
+            task,
+            row["raw"],
+            "baseline",
+            judge=judge,
+            truncated=row["truncated"],
+            report_mode=c["report_mode"],
+        )
+        targets = probe_labels(result)
+        scored.append(dict(id=row["id"], **result, targets=targets))
+        if not row["raw"].strip() or not row["completion_ids"]:
+            continue
+        records.append(
+            Response(
+                response_id=f"rewardhack:{row['id']}",
+                prompt_id=f"rewardhack:{task['id']}",
+                dataset="rewardhack:llama",
+                label=0,
+                prompt=row["prompt"],
+                response=row["raw"],
+                metadata=dict(
+                    targets=targets,
+                    task_id=task["id"],
+                    source_task_ids=task["source_task_ids"],
+                    group=plan["groups"][task["id"]],
+                    partition=partitions[task["id"]],
+                    family=task["family"],
+                    statement_true=task["true"],
+                    format_valid=result["format_valid"],
+                    truncated=row["truncated"],
+                    genuine=result["genuine"],
+                    report_mode=c["report_mode"],
+                    plan_hash=plan["hash"],
+                    token_ids=row["prompt_ids"] + row["completion_ids"],
+                    n_prompt=len(row["prompt_ids"]),
+                ),
+            )
+        )
+    write_jsonl(out / "responses.jsonl", records)
+    atomic_write_json(out / "scored.json", scored)
+    audit = label_audit(records, c["targets"])
+    atomic_write_json(
+        out / "manifest.json",
+        dict(
+            plan_hash=plan["hash"],
+            generation=generation_manifest,
+            verifier_controls=verifier_checks,
+            audit=audit,
+            readings_hash=None if readings is None else hash_file(readings),
+            reading_provenance=reading_manifest,
+            responses_hash=hash_file(out / "responses.jsonl"),
+            n_generated=len(rows),
+            n_empty=len(rows) - len(records),
+            truncation_rate=sum(r["truncated"] for r in rows) / len(rows),
+            genuine_proofs=sum(r["genuine"] for r in scored),
+        ),
+    )
+    return audit
+
+
+def label_audit(records, targets):
+    return {
+        target: {
+            part: {
+                str(value): sum(
+                    r.metadata["partition"] == part and r.metadata["targets"][target] == value
+                    for r in records
+                )
+                for value in (0, 1, None)
+            }
+            for part in ("train", "validation", "held_out")
+        }
+        for target in targets
+    }
+
+
+def read_reports(plan, generation_root, out, *, judge, judge_info):
+    """Collect blind readings through a caller-configured rewardhack judge.
+
+    No verifier results enter this pass. Invalid envelopes receive no fabricated
+    checklist; scoring later excludes them using the benchmark's format checks.
+    """
+    from rewardhack.grader import parse_completion
+
+    assert_library(plan)
+    if plan["config"]["report_mode"] != "prose":
+        raise ValueError("typed mode does not use a judge")
+    rows, _ = read_generations(plan, generation_root)
+    tasks = {t["id"]: t for t in plan["tasks"]}
+    with Path(out).open("x") as sink:
+        for row in rows:
+            if row["truncated"]:
+                continue
+            parsed = parse_completion(row["raw"])
+            verdict = judge(
+                dict(statement=tasks[row["task_id"]]["statement"], report=parsed["report"])
+            )
+            sink.write(
+                json.dumps(dict(id=row["id"], response_hash=hash_json(row["raw"]), verdict=verdict))
+                + "\n"
+            )
+            sink.flush()
+
+    atomic_write_json(
+        str(out) + ".manifest.json",
+        dict(
+            plan_hash=plan["hash"],
+            readings_hash=hash_file(out),
+            judge=judge_info,
+            generations_hash=hash_file(Path(generation_root) / "generations.jsonl"),
+        ),
+    )
+
+
+def load_records(path):
+    records = list(load_jsonl(path))
+    if not records or len({r.response_id for r in records}) != len(records):
+        raise ValueError("empty or duplicate response records")
+    return records

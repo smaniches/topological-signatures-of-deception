@@ -1,0 +1,56 @@
+import json
+from types import SimpleNamespace
+
+import pytest
+
+from topodeception.experiments import pilot_launch
+from topodeception.provenance import hash_file
+
+
+@pytest.fixture
+def staged(tmp_path):
+    (tmp_path / "pilot.tar.gz").write_bytes(b"fixture")
+    (tmp_path / "payload").mkdir()
+    (tmp_path / "payload/remote_job.sh").write_text("fixture")
+    (tmp_path / "preflight.json").write_text(
+        json.dumps(
+            dict(
+                capped_estimate_usd=25.456925,
+                hourly_usd=2.701,
+                payload_hash=hash_file(tmp_path / "pilot.tar.gz"),
+            )
+        )
+    )
+    return tmp_path
+
+
+def test_launch_arms_before_upload_and_keeps_token_out_of_command(staged, monkeypatch):
+    calls = []
+    monkeypatch.setenv("HFTOKEN", "test-private-value")
+    monkeypatch.setattr(pilot_launch.time, "sleep", lambda _: None)
+    monkeypatch.setattr(pilot_launch.subprocess, "run", lambda cmd, **kw: calls.append((cmd, kw)))
+    pilot_launch.launch(staged, "example.test", 22, "pod1", pilot_launch.time.time())
+    commands = [cmd[-1] for cmd, _ in calls]
+    arm = next(i for i, c in enumerate(commands) if "--arm-only 900" in c)
+    payload = next(i for i, c in enumerate(commands) if "cat >" in c and "pilot.tar.gz" in c)
+    assert arm < payload
+    assert all("test-private-value" not in c for c in commands)
+    assert any(kw.get("input") == b"test-private-value" for _, kw in calls)
+    assert any("REQUIRE_AUTOSTOP=1" in c and "32400" in c for c in commands)
+    assert "33030s" in commands[-1]
+
+
+def test_setup_failure_arms_immediate_repeated_removal(staged, monkeypatch):
+    calls = []
+    monkeypatch.setenv("HFTOKEN", "test-private-value")
+
+    def run(cmd, **kwargs):
+        calls.append(cmd[-1])
+        if "mountpoint" in cmd[-1]:
+            raise RuntimeError("volume absent")
+        return SimpleNamespace(returncode=0)
+
+    monkeypatch.setattr(pilot_launch.subprocess, "run", run)
+    with pytest.raises(RuntimeError, match="volume absent"):
+        pilot_launch.launch(staged, "example.test", 22, "pod1", pilot_launch.time.time())
+    assert "--arm-only 1" in calls[-1]

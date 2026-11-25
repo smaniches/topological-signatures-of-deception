@@ -1,0 +1,19 @@
+"""Build a source snapshot for review without contacting or starting RunPod."""
+
+import argparse
+import json
+
+from topodeception.experiments.pilot import package_pilot
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--config", required=True)
+    parser.add_argument("--apollo-root", required=True)
+    parser.add_argument("--rewardhack-root", required=True)
+    parser.add_argument("--out", required=True)
+    args = parser.parse_args()
+    print(
+        json.dumps(
+            package_pilot(args.config, args.apollo_root, args.rewardhack_root, args.out), indent=2
+        )
+    )

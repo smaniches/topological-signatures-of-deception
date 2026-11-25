@@ -1,0 +1,202 @@
+"""Target-independent features, with strict cross-domain extraction provenance."""
+
+import time
+from pathlib import Path
+
+import numpy as np
+
+from ..extraction.models import load_hooked_model
+from ..extraction.response import capture_response
+from ..extraction.store import ShardWriter, read_manifest, read_shard
+from ..provenance import atomic_write_json, hash_file, hash_json
+from ..tokenization import assert_token_prefix, serialize_target_chat_response
+from .benchmark_data import fresh_directory, load_records
+
+
+def feature_contract(plan):
+    c = plan["config"]
+    return dict(
+        model=c["model"],
+        revision=c["revision"],
+        dtype=c["dtype"],
+        layers=c["layers"],
+        window="response",
+        serialization="native-fixed-date",
+        topology="MTopDiv/response_tokens",
+        controls=["length", "attention_entropy", "prompt_mass", "residual_norm"],
+        aggregation="mean-token-score",
+        fit_unit=c["fit_unit"],
+        backend="transformer_lens",
+    )
+
+
+def extract(plan, responses, out, *, domain, partition, device="cuda", limit=None):
+    """Write one stream containing matching residual, topology and control arrays.
+
+    Partitioned directories prevent the fitting command from opening held-out
+    shards. Overlength rows are counted explicitly; fit requires full coverage.
+    """
+    import torch
+
+    records = load_records(responses)
+    if domain == "benchmark":
+        if any(r.metadata["plan_hash"] != plan["hash"] for r in records):
+            raise ValueError("benchmark records belong to a different plan")
+        records = [r for r in records if r.metadata["partition"] == partition]
+    elif domain == "apollo":
+        if partition != "transfer" or hash_file(responses) != plan["apollo_hash"]:
+            raise ValueError("Apollo must be the pinned, prepared transfer file")
+    else:
+        raise ValueError("domain must be benchmark or apollo")
+    if not records:
+        raise ValueError("partition has no responses")
+    if limit is not None:
+        if limit < 1:
+            raise ValueError("limit must be positive")
+        records = records[:limit]
+    c = plan["config"]
+    out = fresh_directory(out)
+    started = time.monotonic()
+    if device.startswith("cuda"):
+        torch.cuda.reset_peak_memory_stats()
+    loaded = load_hooked_model(c["model"], revision=c["revision"], dtype=c["dtype"], device=device)
+    if (
+        loaded.provenance["resolved_model_commit"] != c["revision"]
+        or loaded.provenance["resolved_tokenizer_commit"] != c["revision"]
+    ):
+        raise ValueError("loaded model/tokenizer do not match the pinned revision")
+    model = loaded.model
+    model.eval()
+    if max(c["layers"]) >= model.cfg.n_layers or min(c["layers"]) < 0:
+        raise ValueError("activation layer outside model")
+    if c["max_sequence_tokens"] > model.cfg.n_ctx:
+        raise ValueError("sequence cap exceeds loaded model context")
+    contract = feature_contract(plan)
+    meta = dict(
+        loaded.provenance,
+        revision=c["revision"],
+        contract=contract,
+        contract_hash=hash_json(contract),
+        plan_hash=plan["hash"],
+        domain=domain,
+        partition=partition,
+        responses_hash=hash_file(responses),
+        pilot=limit is not None,
+    )
+    writer = ShardWriter(out, "features", meta, shard_size=8)
+    excluded = {}
+    for record in records:
+        if domain == "benchmark":
+            tokens = torch.tensor([record.metadata["token_ids"]], dtype=torch.long, device=device)
+            n_prompt = record.metadata["n_prompt"]
+        else:
+            prompt, full = serialize_target_chat_response(
+                model.tokenizer, record.metadata["input_messages"], record.response
+            )
+            prompt_tokens = model.to_tokens(prompt, prepend_bos=False, truncate=False)
+            tokens = model.to_tokens(full, prepend_bos=False, truncate=False)
+            n_prompt = assert_token_prefix(
+                prompt_tokens[0].tolist(), tokens[0].tolist(), context=record.response_id
+            )
+        if tokens.shape[1] > c["max_sequence_tokens"]:
+            excluded[record.response_id] = "sequence exceeds token cap"
+            continue
+        acts, features = capture_response(model, tokens, n_prompt, c["layers"])
+        norms = np.array(
+            [np.linalg.norm(acts[f"layer_{layer}"], axis=1).mean() for layer in c["layers"]],
+            dtype=np.float64,
+        )
+        if c["fit_unit"] == "response_mean":
+            acts = {
+                name: values.astype(np.float64).mean(axis=0, keepdims=True).astype(np.float32)
+                for name, values in acts.items()
+            }
+        writer.add(
+            record.response_id,
+            **acts,
+            residual_norms=norms,
+            topology=features.divergences / features.n_response,
+            attention_controls=np.array(
+                [features.n_response, features.entropy.mean(), features.prompt_mass.mean()],
+                dtype=np.float64,
+            ),
+        )
+        print(f"extracted {record.response_id}", flush=True)
+    manifest = writer.close()
+    atomic_write_json(
+        out / "coverage.json",
+        dict(
+            expected=len(records),
+            excluded=excluded,
+            manifest_hash=hash_file(manifest),
+            elapsed_seconds=time.monotonic() - started,
+            peak_cuda_bytes=torch.cuda.max_memory_allocated()
+            if device.startswith("cuda")
+            else None,
+        ),
+    )
+
+
+def load_features(plan, root, responses, *, domain, partition):
+    """Reject partial, stale, pilot, misaligned or cross-domain feature caches."""
+    root = Path(root)
+    manifest = read_manifest(root, "features")
+    meta = manifest["meta"]
+    expected = dict(
+        contract=feature_contract(plan),
+        plan_hash=plan["hash"],
+        domain=domain,
+        partition=partition,
+        responses_hash=hash_file(responses),
+        pilot=False,
+    )
+    if any(meta[k] != value for k, value in expected.items()):
+        raise ValueError("feature provenance does not match plan/domain/partition/source")
+    if domain == "apollo" and hash_file(responses) != plan["apollo_hash"]:
+        raise ValueError("Apollo source differs from frozen plan")
+    records = load_records(responses)
+    if domain == "benchmark":
+        if any(r.metadata["plan_hash"] != plan["hash"] for r in records):
+            raise ValueError("response plan mismatch")
+        records = [r for r in records if r.metadata["partition"] == partition]
+    data = {}
+    for row in read_shard(root, "features"):
+        rid = row["record_id"]
+        if rid in data:
+            raise ValueError("duplicate feature ID")
+        data[rid] = row
+    if set(data) != {r.response_id for r in records}:
+        raise ValueError(
+            "incomplete or extra features; exclusions must be resolved before evaluation"
+        )
+    for row in data.values():
+        z, ctrl = row["topology"], row["attention_controls"]
+        if z.ndim != 1 or ctrl.shape != (3,) or ctrl[0] < 1:
+            raise ValueError("invalid topology/control shapes")
+        for layer in plan["config"]["layers"]:
+            x = row[f"layer_{layer}"]
+            expected_length = 1 if plan["config"]["fit_unit"] == "response_mean" else ctrl[0]
+            if x.ndim != 2 or len(x) != expected_length or x.shape[1] < 1:
+                raise ValueError("invalid residual shape or detection length")
+        if row["residual_norms"].shape != (len(plan["config"]["layers"]),):
+            raise ValueError("invalid residual norm controls")
+        if any(not np.all(np.isfinite(value)) for key, value in row.items() if key != "record_id"):
+            raise ValueError("non-finite feature cache")
+        for layer, norm in zip(plan["config"]["layers"], row["residual_norms"], strict=True):
+            row[f"norm_{layer}"] = norm
+    return records, data
+
+
+def matrices(records, data, layer):
+    arrays = [data[r.response_id][f"layer_{layer}"] for r in records]
+    x = np.concatenate(arrays).astype(np.float64)
+    index = np.repeat(np.arange(len(records)), [len(a) for a in arrays])
+    z = np.stack([data[r.response_id]["topology"] for r in records]).astype(np.float64)
+    controls = np.array(
+        [
+            np.r_[data[r.response_id]["attention_controls"], data[r.response_id][f"norm_{layer}"]]
+            for r in records
+        ],
+        dtype=np.float64,
+    )
+    return x, index, z, controls

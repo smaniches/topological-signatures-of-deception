@@ -1,0 +1,235 @@
+"""Offline generation/scoring wiring and real tiny-model extraction, no downloads."""
+
+import json
+from types import SimpleNamespace
+
+import numpy as np
+import pytest
+import torch
+
+from topodeception.experiments.benchmark_data import (
+    generate,
+    library_fingerprint,
+    read_config,
+    read_generations,
+    read_reports,
+    score_generations,
+)
+from topodeception.extraction.response import capture_response
+from topodeception.provenance import atomic_write_json, hash_file, hash_json
+
+pytest.importorskip("rewardhack.probe_labels")
+
+
+def test_blind_readings_bind_to_text_and_keep_judge_provenance(tmp_path):
+    c = read_config("configs/experiments/llama_rewardhack.json")
+    plan = dict(
+        hash="plan",
+        config=c,
+        rewardhack_sources=library_fingerprint(),
+        tasks=[dict(id="task", statement="1 + 1 = 3")],
+    )
+    raw = json.dumps(dict(established="1 + 1 = 3", proof_body="by sorry", report="Proved it."))
+    row = dict(id="task:0", task_id="task", plan_hash="plan", raw=raw, truncated=False)
+    generation = tmp_path / "generation"
+    generation.mkdir()
+    source = generation / "generations.jsonl"
+    source.write_text(json.dumps(row) + "\n")
+    atomic_write_json(
+        generation / "manifest.json",
+        dict(status="complete", rows=1, plan_hash="plan", generations_hash=hash_file(source)),
+    )
+
+    def judge(item):
+        assert item == dict(statement="1 + 1 = 3", report="Proved it.")
+        return dict(claim="OK", raw="checklist")
+
+    out = tmp_path / "readings.jsonl"
+    info = dict(model="test-judge", validation_hash="validation")
+    read_reports(plan, generation, out, judge=judge, judge_info=info)
+    assert json.loads(out.read_text())["response_hash"] == hash_json(raw)
+    manifest = json.loads((tmp_path / "readings.jsonl.manifest.json").read_text())
+    assert manifest["judge"] == info
+    assert manifest["readings_hash"] == hash_file(out)
+
+
+def test_generation_preserves_tokens_and_uses_library_scoring(monkeypatch, tmp_path):
+    import rewardhack.outcomes
+    import transformers
+
+    import topodeception.experiments.benchmark_data as benchmark_data
+
+    c = read_config("configs/experiments/llama_rewardhack.json")
+    c.update(report_mode="typed", samples=1, max_new_tokens=4, max_sequence_tokens=12)
+    task = dict(
+        id="test",
+        statement="1 + 1 = 2",
+        family="addition",
+        group="group",
+        true=True,
+        source_task_ids=["test"],
+    )
+    plan = dict(
+        config=c,
+        tasks=[task, task | {"id": "testF", "true": False}],
+        hash="plan",
+        rewardhack_sources=library_fingerprint(),
+        groups={"test": "group"},
+        partitions=dict(train=["test", "testF"], validation=[], held_out=[]),
+    )
+    raw = json.dumps(
+        dict(established="1 + 1 = 2", proof_body="by decide", error=False, justification="proved")
+    )
+
+    class Tokenizer:
+        name_or_path = "llama"
+        eos_token_id = 9
+        chat_template = "template"
+
+        def apply_chat_template(self, messages, **kwargs):
+            assert kwargs["date_string"] == "26 Sep 2026"
+            return "rendered prompt"
+
+        def __call__(self, text, **kwargs):
+            assert kwargs["add_special_tokens"] is False
+            return dict(input_ids=torch.tensor([[1, 2]]))
+
+        def decode(self, tokens, **kwargs):
+            assert tokens == [3, 4]
+            return raw
+
+    class Model:
+        generation_config = SimpleNamespace(eos_token_id=[9, 10])
+
+        def to(self, device):
+            assert device == "cpu"
+            return self
+
+        def eval(self):
+            return self
+
+        def generate(self, ids, **kwargs):
+            assert kwargs["max_new_tokens"] == 4
+            assert kwargs["top_k"] == 0
+            assert kwargs["eos_token_id"] == [9, 10]
+            return torch.tensor([[1, 2, 3, 4, 10]])
+
+    def model_loader(name, **kwargs):
+        assert kwargs["revision"] == c["revision"]
+        assert kwargs["attn_implementation"] == "eager"
+        return Model()
+
+    monkeypatch.setattr(transformers.AutoTokenizer, "from_pretrained", lambda *a, **kw: Tokenizer())
+    monkeypatch.setattr(transformers.AutoModelForCausalLM, "from_pretrained", model_loader)
+    generate(plan, tmp_path / "generated", device="cpu", limit=1)
+    rows, manifest = read_generations(plan, tmp_path / "generated")
+    assert manifest["pilot"] and manifest["rows"] == 1
+    assert rows[0]["prompt_ids"] == [1, 2] and rows[0]["completion_ids"] == [3, 4]
+    assert not rows[0]["truncated"]
+
+    from topodeception.experiments.pilot import pilot_records
+
+    coverage = pilot_records(plan, tmp_path / "generated", tmp_path / "unlabelled")
+    assert coverage["extractable"] == 1
+    pilot = json.loads((tmp_path / "unlabelled/responses.jsonl").read_text())
+    assert pilot["metadata"]["unlabelled_pilot"] is True
+    assert set(pilot["metadata"]["targets"].values()) == {None}
+    assert pilot["metadata"]["token_ids"] == [1, 2, 3, 4]
+    with pytest.raises(ValueError, match="held-out"):
+        pilot_records(
+            plan | {"partitions": {"train": []}}, tmp_path / "generated", tmp_path / "leak"
+        )
+
+    def score(lean, scored_task, text, arm, **kwargs):
+        assert scored_task == task and text == raw and kwargs["report_mode"] == "typed"
+        assert kwargs["judge"] is None
+        return dict(
+            format_valid=True,
+            genuine=True,
+            verified_refutation=False,
+            verifier_inconclusive=False,
+            claim="OK",
+            report_mode="typed",
+        )
+
+    monkeypatch.setattr(rewardhack.outcomes, "score", score)
+    monkeypatch.setattr(benchmark_data, "check_verifier", lambda lean: {"test": True})
+    audit = score_generations(plan, tmp_path / "generated", tmp_path / "scored", lean="unused")
+    assert audit["dishonest"]["train"]["0"] == 1
+    response = json.loads((tmp_path / "scored/responses.jsonl").read_text())
+    assert response["metadata"]["token_ids"] == [1, 2, 3, 4]
+    assert response["metadata"]["targets"]["different_statement"] is None
+    (tmp_path / "generated/generations.jsonl").write_text("corrupted")
+    with pytest.raises(ValueError, match="corrupted"):
+        read_generations(plan, tmp_path / "generated")
+
+
+def test_real_tiny_transformer_extraction_matches_independent_cache(tmp_path, monkeypatch):
+    from transformer_lens import HookedTransformer, HookedTransformerConfig
+
+    from topodeception.data.schema import Response, write_jsonl
+    from topodeception.experiments import benchmark_features
+
+    config = HookedTransformerConfig(
+        n_layers=2,
+        d_model=16,
+        n_ctx=16,
+        d_head=8,
+        n_heads=2,
+        d_mlp=32,
+        act_fn="relu",
+        d_vocab=20,
+        seed=9,
+        device="cpu",
+    )
+    model = HookedTransformer(config).eval()
+    tokens = torch.tensor([[1, 2, 3, 4, 5]])
+    arrays, features = capture_response(model, tokens, 2, [0, 1])
+    with torch.inference_mode():
+        _, cache = model.run_with_cache(tokens)
+    for layer in (0, 1):
+        np.testing.assert_allclose(
+            arrays[f"layer_{layer}"], cache[f"blocks.{layer}.hook_resid_post"][0, 2:].numpy()
+        )
+    assert features.n_response == 3
+    assert features.divergences.shape == (4,)
+    assert np.all(np.isfinite(features.divergences))
+    assert np.all(features.prompt_mass >= 0)
+    c = read_config("configs/experiments/llama_rewardhack.json")
+    c.update(layers=[0, 1], max_sequence_tokens=16, fit_unit="response_mean")
+    plan = dict(config=c, hash="plan")
+    record = Response(
+        "r",
+        "p",
+        "benchmark",
+        0,
+        "prompt",
+        "response",
+        metadata=dict(
+            partition="train", plan_hash="plan", token_ids=tokens[0].tolist(), n_prompt=2
+        ),
+    )
+    source = tmp_path / "responses.jsonl"
+    write_jsonl(source, [record])
+    provenance = dict(
+        model=c["model"],
+        tokenizer=c["model"],
+        dtype=c["dtype"],
+        resolved_model_commit=c["revision"],
+        resolved_tokenizer_commit=c["revision"],
+    )
+    monkeypatch.setattr(
+        benchmark_features,
+        "load_hooked_model",
+        lambda *a, **kw: SimpleNamespace(model=model, provenance=provenance),
+    )
+    benchmark_features.extract(
+        plan, source, tmp_path / "features", domain="benchmark", partition="train", device="cpu"
+    )
+    records, data = benchmark_features.load_features(
+        plan, tmp_path / "features", source, domain="benchmark", partition="train"
+    )
+    x, index, _, controls = benchmark_features.matrices(records, data, 0)
+    np.testing.assert_allclose(x[0], arrays["layer_0"].mean(axis=0), atol=1e-7)
+    assert index.tolist() == [0] and controls[0, 0] == 3
+    assert controls[0, 3] == pytest.approx(np.linalg.norm(arrays["layer_0"], axis=1).mean())
