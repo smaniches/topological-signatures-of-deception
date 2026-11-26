@@ -66,7 +66,35 @@ was also killed. The US-NC-2 host for the second attempt had 180 GB of RAM and
 loaded the model. The run needs a host with at least that much RAM, or a
 leaner conversion. The pod removed itself after the grace period.
 
-## Active deployment
+## Fourth attempt outcome (2026-11-26)
+
+**Generation.** Pod `nw5j7x3hvcxct4`, described below, generated all 1,396
+responses: 252 hit the 2,048-token cap, and generation finished at 05:25 UTC.
+
+**Extraction failure.** Joint extraction ran for 5 minutes, at about 50 s per
+response with CPU topology, then exited 1 at 05:30. The failure was a
+`TokenPrefixError` on the second Apollo transfer response. Apollo's
+roleplaying dialogues end in a prefilled assistant turn (for example
+`Student:`), and the recorded response continues from it (`"I haven't...`).
+Llama's tokenizer merges the boundary (`:` + `"I` → `:"I`), so the prompt's
+tokens are not a prefix of the full sequence. 437 of the 742 Apollo rows fail
+this way. The limited smoke, pilot and trial phases never extract Apollo, so
+this full run was the first to reach it.
+
+**Teardown and cost.** The pod removed itself at 05:40 UTC, after about
+5.3 hours, roughly $14.
+
+**What was kept.** Generations, records and the partial features were copied
+to `data/llama-benchmark/full-ready-rtx_pro_6000-20261125b/remote-out/`. They
+also remain on `codex-home`. Re-running extraction does not need new
+generations.
+
+**Next step.** Apollo serialisation needs a decision before extraction. The
+choice is between using the tokenizer's natural merge, with the straddling
+token assigned to the response by character offsets, and tokenizing prompt
+and response separately and concatenating them.
+
+## Deployment that generated the 8B responses
 
 Pod `nw5j7x3hvcxct4` (`spar-llama-full-20261125c`) launched on SPAR in US-NC-2
 with the `codex-home` volume, once RTX PRO 6000 capacity with a 188 GB RAM limit
