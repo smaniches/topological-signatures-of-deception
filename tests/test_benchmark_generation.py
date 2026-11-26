@@ -307,7 +307,9 @@ def test_real_tiny_transformer_extraction_matches_independent_cache(tmp_path, mo
         benchmark_features, "serialize_target_chat_response", lambda *a: ("prompt", "full")
     )
     monkeypatch.setattr(
-        model, "to_tokens", lambda text, **kw: tokens[:, :2] if text == "prompt" else tokens
+        benchmark_features,
+        "response_token_boundary",
+        lambda tokenizer, prompt, full, **kw: (tokens[0].tolist(), 2, False),
     )
     benchmark_features.extract(
         plan,

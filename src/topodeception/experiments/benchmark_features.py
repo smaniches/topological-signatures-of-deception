@@ -10,7 +10,7 @@ from ..extraction.models import load_hooked_model
 from ..extraction.response import capture_response, container_cpu_count
 from ..extraction.store import ShardWriter, read_manifest, read_shard
 from ..provenance import atomic_write_json, hash_file, hash_json
-from ..tokenization import assert_token_prefix, serialize_target_chat_response
+from ..tokenization import response_token_boundary, serialize_target_chat_response
 from .benchmark_data import fresh_directory, load_records
 from .ordering import stratified_order
 
@@ -41,6 +41,7 @@ def feature_contract(plan):
         layers=c["layers"],
         window="response",
         serialization="native-fixed-date",
+        replay_boundary="first-token-with-response-character",
         topology="MTopDiv/response_tokens",
         controls=["length", "attention_entropy", "prompt_mass", "residual_norm"],
         aggregation="mean-token-score",
@@ -141,6 +142,8 @@ def extract(
         )
     done = {rid for writer in writers.values() for rid in writer._ids}
     excluded = {}
+    # Replayed responses whose first token also carries the prompt's last characters.
+    straddling = set()
     for record in records:
         part = record_parts[record.response_id]
         writer = writers[part]
@@ -153,11 +156,12 @@ def extract(
             prompt, full = serialize_target_chat_response(
                 model.tokenizer, record.metadata["input_messages"], record.response
             )
-            prompt_tokens = model.to_tokens(prompt, prepend_bos=False, truncate=False)
-            tokens = model.to_tokens(full, prepend_bos=False, truncate=False)
-            n_prompt = assert_token_prefix(
-                prompt_tokens[0].tolist(), tokens[0].tolist(), context=record.response_id
+            ids, n_prompt, straddles = response_token_boundary(
+                model.tokenizer, prompt, full, context=record.response_id
             )
+            tokens = torch.tensor([ids], dtype=torch.long, device=device)
+            if straddles:
+                straddling.add(record.response_id)
         if tokens.shape[1] > c["max_sequence_tokens"]:
             excluded[record.response_id] = "sequence exceeds token cap"
             continue
@@ -197,6 +201,7 @@ def extract(
                     )
                 ),
                 excluded=excluded,
+                straddling_boundaries=len(straddling),
                 session_seconds=time.monotonic() - started,
                 updated_at=time.time(),
                 peak_cuda_bytes=torch.cuda.max_memory_allocated()
@@ -211,6 +216,7 @@ def extract(
         dict(
             expected=len(records),
             excluded=excluded,
+            straddling_boundaries=sorted(straddling),
             manifest_hashes=manifests,
             elapsed_seconds=time.monotonic() - started,
             peak_cuda_bytes=torch.cuda.max_memory_allocated()

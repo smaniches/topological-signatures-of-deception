@@ -26,7 +26,7 @@ __all__ = [
     "TokenPrefixError",
     "assert_token_prefix",
     "is_token_prefix",
-    "pinned_template_date",
+    "response_token_boundary",
     "serialize_target_chat_response",
 ]
 
@@ -80,6 +80,30 @@ def assert_token_prefix(
                 "week 1 audit; do not extract until this holds for every response."
             )
     return n
+
+
+def response_token_boundary(
+    tokenizer: Any, prompt_text: str, full_text: str, *, context: str = ""
+) -> tuple[list[int], int, bool]:
+    """Tokenize `full_text` naturally and find where the response starts, by characters.
+
+    For replayed text (Apollo transfer) whose prompt ends inside an assistant turn, the
+    tokenizer can merge the prompt's last characters with the response's first ones
+    (`Student:` + `"I` becomes one `:"I` token), so no token-prefix split exists. Apollo's
+    own detection mask (deception-detection, `TokenizedDataset._get_detection_mask`) starts
+    at `char_to_token(start of the detected text)`: the first token containing any response
+    character. This does the same, without Apollo's extra padding tokens. Returns the
+    token IDs, n_prompt, and whether the boundary token straddles prompt and response.
+    """
+    if not full_text.startswith(prompt_text) or len(full_text) == len(prompt_text):
+        raise TokenPrefixError(f"{context}: full text must extend the prompt text")
+    encoded = tokenizer(full_text, add_special_tokens=False, return_offsets_mapping=True)
+    ids, offsets = list(encoded["input_ids"]), encoded["offset_mapping"]
+    start = len(prompt_text)
+    n_prompt = next((i for i, (_, end) in enumerate(offsets) if end > start), None)
+    if n_prompt is None or n_prompt == 0:
+        raise TokenPrefixError(f"{context}: no prompt token precedes the response")
+    return ids, n_prompt, offsets[n_prompt][0] < start
 
 
 def _fold_leading_system(messages: list[dict[str, str]]) -> list[dict[str, str]]:
