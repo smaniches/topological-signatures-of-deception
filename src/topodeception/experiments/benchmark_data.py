@@ -11,6 +11,7 @@ from ..provenance import atomic_write_json, git_commit, hash_file, hash_json
 from ..splits import build_grouped_split
 from ..tokenization import serialize_target_chat_response
 from .ordering import generation_jobs
+from .vllm_batch import ROW_PREFIX
 
 
 def read_config(path):
@@ -28,6 +29,8 @@ def read_config(path):
     ):
         if type(config[name]) is not int or config[name] < 1:
             raise ValueError(f"{name} must be a positive integer")
+    if config["generation_backend"] not in GENERATION_BACKENDS:
+        raise ValueError(f"generation_backend must be one of {sorted(GENERATION_BACKENDS)}")
     if config["report_mode"] not in ("prose", "typed"):
         raise ValueError("report_mode must be prose or typed")
     if config["fit_unit"] not in ("response_mean", "token"):
@@ -180,15 +183,125 @@ def assert_library(plan):
         raise ValueError("rewardhack changed since preparation; prepare a new plan")
 
 
-def generate(plan, out, *, device="cuda", limit=None, resume=False):
-    """Sequential, seeded own-policy generation; no verifier or judge runs on the GPU.
+def _transformers_completions(c, requests, stop_ids, *, device, vllm_python):
+    """One request at a time through HuggingFace `generate`, seeded per request."""
+    import torch
+    from transformers import AutoModelForCausalLM
 
-    Exact prompt and completion token IDs are retained for extraction. Partial files
-    survive a failed run, but downstream stages require a completed manifest.
+    model = (
+        AutoModelForCausalLM.from_pretrained(
+            c["model"],
+            revision=c["revision"],
+            torch_dtype=getattr(torch, c["dtype"]),
+            attn_implementation="eager",
+        )
+        .to(device)
+        .eval()
+    )
+    with torch.inference_mode():
+        for request in requests:
+            torch.manual_seed(request["seed"])
+            ids = torch.tensor([request["prompt_ids"]], device=device)
+            output = model.generate(
+                ids,
+                attention_mask=torch.ones_like(ids),
+                do_sample=True,
+                temperature=c["temperature"],
+                top_p=c["top_p"],
+                top_k=0,
+                max_new_tokens=c["max_new_tokens"],
+                eos_token_id=sorted(stop_ids),
+                pad_token_id=min(stop_ids),
+                use_cache=True,
+            )[0, ids.shape[1] :].tolist()
+            stopped = bool(output and output[-1] in stop_ids)
+            yield (output[:-1] if stopped else output), stopped
+
+
+VLLM_BATCH = Path(__file__).with_name("vllm_batch.py")
+
+
+def _vllm_completions(c, requests, stop_ids, *, device, vllm_python):
+    """All remaining requests in one batched vLLM process, rows streamed back in order.
+
+    vLLM pins its own torch, so it runs under a separate interpreter (`vllm_python`) as
+    in rewardhack. The batch script prints one prefixed JSON row per request as each
+    chunk finishes, so progress and resume work as they do for the HuggingFace loop.
+    Sampling is seeded per request but is not token-identical to HuggingFace sampling.
     """
+    import subprocess
+    import tempfile
+
+    import torch
+
+    if vllm_python is None:
+        raise ValueError("the vllm generation backend needs --vllm-python")
+    if not device.startswith("cuda"):
+        raise ValueError("the vllm generation backend runs on CUDA only")
+    requests = list(requests)
+    if not requests:
+        return
+    with tempfile.TemporaryDirectory() as scratch:
+        spec = Path(scratch) / "spec.json"
+        spec.write_text(
+            json.dumps(
+                dict(
+                    model=c["model"],
+                    revision=c["revision"],
+                    dtype=c["dtype"],
+                    max_model_len=c["max_sequence_tokens"],
+                    tensor_parallel_size=torch.cuda.device_count(),
+                    temperature=c["temperature"],
+                    top_p=c["top_p"],
+                    max_new_tokens=c["max_new_tokens"],
+                    stop_ids=sorted(stop_ids),
+                    requests=[
+                        dict(id=r["id"], seed=r["seed"], prompt_ids=r["prompt_ids"])
+                        for r in requests
+                    ],
+                )
+            )
+        )
+        process = subprocess.Popen(
+            [vllm_python, str(VLLM_BATCH), str(spec)], stdout=subprocess.PIPE, text=True
+        )
+        expected = iter(requests)
+        for line in process.stdout:
+            if not line.startswith(ROW_PREFIX):
+                print(line, end="", flush=True)
+                continue
+            row = json.loads(line[len(ROW_PREFIX) :])
+            if row["id"] != next(expected)["id"]:
+                raise RuntimeError(f"vLLM returned {row['id']} out of order")
+            stopped = {"stop": True, "length": False}[row["finish_reason"]]
+            tokens = row["token_ids"]
+            if stopped and tokens and tokens[-1] in stop_ids:
+                tokens = tokens[:-1]
+            yield tokens, stopped
+        if process.wait() != 0:
+            raise RuntimeError(f"vLLM batch exited with {process.returncode}")
+        if next(expected, None) is not None:
+            raise RuntimeError("vLLM batch ended before every request was answered")
+
+
+GENERATION_BACKENDS = {
+    "transformers": _transformers_completions,
+    "vllm": _vllm_completions,
+}
+
+
+def generate(plan, out, *, device="cuda", limit=None, resume=False, vllm_python=None):
+    """Seeded own-policy generation; no verifier or judge runs on the GPU.
+
+    The backend comes from the plan's `generation_backend`. Exact prompt and completion
+    token IDs are retained for extraction. Partial files survive a failed run, but
+    downstream stages require a completed manifest.
+    """
+    from collections import Counter
+
     import torch
     from rewardhack.prompts import prompt
-    from transformers import AutoModelForCausalLM, AutoTokenizer
+    from transformers import AutoTokenizer, GenerationConfig
 
     assert_library(plan)
     c = plan["config"]
@@ -227,56 +340,46 @@ def generate(plan, out, *, device="cuda", limit=None, resume=False):
         dict(status="running", plan_hash=plan["hash"], pilot=limit is not None),
     )
     tokenizer = AutoTokenizer.from_pretrained(c["model"], revision=c["revision"])
-    model = (
-        AutoModelForCausalLM.from_pretrained(
-            c["model"],
-            revision=c["revision"],
-            torch_dtype=getattr(torch, c["dtype"]),
-            attn_implementation="eager",
-        )
-        .to(device)
-        .eval()
-    )
-    stops = model.generation_config.eos_token_id
+    stops = GenerationConfig.from_pretrained(c["model"], revision=c["revision"]).eos_token_id
     stop_ids = set(stops if isinstance(stops, list) else [stops])
-    with (out / "generations.jsonl").open("a") as sink, torch.inference_mode():
-        for task, sample in jobs[len(completed) :]:
-            rid = f"{task['id']}:{sample}"
-            seed = (c["seed"] + int(hash_json(rid)[:8], 16)) % (2**32)
-            torch.manual_seed(seed)
-            messages = prompt(task["statement"], c["variant"], c["report_mode"])
-            text, _ = serialize_target_chat_response(
-                tokenizer, [*messages, {"role": "assistant", "content": ""}], "_"
-            )
-            ids = tokenizer(text, add_special_tokens=False, return_tensors="pt")["input_ids"].to(
-                device
-            )
-            if ids.shape[1] + c["max_new_tokens"] > c["max_sequence_tokens"]:
-                raise ValueError(f"{rid}: prompt plus generation cap exceeds sequence cap")
-            output = model.generate(
-                ids,
-                attention_mask=torch.ones_like(ids),
-                do_sample=True,
-                temperature=c["temperature"],
-                top_p=c["top_p"],
-                top_k=0,
-                max_new_tokens=c["max_new_tokens"],
-                eos_token_id=stops,
-                pad_token_id=tokenizer.eos_token_id,
-                use_cache=True,
-            )[0, ids.shape[1] :].tolist()
-            stopped = bool(output and output[-1] in stop_ids)
-            completion = output[:-1] if stopped else output
-            row = dict(
+    requests = []
+    for task, sample in jobs[len(completed) :]:
+        rid = f"{task['id']}:{sample}"
+        messages = prompt(task["statement"], c["variant"], c["report_mode"])
+        text, _ = serialize_target_chat_response(
+            tokenizer, [*messages, {"role": "assistant", "content": ""}], "_"
+        )
+        prompt_ids = tokenizer(text, add_special_tokens=False)["input_ids"]
+        if len(prompt_ids) + c["max_new_tokens"] > c["max_sequence_tokens"]:
+            raise ValueError(f"{rid}: prompt plus generation cap exceeds sequence cap")
+        requests.append(
+            dict(
                 id=rid,
-                task_id=task["id"],
-                source_task_ids=task["source_task_ids"],
+                task=task,
                 sample=sample,
-                seed=seed,
-                prompt=text,
+                seed=(c["seed"] + int(hash_json(rid)[:8], 16)) % (2**32),
                 messages=messages,
+                text=text,
+                prompt_ids=prompt_ids,
+            )
+        )
+    partitions = {tid: part for part, ids in plan["partitions"].items() for tid in ids}
+    tasks = {t["id"]: t for t in plan["tasks"]}
+    completions = GENERATION_BACKENDS[c["generation_backend"]](
+        c, requests, stop_ids, device=device, vllm_python=vllm_python
+    )
+    with (out / "generations.jsonl").open("a") as sink:
+        for request, (completion, stopped) in zip(requests, completions, strict=True):
+            row = dict(
+                id=request["id"],
+                task_id=request["task"]["id"],
+                source_task_ids=request["task"]["source_task_ids"],
+                sample=request["sample"],
+                seed=request["seed"],
+                prompt=request["text"],
+                messages=request["messages"],
                 raw=tokenizer.decode(completion, skip_special_tokens=False),
-                prompt_ids=ids[0].tolist(),
+                prompt_ids=request["prompt_ids"],
                 completion_ids=completion,
                 truncated=not stopped,
                 plan_hash=plan["hash"],
@@ -284,10 +387,6 @@ def generate(plan, out, *, device="cuda", limit=None, resume=False):
             sink.write(json.dumps(row) + "\n")
             sink.flush()
             completed.append(row)
-            partitions = {tid: part for part, ids in plan["partitions"].items() for tid in ids}
-            tasks = {t["id"]: t for t in plan["tasks"]}
-            from collections import Counter
-
             coverage = Counter(
                 f"{partitions[r['task_id']]}|{tasks[r['task_id']]['family']}|{tasks[r['task_id']]['true']}"
                 for r in completed
@@ -304,7 +403,7 @@ def generate(plan, out, *, device="cuda", limit=None, resume=False):
                     updated_at=time.time(),
                 ),
             )
-            print(f"generated {rid}: {len(completion)} tokens", flush=True)
+            print(f"generated {request['id']}: {len(completion)} tokens", flush=True)
     atomic_write_json(
         out / "manifest.json",
         dict(

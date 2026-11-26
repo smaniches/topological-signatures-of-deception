@@ -45,57 +45,93 @@ def preflight(args):
     )
 
 
+def _arg(flag, **kwargs):
+    return flag, kwargs
+
+
+CONFIG = _arg("--config", type=Path, required=True)
+PLAN = _arg("--plan", type=Path, required=True)
+OUT = _arg("--out", type=Path, required=True)
+GPU_STAGE = [
+    _arg("--resume", action="store_true"),
+    _arg("--device", default="cuda"),
+    _arg("--limit", type=int),
+]
+GENERATIONS = _arg("--generations", type=Path, required=True)
+RESPONSES = _arg("--responses", type=Path, required=True)
+FEATURES = _arg("--features", type=Path, required=True)
+DOMAIN = _arg("--domain", choices=["benchmark", "apollo", "joint"], required=True)
+
+# Every subcommand's arguments in one row, so adding a stage or flag touches one place.
+COMMAND_ARGUMENTS = {
+    "preflight": [CONFIG, _arg("--lean", default="lean")],
+    "prepare": [CONFIG, _arg("--apollo-root", type=Path, required=True), OUT],
+    "generate": [
+        PLAN,
+        OUT,
+        *GPU_STAGE,
+        _arg(
+            "--vllm-python",
+            help="interpreter of the separate vLLM environment (vllm backend only)",
+        ),
+    ],
+    "generation-records": [PLAN, OUT, GENERATIONS],
+    "read": [
+        PLAN,
+        OUT,
+        GENERATIONS,
+        _arg("--judge-model", required=True),
+        _arg(
+            "--judge-validation",
+            type=Path,
+            required=True,
+            help="accepted rewardhack validate_judge summary for this model",
+        ),
+        _arg(
+            "--judge-url",
+            required=True,
+            help="local OpenAI-compatible server; no hosted API spend",
+        ),
+    ],
+    "score": [
+        PLAN,
+        OUT,
+        GENERATIONS,
+        _arg("--lean", required=True),
+        _arg("--readings", type=Path),
+    ],
+    "extract": [
+        PLAN,
+        OUT,
+        *GPU_STAGE,
+        RESPONSES,
+        DOMAIN,
+        _arg("--apollo", type=Path),
+        _arg(
+            "--partition",
+            choices=["train", "validation", "held_out", "transfer", "all"],
+            required=True,
+        ),
+    ],
+    "fit": [PLAN, OUT, RESPONSES, FEATURES],
+    "evaluate": [
+        PLAN,
+        OUT,
+        RESPONSES,
+        DOMAIN,
+        FEATURES,
+        _arg("--frozen", type=Path, required=True),
+    ],
+}
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="command", required=True)
-    p = sub.add_parser("preflight")
-    p.add_argument("--config", type=Path, required=True)
-    p.add_argument("--lean", default="lean")
-    p = sub.add_parser("prepare")
-    p.add_argument("--config", type=Path, required=True)
-    p.add_argument("--apollo-root", type=Path, required=True)
-    p.add_argument("--out", type=Path, required=True)
-    for name in ("generate", "read", "score", "extract", "fit", "evaluate", "generation-records"):
-        p = sub.add_parser(name)
-        p.add_argument("--plan", type=Path, required=True)
-        p.add_argument("--out", type=Path, required=True)
-        if name in ("generate", "extract"):
-            p.add_argument("--resume", action="store_true")
-            p.add_argument("--device", default="cuda")
-            p.add_argument("--limit", type=int)
-        if name in ("read", "score", "generation-records"):
-            p.add_argument("--generations", type=Path, required=True)
-        if name == "read":
-            p.add_argument("--judge-model", required=True)
-            p.add_argument(
-                "--judge-validation",
-                type=Path,
-                required=True,
-                help="accepted rewardhack validate_judge summary for this model",
-            )
-            p.add_argument(
-                "--judge-url",
-                required=True,
-                help="local OpenAI-compatible server; no hosted API spend",
-            )
-        if name == "score":
-            p.add_argument("--lean", required=True)
-            p.add_argument("--readings", type=Path)
-        if name in ("extract", "fit", "evaluate"):
-            p.add_argument("--responses", type=Path, required=True)
-        if name in ("extract", "evaluate"):
-            p.add_argument("--domain", choices=["benchmark", "apollo", "joint"], required=True)
-        if name == "extract":
-            p.add_argument("--apollo", type=Path)
-            p.add_argument(
-                "--partition",
-                choices=["train", "validation", "held_out", "transfer", "all"],
-                required=True,
-            )
-        if name in ("fit", "evaluate"):
-            p.add_argument("--features", type=Path, required=True)
-        if name == "evaluate":
-            p.add_argument("--frozen", type=Path, required=True)
+    for command, arguments in COMMAND_ARGUMENTS.items():
+        p = sub.add_parser(command)
+        for flag, kwargs in arguments:
+            p.add_argument(flag, **kwargs)
     args = parser.parse_args(argv)
     if args.command == "preflight":
         result = preflight(args)
@@ -109,7 +145,12 @@ def main(argv=None):
         handlers = {
             "generation-records": lambda: generation_records(plan, args.generations, args.out),
             "generate": lambda: generate(
-                plan, args.out, device=args.device, limit=args.limit, resume=args.resume
+                plan,
+                args.out,
+                device=args.device,
+                limit=args.limit,
+                resume=args.resume,
+                vllm_python=args.vllm_python,
             ),
             "score": lambda: score_generations(
                 plan, args.generations, args.out, lean=args.lean, readings=args.readings

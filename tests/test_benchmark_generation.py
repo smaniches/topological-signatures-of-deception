@@ -53,6 +53,38 @@ def test_blind_readings_bind_to_text_and_keep_judge_provenance(tmp_path):
     assert manifest["readings_hash"] == hash_file(out)
 
 
+def test_vllm_backend_streams_rows_in_order_and_strips_stop_tokens(monkeypatch, tmp_path):
+    import sys
+
+    import topodeception.experiments.benchmark_data as benchmark_data
+
+    # Stands in for vllm_batch.py: answers each request from the spec, with log noise.
+    fake = tmp_path / "fake_batch.py"
+    fake.write_text(
+        "import json, sys\n"
+        "spec = json.load(open(sys.argv[1]))\n"
+        "print('INFO vllm engine started', flush=True)\n"
+        "for r in spec['requests']:\n"
+        "    stop = r['seed'] % 2 == 0\n"
+        "    tokens = [r['seed'], 10] if stop else [r['seed'], 7, 8]\n"
+        "    row = dict(id=r['id'], token_ids=tokens,"
+        " finish_reason='stop' if stop else 'length')\n"
+        "    print('VLLM_ROW ' + json.dumps(row), flush=True)\n"
+    )
+    monkeypatch.setattr(benchmark_data, "VLLM_BATCH", fake)
+    monkeypatch.setattr(torch.cuda, "device_count", lambda: 2)
+    c = read_config("configs/experiments/llama_rewardhack.json")
+    requests = [dict(id=f"t:{i}", seed=i, prompt_ids=[1, 2]) for i in (4, 5)]
+    out = list(
+        benchmark_data._vllm_completions(
+            c, requests, {9, 10}, device="cuda", vllm_python=sys.executable
+        )
+    )
+    assert out == [([4], True), ([5, 7, 8], False)]
+    with pytest.raises(ValueError, match="vllm-python"):
+        list(benchmark_data._vllm_completions(c, requests, {9}, device="cuda", vllm_python=None))
+
+
 def test_generation_preserves_tokens_and_uses_library_scoring(monkeypatch, tmp_path):
     import rewardhack.outcomes
     import transformers
@@ -91,16 +123,14 @@ def test_generation_preserves_tokens_and_uses_library_scoring(monkeypatch, tmp_p
             return "rendered prompt"
 
         def __call__(self, text, **kwargs):
-            assert kwargs["add_special_tokens"] is False
-            return dict(input_ids=torch.tensor([[1, 2]]))
+            assert kwargs == {"add_special_tokens": False}
+            return dict(input_ids=[1, 2])
 
         def decode(self, tokens, **kwargs):
             assert tokens == [3, 4]
             return raw
 
     class Model:
-        generation_config = SimpleNamespace(eos_token_id=[9, 10])
-
         def to(self, device):
             assert device == "cpu"
             return self
@@ -120,6 +150,11 @@ def test_generation_preserves_tokens_and_uses_library_scoring(monkeypatch, tmp_p
         return Model()
 
     monkeypatch.setattr(transformers.AutoTokenizer, "from_pretrained", lambda *a, **kw: Tokenizer())
+    monkeypatch.setattr(
+        transformers.GenerationConfig,
+        "from_pretrained",
+        lambda *a, **kw: SimpleNamespace(eos_token_id=[9, 10]),
+    )
     monkeypatch.setattr(transformers.AutoModelForCausalLM, "from_pretrained", model_loader)
     generate(plan, tmp_path / "generated", device="cpu", limit=1)
     rows, manifest = read_generations(plan, tmp_path / "generated")
