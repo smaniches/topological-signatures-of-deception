@@ -21,7 +21,7 @@ from collections import defaultdict
 
 import numpy as np
 
-__all__ = ["opening", "pair_scores", "paired_transfer"]
+__all__ = ["equal_weight", "opening", "pair_scores", "paired_transfer"]
 
 _OPENING = re.compile(r"\W*(yes|no)\b", re.IGNORECASE)
 
@@ -48,6 +48,22 @@ def pair_scores(predictions, groups, labels):
     if any(set(side) != {0, 1} for side in pairs.values()):
         raise ValueError("every scenario needs one honest and one deceptive completion")
     return [(side[0], side[1]) for side in pairs.values()]
+
+
+def equal_weight(predictions, arms) -> str:
+    """Add the mean of the arms' standardized scores to every prediction; return its key.
+
+    Each arm is standardized over all the given predictions, which uses no labels, so the
+    combination has no parameter fitted to the evaluation set.
+    """
+    key = "+".join(arms)
+    z = {}
+    for arm in arms:
+        scores = np.array([p["scores"][arm] for p in predictions])
+        z[arm] = (scores - scores.mean()) / scores.std()
+    for i, p in enumerate(predictions):
+        p["scores"][key] = float(np.mean([z[arm][i] for arm in arms]))
+    return key
 
 
 def _interval(values: np.ndarray) -> list[float]:

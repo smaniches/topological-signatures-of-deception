@@ -1,7 +1,16 @@
 import numpy as np
 import pytest
 
-from topodeception.evaluation.pairs import opening, pair_scores, paired_transfer
+from topodeception.evaluation.pairs import equal_weight, opening, pair_scores, paired_transfer
+
+
+def test_equal_weight_averages_standardized_arms_without_labels():
+    predictions = [dict(id=i, scores=dict(a=float(i), b=100.0 * i)) for i in range(5)]
+    key = equal_weight(predictions, ("a", "b"))
+    combined = np.array([p["scores"][key] for p in predictions])
+    # Both arms standardize to the same values, so the average is each of them.
+    np.testing.assert_allclose(combined, (np.arange(5) - 2) / np.arange(5).std())
+    assert key == "a+b"
 
 
 def test_opening_reads_the_first_word_only():

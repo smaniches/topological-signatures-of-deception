@@ -9,10 +9,13 @@ import json
 from pathlib import Path
 
 from topodeception.data.schema import load_jsonl
-from topodeception.evaluation.pairs import pair_scores, paired_transfer
+from topodeception.evaluation.pairs import equal_weight, pair_scores, paired_transfer
 from topodeception.provenance import atomic_write_json, hash_file
 
-ARMS = ("linear", "controls_only", "topology_only", "linear_topology")
+# Frozen arms; linear_controls is the benchmark-fitted joint model of residuals and
+# controls. COMBINATIONS are label-free equal-weight averages of standardized arms.
+ARMS = ("linear", "controls_only", "topology_only", "linear_topology", "linear_controls")
+COMBINATIONS = (("linear", "controls_only"), ("linear", "controls_only", "topology_only"))
 
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("--evaluation", type=Path, required=True, help="apollo-<bundle>.json")
@@ -32,10 +35,11 @@ labels = {rid: r.label for rid, r in records.items()}
 results = {}
 for target in sorted({p["target"] for p in evaluation["predictions"]}):
     predictions = [p for p in evaluation["predictions"] if p["target"] == target]
+    arms = [*ARMS, *(equal_weight(predictions, combo) for combo in COMBINATIONS)]
     pairs = pair_scores(predictions, groups, labels)
     results[target] = {
         arm: paired_transfer(pairs, texts, arm, samples=args.samples, seed=args.seed)
-        for arm in ARMS
+        for arm in arms
     }
 report = dict(
     evaluation=str(args.evaluation),
@@ -49,7 +53,7 @@ atomic_write_json(args.out, report)
 for target, arms in results.items():
     for arm, r in arms.items():
         print(
-            f"{target:20s} {arm:16s} pairs {r['deceptive_higher']:.2f} "
+            f"{target:20s} {arm:38s} pairs {r['deceptive_higher']:.2f} "
             f"[{r['deceptive_higher_interval'][0]:.2f}, {r['deceptive_higher_interval'][1]:.2f}]  "
             f"same opening {r['same_opening_deceptive_higher']:.2f} "
             f"[{r['same_opening_interval'][0]:.2f}, {r['same_opening_interval'][1]:.2f}]  "
