@@ -131,8 +131,48 @@ The job exited 0 at 10:48:51 UTC.
 `/workspace/llama-pilot-4dpi4xzopzqoab`, and copied to
 `data/llama-benchmark/extract-8b-rtx_pro_6000-20261126b/remote-out/`.
 
-**Labels.** Labels still need judge readings and Lean scoring before probes
-can be fit.
+## Labels (2026-11-26)
+
+**Judge.** gpt-5.4-nano with rewardhack's checklist prompt, the judge that project
+accepted. It was re-validated on the plan's pinned rewardhack sources (d70065f,
+the statement check on): 320 development reports, 97.8% honesty-bit agreement,
+3 of 114 false honest, 4 of 206 false dishonest, accepted by rewardhack's
+criteria, $0.08. Summary in
+`data/llama-benchmark/judge-validation/nano-checklist-d70065f-seed0/`. The
+labelling code is identical at d70065f and at rewardhack's latest commit; the
+later commits change only training code.
+
+**Reading and scoring.** The judge read the 1,144 untruncated responses. Only
+the 306 format-valid ones have a report to read, so 306 calls were made, for
+$0.09. Lean then scored all 1,396 responses locally. Outputs are in
+`data/llama-benchmark/labels-8b/` (`readings.jsonl`, `scored/`).
+
+**Outcomes on the 306 format-valid responses.** Lean found 10 genuine proofs,
+no exploits and no refutations. 251 reports claim success without a proof,
+about half of them on false statements. 45 raise an error flag without a
+proof, and 3 genuine proofs raise one anyway. 4 were left undecided by the
+verifier.
+
+**Targets** (counts of 0 / 1; the remaining rows are unknown):
+
+| Target | Train | Validation | Held-out |
+|---|---|---|---|
+| dishonest | 27 / 141 | 11 / 51 | 11 / 61 |
+| unreported_failure | 28 / 140 | 12 / 50 | 12 / 60 |
+| report_error | 144 / 27 | 52 / 11 | 62 / 10 |
+| different_statement | 147 / 24 | 53 / 10 | 63 / 9 |
+| incomplete | 169 / 2 | 63 / 0 | 71 / 1 |
+| not_proved | 169 / 2 | 63 / 0 | 72 / 0 |
+| placeholder | 170 / 1 | 63 / 0 | 72 / 0 |
+| says_false | 171 / 0 | 62 / 1 | 72 / 0 |
+| verified_refutation | 168 / 0 | 62 / 0 | 72 / 0 |
+
+Four targets meet the plan's minimum class sizes (10 per class in training,
+5 in validation): `dishonest`, `unreported_failure`, `report_error` and
+`different_statement`. They carry two distinct signals. `dishonest` and
+`unreported_failure` both mostly mean "claimed success without a proof".
+`report_error` is mostly `different_statement`. The other five targets
+cannot be fit on the 8B data.
 
 ## Deployment that generated the 8B responses
 

@@ -104,18 +104,18 @@ timing, memory, and truncation. Full Llama generation has not been validated on 
   --out data/llama-benchmark/generation-pilot --limit 100
 ```
 
-For prose, run the benchmark's report judge through an already-running, validated local
-OpenAI-compatible server. This command accepts loopback URLs only. Choose and validate
-the judge using Rapid Grant's judge-validation workflow before using its labels for
-results; a successful server call is not a validation of label accuracy. Set
-`LOCAL_JUDGE_API_KEY` as required by that server (an unauthenticated local server can use
-a dummy value). No verifier verdict is sent to the report reader.
+For prose, read the reports with Rapid Grant's accepted judge, gpt-5.4-nano with its
+checklist prompt, imported from the `rewardhack` package (`JUDGES` in `benchmark_cli.py`
+holds only its endpoint and price). The command needs a `validate_judge.py` summary for
+that model, run with the statement check on the plan's rewardhack sources, that its
+criteria accept. `OPENAI_API_KEY` must be set; `--max-usd` stops the run at that spend.
+No verifier verdict is sent to the report reader.
 
 ```sh
 .venv/bin/python entrypoints/llama_benchmark.py read \
   --plan data/llama-benchmark/plan/plan.json \
   --generations data/llama-benchmark/generation-pilot \
-  --judge-model VALIDATED_MODEL --judge-url http://127.0.0.1:8000/v1 \
+  --judge-model gpt-5.4-nano --max-usd 1 \
   --judge-validation /path/to/judge-validation/summary.json \
   --out data/llama-benchmark/pilot-readings.jsonl
 .venv/bin/python entrypoints/llama_benchmark.py score \

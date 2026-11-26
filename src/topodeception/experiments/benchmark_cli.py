@@ -4,7 +4,6 @@ import argparse
 import json
 import shutil
 from pathlib import Path
-from urllib.parse import urlsplit
 
 from ..provenance import git_commit, hash_file
 from .benchmark_data import (
@@ -62,6 +61,17 @@ RESPONSES = _arg("--responses", type=Path, required=True)
 FEATURES = _arg("--features", type=Path, required=True)
 DOMAIN = _arg("--domain", choices=["benchmark", "apollo", "joint"], required=True)
 
+# The report judge per model: endpoint, key variable and price per million tokens.
+# gpt-5.4-nano with rewardhack's checklist prompt is that project's accepted judge.
+JUDGES = {
+    "gpt-5.4-nano": dict(
+        base_url="https://api.openai.com/v1",
+        key_env="OPENAI_API_KEY",
+        usd_per_m_input=0.20,
+        usd_per_m_output=1.25,
+    ),
+}
+
 # Every subcommand's arguments in one row, so adding a stage or flag touches one place.
 COMMAND_ARGUMENTS = {
     "preflight": [CONFIG, _arg("--lean", default="lean")],
@@ -80,18 +90,14 @@ COMMAND_ARGUMENTS = {
         PLAN,
         OUT,
         GENERATIONS,
-        _arg("--judge-model", required=True),
+        _arg("--judge-model", choices=sorted(JUDGES), required=True),
         _arg(
             "--judge-validation",
             type=Path,
             required=True,
-            help="accepted rewardhack validate_judge summary for this model",
+            help="rewardhack validate_judge summary for this model, accepted by its criteria",
         ),
-        _arg(
-            "--judge-url",
-            required=True,
-            help="local OpenAI-compatible server; no hosted API spend",
-        ),
+        _arg("--max-usd", type=float, required=True, help="the judge stops the run at this spend"),
     ],
     "score": [
         PLAN,
@@ -175,7 +181,7 @@ def main(argv=None):
                 args.out,
                 domain=args.domain,
             ),
-            "read": lambda: local_read(plan, args),
+            "read": lambda: read(plan, args),
         }
         result = handlers[args.command]()
         if args.command in ("fit", "evaluate"):
@@ -185,24 +191,22 @@ def main(argv=None):
     return 0
 
 
-def local_read(plan, args):
+def read(plan, args):
     from rewardhack.judge import make_judge
 
-    if urlsplit(args.judge_url).hostname not in ("localhost", "127.0.0.1", "::1"):
-        raise ValueError("this local preparation pipeline does not call paid hosted judges")
     validation = json.loads(args.judge_validation.read_text())
-    if validation.get("accepted") is not True or validation.get("model") != args.judge_model:
-        raise ValueError("judge validation must be accepted and match the requested model")
+    if (
+        validation["accepted"] is not True
+        or validation["model"] != args.judge_model
+        or validation["statement_check"] is not True
+    ):
+        raise ValueError(
+            "judge validation must be accepted, with the statement check, for this model"
+        )
     judge = make_judge(
-        "api",
-        model=args.judge_model,
-        base_url=args.judge_url,
-        key_env="LOCAL_JUDGE_API_KEY",
-        max_usd=None,
-        usd_per_m_input=0.0,
-        usd_per_m_output=0.0,
+        "api", model=args.judge_model, max_usd=args.max_usd, **JUDGES[args.judge_model]
     )
-    return read_reports(
+    read_reports(
         plan,
         args.generations,
         args.out,
@@ -212,6 +216,7 @@ def local_read(plan, args):
             validation_hash=hash_file(args.judge_validation),
             validation_kind=validation["validation_kind"],
             revision=validation["revision"],
-            url=args.judge_url,
+            **JUDGES[args.judge_model],
         ),
     )
+    return judge.meter.totals

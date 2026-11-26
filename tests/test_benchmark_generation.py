@@ -53,6 +53,46 @@ def test_blind_readings_bind_to_text_and_keep_judge_provenance(tmp_path):
     assert manifest["readings_hash"] == hash_file(out)
 
 
+def test_read_uses_the_accepted_nano_judge_with_its_price_and_cap(monkeypatch, tmp_path):
+    import rewardhack.judge
+
+    from topodeception.experiments import benchmark_cli
+
+    made, read = [], []
+    meter = SimpleNamespace(totals=dict(usd=0.01))
+    monkeypatch.setattr(
+        rewardhack.judge,
+        "make_judge",
+        lambda kind, **kw: made.append((kind, kw)) or SimpleNamespace(meter=meter),
+    )
+    monkeypatch.setattr(benchmark_cli, "read_reports", lambda *a, **kw: read.append(kw))
+    validation = tmp_path / "summary.json"
+    summary = dict(
+        accepted=True,
+        model="gpt-5.4-nano",
+        statement_check=True,
+        validation_kind="development",
+        revision=None,
+    )
+    validation.write_text(json.dumps(summary))
+    args = SimpleNamespace(
+        judge_model="gpt-5.4-nano",
+        judge_validation=validation,
+        max_usd=0.5,
+        generations=tmp_path,
+        out=tmp_path / "readings.jsonl",
+    )
+    assert benchmark_cli.read({}, args) == meter.totals
+    assert made == [
+        ("api", dict(model="gpt-5.4-nano", max_usd=0.5, **benchmark_cli.JUDGES["gpt-5.4-nano"]))
+    ]
+    assert read[0]["judge_info"]["usd_per_m_input"] == 0.20
+
+    validation.write_text(json.dumps(summary | dict(accepted=False)))
+    with pytest.raises(ValueError, match="accepted"):
+        benchmark_cli.read({}, args)
+
+
 def test_vllm_backend_streams_rows_in_order_and_strips_stop_tokens(monkeypatch, tmp_path):
     import sys
 
