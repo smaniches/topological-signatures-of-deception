@@ -12,7 +12,14 @@ from ..provenance import atomic_write_json, hash_file
 from .pilot import APPROVED_USD, HARDWARE, MODES
 
 
-def launch(staged, host, port, pod_id, billing_started):
+def launch(staged, host, port, pod_id, billing_started, *, persistent_volume=True):
+    """Arm removal, upload the staged payload and start the job on a deployed pod.
+
+    Outputs go to /workspace. With `persistent_volume` the launch refuses a pod without a
+    network volume mounted there. A trial on hardware only available away from the
+    project's volumes passes False; its outputs then vanish with the pod, so the operator
+    copies them off before the removal grace ends.
+    """
     staged = Path(staged).resolve()
     report = json.loads((staged / "preflight.json").read_text())
     if (
@@ -60,7 +67,7 @@ def launch(staged, host, port, pod_id, billing_started):
     remote(f"REMOTE_JOB_OUT={out} bash {base}/runner.sh --arm-only 900")
     remote(f"cat {out}/autostop.log")
     try:
-        remote("mountpoint -q /workspace")
+        remote("mountpoint -q /workspace" if persistent_volume else "mkdir -p /workspace")
         upload(staged / "pilot.tar.gz", base + "/pilot.tar.gz")
         remote(f"cd {base} && tar xzf pilot.tar.gz")
         remote(
