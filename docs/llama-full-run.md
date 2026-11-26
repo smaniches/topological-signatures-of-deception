@@ -66,7 +66,22 @@ was also killed. The US-NC-2 host for the second attempt had 180 GB of RAM and
 loaded the model. The run needs a host with at least that much RAM, or a
 leaner conversion. The pod removed itself after the grace period.
 
-## Last deployment (failed)
+## Active deployment
+
+Pod `nw5j7x3hvcxct4` (`spar-llama-full-20261125c`) launched on SPAR in US-NC-2
+with the `codex-home` volume, once RTX PRO 6000 capacity with a 188 GB RAM limit
+returned there. It runs the same payload as the third attempt, staged from
+`a4fdf9c`, at $2.701/hour. The pod-side timer was verified at 2026-11-26
+00:22:39 UTC. The 72-hour job deadline is 2026-11-29 00:22:39 UTC, and removal
+is scheduled by 00:33:09 UTC. The smoke stage passed: one response was
+generated and extracted in 53 s, with 18.2 GB peak CUDA memory and 132 GB peak
+container RAM. Full generation then started.
+
+Persistent outputs: `/workspace/llama-pilot-nw5j7x3hvcxct4`. The active
+connection record is `data/llama-benchmark/active-run.json`. Inspect with
+`entrypoints/inspect_llama_run.py`.
+
+## Third attempt deployment (failed)
 
 Pod `5yipkpicweqsww` (`spar-llama-full-20261125b`) launched on SPAR in EU-RO-1
 with the `topodeception_data` volume, because US-NC-2 had no GPU capacity.
