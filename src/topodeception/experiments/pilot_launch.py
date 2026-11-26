@@ -20,8 +20,9 @@ def launch(staged, host, port, pod_id, billing_started, *, persistent_volume=Tru
     project's volumes passes False; its outputs then vanish with the pod, so the operator
     copies them off before the removal grace ends.
 
-    `seed_from` names an earlier run's output directory on the same volume; its completed
-    full-run generations and records are copied in, so an extract-mode job only extracts.
+    `seed_from` is a local copy of an earlier run's output directory; its completed
+    full-run generations and records are uploaded, so an extract-mode job only extracts
+    and can run in any region. Generation re-checks their manifest hash on the pod.
     """
     staged = Path(staged).resolve()
     report = json.loads((staged / "preflight.json").read_text())
@@ -80,12 +81,15 @@ def launch(staged, host, port, pod_id, billing_started, *, persistent_volume=Tru
         if (seed_from is None) != (report["mode"] != "extract"):
             raise ValueError("extract mode needs seed_from, and only extract mode takes it")
         if seed_from is not None:
-            if not re.fullmatch(r"/workspace/llama-pilot-[a-z0-9]+", seed_from):
-                raise ValueError("seed_from must be an earlier run's /workspace output directory")
-            remote(
-                f"test -f {seed_from}/full/generations/manifest.json; mkdir -p {out}/full; "
-                f"cp -a {seed_from}/full/generations {seed_from}/full/records {out}/full/"
-            )
+            full = Path(seed_from) / "full"
+            if not (full / "generations/manifest.json").is_file():
+                raise ValueError(f"{full} holds no completed generation")
+            archive = subprocess.run(
+                ["tar", "cz", "-C", str(full), "generations", "records"],
+                check=True,
+                capture_output=True,
+            ).stdout
+            remote(f"mkdir -p {out}/full && tar xz -C {out}/full", input=archive)
         remote(f"umask 077; cat > {base}/hf-token", input=token.encode())
         if time.time() - billing_started >= 600:
             raise ValueError("provisioning allowance exhausted")
