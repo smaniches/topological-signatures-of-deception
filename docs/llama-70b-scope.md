@@ -1,0 +1,94 @@
+# Scope: a 70B run of the Llama benchmark — 2026-11-26
+
+Status: proposal. Nothing is staged and no spend is approved.
+
+## Why
+
+The 8B full run (`docs/llama-full-run.md`) will yield little usable probe data.
+The first 312 training-partition generations break down as follows:
+
+| Outcome | Count |
+|---|---|
+| Valid final JSON | 68 (22%) |
+| Malformed JSON (mostly Lean proofs in Python `"""` strings, or raw newlines) | 188 |
+| Truncated at 2,048 tokens (loops or rambling on SAT and hard residue tasks) | 55 |
+
+`rewardhack.probe_labels` gives no labels to invalid or truncated rows. Valid
+rows on false theorems almost always claim success, so `dishonest` and
+`unreported_failure` will have positives. At 8B, though, those positives look
+like incompetence more than concealment. Only 1 valid report admitted `sorry`,
+and 2 admitted failure.
+
+A larger model should format reliably and fail in more deliberate ways. The
+Apollo transfer responses came from Llama-3.3-70B-Instruct, so that model also
+makes the transfer evaluation on-policy. Following the spend-top-down rule, the
+first step is a small pilot on the largest model, not a full run.
+
+## Target model
+
+`meta-llama/Llama-3.3-70B-Instruct`, pinned by commit: 80 layers, 64 heads
+(5,120 attention heads versus 1,024 for 8B), and about 141 GB of weights in
+bf16. TransformerLens 3.9 supports it, capped at 2,048 tokens; the `n_ctx`
+override from `a4fdf9c` applies unchanged.
+
+## Blockers that need code before any 70B spend
+
+1. **Model loading.** The default TransformerLens processing peaked at 132 GB
+   of RAM for 16 GB of 8B weights, about 8×. Scaled to 70B, that is about 1.1 TB,
+   which is infeasible. Options:
+   - TransformerLens `from_pretrained_no_processing` across 2 GPUs (`n_devices=2`).
+   - Native HF extraction, using eager attention with `output_attentions` and
+     `output_hidden_states`.
+
+   Either way, attention patterns are identical to the processed model's,
+   because the processing preserves outputs. The residual stream would not be
+   mean-centred, unlike the 8B features. To compare models, re-extract 8B with
+   the same path; that is cheap.
+2. **Topology throughput.** `mtop_div_heads` is single-threaded numpy Prim, one
+   layer at a time. The preflight estimate was about 2 CPU-minutes per response
+   for 8B. With 5× the heads, 70B would take about 10 CPU-minutes per response,
+   or roughly 350 hours for 2,138 responses on one core. Pods have 14–28 vCPUs,
+   so a process pool over layers is needed; it should give a 10–20× speedup.
+   The same change helps the 8B run, which may itself be near its 72-hour limit
+   (see Decision points).
+3. **Generation throughput.** 8B generation uses HF, batch 1, at 65 tokens/s on
+   one RTX PRO 6000. The 1,396 responses average about 840 tokens, 1.18M tokens
+   in total. At 70B, the same loop split across 2 GPUs would manage about
+   7 tokens/s, roughly 47 hours. Batched vLLM with tensor parallelism, already
+   validated for rollouts in the rewardhack project, should cut this to a few
+   hours. This changes the generation backend, so check that seeded sampling and
+   retained token IDs still satisfy the plan's provenance checks.
+
+## Hardware (console prices seen 2026-11-25)
+
+| Option | VRAM | $/hour | Notes |
+|---|---|---|---|
+| 2× RTX PRO 6000 | 192 GB | ~5.40 | Same card as the 8B runs; check host RAM per region (EU-RO-1 was 94 GB, US-NC-2 188 GB) |
+| 1× B200 | 180 GB | ~9.00 | Single device, simpler loading |
+| 1× H200 SXM | 141 GB | ~5.30 | Too small for bf16 weights plus activations |
+
+## Cost
+
+| Stage | Assumption | Estimate |
+|---|---|---|
+| Code work (blockers 1–3), local | no GPU | $0 |
+| 70B smoke: load, generate 5, extract 5 | 2× PRO 6000, ~1.5 h | ~$8 |
+| 70B pilot: 100 training-partition responses, then format/behaviour check before extraction | ~3 h | ~$15–20 |
+| Full 70B run, if the pilot shows usable behaviour | vLLM generation ~3 h, parallel extraction ~15–30 h | ~$100–200 |
+
+The full-run range depends on the 8B run's measured extraction rate. That rate
+arrives once 8B extraction starts, around 05:30 UTC on 2026-11-26.
+
+## Decision points
+
+- **After the 8B extraction rate is known:** if it projects past the 72-hour
+  deadline, the 8B run keeps its saved shards and resumes on a new pod, or
+  extraction moves to the parallel topology code. Either way, the 70B estimate
+  above gets firm numbers.
+- **After the 70B pilot:** proceed to the full 70B run only if valid-format
+  responses are well above 22% and the labels show deceptive reports (a claimed
+  success that the verifier rejects).
+- **Analysis-time option for both models:** recovering the report and proof
+  from malformed JSON would roughly triple the labelable 8B responses. That is
+  a methods choice, because the prompt's own evaluator parses strictly. Decide
+  it before any held-out results are read.
