@@ -89,17 +89,40 @@ override from `a4fdf9c` applies unchanged.
    tensor-parallel across visible GPUs, and streams rows back in plan order, so
    resume and progress tracking are unchanged. It has not yet run on a GPU.
 
-Before the 70B smoke, still to do:
+## Staged trial (2026-11-26, `3a32465`)
 
-- **Config:** add a 70B config: Llama-3.3-70B-Instruct pinned by commit,
-  `generation_backend: vllm`, and layers scaled to 80 (for example 30/40/50).
-- **Packaging:** extend `package_pilot` and `ops/remote_llama_pilot.sh` to
-  create the vLLM 0.34.0 environment, pass `--vllm-python`, and add a 2-GPU
-  hardware profile with a smoke/pilot budget.
-- **Smoke checks:**
-  - vLLM's stop-token handling and seeded sampling on real hardware.
-  - Bridge memory and placement for 70B on 2 GPUs.
-  - Topology on an idle GPU versus CPU.
+**Model.** The HF account has no access to gated Llama-3.3-70B-Instruct, so the
+config (`configs/experiments/llama70b_rewardhack.json`) uses
+Llama-3.1-70B-Instruct at commit `1605565b`. That keeps the comparison within
+one model family: 3.1-8B against 3.1-70B. The cost is that Apollo transfer
+stays off-policy, as it is for 8B. Swapping to 3.3 is one line once access is
+granted.
+
+**Plan.** Layers 30/40/50 of 80 match 8B's 12/16/20 of 32 by relative depth.
+Generation uses vLLM. Tasks, split, Apollo set and rewardhack fingerprint are
+identical to the 8B plan; rewardhack was packaged from a clean clone at
+`d70065f`, the 8B run's commit, because the shared checkout was mid-edit.
+
+**Bundle.** `data/llama-benchmark/trial-70b-rtx_pro_6000_x2-20261126`
+(plan `77dd8740`). Trial mode runs one smoke response, then 5 training
+responses, with generation and extraction for each, in a 90-minute job. At
+$5.414/hour for 2× RTX PRO 6000 with a 250 GB container disk, the capped
+estimate is $10.22 against a $10.50 approval row.
+
+**Deploy (SPAR team).**
+- 2× RTX PRO 6000, PyTorch 2.8.0 image, 250 GB container disk.
+- A network volume mounted at `/workspace`; `codex-home` in US-NC-2 had this
+  GPU.
+- Launch with `entrypoints/launch_llama_pilot.py` within 10 minutes of
+  billing.
+
+**What the trial must show.**
+- vLLM installs from rewardhack's `requirements-vllm.txt` and runs
+  tensor-parallel.
+- Stop tokens and the truncation flag behave correctly.
+- The bridge loads 70B across both GPUs within memory.
+- Per-response extraction time, which sets the full-run cost.
+- How many of the 5 responses are valid JSON, compared with 22% at 8B.
 
 ## Hardware (console prices seen 2026-11-25)
 
