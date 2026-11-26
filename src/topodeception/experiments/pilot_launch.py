@@ -182,8 +182,11 @@ def pull_run(connection, dest):
         [*_ssh(run), f"test -e {shlex.quote(str(out / 'DONE'))}"], timeout=60
     ).returncode == 0  # fmt: skip
     Path(dest).mkdir(parents=True, exist_ok=True)
+    # GNU tar exits 1 when a file changed while it was read, which a running job's
+    # outputs do constantly; that archive is still valid. 2 and above are real failures.
+    tar = f"tar cz -C {shlex.quote(str(out.parent))} {shlex.quote(out.name)}"
     archive = subprocess.run(
-        [*_ssh(run), f"tar cz -C {shlex.quote(str(out.parent))} {shlex.quote(out.name)}"],
+        [*_ssh(run), f"{tar}; test $? -le 1"],
         check=True,
         capture_output=True,
         # cap: 3x an estimated 5-minute transfer of a few GB of outputs.
