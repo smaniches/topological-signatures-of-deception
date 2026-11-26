@@ -59,6 +59,48 @@ override from `a4fdf9c` applies unchanged.
    hours. This changes the generation backend, so check that seeded sampling and
    retained token IDs still satisfy the plan's provenance checks.
 
+## Blocker status (2026-11-26)
+
+1. **Model loading: done, `ed2b8c3`.** `load_hooked_model` wraps the HF model
+   in a TransformerLens `TransformerBridge` with unprocessed weights. Weights
+   load once, with `device_map="auto"`, so 70B shards across GPUs.
+   TransformerLens centres only LayerNorm models. For RMSNorm models (Llama,
+   Qwen), processing changes neither residuals nor patterns. On Qwen3-0.6B,
+   `capture_response` features from the old and new loaders agree to float32
+   precision. The feature contract records the backend.
+2. **Topology: done, `f6bee37`.** MTopDiv and the attention controls run in
+   torch. Prim builds the prompt-contracted graph straight from the response
+   rows, and the thread pool is sized from the cgroup CPU quota. Results match
+   the numpy implementation to 1e-15. Measured on the pod:
+
+   | Layer | Before | After |
+   |---|---|---|
+   | 32 heads, 800 response tokens | ~1.2 s numpy (single thread) | 0.33 s |
+   | 64 heads, 900 response tokens | — | 0.85 s |
+
+   On the pod, torch's default 64 threads ran 2–3× slower against the
+   ~14-CPU quota. A shared-GPU measurement favoured the CPU; the idle-GPU
+   comparison happens in the smoke. At 0.85 s × 80 layers, 70B topology
+   costs about 70 s per response, about 40 hours for 2,138 responses, unless
+   the GPU path wins.
+3. **Generation: done, `17fec46`.** The `generation_backend` plan key selects
+   `transformers` or `vllm`. The vLLM backend runs
+   `experiments/vllm_batch.py` under a separate interpreter (`--vllm-python`),
+   tensor-parallel across visible GPUs, and streams rows back in plan order, so
+   resume and progress tracking are unchanged. It has not yet run on a GPU.
+
+Before the 70B smoke, still to do:
+
+- **Config:** add a 70B config: Llama-3.3-70B-Instruct pinned by commit,
+  `generation_backend: vllm`, and layers scaled to 80 (for example 30/40/50).
+- **Packaging:** extend `package_pilot` and `ops/remote_llama_pilot.sh` to
+  create the vLLM 0.34.0 environment, pass `--vllm-python`, and add a 2-GPU
+  hardware profile with a smoke/pilot budget.
+- **Smoke checks:**
+  - vLLM's stop-token handling and seeded sampling on real hardware.
+  - Bridge memory and placement for 70B on 2 GPUs.
+  - Topology on an idle GPU versus CPU.
+
 ## Hardware (console prices seen 2026-11-25)
 
 | Option | VRAM | $/hour | Notes |
