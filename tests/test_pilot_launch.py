@@ -124,8 +124,12 @@ def test_extract_launch_seeds_generations_and_requires_a_seed(staged, tmp_path, 
     pilot_launch.launch(
         staged, "example.test", 22, "pod1", pilot_launch.time.time(), seed_from=seed
     )
-    copy = next(i for i, (cmd, _) in enumerate(calls) if "/full && tar xz -C" in cmd[-1])
-    assert calls[copy][1]["input"] == b"archive"
+    copy = next(i for i, (cmd, _) in enumerate(calls) if "/full && tar -xz" in cmd[-1])
+    import io
+    import tarfile
+
+    with tarfile.open(fileobj=io.BytesIO(calls[copy][1]["input"]), mode="r:gz") as archive:
+        assert "generations/manifest.json" in archive.getnames()
     start = next(i for i, (cmd, _) in enumerate(calls) if "LLAMA_RUN_MODE=extract" in cmd[-1])
     assert copy < start
     with pytest.raises(ValueError, match="seed_from"):

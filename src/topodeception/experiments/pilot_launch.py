@@ -1,10 +1,12 @@
 """Launch a pre-reviewed payload on one explicitly identified SPAR pod over SSH."""
 
+import io
 import json
 import os
 import re
 import shlex
 import subprocess
+import tarfile
 import time
 from pathlib import Path
 
@@ -84,12 +86,16 @@ def launch(staged, host, port, pod_id, billing_started, *, persistent_volume=Tru
             full = Path(seed_from) / "full"
             if not (full / "generations/manifest.json").is_file():
                 raise ValueError(f"{full} holds no completed generation")
-            archive = subprocess.run(
-                ["tar", "cz", "-C", str(full), "generations", "records"],
-                check=True,
-                capture_output=True,
-            ).stdout
-            remote(f"mkdir -p {out}/full && tar xz -C {out}/full", input=archive)
+            # tarfile writes no macOS extended attributes, and the network volume refuses
+            # ownership and timestamp changes, so extraction keeps neither.
+            buffer = io.BytesIO()
+            with tarfile.open(fileobj=buffer, mode="w:gz") as archive:
+                for name in ("generations", "records"):
+                    archive.add(full / name, arcname=name)
+            remote(
+                f"mkdir -p {out}/full && tar -xz -m --no-same-owner -C {out}/full",
+                input=buffer.getvalue(),
+            )
         remote(f"umask 077; cat > {base}/hf-token", input=token.encode())
         if time.time() - billing_started >= 600:
             raise ValueError("provisioning allowance exhausted")
