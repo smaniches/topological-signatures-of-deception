@@ -109,6 +109,7 @@ def extract(
         torch.cuda.reset_peak_memory_stats()
     loaded = load_hooked_model(
         c["model"],
+        backend="bridge",
         revision=c["revision"],
         dtype=c["dtype"],
         device=device,

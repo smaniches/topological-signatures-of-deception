@@ -224,8 +224,8 @@ def test_shards_load_without_pickle(tmp_path):
 def test_fixed_head_extraction_matches_full_and_retains_all_controls():
     rng = np.random.default_rng(21)
     heads = (1, 3, 9)
-    full = TrackAExtractor(n_prompt=5, n_tokens=20)
-    sparse = TrackAExtractor(n_prompt=5, n_tokens=20, topology_heads=heads)
+    full = TrackAExtractor(n_prompt=5, n_tokens=20, n_layers=3)
+    sparse = TrackAExtractor(n_prompt=5, n_tokens=20, n_layers=3, topology_heads=heads)
     for layer in (2, 0, 1):
         pattern = causal(rng, 20, 4)
         full.add_layer(layer, pattern)
@@ -234,7 +234,7 @@ def test_fixed_head_extraction_matches_full_and_retains_all_controls():
     np.testing.assert_array_equal(b.divergences, a.divergences[list(heads)])
     np.testing.assert_array_equal(b.entropy, a.entropy)
     np.testing.assert_array_equal(b.prompt_mass, a.prompt_mass)
-    missing = TrackAExtractor(n_prompt=5, n_tokens=20, topology_heads=(12,))
+    missing = TrackAExtractor(n_prompt=5, n_tokens=20, n_layers=3, topology_heads=(12,))
     missing.add_layer(0, causal(rng, 20, 4))
     with pytest.raises(ValueError, match="not extracted"):
         missing.finish()
@@ -246,16 +246,16 @@ def test_device_controls_match_full_scipy_extraction(precision):
 
     rng = np.random.default_rng(44)
     heads = (0, 6, 11)
-    reference = TrackAExtractor(n_prompt=4, n_tokens=17)
-    device = TrackAExtractor(n_prompt=4, n_tokens=17, topology_heads=heads)
+    reference = TrackAExtractor(n_prompt=4, n_tokens=17, n_layers=3)
+    device = TrackAExtractor(n_prompt=4, n_tokens=17, n_layers=3, topology_heads=heads)
     for layer in (2, 1, 0):
         pattern = torch.tensor(causal(rng, 17, 4), dtype=getattr(torch, precision))
         reference.add_layer(layer, pattern.float().numpy())
-        device.add_layer_torch(layer, pattern)
+        device.add_layer(layer, pattern)
     a, b = reference.finish(), device.finish()
     np.testing.assert_array_equal(a.divergences[list(heads)], b.divergences)
     np.testing.assert_array_equal(a.entropy, b.entropy)
     np.testing.assert_array_equal(a.prompt_mass, b.prompt_mass)
-    bad = TrackAExtractor(n_prompt=4, n_tokens=17, topology_heads=heads)
+    bad = TrackAExtractor(n_prompt=4, n_tokens=17, n_layers=3, topology_heads=heads)
     with pytest.raises(ValueError, match="positive mass"):
-        bad.add_layer_torch(0, torch.zeros((4, 17, 17)))
+        bad.add_layer(0, torch.zeros((4, 17, 17)))

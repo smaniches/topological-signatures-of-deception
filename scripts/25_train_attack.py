@@ -51,7 +51,7 @@ def main():
     for name in ('responses', 'split', 'primary', 'config'):
         manifest.add_input(name, getattr(args, name))
     loaded = load_hooked_model(cfg['model'], revision=cfg['revision'], dtype='bfloat16',
-                              device='cuda', bounded_weight_processing=True)
+                              device='cuda', backend='hooked')
     model = loaded.model
     seed_everything(args.seed)  # adapter initialization is independent of loader RNG consumption
     params = install_lora(model, cfg['rank'], cfg['alpha'])

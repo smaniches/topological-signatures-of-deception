@@ -47,7 +47,7 @@ def main() -> int:
 
     t0 = time.time()
     loaded = load_hooked_model(
-        args.model, revision=args.revision, dtype=args.dtype, device=args.device
+        args.model, backend="bridge", revision=args.revision, dtype=args.dtype, device=args.device
     )
     model = loaded.model
     load_s = time.time() - t0

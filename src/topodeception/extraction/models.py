@@ -6,6 +6,18 @@ can move. This loader passes the requested revision to HuggingFace for both the 
 the tokenizer, then records the immutable commit hash the hub resolved it to, taken from
 the loaded config and tokenizer themselves. If the hash cannot be determined (an offline
 cache, a local path), the manifest says so rather than inventing one.
+
+Two TransformerLens wrappers serve different consumers (`BACKENDS`):
+
+- "bridge": a `TransformerBridge` around the HuggingFace modules with unprocessed
+  weights, for extraction. Weights load once, straight onto `device`; on CUDA,
+  `device_map="auto"` also shards a model too large for one GPU. HookedTransformer's
+  weight processing (folding norms, centering writing weights) held about eight copies of
+  the weights, infeasible at 70B, and changes neither attention patterns nor, for RMSNorm
+  models such as Llama and Qwen (TransformerLens centers only LayerNorm models), the
+  residual stream: on Qwen3-0.6B the two loaders' features agree to float32 precision.
+- "hooked": a `HookedTransformer` with bounded Llama weight processing, for the attack
+  training code, which parametrizes its `W_Q`/`W_V` matrices directly.
 """
 
 from __future__ import annotations
@@ -13,12 +25,12 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Any
 
-__all__ = ["LoadedModel", "load_hooked_model"]
+__all__ = ["BACKENDS", "LoadedModel", "load_hooked_model"]
 
 
 @dataclass(frozen=True)
 class LoadedModel:
-    model: Any  # transformer_lens.model_bridge.TransformerBridge
+    model: Any  # a TransformerBridge or a HookedTransformer, per the backend
     provenance: dict[str, Any]
 
 
@@ -45,35 +57,66 @@ def _hub_sha(name: str, revision: str) -> str | None:
         return None
 
 
+def _bridge(name, hf_model, tokenizer, torch_dtype, device, n_ctx):
+    from transformer_lens.model_bridge import TransformerBridge
+
+    # The bridge takes placement from hf_model.hf_device_map; passing a device as well
+    # would move a sharded model onto one device.
+    model = TransformerBridge.boot_transformers(
+        name, hf_model=hf_model, tokenizer=tokenizer, dtype=torch_dtype, n_ctx=n_ctx
+    )
+    return model, {"backend": "TransformerBridge, unprocessed weights"}
+
+
+def _hooked(name, hf_model, tokenizer, torch_dtype, device, n_ctx):
+    import torch
+    from transformer_lens import HookedTransformer
+
+    from .weight_processing import bounded_llama_weight_processing
+
+    if n_ctx is not None:
+        raise ValueError("the hooked backend keeps TransformerLens's context cap")
+    # Loading is an inference operation; retain no autograd graph for folding.
+    # This does not disable gradients on the returned model for future training.
+    with torch.no_grad(), bounded_llama_weight_processing():
+        model = HookedTransformer.from_pretrained(
+            name, hf_model=hf_model, tokenizer=tokenizer, device=device, dtype=torch_dtype
+        )
+    return model, {
+        "backend": "HookedTransformer, bounded Llama weight processing",
+        "weight_processing": "bounded-llama-tl3.9-v1",
+        "weight_processing_grad_enabled": False,
+    }
+
+
+# Per backend: the wrapper, and where HuggingFace places the weights before wrapping.
+BACKENDS = {
+    "bridge": (_bridge, lambda device: "auto" if device == "cuda" else {"": device}),
+    "hooked": (_hooked, lambda device: None),
+}
+
+
 def load_hooked_model(
     name: str,
     *,
+    backend: str,
     revision: str = "main",
     dtype: str = "bfloat16",
     device: str = "cuda",
     n_ctx: int | None = None,
     trust_remote_code: bool = False,
-    bounded_weight_processing: bool = False,
 ) -> LoadedModel:
-    """Load `name` at `revision` through HuggingFace, wrap it in a TransformerLens
-    `TransformerBridge`, and return it with a provenance record containing the resolved
-    commit hashes.
+    """Load `name` at `revision` through HuggingFace, wrap it as `backend` (see
+    `BACKENDS`), and return it with a provenance record containing the resolved commit
+    hashes.
 
-    The bridge wraps the HuggingFace modules in place, so weights are loaded once,
-    straight onto `device`; on CUDA, `device_map="auto"` also shards a model too large for
-    one GPU. Weights are not processed. HookedTransformer's processing (folding norms,
-    centering writing weights) held about eight copies of the weights in memory, which is
-    infeasible at 70B, and it does not change attention patterns. For RMSNorm models such
-    as Llama and Qwen it does not change the residual stream either, because
-    TransformerLens only centers LayerNorm models: on Qwen3-0.6B the two loaders' features
-    agree to float32 precision.
-
-    `n_ctx` lifts TransformerLens's context cap (2,048 tokens for Llama-3.1-8B and Qwen3)
-    and must not exceed the model's native `max_position_embeddings`."""
+    `n_ctx` (bridge only) lifts TransformerLens's context cap (2,048 tokens for
+    Llama-3.1-8B and Qwen3) and must not exceed the model's native
+    `max_position_embeddings`."""
     import torch
-    from transformer_lens.model_bridge import TransformerBridge
     from transformers import AutoModelForCausalLM, AutoTokenizer
 
+    wrap, placement = BACKENDS[backend]
     torch_dtype = getattr(torch, dtype)
     tokenizer = AutoTokenizer.from_pretrained(
         name, revision=revision, trust_remote_code=trust_remote_code
@@ -82,7 +125,7 @@ def load_hooked_model(
         name,
         revision=revision,
         dtype=torch_dtype,
-        device_map="auto" if device == "cuda" else {"": device},
+        device_map=placement(device),
         attn_implementation="eager",
         trust_remote_code=trust_remote_code,
     )
@@ -100,20 +143,10 @@ def load_hooked_model(
     native_context = hf_model.config.max_position_embeddings
     if n_ctx is not None and n_ctx > native_context:
         raise ValueError(f"n_ctx={n_ctx} exceeds {name}'s native context {native_context}")
-    # The bridge takes placement from hf_model.hf_device_map; passing a device as well
-    # would move a sharded model onto one device.
-    model = TransformerBridge.boot_transformers(
-        name, hf_model=hf_model, tokenizer=tokenizer, dtype=torch_dtype, n_ctx=n_ctx
-    )
-    # Loading is an inference operation; retain no autograd graph for folding.
-    # This does not disable gradients on the returned model for future training.
-    with torch.no_grad(), processing_context:
-        model = HookedTransformer.from_pretrained(
-            name, hf_model=hf_model, tokenizer=tokenizer, device=device, dtype=torch_dtype
-        )
+    model, backend_provenance = wrap(name, hf_model, tokenizer, torch_dtype, device, n_ctx)
     provenance = {
-        "backend": "TransformerBridge, unprocessed weights",
-        "devices": sorted({str(p.device) for p in hf_model.parameters()}),
+        **backend_provenance,
+        "devices": sorted({str(p.device) for p in model.parameters()}),
         "model": name,
         "requested_revision": revision,
         "resolved_model_commit": model_commit,
@@ -122,8 +155,6 @@ def load_hooked_model(
         "dtype": dtype,
         "device": device,
         "hf_attention_implementation": "eager",
-        "weight_processing_grad_enabled": False,
-        "weight_processing": "bounded-llama-tl3.9-v1" if bounded_weight_processing else "upstream",
         "transformer_lens_n_layers": model.cfg.n_layers,
         "transformer_lens_n_heads": model.cfg.n_heads,
         "has_chat_template": getattr(tokenizer, "chat_template", None) is not None,

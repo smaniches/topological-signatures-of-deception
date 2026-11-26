@@ -7,11 +7,11 @@ from .runtime import extract_projected_attention
 
 
 def extract_unmodified_attention(model, tokens, start, end):
-    extractor = TrackAExtractor(n_prompt=start, n_tokens=end,
+    extractor = TrackAExtractor(n_prompt=start, n_tokens=end, n_layers=model.cfg.n_layers,
         topology_heads=tuple(range(model.cfg.n_layers * model.cfg.n_heads)))
 
     def attention(pattern, hook):
-        extractor.add_layer_torch(hook.layer(), pattern[0, :, :end, :end])
+        extractor.add_layer(hook.layer(), pattern[0, :, :end, :end])
         return pattern
 
     with torch.inference_mode():

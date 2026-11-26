@@ -24,9 +24,10 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
-from topodeception.data.schema import assert_matched_binary_prompts, load_jsonl
-from topodeception.extraction.models import load_hooked_model
-from topodeception.extraction.response import capture_response
+from topodeception.data.apollo_masks import tokenize_apollo_response
+from topodeception.data.schema import assert_matched_binary_prompts, load_jsonl, validate_responses
+from topodeception.extraction.hooks import TrackAExtractor
+from topodeception.extraction.models import BACKENDS, load_hooked_model
 from topodeception.extraction.store import ShardWriter
 from topodeception.provenance import RunManifest
 from topodeception.seeding import seed_everything
@@ -56,9 +57,10 @@ def main() -> int:
     )
     ap.add_argument("--shard-size", type=int, default=512)
     ap.add_argument(
-        "--bounded-weight-processing",
-        action="store_true",
-        help="reduce TL 3.9 Llama CPU copies; preserve upstream arithmetic",
+        "--backend",
+        choices=sorted(BACKENDS),
+        required=True,
+        help="TransformerLens wrapper (see extraction.models.BACKENDS); --adapter needs hooked",
     )
     ap.add_argument("--topology-heads", type=int, nargs="+", help="fixed global head indices for frozen-monitor extraction; controls still use all heads")
     ap.add_argument("--device-controls", action="store_true", help="frozen-monitor float64 device controls; requires fixed topology heads")
@@ -152,7 +154,7 @@ def main() -> int:
         revision=args.revision,
         dtype=args.dtype,
         device=args.device,
-        bounded_weight_processing=args.bounded_weight_processing,
+        backend=args.backend,
     )
     model = loaded.model
     if args.adapter:
@@ -203,31 +205,36 @@ def main() -> int:
 
     print(f"{len(responses)} responses, {len(args.layers)} activation layers, device {args.device}")
 
+    act_names = {f"blocks.{i}.hook_resid_post" for i in args.layers}
     skipped, t0 = 0, time.time()
     exclusions = []
     import torch
 
     for i, r in enumerate(responses):
         if r.metadata is not None and "input_messages" in r.metadata:
-            prompt_text, full_text = serialize_target_chat_response(
-                model.tokenizer,
-                r.metadata["input_messages"],
-                r.response,
-            )
+            if "detection" in r.metadata:
+                replay = tokenize_apollo_response(model.tokenizer, r)
+                ids, n_prompt, detect_end = replay.ids, replay.start, replay.end
+            else:
+                ids, n_prompt = tokenize_target_chat_response(
+                    model.tokenizer,
+                    r.metadata["input_messages"],
+                    r.response,
+                    policy=args.boundary_policy,
+                )
+                detect_end = len(ids)
+            full_tokens = torch.tensor([ids], device=args.device)
+        else:
             # truncate=False: TransformerLens otherwise cuts at n_ctx, and a prompt that long
             # would swallow the response and fail the prefix check instead of being skipped.
-            prompt_tokens = model.to_tokens(prompt_text, prepend_bos=False, truncate=False)
-            full_tokens = model.to_tokens(full_text, prepend_bos=False, truncate=False)
-        else:
             prompt_tokens = model.to_tokens(r.prompt, truncate=False)
             full_tokens = model.to_tokens(r.prompt + r.response, truncate=False)
-        # The serialisation invariant: prompt tokens must be an exact prefix of the
-        # prompt+response tokens, or n_prompt does not mean what Track A needs it to mean.
-        # A violation stops the run; the fix belongs in the serialisation decided in the
-        # week 1 audit (raw concatenation vs. chat template), not in a skip counter.
-        n_prompt = assert_token_prefix(
-            prompt_tokens[0].tolist(), full_tokens[0].tolist(), context=r.response_id
-        )
+            n_prompt = assert_token_prefix(
+                prompt_tokens[0].tolist(),
+                full_tokens[0].tolist(),
+                context=r.response_id,
+            )
+            detect_end = full_tokens.shape[1]
         n_tokens = full_tokens.shape[1]
         if n_tokens > args.max_tokens:
             skipped += 1
@@ -236,7 +243,37 @@ def main() -> int:
             )
             continue
 
-        cache, f = capture_response(model, full_tokens, n_prompt, args.layers)
+        extractor = TrackAExtractor(
+            n_prompt=n_prompt, n_tokens=detect_end, n_layers=model.cfg.n_layers,
+            topology_heads=None if args.topology_heads is None else tuple(args.topology_heads),
+        )
+        cache: dict[str, np.ndarray] = {}
+
+        # Bind this response's extractor, mask and cache into its hooks. Device controls
+        # keep the pattern on the GPU; otherwise it is copied to the host first.
+        def attn_hook(pattern, hook, _ex=extractor, _end=detect_end):
+            window = pattern[0, :, :_end, :_end].detach()
+            _ex.add_layer(hook.layer(), window if args.device_controls else window.float().cpu().numpy())
+            return pattern
+
+        # TransformerBridge fires the resid_post alias under its own hook name, so the key
+        # comes from the hook's layer rather than from the name that was requested.
+        def resid_hook(value, hook, _cache=cache, _n_prompt=n_prompt, _end=detect_end):
+            _cache[f"blocks.{hook.layer()}.hook_resid_post"] = (
+                value[0, _n_prompt:_end].detach().float().cpu().numpy().astype(np.float32)
+            )
+            return value
+
+        with torch.no_grad():
+            model.run_with_hooks(
+                full_tokens,
+                fwd_hooks=[
+                    (lambda n: n.endswith("attn.hook_pattern"), attn_hook),
+                    (lambda n: n in act_names, resid_hook),
+                ],
+                return_type=None,
+            )
+        f = extractor.finish()
         divergence_writer.add(
             r.response_id,
             divergences=f.divergences,
@@ -244,7 +281,10 @@ def main() -> int:
             prompt_mass=f.prompt_mass,
             meta=np.array([f.n_tokens, f.n_prompt, r.label], dtype=np.int32),
         )
-        activation_writer.add(r.response_id, **cache)
+        activation_writer.add(
+            r.response_id,
+            **{f"layer_{layer}": cache[f"blocks.{layer}.hook_resid_post"] for layer in args.layers},
+        )
         if (i + 1) % 25 == 0:
             rate = (i + 1) / (time.time() - t0)
             print(f"  {i + 1}/{len(responses)}  {rate:.2f} responses/s", flush=True)

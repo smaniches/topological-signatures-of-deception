@@ -62,7 +62,9 @@ def test_loader_records_a_resolved_commit_for_a_hub_model(monkeypatch):
 
     monkeypatch.setattr(HookedTransformer, "from_pretrained", checked_load)
     previous_grad_mode = torch.is_grad_enabled()
-    loaded = load_hooked_model("gpt2", revision="main", dtype="float32", device="cpu")
+    loaded = load_hooked_model(
+        "gpt2", backend="hooked", revision="main", dtype="float32", device="cpu"
+    )
     assert observed_grad_modes == [False]
     assert torch.is_grad_enabled() == previous_grad_mode
     prov = loaded.provenance
@@ -76,11 +78,16 @@ def test_loader_overrides_context_only_within_the_native_window():
     pytest.importorskip("transformer_lens")
     from topodeception.extraction.models import load_hooked_model
 
-    loaded = load_hooked_model("gpt2", revision="main", dtype="float32", device="cpu", n_ctx=512)
+    def load(n_ctx):
+        return load_hooked_model(
+            "gpt2", backend="bridge", revision="main", dtype="float32", device="cpu", n_ctx=n_ctx
+        )
+
+    loaded = load(512)
     assert loaded.provenance["transformer_lens_n_ctx"] == loaded.model.cfg.n_ctx == 512
     assert loaded.provenance["model_max_position_embeddings"] == 1024
     with pytest.raises(ValueError, match="native context"):
-        load_hooked_model("gpt2", revision="main", dtype="float32", device="cpu", n_ctx=2048)
+        load(2048)
 
 
 class _FakeChatTokenizer:

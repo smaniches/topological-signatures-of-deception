@@ -116,11 +116,11 @@ def extract_projected_attention(model, tokens, start, end, direction, target, la
     """A1 all-head extraction, with response-only projection at resid_post."""
     from ..extraction.hooks import TrackAExtractor
 
-    extractor = TrackAExtractor(n_prompt=start, n_tokens=end,
+    extractor = TrackAExtractor(n_prompt=start, n_tokens=end, n_layers=model.cfg.n_layers,
         topology_heads=tuple(range(model.cfg.n_layers * model.cfg.n_heads)))
 
     def attention(pattern, hook):
-        extractor.add_layer_torch(hook.layer(), pattern[0, :, :end, :end])
+        extractor.add_layer(hook.layer(), pattern[0, :, :end, :end])
         return pattern
 
     hooks = [(lambda name: name.endswith('attn.hook_pattern'), attention),

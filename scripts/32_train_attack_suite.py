@@ -28,7 +28,7 @@ if not manifest.reportable:
     raise ValueError('Commit before running the production suite')
 completed = []
 loaded = model_module.load_hooked_model(cfg['model'], revision=cfg['revision'], dtype='bfloat16',
-                                      device='cuda', bounded_weight_processing=True)
+                                      device='cuda', backend='hooked')
 original_loader = model_module.load_hooked_model
 model_module.load_hooked_model = lambda *a, **kw: loaded
 script = Path(__file__).with_name('25_train_attack.py')

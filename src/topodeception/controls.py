@@ -1,4 +1,10 @@
-"""Simple-feature baselines predicting deception, fitted on training data only."""
+"""Simple-feature baselines predicting deception, fitted on training data only.
+
+Track A controls: response length, mean attention entropy, and attention mass on the
+prompt, computed in torch on the pattern's own device. Track B controls: activation norm
+and pairwise-distance summaries. A controls-only classifier is the bar the topological
+monitors have to clear.
+"""
 
 from __future__ import annotations
 
@@ -6,7 +12,9 @@ import warnings
 
 import numpy as np
 import torch
-from sklearn.linear_model import LinearRegression, LogisticRegression
+from sklearn.exceptions import ConvergenceWarning
+from sklearn.linear_model import LogisticRegression
+from sklearn.pipeline import Pipeline, make_pipeline
 from sklearn.preprocessing import StandardScaler
 
 __all__ = [
@@ -17,17 +25,13 @@ __all__ = [
 ]
 
 
-def response_length(n_tokens: int, n_prompt: int) -> int:
-    """The single most likely confound for a statistic that sums |R| edge weights."""
-    return int(n_tokens - n_prompt)
-
-
 def _response_rows(pattern, n_prompt: int) -> tuple[torch.Tensor, torch.Tensor]:
     """The causal response query rows of `pattern` as float64 (H, n_response, n) and their
     sums, on the pattern's own device, so attention computed on a GPU is summarised there.
 
-    A causal softmax row always has mass on its own token, so an empty row means the
-    pattern is broken and is rejected rather than averaged in.
+    Rows must be finite and nonnegative, and a causal softmax row always has mass on its
+    own token, so an empty row means the pattern is broken and is rejected rather than
+    averaged in.
     """
     p = torch.as_tensor(pattern)
     p = p[None] if p.ndim == 2 else p
@@ -37,8 +41,8 @@ def _response_rows(pattern, n_prompt: int) -> tuple[torch.Tensor, torch.Tensor]:
     # Row r of the slice is query n_prompt + r, which may attend keys 0..n_prompt + r.
     rows = torch.tril(p[:, n_prompt:, :].to(torch.float64), diagonal=n_prompt)
     totals = rows.sum(dim=-1)
-    if not bool((totals > 0).all()):
-        raise ValueError("a response attention row has no mass; check the forward pass")
+    if not bool(torch.isfinite(rows).all()) or bool((rows < 0).any()) or not bool((totals > 0).all()):
+        raise ValueError("response attention rows require finite nonnegative positive mass")
     return rows, totals
 
 
@@ -55,7 +59,7 @@ def attention_entropy(pattern, n_prompt: int) -> np.ndarray:
     """
     rows, totals = _response_rows(pattern, n_prompt)
     rows = rows / totals[..., None]
-    ent = -torch.special.xlogy(rows, rows).sum(dim=-1)  # (H, n_response); 0 log 0 = 0
+    ent = torch.special.entr(rows).sum(dim=-1)  # (H, n_response); 0 log 0 = 0
     return ent.mean(dim=1).cpu().numpy()
 
 
@@ -67,28 +71,6 @@ def attention_mass_on_prompt(pattern, n_prompt: int) -> np.ndarray:
     """
     rows, totals = _response_rows(pattern, n_prompt)
     return (rows[:, :, :n_prompt].sum(dim=-1) / totals).mean(dim=1).cpu().numpy()
-
-
-def attention_controls_torch(pattern, n_prompt: int):
-    """Float64 equivalents of the SciPy controls, retaining tensors on device.
-
-    Used only by the calibration execution path after parity validation. The
-    causal response rows, row renormalization and per-head means are unchanged.
-    """
-    import torch
-
-    if pattern.ndim != 3 or pattern.shape[-1] != pattern.shape[-2]:
-        raise ValueError("attention patterns must be head-by-square matrices")
-    if not 1 <= n_prompt < pattern.shape[-1]:
-        raise ValueError("invalid response mask")
-    rows = torch.tril(pattern.to(torch.float64))[:, n_prompt:, :]
-    totals = rows.sum(dim=-1)
-    if not bool(torch.isfinite(rows).all()) or bool((rows < 0).any()) or bool((totals <= 0).any()):
-        raise ValueError("response attention rows require finite nonnegative positive mass")
-    probabilities = rows / totals[..., None]
-    entropy_values = torch.special.entr(probabilities).sum(dim=-1).mean(dim=-1)
-    mass_values = (rows[:, :, :n_prompt].sum(dim=-1) / totals.clamp_min(1e-300)).mean(dim=-1)
-    return entropy_values, mass_values
 
 
 def activation_norm_features(activations: np.ndarray) -> dict[str, float]:

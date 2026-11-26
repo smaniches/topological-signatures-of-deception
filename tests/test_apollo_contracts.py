@@ -124,7 +124,7 @@ def test_detect_mask_equals_track_a_R(tmp_path, monkeypatch):
     pattern = np.tril(rng.random((1, len(replay.ids), len(replay.ids))))
     pattern /= pattern.sum(axis=-1, keepdims=True)
     square = pattern[:, : replay.end, : replay.end]
-    extractor = TrackAExtractor(n_prompt=replay.start, n_tokens=replay.end)
+    extractor = TrackAExtractor(n_prompt=replay.start, n_tokens=replay.end, n_layers=1)
     extractor.add_layer(0, square)
     result = extractor.finish()
     assert result.n_response == len(selected)

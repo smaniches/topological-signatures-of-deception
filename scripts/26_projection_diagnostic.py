@@ -59,7 +59,7 @@ def main():
     if args.limit:
         selected = selected[:args.limit]
     loaded = load_hooked_model(cfg['model'], revision=cfg['revision'], dtype=cfg['dtype'],
-                              device='cuda', bounded_weight_processing=True)
+                              device='cuda', backend='hooked')
     model = loaded.model
     baseline = {r["record_id"]: r for r in read_shard(args.baseline_features, "trackA")}
     rows = []

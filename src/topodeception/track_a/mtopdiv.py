@@ -22,7 +22,7 @@ Construction, for one attention head and one response:
     the sum of death values, which is the MST weight of the graph with the prompt
     contracted to a single vertex.
 
-Two library implementations are used and they must agree:
+Two implementations are provided and they must agree:
 
     mtop_div_heads   the one used in production. A minimum spanning tree by Prim's
                      algorithm in torch, vectorised across the heads of a layer: n
@@ -197,6 +197,10 @@ class MTopDivBatch:
         ):
             raise ValueError(f"layer {layer} was added twice")
         h, m = p.shape[0], self.m
+        # Sized from the first layer's head count; a layer with more heads than the buffer
+        # holds (restricted head sets vary by layer) gets a larger buffer after a flush.
+        if p.device in self._buffers and h > self._buffers[p.device]["graph"].shape[0]:
+            self._flush(self._buffers.pop(p.device))
         if p.device not in self._buffers:
             capacity = min(self.n_layers, max(1, self.elements // (h * m * m))) * h
             graph = torch.empty((capacity, m, m), dtype=torch.float64, device=p.device)

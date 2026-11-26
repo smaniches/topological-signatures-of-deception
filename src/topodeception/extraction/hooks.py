@@ -54,20 +54,32 @@ class TrackAExtractor:
 
     `add_layer` takes a torch tensor on any device or a numpy array, so the class is
     testable without a model; the per-head results come back as host arrays.
+
+    `topology_heads`, global indices layer * n_heads + head in sorted order, restricts
+    topology to those heads for frozen-monitor extraction; controls still use every head,
+    and `finish` checks that every requested head was extracted.
     """
 
     def __init__(
-        self, *, n_prompt: int, n_tokens: int, n_layers: int, compute_controls: bool = True
+        self,
+        *,
+        n_prompt: int,
+        n_tokens: int,
+        n_layers: int,
+        compute_controls: bool = True,
+        topology_heads: tuple[int, ...] | None = None,
     ) -> None:
         if not 1 <= n_prompt < n_tokens:
             raise ValueError(f"need 1 <= n_prompt < n_tokens, got {n_prompt} and {n_tokens}")
         if topology_heads is not None and (
-            not topology_heads or tuple(sorted(set(topology_heads))) != topology_heads
+            not topology_heads
+            or tuple(sorted(set(topology_heads))) != topology_heads
             or any(not isinstance(h, int) or h < 0 for h in topology_heads)
         ):
             raise ValueError("topology heads must be sorted unique nonnegative indices")
         self.topology_heads = topology_heads
         self._seen_topology_heads: list[int] = []
+        self._no_heads: list[int] = []
         self.n_prompt = n_prompt
         self.n_tokens = n_tokens
         self.compute_controls = compute_controls
@@ -89,41 +101,34 @@ class TrackAExtractor:
         if layer in self._layers:
             raise ValueError(f"layer {layer} was added twice")
         self._layers.append(layer)
-        self._topology.add(layer, p)
+        if self.topology_heads is None:
+            selected = p
+        else:
+            h = len(p)
+            indices = [i for i in range(h) if layer * h + i in self.topology_heads]
+            self._seen_topology_heads.extend(layer * h + i for i in indices)
+            selected = p[indices]
+        # A layer with no requested heads contributes no divergences.
+        if len(selected):
+            self._topology.add(layer, selected)
+        else:
+            self._no_heads.append(layer)
         if self.compute_controls:
             self._ent.append(attention_entropy(p, self.n_prompt).astype(np.float32))
             self._mass.append(attention_mass_on_prompt(p, self.n_prompt).astype(np.float32))
 
-    def add_layer_torch(self, layer: int, pattern) -> None:
-        """Calibration fast path: pull only fixed-head patterns off the GPU."""
-        from ..controls import attention_controls_torch
-
-        if self.topology_heads is None or not self.compute_controls:
-            raise ValueError("device controls require fixed topology heads and all controls")
-        if pattern.ndim != 3 or pattern.shape[-2:] != (self.n_tokens, self.n_tokens):
-            raise ValueError("attention tokens differ from the response mask")
-        if layer in self._layers:
-            raise ValueError(f"layer {layer} was added twice")
-        entropy_values, mass_values = attention_controls_torch(pattern, self.n_prompt)
-        h = len(pattern)
-        indices = [i for i in range(h) if layer * h + i in self.topology_heads]
-        div = (
-            mtop_div_heads(pattern[indices].detach().float().cpu().numpy(), self.n_prompt).astype(np.float32)
-            if indices else np.empty(0, dtype=np.float32)
-        )
-        self._layers.append(layer)
-        self._seen_topology_heads.extend(layer * h + i for i in indices)
-        self._div.append(div)
-        self._ent.append(entropy_values.detach().float().cpu().numpy())
-        self._mass.append(mass_values.detach().float().cpu().numpy())
-
     def finish(self) -> ResponseFeatures:
         if not self._layers:
             raise RuntimeError("no layers were added; check the hook name filter")
-        if self.topology_heads is not None and tuple(sorted(self._seen_topology_heads)) != self.topology_heads:
+        if (
+            self.topology_heads is not None
+            and tuple(sorted(self._seen_topology_heads)) != self.topology_heads
+        ):
             raise ValueError("requested topology heads were not extracted")
         order = np.argsort(self._layers)  # layer-major, independent of hook firing order
-        topology = self._topology.finish()
+        topology = self._topology.finish() | {
+            layer: np.empty(0, dtype=np.float64) for layer in self._no_heads
+        }
         div = np.concatenate([topology[self._layers[i]] for i in order]).astype(np.float32)
         if self.compute_controls:
             ent = np.concatenate([self._ent[i] for i in order])
