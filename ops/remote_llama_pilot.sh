@@ -41,9 +41,17 @@ assert total >= int(os.environ['MIN_VRAM_GIB']) * 1024**3, 'GPUs have less memor
 PY
 CLI="$PILOT_ROOT/topodeception/entrypoints/llama_benchmark.py"
 PLAN="$PILOT_ROOT/plan/plan.json"
-BACKEND=$("$PYTHON" -c 'import json, sys; print(json.load(open(sys.argv[1]))["config"]["generation_backend"])' "$PLAN")
+case "$LLAMA_RUN_MODE" in
+  # The launcher copied a completed full generation in; generate and records see it as
+  # done, so no generation backend is set up (plans from before the backend key qualify).
+  extract) PHASES=(full); BACKEND=none;;
+  trial|pilot|full)
+    PHASES=(smoke "$LLAMA_RUN_MODE")
+    BACKEND=$("$PYTHON" -c 'import json, sys; print(json.load(open(sys.argv[1]))["config"]["generation_backend"])' "$PLAN");;
+  *) exit 2;;
+esac
 case "$BACKEND" in
-  transformers) GENERATE_ARGS=();;
+  none|transformers) GENERATE_ARGS=();;
   vllm)
     # vLLM pins its own torch, so it gets rewardhack's validated separate environment.
     "$UV" venv --python 3.12 "$PILOT_ROOT/vllm-venv"
@@ -51,12 +59,6 @@ case "$BACKEND" in
     timeout 900 "$UV" pip install --python "$PILOT_ROOT/vllm-venv/bin/python" -r rewardhack/requirements-vllm.txt
     export VLLM_USE_FLASHINFER_SAMPLER=0
     GENERATE_ARGS=(--vllm-python "$PILOT_ROOT/vllm-venv/bin/python");;
-  *) exit 2;;
-esac
-case "$LLAMA_RUN_MODE" in
-  # The launcher copied a completed full generation in; generate and records see it as done.
-  extract) PHASES=(full);;
-  trial|pilot|full) PHASES=(smoke "$LLAMA_RUN_MODE");;
   *) exit 2;;
 esac
 for PHASE in "${PHASES[@]}"; do
