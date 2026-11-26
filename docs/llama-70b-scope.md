@@ -238,7 +238,7 @@ each; 91.6 GB peak CUDA memory; none excluded; 437 Apollo boundary rows). Smoke
 extraction took 16.7 s against the trial's 61 s. The pod removed itself at
 16:48:03 UTC after the one-hour grace, deleting its pod-scoped API key (audit
 log). It ran 2 h 41 min, $14.52 at $5.414/hour. The SPAR balance fell from
-$948.56 at deployment to $933.96 at 18:30 UTC, after settling: $14.60,
+$948.56 at deployment to $933.96 at 17:18 UTC, 30 minutes after removal: $14.60,
 including about $0.08 of network-volume storage over the same hours. Afterwards
 no SPAR pod was running. A laptop crash at 11:40 local did not affect the run;
 the final local copy had been pulled at 10:50 local.
