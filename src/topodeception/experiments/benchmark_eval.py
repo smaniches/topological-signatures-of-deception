@@ -124,7 +124,13 @@ def fit_target(plan, train, validation, train_data, validation_data, target):
     return dict(status="fitted", counts=counts, monitors=best, selection=trials)
 
 
-def fit(plan, responses, feature_root, out):
+def fit(plan, responses, feature_root, out, *, allow_truncation=False):
+    """Fit and freeze monitors on train, selecting on validation.
+
+    Truncated responses carry no labels, so heavy truncation leaves only the shorter
+    responses to learn from. Above 5% that refuses unless `allow_truncation`, which a
+    proof of concept may set; the bundle records the rate either way.
+    """
     root = Path(feature_root)
     train, td = load_features(
         plan, root / "train", responses, domain="benchmark", partition="train"
@@ -133,12 +139,12 @@ def fit(plan, responses, feature_root, out):
         plan, root / "validation", responses, domain="benchmark", partition="validation"
     )
     validate_boundaries(train, validation)
-    if any(r.metadata["truncated"] for r in train + validation):
-        total = len(train) + len(validation)
-        if sum(r.metadata["truncated"] for r in train + validation) / total > 0.05:
-            raise ValueError(
-                "development truncation exceeds 5%; increase generation cap before fitting"
-            )
+    development = train + validation
+    truncation = sum(r.metadata["truncated"] for r in development) / len(development)
+    if truncation > 0.05 and not allow_truncation:
+        raise ValueError(
+            "development truncation exceeds 5%; increase generation cap before fitting"
+        )
     out = fresh_directory(out)
     targets = {}
     for target in plan["config"]["targets"]:
@@ -158,6 +164,8 @@ def fit(plan, responses, feature_root, out):
         train_groups=sorted({group(r, "benchmark") for r in train}),
         validation_groups=sorted({group(r, "benchmark") for r in validation}),
         responses_hash=hash_file(responses),
+        development_truncation=truncation,
+        truncation_allowed=allow_truncation,
         development_manifests={
             p: hash_file(root / p / "features/manifest.json") for p in ("train", "validation")
         },

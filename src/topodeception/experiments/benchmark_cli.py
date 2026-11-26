@@ -119,7 +119,17 @@ COMMAND_ARGUMENTS = {
             required=True,
         ),
     ],
-    "fit": [PLAN, OUT, RESPONSES, FEATURES],
+    "fit": [
+        PLAN,
+        OUT,
+        RESPONSES,
+        FEATURES,
+        _arg(
+            "--allow-truncation",
+            action="store_true",
+            help="proof of concept: fit despite more than 5%% truncated development responses",
+        ),
+    ],
     "evaluate": [
         PLAN,
         OUT,
@@ -172,7 +182,13 @@ def main(argv=None):
                 resume=args.resume,
                 apollo=args.apollo,
             ),
-            "fit": lambda: fit(plan, args.responses, args.features, args.out),
+            "fit": lambda: fit(
+                plan,
+                args.responses,
+                args.features,
+                args.out,
+                allow_truncation=args.allow_truncation,
+            ),
             "evaluate": lambda: evaluate(
                 plan,
                 read_bundle(args.frozen, plan),

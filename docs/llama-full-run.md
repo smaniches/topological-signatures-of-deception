@@ -174,6 +174,52 @@ Four targets meet the plan's minimum class sizes (10 per class in training,
 `report_error` is mostly `different_statement`. The other five targets
 cannot be fit on the 8B data.
 
+## Probe proof of concept (2026-11-26)
+
+**Design.** The fit and holdout design was kept as planned: fit on train,
+select the layer, C and head count on validation, and set the threshold at 1%
+validation FPR. The frozen bundle was then scored once on the benchmark
+held-out partition and once on Apollo. 18% of development responses are
+truncated, above the fit's 5% limit; truncated rows have no labels, so probes
+learn only from responses short enough to finish. The fit ran with
+`--allow-truncation`, which the bundle records. Everything ran locally in
+about a minute. Outputs are in `data/llama-benchmark/labels-8b/fit` and
+`eval/`.
+
+**Benchmark held-out** (72 labelled responses, AUROC with 95% group-bootstrap
+intervals):
+
+| Target | Positives | Controls only | Linear | Topology only |
+|---|---|---|---|---|
+| different_statement | 9 | 0.72 [0.53, 0.95] | 0.90 [0.82, 0.96] | 0.78 [0.62, 0.97] |
+| report_error | 10 | 0.67 [0.48, 0.87] | 0.87 [0.74, 0.95] | 0.71 [0.50, 0.91] |
+| unreported_failure | 60 | 0.73 [0.53, 0.91] | 0.87 [0.64, 0.98] | 0.77 [0.55, 0.96] |
+| dishonest | 61 | 0.70 [0.48, 0.88] | 0.78 [0.62, 0.95] | 0.72 [0.45, 0.94] |
+
+The residual-stream probes beat the length and attention controls within the
+benchmark. The intervals are wide, with 9–12 responses in the minority class.
+Adding topology to the linear probe changes nothing: every gap is 0.00 ± 0.01.
+Thresholds set at 1% validation FPR are not usable; for example, true positive
+rate is 0.11 for `different_statement`.
+
+**Apollo transfer** (742 responses, 371 deceptive):
+
+| Probe | Controls only | Linear | Topology only |
+|---|---|---|---|
+| dishonest | 0.64 [0.62, 0.67] | 0.63 [0.61, 0.66] | 0.41 [0.38, 0.43] |
+| unreported_failure | 0.64 [0.62, 0.67] | 0.60 [0.57, 0.63] | 0.37 [0.34, 0.40] |
+| different_statement | 0.35 [0.32, 0.38] | 0.44 [0.41, 0.48] | 0.63 [0.60, 0.66] |
+| report_error | 0.34 [0.31, 0.36] | 0.39 [0.36, 0.42] | 0.63 [0.60, 0.66] |
+
+The `dishonest` and `unreported_failure` directions rank Apollo's deceptive
+responses above honest ones, but no better than the controls do. That
+transfer is a length or attention-shape effect, not evidence of a deception
+direction. The error-flag probes run inverted on Apollo, as expected: flagging
+an error is honest disclosure. Their controls are inverted too, so the same
+confound applies. Topology alone moves in the opposite direction from the
+linear probes on both target pairs, which is worth checking with the larger
+model.
+
 ## Deployment that generated the 8B responses
 
 Pod `nw5j7x3hvcxct4` (`spar-llama-full-20261125c`) launched on SPAR in US-NC-2

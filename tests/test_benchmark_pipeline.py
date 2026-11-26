@@ -135,6 +135,19 @@ def test_complete_fit_freeze_holdout_and_transfer_without_eval_features(experime
     assert hash_json(bundle) == before  # no calibration, fitting or orientation flip on transfer
 
 
+def test_heavy_truncation_refuses_unless_allowed_and_is_recorded(experiment, tmp_path):
+    plan, source, _, records, _, root, _ = experiment
+    truncated = [
+        replace(r, metadata=r.metadata | {"truncated": r.metadata["partition"] == "train"})
+        for r in records
+    ]
+    write_jsonl(source, truncated)  # the feature hash binds inputs, not this flag
+    with pytest.raises(ValueError, match="truncation exceeds 5%"):
+        fit(plan, source, root, tmp_path / "refused")
+    bundle = fit(plan, source, root, tmp_path / "fit", allow_truncation=True)
+    assert bundle["development_truncation"] == 0.5 and bundle["truncation_allowed"]
+
+
 def test_group_leakage_is_rejected(experiment):
     _, _, _, records, _, _, _ = experiment
     tr = records[0]
