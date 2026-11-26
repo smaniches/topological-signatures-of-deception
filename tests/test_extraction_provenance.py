@@ -22,10 +22,10 @@ def causal(rng, n, h):
 def test_extractor_is_layer_major_and_order_independent():
     rng = np.random.default_rng(0)
     layers = {i: causal(rng, 14, 4) for i in range(3)}
-    a = TrackAExtractor(n_prompt=5, n_tokens=14)
+    a = TrackAExtractor(n_prompt=5, n_tokens=14, n_layers=3)
     for i in (0, 1, 2):
         a.add_layer(i, layers[i])
-    b = TrackAExtractor(n_prompt=5, n_tokens=14)
+    b = TrackAExtractor(n_prompt=5, n_tokens=14, n_layers=3)
     for i in (2, 0, 1):  # hooks can fire in any order
         b.add_layer(i, layers[i])
     np.testing.assert_allclose(a.finish().divergences, b.finish().divergences, atol=1e-12)
@@ -36,7 +36,7 @@ def test_extractor_is_layer_major_and_order_independent():
 def test_extractor_matches_direct_computation():
     rng = np.random.default_rng(1)
     p = causal(rng, 20, 5)
-    ex = TrackAExtractor(n_prompt=7, n_tokens=20)
+    ex = TrackAExtractor(n_prompt=7, n_tokens=20, n_layers=1)
     ex.add_layer(0, p)
     np.testing.assert_allclose(
         ex.finish().divergences, mtop_div_heads(p, 7).astype(np.float32), atol=1e-6
@@ -47,9 +47,9 @@ def test_extractor_accepts_torch_tensors_with_numpy_results():
     torch = pytest.importorskip("torch")
     rng = np.random.default_rng(4)
     p = causal(rng, 18, 3)
-    from_numpy = TrackAExtractor(n_prompt=6, n_tokens=18)
+    from_numpy = TrackAExtractor(n_prompt=6, n_tokens=18, n_layers=1)
     from_numpy.add_layer(0, p)
-    from_tensor = TrackAExtractor(n_prompt=6, n_tokens=18)
+    from_tensor = TrackAExtractor(n_prompt=6, n_tokens=18, n_layers=1)
     from_tensor.add_layer(0, torch.from_numpy(p).to(torch.bfloat16))
     a, b = from_numpy.finish(), from_tensor.finish()
     assert b.divergences.dtype == np.float32
@@ -74,14 +74,14 @@ def test_container_cpu_count_reads_the_cgroup_quota(tmp_path, monkeypatch):
 
 def test_extractor_rejects_a_token_count_mismatch():
     rng = np.random.default_rng(2)
-    ex = TrackAExtractor(n_prompt=3, n_tokens=10)
+    ex = TrackAExtractor(n_prompt=3, n_tokens=10, n_layers=1)
     with pytest.raises(ValueError, match="tokens"):
         ex.add_layer(0, causal(rng, 12, 2))
 
 
 def test_extractor_rejects_a_duplicate_layer():
     rng = np.random.default_rng(3)
-    ex = TrackAExtractor(n_prompt=3, n_tokens=10)
+    ex = TrackAExtractor(n_prompt=3, n_tokens=10, n_layers=1)
     ex.add_layer(0, causal(rng, 10, 2))
     with pytest.raises(ValueError, match="twice"):
         ex.add_layer(0, causal(rng, 10, 2))

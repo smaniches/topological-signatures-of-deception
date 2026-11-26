@@ -47,7 +47,13 @@ from __future__ import annotations
 import numpy as np
 import torch
 
-__all__ = ["attention_to_graph", "mtop_div", "mtop_div_heads", "total_h0_persistence"]
+__all__ = [
+    "MTopDivBatch",
+    "attention_to_graph",
+    "mtop_div",
+    "mtop_div_heads",
+    "total_h0_persistence",
+]
 
 # Contracted graphs are built a few heads at a time so one layer at 4,096 tokens never
 # needs more than about 2 GB of float64 graph at once, whatever the head count.
@@ -94,25 +100,28 @@ def attention_to_graph(pattern: np.ndarray, n_prompt: int) -> np.ndarray:
     return graph
 
 
-def _contracted_graph(pattern: torch.Tensor, n_prompt: int) -> torch.Tensor:
-    """The graph of `attention_to_graph` with the prompt collapsed to vertex 0, built
-    straight from the response query rows. Returns (H, m, m) float64, m = n_response + 1.
+def _contracted_graph(pattern: torch.Tensor, n_prompt: int, out: torch.Tensor) -> None:
+    """Write the graph of `attention_to_graph` with the prompt collapsed to vertex 0 into
+    `out`, (H, m, m) float64 with m = n_response + 1, built straight from the response
+    query rows a few heads at a time.
 
     Edge 0-k is the cheapest edge from any prompt token to response token k,
     1 - max_a pattern[k, a], which is what the minimum spanning forest would pick anyway,
     so contracting does not change the total weight. Only the lower triangle is read.
     """
-    rows = pattern[:, n_prompt:, :].to(torch.float64)
-    h, r, _ = rows.shape
-    graph = torch.zeros((h, r + 1, r + 1), dtype=torch.float64, device=rows.device)
-    attach = 1.0 - rows[:, :, :n_prompt].amax(dim=-1)
-    graph[:, 0, 1:] = attach
-    graph[:, 1:, 0] = attach
-    lower = torch.tril(rows[:, :, n_prompt:], diagonal=-1)
-    block = 1.0 - (lower + lower.transpose(-1, -2))
-    block.diagonal(dim1=-2, dim2=-1).zero_()
-    graph[:, 1:, 1:] = block
-    return graph
+    m = out.shape[-1]
+    chunk = max(1, _GRAPH_ELEMENTS_PER_CHUNK // (m * m))
+    for i in range(0, pattern.shape[0], chunk):
+        rows = pattern[i : i + chunk, n_prompt:, :].to(torch.float64)
+        graph = out[i : i + chunk]
+        attach = 1.0 - rows[:, :, :n_prompt].amax(dim=-1)
+        graph[:, 0, 0] = 0.0
+        graph[:, 0, 1:] = attach
+        graph[:, 1:, 0] = attach
+        lower = torch.tril(rows[:, :, n_prompt:], diagonal=-1)
+        block = 1.0 - (lower + lower.transpose(-1, -2))
+        block.diagonal(dim1=-2, dim2=-1).zero_()
+        graph[:, 1:, 1:] = block
 
 
 def _mst_weight_prim(graph: torch.Tensor) -> torch.Tensor:
@@ -146,20 +155,74 @@ def mtop_div_heads(pattern, n_prompt: int) -> np.ndarray:
     """MTop-Div for every head of a layer at once.
 
     pattern: (H, n, n) attention for H heads, or (n, n) for one head, as a numpy array or
-    a torch tensor on any device. Returns (H,) float64 divergences, one per head. This is
-    the function the extraction hook calls; it never materialises more than one layer of
-    patterns.
+    a torch tensor on any device. Returns (H,) float64 divergences, one per head. The
+    extraction hook batches several layers with `MTopDivBatch` instead.
     """
-    _validate(pattern, n_prompt)
     p = torch.as_tensor(pattern)
-    p = p[None] if p.ndim == 2 else p
-    m = p.shape[-1] - n_prompt + 1
-    chunk = max(1, _GRAPH_ELEMENTS_PER_CHUNK // (m * m))
-    totals = [
-        _mst_weight_prim(_contracted_graph(p[i : i + chunk], n_prompt))
-        for i in range(0, p.shape[0], chunk)
-    ]
-    return torch.cat(totals).cpu().numpy()
+    batch = MTopDivBatch(n_prompt=n_prompt, n_tokens=p.shape[-1], n_layers=1)
+    batch.add(0, p[None] if p.ndim == 2 else p)
+    return batch.finish()[0]
+
+
+class MTopDivBatch:
+    """MTop-Div for many layers, running one Prim over several layers' graphs at once.
+
+    Prim takes m - 1 sequential steps of tiny tensor operations, so its time is set by
+    the number of steps, not by how many graphs each step covers: one 64-head layer
+    took 0.06 s at 800 tokens on an RTX PRO 6000, mostly kernel launches. `add` builds a
+    layer's contracted graphs into a per-device buffer, so the pattern itself can be
+    freed, and a full buffer runs one Prim over every graph in it. A buffer holds at
+    least one layer and at most `n_layers`, within `elements` float64 values (default
+    8 GiB). Layers on different devices, as when a model is split across GPUs, are
+    batched per device.
+    """
+
+    def __init__(
+        self, *, n_prompt: int, n_tokens: int, n_layers: int, elements: int = 2**30
+    ) -> None:
+        self.n_prompt, self.n_tokens = n_prompt, n_tokens
+        self.n_layers, self.elements = n_layers, elements
+        self.m = n_tokens - n_prompt + 1
+        self._buffers: dict[torch.device, dict] = {}
+        self._results: dict[int, np.ndarray] = {}
+
+    def add(self, layer: int, pattern) -> None:
+        """pattern: (H, n_tokens, n_tokens), numpy or torch on any device. Not retained."""
+        _validate(pattern, self.n_prompt)
+        p = torch.as_tensor(pattern)
+        if p.ndim != 3 or p.shape[-1] != self.n_tokens:
+            raise ValueError(f"expected (H, {self.n_tokens}, {self.n_tokens}), got {p.shape}")
+        if layer in self._results or any(
+            layer == entry[0] for b in self._buffers.values() for entry in b["layers"]
+        ):
+            raise ValueError(f"layer {layer} was added twice")
+        h, m = p.shape[0], self.m
+        if p.device not in self._buffers:
+            capacity = min(self.n_layers, max(1, self.elements // (h * m * m))) * h
+            graph = torch.empty((capacity, m, m), dtype=torch.float64, device=p.device)
+            self._buffers[p.device] = dict(graph=graph, filled=0, layers=[])
+        buffer = self._buffers[p.device]
+        if buffer["filled"] + h > buffer["graph"].shape[0]:
+            self._flush(buffer)
+        start = buffer["filled"]
+        _contracted_graph(p, self.n_prompt, buffer["graph"][start : start + h])
+        buffer["layers"].append((layer, start, start + h))
+        buffer["filled"] = start + h
+
+    def _flush(self, buffer: dict) -> None:
+        if not buffer["filled"]:
+            return
+        totals = _mst_weight_prim(buffer["graph"][: buffer["filled"]]).cpu().numpy()
+        for layer, start, stop in buffer["layers"]:
+            self._results[layer] = totals[start:stop]
+        buffer["filled"], buffer["layers"] = 0, []
+
+    def finish(self) -> dict[int, np.ndarray]:
+        """Per-head divergences, (H,) float64, for every added layer."""
+        for buffer in self._buffers.values():
+            self._flush(buffer)
+        self._buffers.clear()
+        return self._results
 
 
 def mtop_div(pattern: np.ndarray, n_prompt: int) -> float:

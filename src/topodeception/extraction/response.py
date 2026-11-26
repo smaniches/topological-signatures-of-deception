@@ -37,7 +37,9 @@ def capture_response(model, tokens, n_prompt, layers):
     """
     import torch
 
-    extractor = TrackAExtractor(n_prompt=n_prompt, n_tokens=tokens.shape[1])
+    extractor = TrackAExtractor(
+        n_prompt=n_prompt, n_tokens=tokens.shape[1], n_layers=model.cfg.n_layers
+    )
     names = {f"blocks.{i}.hook_resid_post" for i in layers}
     cache = {}
 

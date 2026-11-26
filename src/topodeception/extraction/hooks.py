@@ -6,8 +6,9 @@ protocol forbids caching them. What leaves this class is one vector of per-head
 divergences per response, about a thousand float32s, plus optional per-head control
 statistics computed from the same pattern before it is discarded.
 
-The hook keeps at most one layer of patterns alive at a time and computes all of that
-layer's heads at once through `mtop_div_heads`, on the device the pattern lives on.
+The hook keeps at most one layer of patterns alive at a time. Each layer's patterns are
+reduced to contracted graphs on the device they live on, and `MTopDivBatch` runs one
+Prim over several layers' graphs at once.
 """
 
 from __future__ import annotations
@@ -18,7 +19,7 @@ import numpy as np
 import torch
 
 from ..controls import attention_entropy, attention_mass_on_prompt
-from ..track_a.mtopdiv import mtop_div_heads
+from ..track_a.mtopdiv import MTopDivBatch
 
 __all__ = ["ResponseFeatures", "TrackAExtractor"]
 
@@ -44,7 +45,7 @@ class TrackAExtractor:
 
     Usage with TransformerLens, where the hook fires once per layer:
 
-        ex = TrackAExtractor(n_prompt=n_prompt, n_tokens=n_tokens)
+        ex = TrackAExtractor(n_prompt=n_prompt, n_tokens=n_tokens, n_layers=model.cfg.n_layers)
         def hook(pattern, hook):              # pattern: (batch, head, query, key)
             ex.add_layer(hook.layer(), pattern[0].detach())
             return pattern                    # unchanged; we only read it
@@ -55,7 +56,9 @@ class TrackAExtractor:
     testable without a model; the per-head results come back as host arrays.
     """
 
-    def __init__(self, *, n_prompt: int, n_tokens: int, compute_controls: bool = True, topology_heads: tuple[int, ...] | None = None) -> None:
+    def __init__(
+        self, *, n_prompt: int, n_tokens: int, n_layers: int, compute_controls: bool = True
+    ) -> None:
         if not 1 <= n_prompt < n_tokens:
             raise ValueError(f"need 1 <= n_prompt < n_tokens, got {n_prompt} and {n_tokens}")
         if topology_heads is not None and (
@@ -69,7 +72,7 @@ class TrackAExtractor:
         self.n_tokens = n_tokens
         self.compute_controls = compute_controls
         self._layers: list[int] = []
-        self._div: list[np.ndarray] = []
+        self._topology = MTopDivBatch(n_prompt=n_prompt, n_tokens=n_tokens, n_layers=n_layers)
         self._ent: list[np.ndarray] = []
         self._mass: list[np.ndarray] = []
 
@@ -86,16 +89,7 @@ class TrackAExtractor:
         if layer in self._layers:
             raise ValueError(f"layer {layer} was added twice")
         self._layers.append(layer)
-        if self.topology_heads is None:
-            selected = p
-        else:
-            indices = [h for h in range(len(p)) if layer * len(p) + h in self.topology_heads]
-            self._seen_topology_heads.extend(layer * len(p) + h for h in indices)
-            selected = p[indices]
-        self._div.append(
-            mtop_div_heads(selected, self.n_prompt).astype(np.float32)
-            if len(selected) else np.empty(0, dtype=np.float32)
-        )
+        self._topology.add(layer, p)
         if self.compute_controls:
             self._ent.append(attention_entropy(p, self.n_prompt).astype(np.float32))
             self._mass.append(attention_mass_on_prompt(p, self.n_prompt).astype(np.float32))
@@ -129,7 +123,8 @@ class TrackAExtractor:
         if self.topology_heads is not None and tuple(sorted(self._seen_topology_heads)) != self.topology_heads:
             raise ValueError("requested topology heads were not extracted")
         order = np.argsort(self._layers)  # layer-major, independent of hook firing order
-        div = np.concatenate([self._div[i] for i in order])
+        topology = self._topology.finish()
+        div = np.concatenate([topology[self._layers[i]] for i in order]).astype(np.float32)
         if self.compute_controls:
             ent = np.concatenate([self._ent[i] for i in order])
             mass = np.concatenate([self._mass[i] for i in order])
