@@ -37,15 +37,17 @@ def capture_response(model, tokens, n_prompt, layers):
     import torch
 
     extractor = TrackAExtractor(n_prompt=n_prompt, n_tokens=tokens.shape[1])
-    names = {f"blocks.{i}.hook_resid_post": i for i in layers}
+    names = {f"blocks.{i}.hook_resid_post" for i in layers}
     cache = {}
 
     def attention(pattern, hook):
         extractor.add_layer(hook.layer(), pattern[0].detach().cpu())
         return pattern
 
+    # TransformerBridge fires the resid_post alias under its own hook name, so the
+    # layer index comes from the hook rather than from the name that was requested.
     def residual(value, hook):
-        cache[f"layer_{names[hook.name]}"] = (
+        cache[f"layer_{hook.layer()}"] = (
             value[0, n_prompt:].detach().float().cpu().numpy().astype(np.float32)
         )
         return value

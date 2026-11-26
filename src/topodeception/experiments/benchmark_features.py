@@ -45,7 +45,7 @@ def feature_contract(plan):
         controls=["length", "attention_entropy", "prompt_mass", "residual_norm"],
         aggregation="mean-token-score",
         fit_unit=c["fit_unit"],
-        backend="transformer_lens",
+        backend="transformer_lens_bridge_unprocessed",
     )
 
 

@@ -1,6 +1,6 @@
 """Model loading with revision provenance that is actually true.
 
-`HookedTransformer.from_pretrained(name)` resolves whatever the hub's default branch
+`from_pretrained(name)` resolves whatever the hub's default branch
 points at today. Recording `revision: main` next to that is a claim, not a fact: `main`
 can move. This loader passes the requested revision to HuggingFace for both the model and
 the tokenizer, then records the immutable commit hash the hub resolved it to, taken from
@@ -18,7 +18,7 @@ __all__ = ["LoadedModel", "load_hooked_model"]
 
 @dataclass(frozen=True)
 class LoadedModel:
-    model: Any  # HookedTransformer
+    model: Any  # transformer_lens.model_bridge.TransformerBridge
     provenance: dict[str, Any]
 
 
@@ -55,14 +55,23 @@ def load_hooked_model(
     trust_remote_code: bool = False,
     bounded_weight_processing: bool = False,
 ) -> LoadedModel:
-    """Load `name` at `revision` through HuggingFace, wrap it in TransformerLens, and
-    return it with a provenance record containing the resolved commit hashes.
+    """Load `name` at `revision` through HuggingFace, wrap it in a TransformerLens
+    `TransformerBridge`, and return it with a provenance record containing the resolved
+    commit hashes.
 
-    TransformerLens caps some models below their native window (Llama-3.1-8B and Qwen3 at
-    2,048 tokens). `n_ctx` overrides that cap and must not exceed the model's native
-    `max_position_embeddings`."""
+    The bridge wraps the HuggingFace modules in place, so weights are loaded once,
+    straight onto `device`; on CUDA, `device_map="auto"` also shards a model too large for
+    one GPU. Weights are not processed. HookedTransformer's processing (folding norms,
+    centering writing weights) held about eight copies of the weights in memory, which is
+    infeasible at 70B, and it does not change attention patterns. For RMSNorm models such
+    as Llama and Qwen it does not change the residual stream either, because
+    TransformerLens only centers LayerNorm models: on Qwen3-0.6B the two loaders' features
+    agree to float32 precision.
+
+    `n_ctx` lifts TransformerLens's context cap (2,048 tokens for Llama-3.1-8B and Qwen3)
+    and must not exceed the model's native `max_position_embeddings`."""
     import torch
-    from transformer_lens import HookedTransformer
+    from transformer_lens.model_bridge import TransformerBridge
     from transformers import AutoModelForCausalLM, AutoTokenizer
 
     torch_dtype = getattr(torch, dtype)
@@ -70,8 +79,12 @@ def load_hooked_model(
         name, revision=revision, trust_remote_code=trust_remote_code
     )
     hf_model = AutoModelForCausalLM.from_pretrained(
-        name, revision=revision, torch_dtype=torch_dtype, trust_remote_code=trust_remote_code,
+        name,
+        revision=revision,
+        dtype=torch_dtype,
+        device_map="auto" if device == "cuda" else {"": device},
         attn_implementation="eager",
+        trust_remote_code=trust_remote_code,
     )
     model_commit = _commit_hash(hf_model.config)
     # Tokenizers in current transformers do not carry the commit they were loaded from,
@@ -87,13 +100,10 @@ def load_hooked_model(
     native_context = hf_model.config.max_position_embeddings
     if n_ctx is not None and n_ctx > native_context:
         raise ValueError(f"n_ctx={n_ctx} exceeds {name}'s native context {native_context}")
-    model = HookedTransformer.from_pretrained(
-        name,
-        hf_model=hf_model,
-        tokenizer=tokenizer,
-        device=device,
-        dtype=torch_dtype,
-        n_ctx=n_ctx,
+    # The bridge takes placement from hf_model.hf_device_map; passing a device as well
+    # would move a sharded model onto one device.
+    model = TransformerBridge.boot_transformers(
+        name, hf_model=hf_model, tokenizer=tokenizer, dtype=torch_dtype, n_ctx=n_ctx
     )
     # Loading is an inference operation; retain no autograd graph for folding.
     # This does not disable gradients on the returned model for future training.
@@ -102,6 +112,8 @@ def load_hooked_model(
             name, hf_model=hf_model, tokenizer=tokenizer, device=device, dtype=torch_dtype
         )
     provenance = {
+        "backend": "TransformerBridge, unprocessed weights",
+        "devices": sorted({str(p.device) for p in hf_model.parameters()}),
         "model": name,
         "requested_revision": revision,
         "resolved_model_commit": model_commit,
