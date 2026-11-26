@@ -1,11 +1,39 @@
 """Capture residuals and attention summaries in a single teacher-forced pass."""
 
+import os
+from pathlib import Path
+
 import numpy as np
 
 from .hooks import TrackAExtractor
 
+CGROUP_CPU_MAX = Path("/sys/fs/cgroup/cpu.max")
+
+
+def container_cpu_count() -> int:
+    """CPUs this process may actually use.
+
+    Container hosts expose every core (128 on the RunPod RTX PRO 6000 hosts) while the
+    cgroup quota allows far fewer (about 14). Torch sizes its thread pool from the visible
+    cores, and oversubscribing the quota made per-layer topology 2-3x slower on the pod.
+    Without a cgroup v2 quota file, or with quota "max", every visible core is usable.
+    """
+    if not CGROUP_CPU_MAX.exists():
+        return os.cpu_count()
+    quota, period = CGROUP_CPU_MAX.read_text().split()
+    if quota == "max":
+        return os.cpu_count()
+    return max(1, int(quota) // int(period))
+
 
 def capture_response(model, tokens, n_prompt, layers):
+    """Residuals for `layers` and per-head attention summaries for every layer.
+
+    Attention patterns are copied to the host and summarised there with torch's CPU
+    threads. On an RTX PRO 6000 shared with a generation job, the float64 Prim loop ran
+    faster on 12 CPU threads than on the GPU; an idle-GPU comparison is still open. The
+    caller sizes torch's thread pool with `container_cpu_count`.
+    """
     import torch
 
     extractor = TrackAExtractor(n_prompt=n_prompt, n_tokens=tokens.shape[1])
@@ -13,7 +41,7 @@ def capture_response(model, tokens, n_prompt, layers):
     cache = {}
 
     def attention(pattern, hook):
-        extractor.add_layer(hook.layer(), pattern[0].detach().float().cpu().numpy())
+        extractor.add_layer(hook.layer(), pattern[0].detach().cpu())
         return pattern
 
     def residual(value, hook):

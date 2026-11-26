@@ -7,7 +7,7 @@ from pathlib import Path
 import numpy as np
 
 from ..extraction.models import load_hooked_model
-from ..extraction.response import capture_response
+from ..extraction.response import capture_response, container_cpu_count
 from ..extraction.store import ShardWriter, read_manifest, read_shard
 from ..provenance import atomic_write_json, hash_file, hash_json
 from ..tokenization import assert_token_prefix, serialize_target_chat_response
@@ -103,6 +103,7 @@ def extract(
     c = plan["config"]
     out = Path(out) if resume and Path(out).exists() else fresh_directory(out)
     started = time.monotonic()
+    torch.set_num_threads(container_cpu_count())
     if device.startswith("cuda"):
         torch.cuda.reset_peak_memory_stats()
     loaded = load_hooked_model(

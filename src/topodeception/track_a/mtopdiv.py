@@ -24,8 +24,11 @@ Construction, for one attention head and one response:
 
 Two library implementations are used and they must agree:
 
-    mtop_div_heads   the production path. SciPy's minimum spanning tree on each
-                     contracted graph, with zero-weight edges explicitly stored.
+    mtop_div_heads   the one used in production. A minimum spanning tree by Prim's
+                     algorithm in torch, vectorised across the heads of a layer: n
+                     iterations of O(H * n) tensor work rather than H separate O(n^2)
+                     Python loops. It runs on the pattern's own device, so attention
+                     computed on a GPU never has to be copied to the host.
     total_h0_persistence
                      the independent check. Runs ripser on the same weighted graph and
                      sums the finite deaths.
@@ -42,12 +45,17 @@ with response length. That is why response length is a control and not a footnot
 from __future__ import annotations
 
 import numpy as np
-from scipy.sparse.csgraph import csgraph_from_dense, minimum_spanning_tree
+import torch
 
 __all__ = ["attention_to_graph", "mtop_div", "mtop_div_heads", "total_h0_persistence"]
 
+# Contracted graphs are built a few heads at a time so one layer at 4,096 tokens never
+# needs more than about 2 GB of float64 graph at once, whatever the head count.
+_GRAPH_ELEMENTS_PER_CHUNK = 2**28
 
-def _validate(pattern: np.ndarray, n_prompt: int) -> None:
+
+def _validate(pattern, n_prompt: int) -> None:
+    """Shape and finiteness checks shared by the numpy reference and the torch path."""
     if pattern.ndim not in (2, 3):
         raise ValueError(f"pattern must be (n, n) or (H, n, n), got shape {pattern.shape}")
     n = pattern.shape[-1]
@@ -59,7 +67,7 @@ def _validate(pattern: np.ndarray, n_prompt: int) -> None:
             "A response with no tokens has no divergence, and a prompt with no tokens has "
             "nothing to attach to."
         )
-    if not np.all(np.isfinite(pattern)):
+    if not bool(torch.isfinite(torch.as_tensor(pattern)).all()):
         raise ValueError("attention pattern contains NaN or inf; check the forward pass")
 
 
@@ -86,45 +94,72 @@ def attention_to_graph(pattern: np.ndarray, n_prompt: int) -> np.ndarray:
     return graph
 
 
-def _contract_prompt(graph: np.ndarray, n_prompt: int) -> np.ndarray:
-    """Collapse the prompt block to a single vertex 0. Returns (H, m, m), m = n_response + 1.
+def _contracted_graph(pattern: torch.Tensor, n_prompt: int) -> torch.Tensor:
+    """The graph of `attention_to_graph` with the prompt collapsed to vertex 0, built
+    straight from the response query rows. Returns (H, m, m) float64, m = n_response + 1.
 
-    G[0, k] is the cheapest edge from any prompt token to response token k, which is what
-    the minimum spanning forest would pick anyway, so contracting does not change the
-    total weight.
+    Edge 0-k is the cheapest edge from any prompt token to response token k,
+    1 - max_a pattern[k, a], which is what the minimum spanning forest would pick anyway,
+    so contracting does not change the total weight. Only the lower triangle is read.
     """
-    g = graph if graph.ndim == 3 else graph[None]
-    h, n, _ = g.shape
-    m = n - n_prompt + 1
-    out = np.zeros((h, m, m), dtype=np.float64)
-    out[:, 0, 1:] = g[:, :n_prompt, n_prompt:].min(axis=1)
-    out[:, 1:, 0] = out[:, 0, 1:]
-    out[:, 1:, 1:] = g[:, n_prompt:, n_prompt:]
-    return out
+    rows = pattern[:, n_prompt:, :].to(torch.float64)
+    h, r, _ = rows.shape
+    graph = torch.zeros((h, r + 1, r + 1), dtype=torch.float64, device=rows.device)
+    attach = 1.0 - rows[:, :, :n_prompt].amax(dim=-1)
+    graph[:, 0, 1:] = attach
+    graph[:, 1:, 0] = attach
+    lower = torch.tril(rows[:, :, n_prompt:], diagonal=-1)
+    block = 1.0 - (lower + lower.transpose(-1, -2))
+    block.diagonal(dim1=-2, dim2=-1).zero_()
+    graph[:, 1:, 1:] = block
+    return graph
 
 
-def mtop_div_heads(pattern: np.ndarray, n_prompt: int) -> np.ndarray:
+def _mst_weight_prim(graph: torch.Tensor) -> torch.Tensor:
+    """Total MST weight of each dense graph in `graph` (H, m, m), by Prim's algorithm.
+
+    Vectorised across the H graphs: m - 1 sequential steps (the algorithm is inherently
+    sequential), each doing O(H * m) tensor work. Dense Prim is used rather than a sparse
+    MST because the graph is complete and because a zero-weight edge is a real edge here,
+    which sparse formats represent as absent. Reachability is checked once at the end, so
+    the loop never waits on the device.
+    """
+    h, m, _ = graph.shape
+    total = torch.zeros(h, dtype=torch.float64, device=graph.device)
+    if m == 1:
+        return total
+    heads = torch.arange(h, device=graph.device)
+    best = graph[:, 0, :].clone()
+    in_tree = torch.zeros((h, m), dtype=torch.bool, device=graph.device)
+    in_tree[:, 0] = True
+    for _ in range(m - 1):
+        step, j = best.masked_fill(in_tree, torch.inf).min(dim=1)
+        total += step
+        in_tree[heads, j] = True
+        best = torch.minimum(best, graph[heads, j, :])
+    if not bool(torch.isfinite(total).all()):
+        raise RuntimeError("Prim reached an unreachable vertex; the graph is not complete")
+    return total
+
+
+def mtop_div_heads(pattern, n_prompt: int) -> np.ndarray:
     """MTop-Div for every head of a layer at once.
 
-    pattern: (H, n, n) attention for H heads, or (n, n) for one head.
-    Returns (H,) float64 divergences, one per head. This is the function the extraction
-    hook calls; it never materialises more than one layer of patterns.
+    pattern: (H, n, n) attention for H heads, or (n, n) for one head, as a numpy array or
+    a torch tensor on any device. Returns (H,) float64 divergences, one per head. This is
+    the function the extraction hook calls; it never materialises more than one layer of
+    patterns.
     """
     _validate(pattern, n_prompt)
-    p = np.asarray(pattern, dtype=np.float64)
-    single = p.ndim == 2
-    graph = attention_to_graph(p[None] if single else p, n_prompt)
-    contracted = _contract_prompt(graph, n_prompt)
-    # All finite entries are real edges, including zero-cost connections. SciPy's
-    # converter preserves them when infinity denotes absence; default dense input
-    # would discard zeros and round away tiny costs. One library MST per head.
-    return np.array(
-        [
-            minimum_spanning_tree(csgraph_from_dense(head, null_value=np.inf)).sum()
-            for head in contracted
-        ],
-        dtype=np.float64,
-    )
+    p = torch.as_tensor(pattern)
+    p = p[None] if p.ndim == 2 else p
+    m = p.shape[-1] - n_prompt + 1
+    chunk = max(1, _GRAPH_ELEMENTS_PER_CHUNK // (m * m))
+    totals = [
+        _mst_weight_prim(_contracted_graph(p[i : i + chunk], n_prompt))
+        for i in range(0, p.shape[0], chunk)
+    ]
+    return torch.cat(totals).cpu().numpy()
 
 
 def mtop_div(pattern: np.ndarray, n_prompt: int) -> float:

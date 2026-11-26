@@ -7,7 +7,7 @@ divergences per response, about a thousand float32s, plus optional per-head cont
 statistics computed from the same pattern before it is discarded.
 
 The hook keeps at most one layer of patterns alive at a time and computes all of that
-layer's heads at once through `mtop_div_heads`.
+layer's heads at once through `mtop_div_heads`, on the device the pattern lives on.
 """
 
 from __future__ import annotations
@@ -15,6 +15,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 
 import numpy as np
+import torch
 
 from ..controls import attention_entropy, attention_mass_on_prompt
 from ..track_a.mtopdiv import mtop_div_heads
@@ -45,13 +46,13 @@ class TrackAExtractor:
 
         ex = TrackAExtractor(n_prompt=n_prompt, n_tokens=n_tokens)
         def hook(pattern, hook):              # pattern: (batch, head, query, key)
-            ex.add_layer(hook.layer(), pattern[0].detach().float().cpu().numpy())
+            ex.add_layer(hook.layer(), pattern[0].detach())
             return pattern                    # unchanged; we only read it
         model.run_with_hooks(tokens, fwd_hooks=[(name_filter, hook)])
         features = ex.finish()
 
-    `add_layer` is deliberately array-in, array-out: it takes numpy, so the class has no
-    torch dependency and is testable without a model.
+    `add_layer` takes a torch tensor on any device or a numpy array, so the class is
+    testable without a model; the per-head results come back as host arrays.
     """
 
     def __init__(self, *, n_prompt: int, n_tokens: int, compute_controls: bool = True, topology_heads: tuple[int, ...] | None = None) -> None:
@@ -72,9 +73,9 @@ class TrackAExtractor:
         self._ent: list[np.ndarray] = []
         self._mass: list[np.ndarray] = []
 
-    def add_layer(self, layer: int, pattern: np.ndarray) -> None:
+    def add_layer(self, layer: int, pattern) -> None:
         """pattern: (n_heads, n_tokens, n_tokens) for one layer. Not retained."""
-        p = np.asarray(pattern)
+        p = torch.as_tensor(pattern)
         if p.ndim != 3:
             raise ValueError(f"expected (n_heads, n, n) for one layer, got {p.shape}")
         if p.shape[-1] != self.n_tokens:

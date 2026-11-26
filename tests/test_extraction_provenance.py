@@ -43,6 +43,35 @@ def test_extractor_matches_direct_computation():
     )
 
 
+def test_extractor_accepts_torch_tensors_with_numpy_results():
+    torch = pytest.importorskip("torch")
+    rng = np.random.default_rng(4)
+    p = causal(rng, 18, 3)
+    from_numpy = TrackAExtractor(n_prompt=6, n_tokens=18)
+    from_numpy.add_layer(0, p)
+    from_tensor = TrackAExtractor(n_prompt=6, n_tokens=18)
+    from_tensor.add_layer(0, torch.from_numpy(p).to(torch.bfloat16))
+    a, b = from_numpy.finish(), from_tensor.finish()
+    assert b.divergences.dtype == np.float32
+    # bf16 rounding of the pattern moves each weight by at most ~0.4%.
+    np.testing.assert_allclose(a.divergences, b.divergences, rtol=2e-2)
+    np.testing.assert_allclose(a.prompt_mass, b.prompt_mass, rtol=2e-2)
+
+
+def test_container_cpu_count_reads_the_cgroup_quota(tmp_path, monkeypatch):
+    import os
+
+    from topodeception.extraction import response
+
+    cpu_max = tmp_path / "cpu.max"
+    monkeypatch.setattr(response, "CGROUP_CPU_MAX", cpu_max)
+    assert response.container_cpu_count() == os.cpu_count()
+    cpu_max.write_text("1360000 100000\n")
+    assert response.container_cpu_count() == 13
+    cpu_max.write_text("max 100000\n")
+    assert response.container_cpu_count() == os.cpu_count()
+
+
 def test_extractor_rejects_a_token_count_mismatch():
     rng = np.random.default_rng(2)
     ex = TrackAExtractor(n_prompt=3, n_tokens=10)
