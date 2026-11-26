@@ -47,18 +47,39 @@ its entrypoint in the wrong directory; no responses were generated. The
 packager now verifies required entrypoint/build paths before producing its
 archive. The account displayed a $0.09 reduction after removal.
 
-## Active deployment
+The second attempt, pod `q4ielcvj2jn1d3` (US-NC-2, `codex-home` volume), started
+at 21:05 UTC on November 25 and failed at 21:08 UTC in smoke extraction.
+Smoke generation had succeeded. TransformerLens caps Llama-3.1-8B at 2,048 tokens,
+below the plan's 4,096-token `max_sequence_tokens`. The job exited 1, and the
+pod removed itself at 21:18 UTC after the ten-minute grace (about $0.65). Its
+log and smoke outputs remain on `codex-home` under
+`/workspace/llama-pilot-q4ielcvj2jn1d3`. Commit `a4fdf9c` loads the model with
+`n_ctx` set to the cap, bounded by the model's native window.
 
-Pod `q4ielcvj2jn1d3` launched on SPAR in US-NC-2 using the existing `codex-home`
-volume, after the attempted EU-RO-1 allocation lost capacity. It runs an RTX
-PRO 6000 at $2.701/hour including the 80 GB container disk. The pod-side timer
-was verified at 2026-11-25 21:05:38 UTC. The 72-hour job deadline is November
-28 at 16:05:38 Eastern; removal is scheduled by 16:16:08 Eastern, with earlier
-removal on completion or error. The maximum planning estimate including the
-prior attempt reserve is $195.65.
+The third attempt, pod `5yipkpicweqsww` below, passed generation. It was then
+OOM-killed (exit 137, `oom_kill 1`) while TransformerLens converted the model
+for smoke extraction. That pod's container is limited to 94 GB of RAM.
+TransformerLens's default weight processing (`fold_ln`, `center_writing_weights`,
+`center_unembed`) clones the full state dict at several steps. On this pod,
+converting on the GPU exhausted 95 GB of VRAM, and converting from CPU weights
+was also killed. The US-NC-2 host for the second attempt had 180 GB of RAM and
+loaded the model. The run needs a host with at least that much RAM, or a
+leaner conversion. The pod removed itself after the grace period.
 
-Persistent outputs: `/workspace/llama-pilot-q4ielcvj2jn1d3`.
-Local source/preflight bundle: `data/llama-benchmark/full-ready-rtx_pro_6000-20261125`.
+## Last deployment (failed)
+
+Pod `5yipkpicweqsww` (`spar-llama-full-20261125b`) launched on SPAR in EU-RO-1
+with the `topodeception_data` volume, because US-NC-2 had no GPU capacity.
+It runs an RTX PRO 6000 (28 vCPU) at $2.701/hour, including the 80 GB container
+disk. The payload was restaged from `a4fdf9c`. The plan's tasks, split and
+Apollo data are byte-identical to the previous staging; only the recorded
+project commit, and therefore the plan hash, changed. The pod-side timer was
+verified at 2026-11-26 00:16:42 UTC. The 72-hour job deadline is 2026-11-29
+00:16:42 UTC, and removal is scheduled by 00:27:12 UTC. The pod is removed
+earlier on completion or error.
+
+Persistent outputs: `/workspace/llama-pilot-5yipkpicweqsww`.
+Local source/preflight bundle: `data/llama-benchmark/full-ready-rtx_pro_6000-20261125b`.
 The active connection record is ignored by Git and can be used for later
 inspection without reconstructing this chat. Full-run intermediate files are
 `full/generations/progress.json` and `full/features/progress.json`; the initial
