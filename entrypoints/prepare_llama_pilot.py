@@ -13,6 +13,10 @@ if __name__ == "__main__":
     parser.add_argument("--out", required=True)
     parser.add_argument("--mode", choices=sorted(MODES), required=True)
     parser.add_argument("--hardware", choices=sorted(HARDWARE), required=True)
+    parser.add_argument(
+        "--reuse-plan",
+        help="existing plan directory, for an extraction rerun on its saved generations",
+    )
     args = parser.parse_args()
     print(
         json.dumps(
@@ -23,6 +27,7 @@ if __name__ == "__main__":
                 args.out,
                 args.mode,
                 args.hardware,
+                reuse_plan=args.reuse_plan,
             ),
             indent=2,
         )

@@ -7,7 +7,7 @@ from pathlib import Path
 
 from ..data.schema import Response, write_jsonl
 from ..provenance import atomic_write_json, hash_file
-from .benchmark_data import fresh_directory, prepare, read_config, read_generations
+from .benchmark_data import fresh_directory, prepare, read_config, read_generations, read_plan
 
 
 def generation_records(plan, generations, out):
@@ -64,13 +64,15 @@ def generation_records(plan, generations, out):
     return report
 
 
-# Job length per mode. Every mode first runs a one-response smoke phase, then the phase
-# named after the mode; ops/remote_llama_pilot.sh sets each phase's response count
-# (trial 5, pilot 100, full all). Limited phases only draw training-partition tasks.
+# Job length per mode. ops/remote_llama_pilot.sh sets each mode's phases and response
+# counts: trial, pilot and full first run a one-response smoke phase, then 5, 100 or all
+# responses; extract reruns only the full phase on generations copied in from an earlier
+# run, so only extraction does work. Limited phases only draw training-partition tasks.
 MODES = {
     "trial": dict(job_minutes=90, expected_minutes=[45, 75]),
     "pilot": dict(job_minutes=540, expected_minutes=[90, 180]),
     "full": dict(job_minutes=4320, expected_minutes=[1200, 3600]),
+    "extract": dict(job_minutes=720, expected_minutes=[60, 300]),
 }
 
 # Quoted on-demand prices including the container disk. min_vram_gib is summed over GPUs;
@@ -87,16 +89,32 @@ HARDWARE = {
 APPROVED_USD = {
     ("meta-llama/Llama-3.1-8B-Instruct", "pilot"): 25.50,
     ("meta-llama/Llama-3.1-8B-Instruct", "full"): 196.00,
+    # The full run's extraction rerun, inside the same $196 authorization (~$16 spent).
+    ("meta-llama/Llama-3.1-8B-Instruct", "extract"): 34.00,
     ("meta-llama/Llama-3.1-70B-Instruct", "trial"): 10.50,
 }
 
 
-def package_pilot(config, apollo_root, rewardhack_root, out, mode="pilot", hardware="rtx_pro_6000"):
+def package_pilot(
+    config,
+    apollo_root,
+    rewardhack_root,
+    out,
+    mode="pilot",
+    hardware="rtx_pro_6000",
+    reuse_plan=None,
+):
     """Snapshot explicit source paths only; exclude credentials, caches and old results."""
     project = Path(__file__).resolve().parents[3]
     rewardhack_root = Path(rewardhack_root).resolve()
     out = fresh_directory(out)
-    plan = prepare(read_config(config), out / "plan", apollo_root)
+    if reuse_plan is None:
+        plan = prepare(read_config(config), out / "plan", apollo_root)
+    else:
+        # Extraction reruns keep the plan their generations were made under: every
+        # generated row carries that plan's hash.
+        shutil.copytree(reuse_plan, out / "plan")
+        plan = read_plan(out / "plan" / "plan.json")
     payload = out / "payload"
     payload.mkdir()
     selections = {

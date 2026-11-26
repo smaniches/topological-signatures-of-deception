@@ -16,6 +16,10 @@ parser.add_argument(
     action="store_true",
     help="pod has no network volume; outputs must be copied off before removal",
 )
+parser.add_argument(
+    "--seed-from",
+    help="earlier run's /workspace output directory whose generations an extract job reuses",
+)
 args = parser.parse_args()
 print(
     json.dumps(
@@ -26,6 +30,7 @@ print(
             args.pod_id,
             args.billing_started,
             persistent_volume=not args.no_volume,
+            seed_from=args.seed_from,
         )
     )
 )

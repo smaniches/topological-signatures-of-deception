@@ -12,13 +12,16 @@ from ..provenance import atomic_write_json, hash_file
 from .pilot import APPROVED_USD, HARDWARE, MODES
 
 
-def launch(staged, host, port, pod_id, billing_started, *, persistent_volume=True):
+def launch(staged, host, port, pod_id, billing_started, *, persistent_volume=True, seed_from=None):
     """Arm removal, upload the staged payload and start the job on a deployed pod.
 
     Outputs go to /workspace. With `persistent_volume` the launch refuses a pod without a
     network volume mounted there. A trial on hardware only available away from the
     project's volumes passes False; its outputs then vanish with the pod, so the operator
     copies them off before the removal grace ends.
+
+    `seed_from` names an earlier run's output directory on the same volume; its completed
+    full-run generations and records are copied in, so an extract-mode job only extracts.
     """
     staged = Path(staged).resolve()
     report = json.loads((staged / "preflight.json").read_text())
@@ -74,6 +77,15 @@ def launch(staged, host, port, pod_id, billing_started, *, persistent_volume=Tru
             f"cp {base}/pilot.tar.gz {out}/source.tar.gz; cp {base}/pilot/plan/plan.json {out}/plan.json"
         )
         upload(staged / "preflight.json", out + "/preflight.json")
+        if (seed_from is None) != (report["mode"] != "extract"):
+            raise ValueError("extract mode needs seed_from, and only extract mode takes it")
+        if seed_from is not None:
+            if not re.fullmatch(r"/workspace/llama-pilot-[a-z0-9]+", seed_from):
+                raise ValueError("seed_from must be an earlier run's /workspace output directory")
+            remote(
+                f"test -f {seed_from}/full/generations/manifest.json; mkdir -p {out}/full; "
+                f"cp -a {seed_from}/full/generations {seed_from}/full/records {out}/full/"
+            )
         remote(f"umask 077; cat > {base}/hf-token", input=token.encode())
         if time.time() - billing_started >= 600:
             raise ValueError("provisioning allowance exhausted")

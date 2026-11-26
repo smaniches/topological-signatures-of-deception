@@ -53,7 +53,13 @@ case "$BACKEND" in
     GENERATE_ARGS=(--vllm-python "$PILOT_ROOT/vllm-venv/bin/python");;
   *) exit 2;;
 esac
-for PHASE in smoke "$LLAMA_RUN_MODE"; do
+case "$LLAMA_RUN_MODE" in
+  # The launcher copied a completed full generation in; generate and records see it as done.
+  extract) PHASES=(full);;
+  trial|pilot|full) PHASES=(smoke "$LLAMA_RUN_MODE");;
+  *) exit 2;;
+esac
+for PHASE in "${PHASES[@]}"; do
   case "$PHASE" in
     smoke) LIMIT=(--limit 1);;
     trial) LIMIT=(--limit 5);;
