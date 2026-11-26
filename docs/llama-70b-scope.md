@@ -210,3 +210,24 @@ arrives once 8B extraction starts, around 05:30 UTC on 2026-11-26.
   from malformed JSON would roughly triple the labelable 8B responses. That is
   a methods choice, because the prompt's own evaluator parses strictly. Decide
   it before any held-out results are read.
+
+## Full run (2026-11-26, pod `t64z4yv9c37qj8`)
+
+**Approval and cap.** Approved by the owner (SPAR budget near $1k). The job
+deadline is 42 hours, 3x the 14-hour upper estimate, because 70B GPU extraction
+has never run. With the one-hour removal grace of a run without a volume, the
+worst case is $234 against a $235 row (`RUNS` in `pilot.py`). The expected cost
+is $45-75.
+
+**Pod.** SPAR team, 2x RTX PRO 6000, $5.41/hour, 250 GB container disk, no
+network volume. No region with a volume had two of these GPUs. Deployed
+14:07 UTC, launched at 98 s, and the pod-side timer was armed at 154,830 s.
+Plan `77dd8740` (the trial's), payload from `1aabbed`.
+
+**Changes since the trial.**
+- Topology runs on the GPU, with one Prim over several layers' graphs at once
+  (`1aabbed`). The results are bit-identical; the speedup is measured here.
+- The pod waits an hour after the job before removing itself.
+  `entrypoints/pull_llama_run.py` copies the outputs to
+  `data/llama-benchmark/full-70b-rtx_pro_6000_x2-20261126/remote-out/` every
+  10 minutes.
