@@ -29,10 +29,11 @@ def container_cpu_count() -> int:
 def capture_response(model, tokens, n_prompt, layers):
     """Residuals for `layers` and per-head attention summaries for every layer.
 
-    Attention patterns are copied to the host and summarised there with torch's CPU
-    threads. On an RTX PRO 6000 shared with a generation job, the float64 Prim loop ran
-    faster on 12 CPU threads than on the GPU; an idle-GPU comparison is still open. The
-    caller sizes torch's thread pool with `container_cpu_count`.
+    Attention patterns are summarised on the GPU that computed them. On an idle RTX PRO
+    6000, one 64-head layer took 0.06 s at 800 response tokens and 0.31 s at 2,050,
+    about 9x faster than 32 CPU threads, with identical results. (An earlier
+    measurement favoured the CPU because a generation job shared the GPU.) The caller
+    still sizes torch's CPU thread pool with `container_cpu_count`.
     """
     import torch
 
@@ -41,7 +42,7 @@ def capture_response(model, tokens, n_prompt, layers):
     cache = {}
 
     def attention(pattern, hook):
-        extractor.add_layer(hook.layer(), pattern[0].detach().cpu())
+        extractor.add_layer(hook.layer(), pattern[0].detach())
         return pattern
 
     # TransformerBridge fires the resid_post alias under its own hook name, so the
