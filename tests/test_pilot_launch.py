@@ -104,20 +104,29 @@ def test_70b_trial_launches_on_two_gpus_and_unapproved_modes_are_refused(staged,
         pilot_launch.launch(staged, "example.test", 22, "pod1", pilot_launch.time.time())
 
 
-def test_extract_launch_seeds_generations_and_requires_a_seed(staged, monkeypatch):
+def test_extract_launch_seeds_generations_and_requires_a_seed(staged, tmp_path, monkeypatch):
     report = json.loads((staged / "preflight.json").read_text())
     report.update(mode="extract", job_minutes=720, capped_estimate_usd=33.58)
     (staged / "preflight.json").write_text(json.dumps(report))
+    seed = tmp_path / "old-run"
+    (seed / "full/generations").mkdir(parents=True)
+    (seed / "full/records").mkdir()
+    (seed / "full/generations/manifest.json").write_text("{}")
     monkeypatch.setenv("HFTOKEN", "test-private-value")
     monkeypatch.setattr(pilot_launch.time, "sleep", lambda _: None)
     calls = []
-    monkeypatch.setattr(pilot_launch.subprocess, "run", lambda cmd, **kw: calls.append(cmd[-1]))
-    seed = "/workspace/llama-pilot-old1"
+
+    def run(cmd, **kwargs):
+        calls.append((cmd, kwargs))
+        return SimpleNamespace(stdout=b"archive")
+
+    monkeypatch.setattr(pilot_launch.subprocess, "run", run)
     pilot_launch.launch(
         staged, "example.test", 22, "pod1", pilot_launch.time.time(), seed_from=seed
     )
-    copy = next(i for i, c in enumerate(calls) if "cp -a" in c and seed in c)
-    start = next(i for i, c in enumerate(calls) if "LLAMA_RUN_MODE=extract" in c)
+    copy = next(i for i, (cmd, _) in enumerate(calls) if "tar xz" in cmd[-1])
+    assert calls[copy][1]["input"] == b"archive"
+    start = next(i for i, (cmd, _) in enumerate(calls) if "LLAMA_RUN_MODE=extract" in cmd[-1])
     assert copy < start
     with pytest.raises(ValueError, match="seed_from"):
         pilot_launch.launch(staged, "example.test", 22, "pod1", pilot_launch.time.time())
