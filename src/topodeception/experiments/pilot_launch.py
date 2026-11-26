@@ -11,7 +11,7 @@ import time
 from pathlib import Path
 
 from ..provenance import atomic_write_json, hash_file
-from .pilot import APPROVED_USD, HARDWARE, MODES
+from .pilot import HARDWARE, RUNS
 
 
 def launch(staged, host, port, pod_id, billing_started, *, persistent_volume=True, seed_from=None):
@@ -28,10 +28,11 @@ def launch(staged, host, port, pod_id, billing_started, *, persistent_volume=Tru
     """
     staged = Path(staged).resolve()
     report = json.loads((staged / "preflight.json").read_text())
+    run = RUNS[report["model"], report["mode"]]
     if (
-        report["job_minutes"] != MODES[report["mode"]]["job_minutes"]
+        report["job_minutes"] != run["job_minutes"]
         or report["hourly_usd"] != HARDWARE[report["hardware"]]["hourly_usd"]
-        or report["capped_estimate_usd"] > APPROVED_USD[report["model"], report["mode"]]
+        or report["capped_estimate_usd"] > run["approved_usd"]
     ):
         raise ValueError("approved budget exceeded")
     if hash_file(staged / "pilot.tar.gz") != report["payload_hash"]:

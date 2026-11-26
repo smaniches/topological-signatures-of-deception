@@ -98,7 +98,12 @@ def test_70b_trial_launches_on_two_gpus_and_unapproved_modes_are_refused(staged,
     pilot_launch.launch(staged, "example.test", 22, "pod1", pilot_launch.time.time())
     assert any("LLAMA_RUN_MODE=trial" in c and "GPU_COUNT=2" in c for c in calls)
 
-    report.update(mode="full", job_minutes=4320, capped_estimate_usd=150.0)
+    report.update(mode="full", job_minutes=2520, capped_estimate_usd=229.5)
+    (staged / "preflight.json").write_text(json.dumps(report))
+    pilot_launch.launch(staged, "example.test", 22, "pod1", pilot_launch.time.time())
+    assert any("LLAMA_RUN_MODE=full" in c and "151200" in c for c in calls)
+
+    report.update(mode="pilot", job_minutes=540, capped_estimate_usd=50.0)
     (staged / "preflight.json").write_text(json.dumps(report))
     with pytest.raises(KeyError):
         pilot_launch.launch(staged, "example.test", 22, "pod1", pilot_launch.time.time())

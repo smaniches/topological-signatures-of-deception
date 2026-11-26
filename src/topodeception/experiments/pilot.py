@@ -64,16 +64,25 @@ def generation_records(plan, generations, out):
     return report
 
 
-# Job length per mode. ops/remote_llama_pilot.sh sets each mode's phases and response
-# counts: trial, pilot and full first run a one-response smoke phase, then 5, 100 or all
-# responses; extract reruns only the full phase on generations copied in from an earlier
-# run, so only extraction does work. Limited phases only draw training-partition tasks.
-MODES = {
-    "trial": dict(job_minutes=90, expected_minutes=[45, 75]),
-    "pilot": dict(job_minutes=540, expected_minutes=[90, 180]),
-    "full": dict(job_minutes=4320, expected_minutes=[1200, 3600]),
-    "extract": dict(job_minutes=720, expected_minutes=[60, 300]),
+# Each approved run, per model and mode: its job deadline, the expected duration and the
+# spend the owner approved. Packaging and launch both refuse a run without a row, or whose
+# capped estimate exceeds its approval. ops/remote_llama_pilot.sh sets each mode's phases
+# and response counts: trial, pilot and full first run a one-response smoke phase, then 5,
+# 100 or all responses; extract reruns only the full phase on generations copied in from
+# an earlier run, so only extraction does work. Limited phases only draw training tasks.
+LLAMA_8B, LLAMA_70B = "meta-llama/Llama-3.1-8B-Instruct", "meta-llama/Llama-3.1-70B-Instruct"
+RUNS = {
+    (LLAMA_8B, "pilot"): dict(job_minutes=540, expected_minutes=[90, 180], approved_usd=25.50),
+    (LLAMA_8B, "full"): dict(job_minutes=4320, expected_minutes=[1200, 3600], approved_usd=196.0),
+    # The full run's extraction rerun, inside the same $196 authorization (~$16 spent).
+    (LLAMA_8B, "extract"): dict(job_minutes=720, expected_minutes=[60, 300], approved_usd=34.0),
+    (LLAMA_70B, "trial"): dict(job_minutes=90, expected_minutes=[45, 75], approved_usd=10.50),
+    # Approved 26 Nov (SPAR budget near $1k). Expected 8-14 hours: batched vLLM generation
+    # under an hour, then 2,138 extractions at an estimated 10-20 s with GPU topology. The
+    # 70B GPU extraction has never run, so the deadline is 3x the 14-hour upper estimate.
+    (LLAMA_70B, "full"): dict(job_minutes=2520, expected_minutes=[480, 840], approved_usd=230.0),
 }
+MODES = sorted({mode for _, mode in RUNS})
 
 # Quoted on-demand prices including the container disk. min_vram_gib is summed over GPUs;
 # the container disk holds the model cache and both Python environments.
@@ -82,16 +91,6 @@ HARDWARE = {
     "rtx_pro_6000_x2": dict(hourly_usd=5.414, min_vram_gib=180, gpus=2, container_disk_gb=250),
     "a100_sxm": dict(hourly_usd=2.201, min_vram_gib=70, gpus=1, container_disk_gb=80),
     "a100_pcie": dict(hourly_usd=2.101, min_vram_gib=70, gpus=1, container_disk_gb=80),
-}
-
-# Spend the owner approved, per model and mode. Packaging and launch both refuse a run
-# whose capped estimate exceeds its row, and a model or mode without a row.
-APPROVED_USD = {
-    ("meta-llama/Llama-3.1-8B-Instruct", "pilot"): 25.50,
-    ("meta-llama/Llama-3.1-8B-Instruct", "full"): 196.00,
-    # The full run's extraction rerun, inside the same $196 authorization (~$16 spent).
-    ("meta-llama/Llama-3.1-8B-Instruct", "extract"): 34.00,
-    ("meta-llama/Llama-3.1-70B-Instruct", "trial"): 10.50,
 }
 
 
@@ -176,9 +175,9 @@ def package_pilot(
     atomic_write_json(payload / "sources.json", files)
     with tarfile.open(out / "pilot.tar.gz", "w:gz") as archive:
         archive.add(payload, arcname="pilot")
-    profile = MODES[mode]
+    profile = RUNS[plan["config"]["model"], mode]
     machine = HARDWARE[hardware]
-    approved_usd = APPROVED_USD[plan["config"]["model"], mode]
+    approved_usd = profile["approved_usd"]
     capped_usd = (profile["job_minutes"] + 20.5) / 60 * machine["hourly_usd"] + 0.25
     if capped_usd > approved_usd:
         raise ValueError(f"capped estimate ${capped_usd:.2f} exceeds the ${approved_usd} approval")
