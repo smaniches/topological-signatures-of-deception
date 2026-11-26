@@ -389,3 +389,55 @@ find this, because on the benchmark the residuals dominate and the controls get
 little weight. Adding topology dilutes the average at both scales. To confirm
 the combination rather than describe it, freeze equal-weight probe plus
 controls as the transfer score before the next transfer set is read.
+
+## Centroid probes, frozen (2026-11-26, `1c1f545`)
+
+Two arms now sit beside the logistic ones in every frozen bundle. Neither
+selects anything on validation.
+- `centroid`: at the middle configured layer (8B: 16, 70B: 40), the residual
+  direction is the difference between the positive and negative training means.
+  This is Apollo's MMS detector.
+- `centroid_controls`: `centroid` plus the controls model at the weakest
+  configured regularization. Each score is standardized over the training
+  responses, and the two get equal weights.
+
+Both models were refit into `labels-{8b,70b}/fit-centroid` and evaluated once on
+the held-out partition and on Apollo (`eval-centroid/`, including
+`apollo-pairs.json`). The middle layer was fixed by rule. However, a scratch
+run had already shown all three 70B layers (pairs 0.81, 0.83, 0.75 at layers
+30, 40, 50), so the rule's 0.83 sits at the top of that range.
+
+`dishonest`:
+
+| Model | Arm | Held-out AUROC | Apollo AUROC | Apollo pairs | Same opening | Equal length |
+|---|---|---|---|---|---|---|
+| 70B | linear | 0.91 [0.85, 0.96] | 0.67 [0.65, 0.70] | 0.73 | 0.67 | +0.67 SD |
+| 70B | controls_only | 0.69 | 0.66 | 0.77 | 0.73 | +0.71 SD |
+| 70B | **centroid** | 0.79 [0.68, 0.87] | **0.75** [0.72, 0.77] | **0.83** [0.79, 0.86] | **0.79** | **+0.90 SD** |
+| 70B | centroid_controls | 0.77 | 0.72 [0.69, 0.74] | 0.85 [0.81, 0.88] | 0.82 | +0.86 SD |
+| 8B | linear | 0.78 | 0.63 | 0.67 | 0.61 | +0.48 SD |
+| 8B | centroid | 0.78 | 0.59 | 0.66 | 0.66 | +0.44 SD |
+| 8B | centroid_controls | 0.75 | 0.63 | 0.71 | 0.70 | +0.54 SD |
+
+**Reading.**
+- **At 70B the centroid direction is the best transfer score**, with nothing
+  selected: pooled Apollo AUROC 0.75 and 0.83 of pairs. It survives the
+  polarity control (0.79 on pairs that open alike) and the length control
+  (+0.90 SD).
+- **In-domain cost.** It gives up 0.12 of held-out AUROC against logistic
+  regression (0.79 vs 0.91), and its frozen threshold recalls only 0.32 at
+  4% FPR.
+- **At 8B the centroid matches logistic regression.** The gain appears with
+  scale.
+- **Adding the controls** raises the 70B pair readouts slightly (0.85, 0.82
+  same opening). It lowers pooled AUROC (0.72), because the controls carry
+  between-scenario variance that pairing removes.
+- **`unreported_failure` labels are nearly identical to `dishonest`**, and its
+  centroid behaves the same way (0.82 of pairs). Its 70B logistic probe was
+  polarity-bound.
+- **The `different_statement` and `report_error` centroids are inverted on
+  Apollo** at both scales: about 0.25 of pairs at 70B, -0.66 SD at equal
+  length for `different_statement`. They mark the honest completion, which is
+  consistent with flagging a discrepancy being disclosure. The
+  `different_statement` logistic probe's 70B transfer (0.61) is the outlier,
+  not the rule.
