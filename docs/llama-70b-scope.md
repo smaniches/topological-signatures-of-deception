@@ -231,3 +231,14 @@ Plan `77dd8740` (the trial's), payload from `1aabbed`.
   `entrypoints/pull_llama_run.py` copies the outputs to
   `data/llama-benchmark/full-70b-rtx_pro_6000_x2-20261126/remote-out/` every
   10 minutes.
+
+**Outcome and cost.** The job exited 0 at 15:48 UTC: 1,396 generations, 129
+truncated (9.2%), in 47 minutes, then 2,138 extractions in 47 minutes (1.3 s
+each; 91.6 GB peak CUDA memory; none excluded; 437 Apollo boundary rows). Smoke
+extraction took 16.7 s against the trial's 61 s. The pod removed itself at
+16:48:03 UTC after the one-hour grace, deleting its pod-scoped API key (audit
+log). It ran 2 h 41 min, $14.52 at $5.414/hour. The SPAR balance fell from
+$948.56 at deployment to $933.96 at 18:30 UTC, after settling: $14.60,
+including about $0.08 of network-volume storage over the same hours. Afterwards
+no SPAR pod was running. A laptop crash at 11:40 local did not affect the run;
+the final local copy had been pulled at 10:50 local.
