@@ -109,6 +109,72 @@ def test_70b_trial_launches_on_two_gpus_and_unapproved_modes_are_refused(staged,
         pilot_launch.launch(staged, "example.test", 22, "pod1", pilot_launch.time.time())
 
 
+def test_no_volume_launch_takes_an_hour_of_grace_and_counts_its_cost(staged, monkeypatch):
+    report = json.loads((staged / "preflight.json").read_text())
+    report.update(
+        model="meta-llama/Llama-3.1-70B-Instruct",
+        mode="full",
+        job_minutes=2520,
+        hardware="rtx_pro_6000_x2",
+        hourly_usd=5.414,
+        gpus=2,
+        min_vram_gib=180,
+        capped_estimate_usd=229.49,
+        approved_usd=235.0,
+    )
+    (staged / "preflight.json").write_text(json.dumps(report))
+    monkeypatch.setenv("HFTOKEN", "test-private-value")
+    monkeypatch.setattr(pilot_launch.time, "sleep", lambda _: None)
+    calls = []
+    monkeypatch.setattr(pilot_launch.subprocess, "run", lambda cmd, **kw: calls.append(cmd[-1]))
+    started = pilot_launch.time.time()
+    record = pilot_launch.launch(
+        staged, "example.test", 22, "pod1", started, persistent_volume=False
+    )
+    assert any("AUTOSTOP_GRACE_SECONDS=3600" in c for c in calls)
+    assert any(f"{2520 * 60 + 3630}s" in c for c in calls)
+    assert record["removal_by"] == started + 600 + 2520 * 60 + 3630
+
+    report.update(capped_estimate_usd=231.0)  # within $235, but not with the extra $4.51
+    (staged / "preflight.json").write_text(json.dumps(report))
+    with pytest.raises(ValueError, match="budget"):
+        pilot_launch.launch(staged, "example.test", 22, "pod1", started, persistent_volume=False)
+
+
+def test_pull_reports_done_only_when_checked_before_the_copy(tmp_path, monkeypatch):
+    import io
+    import tarfile
+
+    connection = tmp_path / "run.json"
+    connection.write_text(
+        json.dumps(dict(host="example.test", port=22, output="/workspace/llama-pilot-pod1"))
+    )
+    buffer = io.BytesIO()
+    with tarfile.open(fileobj=buffer, mode="w:gz") as archive:
+        data = b"{}"
+        info = tarfile.TarInfo("llama-pilot-pod1/full/progress.json")
+        info.size = len(data)
+        archive.addfile(info, io.BytesIO(data))
+    order = []
+
+    def run(cmd, **kwargs):
+        if cmd[0] == "ssh" and cmd[-1].startswith("test -e"):
+            order.append("done-check")
+            return SimpleNamespace(returncode=0)
+        if cmd[0] == "ssh":
+            order.append("copy")
+            return SimpleNamespace(stdout=buffer.getvalue())
+        return pilot_launch.subprocess.__dict__["_real_run"](cmd, **kwargs)
+
+    monkeypatch.setattr(
+        pilot_launch.subprocess, "_real_run", pilot_launch.subprocess.run, raising=False
+    )
+    monkeypatch.setattr(pilot_launch.subprocess, "run", run)
+    assert pilot_launch.pull_run(connection, tmp_path / "copy") is True
+    assert order == ["done-check", "copy"]
+    assert (tmp_path / "copy/llama-pilot-pod1/full/progress.json").read_text() == "{}"
+
+
 def test_extract_launch_seeds_generations_and_requires_a_seed(staged, tmp_path, monkeypatch):
     report = json.loads((staged / "preflight.json").read_text())
     report.update(mode="extract", job_minutes=720, capped_estimate_usd=33.58)

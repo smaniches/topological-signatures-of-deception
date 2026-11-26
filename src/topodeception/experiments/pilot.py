@@ -80,7 +80,9 @@ RUNS = {
     # Approved 26 Nov (SPAR budget near $1k). Expected 8-14 hours: batched vLLM generation
     # under an hour, then 2,138 extractions at an estimated 10-20 s with GPU topology. The
     # 70B GPU extraction has never run, so the deadline is 3x the 14-hour upper estimate.
-    (LLAMA_70B, "full"): dict(job_minutes=2520, expected_minutes=[480, 840], approved_usd=230.0),
+    # No region with a volume has two of these GPUs, so the approval also covers the
+    # one-hour removal grace of a run without one ($229.49 + $4.51).
+    (LLAMA_70B, "full"): dict(job_minutes=2520, expected_minutes=[480, 840], approved_usd=235.0),
 }
 MODES = sorted({mode for _, mode in RUNS})
 

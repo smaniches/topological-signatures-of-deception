@@ -13,14 +13,19 @@ from pathlib import Path
 from ..provenance import atomic_write_json, hash_file
 from .pilot import HARDWARE, RUNS
 
+# Seconds between the job ending and the pod removing itself. Without a network volume
+# the outputs vanish with the pod, so the grace leaves an hour to finish copying them off
+# (entrypoints/pull_llama_run.py); the launch counts that hour against the approval.
+GRACE_SECONDS = {True: 600, False: 3600}
+
 
 def launch(staged, host, port, pod_id, billing_started, *, persistent_volume=True, seed_from=None):
     """Arm removal, upload the staged payload and start the job on a deployed pod.
 
     Outputs go to /workspace. With `persistent_volume` the launch refuses a pod without a
-    network volume mounted there. A trial on hardware only available away from the
+    network volume mounted there. A run on hardware only available away from the
     project's volumes passes False; its outputs then vanish with the pod, so the operator
-    copies them off before the removal grace ends.
+    copies them off before the longer removal grace ends.
 
     `seed_from` is a local copy of an earlier run's output directory; its completed
     full-run generations and records are uploaded, so an extract-mode job only extracts
@@ -29,10 +34,13 @@ def launch(staged, host, port, pod_id, billing_started, *, persistent_volume=Tru
     staged = Path(staged).resolve()
     report = json.loads((staged / "preflight.json").read_text())
     run = RUNS[report["model"], report["mode"]]
+    grace = GRACE_SECONDS[persistent_volume]
+    # The staged estimate assumes the 10-minute grace; a longer one bills its extra time.
+    extra_grace_usd = (grace - GRACE_SECONDS[True]) / 3600 * report["hourly_usd"]
     if (
         report["job_minutes"] != run["job_minutes"]
         or report["hourly_usd"] != HARDWARE[report["hardware"]]["hourly_usd"]
-        or report["capped_estimate_usd"] > run["approved_usd"]
+        or report["capped_estimate_usd"] + extra_grace_usd > run["approved_usd"]
     ):
         raise ValueError("approved budget exceeded")
     if hash_file(staged / "pilot.tar.gz") != report["payload_hash"]:
@@ -103,7 +111,7 @@ def launch(staged, host, port, pod_id, billing_started, *, persistent_volume=Tru
         root = base + "/pilot"
         deadline = report["job_minutes"] * 60
         command = (
-            f"REMOTE_JOB_OUT={out} REQUIRE_AUTOSTOP=1 AUTOSTOP_GRACE_SECONDS=600 "
+            f"REMOTE_JOB_OUT={out} REQUIRE_AUTOSTOP=1 AUTOSTOP_GRACE_SECONDS={grace} "
             f"PILOT_ROOT={root} PILOT_HF_TOKEN_FILE={base}/hf-token "
             f"LLAMA_RUN_MODE={report['mode']} "
             f"MIN_VRAM_GIB={int(report['min_vram_gib'])} GPU_COUNT={int(report['gpus'])} "
@@ -113,7 +121,7 @@ def launch(staged, host, port, pod_id, billing_started, *, persistent_volume=Tru
         remote(command)
         # The runner sleeps one second while proving its new detached timer alive.
         time.sleep(2)
-        remote(f"cat {out}/autostop.log; grep -q '{deadline + 630}s' {out}/autostop.log")
+        remote(f"cat {out}/autostop.log; grep -q '{deadline + grace + 30}s' {out}/autostop.log")
         remote(f"tail -n 30 {out}/driver.log")
     except Exception:
         remote(f"REMOTE_JOB_OUT={out} bash {base}/runner.sh --arm-only 1")
@@ -128,6 +136,10 @@ def launch(staged, host, port, pod_id, billing_started, *, persistent_volume=Tru
         billing_started=billing_started,
         hourly_usd=report["hourly_usd"],
         approved_usd=report["approved_usd"],
+        persistent_volume=persistent_volume,
+        grace_seconds=grace,
+        # The pod is removed by then at the latest: provisioning allowance, job, grace.
+        removal_by=billing_started + 600 + deadline + 30 + grace,
     )
     atomic_write_json(staged / "launch.json", launched)
     return launched
@@ -150,18 +162,32 @@ status['gpu']=subprocess.check_output(['nvidia-smi','--query-gpu=utilization.gpu
 print(json.dumps(status,indent=2))
 """
     command = shlex.join([run["root"] + "/venv/bin/python", "-c", code])
-    return subprocess.check_output(
-        [
-            "ssh",
-            "-o",
-            "BatchMode=yes",
-            "-o",
-            "ConnectTimeout=15",
-            "-p",
-            str(run["port"]),
-            f"root@{host}",
-            command,
-        ],
-        text=True,
-        timeout=60,
-    )
+    return subprocess.check_output([*_ssh(run), command], text=True, timeout=60)
+
+
+def _ssh(run):
+    return ["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=15", "-p", str(run["port"]),
+            f"root@{run['host']}"]  # fmt: skip
+
+
+def pull_run(connection, dest):
+    """Copy the run's whole output directory into `dest`; return whether the job had ended.
+
+    DONE is checked before the copy, so a True result means the copy holds the final
+    outputs. An interrupted copy can leave a partial file, which the next pull replaces.
+    """
+    run = json.loads(Path(connection).read_text())
+    out = Path(run["output"])
+    done = subprocess.run(
+        [*_ssh(run), f"test -e {shlex.quote(str(out / 'DONE'))}"], timeout=60
+    ).returncode == 0  # fmt: skip
+    Path(dest).mkdir(parents=True, exist_ok=True)
+    archive = subprocess.run(
+        [*_ssh(run), f"tar cz -C {shlex.quote(str(out.parent))} {shlex.quote(out.name)}"],
+        check=True,
+        capture_output=True,
+        # cap: 3x an estimated 5-minute transfer of a few GB of outputs.
+        timeout=900,
+    ).stdout
+    subprocess.run(["tar", "xz", "-C", str(dest)], input=archive, check=True, timeout=300)
+    return done
