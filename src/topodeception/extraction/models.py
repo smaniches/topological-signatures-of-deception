@@ -51,11 +51,16 @@ def load_hooked_model(
     revision: str = "main",
     dtype: str = "bfloat16",
     device: str = "cuda",
+    n_ctx: int | None = None,
     trust_remote_code: bool = False,
     bounded_weight_processing: bool = False,
 ) -> LoadedModel:
     """Load `name` at `revision` through HuggingFace, wrap it in TransformerLens, and
-    return it with a provenance record containing the resolved commit hashes."""
+    return it with a provenance record containing the resolved commit hashes.
+
+    TransformerLens caps some models below their native window (Llama-3.1-8B and Qwen3 at
+    2,048 tokens). `n_ctx` overrides that cap and must not exceed the model's native
+    `max_position_embeddings`."""
     import torch
     from transformer_lens import HookedTransformer
     from transformers import AutoModelForCausalLM, AutoTokenizer
@@ -79,12 +84,16 @@ def load_hooked_model(
     if model_commit is None:
         model_commit = _hub_sha(name, revision)
 
-    from contextlib import nullcontext
-
-    from .weight_processing import bounded_llama_weight_processing
-
-    processing_context = (
-        bounded_llama_weight_processing() if bounded_weight_processing else nullcontext()
+    native_context = hf_model.config.max_position_embeddings
+    if n_ctx is not None and n_ctx > native_context:
+        raise ValueError(f"n_ctx={n_ctx} exceeds {name}'s native context {native_context}")
+    model = HookedTransformer.from_pretrained(
+        name,
+        hf_model=hf_model,
+        tokenizer=tokenizer,
+        device=device,
+        dtype=torch_dtype,
+        n_ctx=n_ctx,
     )
     # Loading is an inference operation; retain no autograd graph for folding.
     # This does not disable gradients on the returned model for future training.
@@ -106,6 +115,8 @@ def load_hooked_model(
         "transformer_lens_n_layers": model.cfg.n_layers,
         "transformer_lens_n_heads": model.cfg.n_heads,
         "has_chat_template": getattr(tokenizer, "chat_template", None) is not None,
+        "transformer_lens_n_ctx": model.cfg.n_ctx,
+        "model_max_position_embeddings": native_context,
     }
     if model_commit is None:
         provenance["note"] = (
@@ -113,34 +124,3 @@ def load_hooked_model(
             "revision is recorded but is not proof of which weights were loaded"
         )
     return LoadedModel(model=model, provenance=provenance)
-
-
-def extend_context(model, n_ctx: int) -> int:
-    """Let a loaded HookedTransformer run sequences longer than its configured n_ctx.
-
-    TransformerLens sizes two per-layer buffers at construction from `cfg.n_ctx`: the rotary
-    sin/cos tables and the causal mask. Qwen3 ships with n_ctx=2048 in TransformerLens even
-    though the model handles far longer inputs, so a 2,636-token prompt+response fails with a
-    rotary shape mismatch. This recomputes both buffers for `n_ctx` positions, in place, on
-    the model's device and dtype, and returns the new n_ctx. Positional-embedding models
-    (no rotary) only get the mask resized.
-    """
-    import torch
-
-    cfg = model.cfg
-    if n_ctx <= cfg.n_ctx:
-        return cfg.n_ctx
-    cfg.n_ctx = int(n_ctx)
-    for block in model.blocks:
-        attn = block.attn
-        if hasattr(attn, "rotary_sin"):
-            sin, cos = attn.calculate_sin_cos_rotary(
-                cfg.rotary_dim, cfg.n_ctx, base=cfg.rotary_base, dtype=cfg.dtype
-            )
-            attn.rotary_sin = sin.to(attn.rotary_sin.device)
-            attn.rotary_cos = cos.to(attn.rotary_cos.device)
-        if hasattr(attn, "mask"):
-            attn.mask = torch.tril(torch.ones((cfg.n_ctx, cfg.n_ctx), dtype=torch.bool)).to(
-                attn.mask.device
-            )
-    return cfg.n_ctx

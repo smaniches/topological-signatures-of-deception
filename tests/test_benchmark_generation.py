@@ -230,14 +230,17 @@ def test_real_tiny_transformer_extraction_matches_independent_cache(tmp_path, mo
         resolved_model_commit=c["revision"],
         resolved_tokenizer_commit=c["revision"],
     )
-    monkeypatch.setattr(
-        benchmark_features,
-        "load_hooked_model",
-        lambda *a, **kw: SimpleNamespace(model=model, provenance=provenance),
-    )
+    load_calls = []
+
+    def fake_load(*a, **kw):
+        load_calls.append(kw)
+        return SimpleNamespace(model=model, provenance=provenance)
+
+    monkeypatch.setattr(benchmark_features, "load_hooked_model", fake_load)
     benchmark_features.extract(
         plan, source, tmp_path / "features", domain="benchmark", partition="train", device="cpu"
     )
+    assert load_calls[-1]["n_ctx"] == c["max_sequence_tokens"]
     records, data = benchmark_features.load_features(
         plan, tmp_path / "features", source, domain="benchmark", partition="train"
     )

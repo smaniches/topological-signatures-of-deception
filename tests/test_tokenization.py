@@ -71,6 +71,18 @@ def test_loader_records_a_resolved_commit_for_a_hub_model(monkeypatch):
     assert "transformer_lens_n_layers" in prov and prov["transformer_lens_n_layers"] == 12
 
 
+@pytest.mark.slow
+def test_loader_overrides_context_only_within_the_native_window():
+    pytest.importorskip("transformer_lens")
+    from topodeception.extraction.models import load_hooked_model
+
+    loaded = load_hooked_model("gpt2", revision="main", dtype="float32", device="cpu", n_ctx=512)
+    assert loaded.provenance["transformer_lens_n_ctx"] == loaded.model.cfg.n_ctx == 512
+    assert loaded.provenance["model_max_position_embeddings"] == 1024
+    with pytest.raises(ValueError, match="native context"):
+        load_hooked_model("gpt2", revision="main", dtype="float32", device="cpu", n_ctx=2048)
+
+
 class _FakeChatTokenizer:
     chat_template = "fake"
 

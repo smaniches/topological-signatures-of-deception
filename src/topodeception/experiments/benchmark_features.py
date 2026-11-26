@@ -105,7 +105,13 @@ def extract(
     started = time.monotonic()
     if device.startswith("cuda"):
         torch.cuda.reset_peak_memory_stats()
-    loaded = load_hooked_model(c["model"], revision=c["revision"], dtype=c["dtype"], device=device)
+    loaded = load_hooked_model(
+        c["model"],
+        revision=c["revision"],
+        dtype=c["dtype"],
+        device=device,
+        n_ctx=c["max_sequence_tokens"],
+    )
     if (
         loaded.provenance["resolved_model_commit"] != c["revision"]
         or loaded.provenance["resolved_tokenizer_commit"] != c["revision"]
@@ -115,8 +121,6 @@ def extract(
     model.eval()
     if max(c["layers"]) >= model.cfg.n_layers or min(c["layers"]) < 0:
         raise ValueError("activation layer outside model")
-    if c["max_sequence_tokens"] > model.cfg.n_ctx:
-        raise ValueError("sequence cap exceeds loaded model context")
     contract = feature_contract(plan)
     writers = {}
     for part, (source_domain, source_path) in sources.items():
