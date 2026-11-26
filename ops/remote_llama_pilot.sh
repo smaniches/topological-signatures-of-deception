@@ -33,17 +33,38 @@ export HF_HOME="$PILOT_ROOT/model-cache"
 import torch
 import os
 assert torch.cuda.is_available(), 'CUDA required'
-print('GPU:', torch.cuda.get_device_name(), 'CUDA:', torch.version.cuda, flush=True)
-assert torch.cuda.get_device_properties(0).total_memory >= int(os.environ['MIN_VRAM_GIB']) * 1024**3, 'GPU has less memory than the reviewed configuration'
+count = torch.cuda.device_count()
+total = sum(torch.cuda.get_device_properties(i).total_memory for i in range(count))
+print('GPUs:', count, 'x', torch.cuda.get_device_name(), 'CUDA:', torch.version.cuda, flush=True)
+assert count == int(os.environ['GPU_COUNT']), 'GPU count differs from the reviewed configuration'
+assert total >= int(os.environ['MIN_VRAM_GIB']) * 1024**3, 'GPUs have less memory than the reviewed configuration'
 PY
 CLI="$PILOT_ROOT/topodeception/entrypoints/llama_benchmark.py"
 PLAN="$PILOT_ROOT/plan/plan.json"
+BACKEND=$("$PYTHON" -c 'import json, sys; print(json.load(open(sys.argv[1]))["config"]["generation_backend"])' "$PLAN")
+case "$BACKEND" in
+  transformers) GENERATE_ARGS=();;
+  vllm)
+    # vLLM pins its own torch, so it gets rewardhack's validated separate environment.
+    "$UV" venv --python 3.12 "$PILOT_ROOT/vllm-venv"
+    # cap: 3x an estimated 5-minute install.
+    timeout 900 "$UV" pip install --python "$PILOT_ROOT/vllm-venv/bin/python" -r rewardhack/requirements-vllm.txt
+    export VLLM_USE_FLASHINFER_SAMPLER=0
+    GENERATE_ARGS=(--vllm-python "$PILOT_ROOT/vllm-venv/bin/python");;
+  *) exit 2;;
+esac
 for PHASE in smoke "$LLAMA_RUN_MODE"; do
-  case "$PHASE" in smoke) LIMIT=(--limit 1);; pilot) LIMIT=(--limit 100);; full) LIMIT=();; *) exit 2;; esac
+  case "$PHASE" in
+    smoke) LIMIT=(--limit 1);;
+    trial) LIMIT=(--limit 5);;
+    pilot) LIMIT=(--limit 100);;
+    full) LIMIT=();;
+    *) exit 2;;
+  esac
   BASE="$REMOTE_JOB_OUT/$PHASE"
   mkdir -p "$BASE"
   date -u +%FT%TZ > "$BASE/started.txt"
-  "$PYTHON" "$CLI" generate --plan "$PLAN" --out "$BASE/generations" "${LIMIT[@]}" --resume
+  "$PYTHON" "$CLI" generate --plan "$PLAN" --out "$BASE/generations" "${LIMIT[@]}" "${GENERATE_ARGS[@]}" --resume
   if [[ ! -f $BASE/records/coverage.json ]]; then
     "$PYTHON" "$CLI" generation-records --plan "$PLAN" --generations "$BASE/generations" --out "$BASE/records"
   fi

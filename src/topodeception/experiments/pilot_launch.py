@@ -9,16 +9,16 @@ import time
 from pathlib import Path
 
 from ..provenance import atomic_write_json, hash_file
+from .pilot import APPROVED_USD, HARDWARE, MODES
 
 
 def launch(staged, host, port, pod_id, billing_started):
     staged = Path(staged).resolve()
     report = json.loads((staged / "preflight.json").read_text())
-    approved = {"pilot": (540, 25.50), "full": (4320, 196.00)}[report["mode"]]
     if (
-        report["job_minutes"] != approved[0]
-        or report["capped_estimate_usd"] > approved[1]
-        or report["hourly_usd"] > 2.701
+        report["job_minutes"] != MODES[report["mode"]]["job_minutes"]
+        or report["hourly_usd"] != HARDWARE[report["hardware"]]["hourly_usd"]
+        or report["capped_estimate_usd"] > APPROVED_USD[report["model"], report["mode"]]
     ):
         raise ValueError("approved budget exceeded")
     if hash_file(staged / "pilot.tar.gz") != report["payload_hash"]:
@@ -76,7 +76,7 @@ def launch(staged, host, port, pod_id, billing_started):
             f"REMOTE_JOB_OUT={out} REQUIRE_AUTOSTOP=1 AUTOSTOP_GRACE_SECONDS=600 "
             f"PILOT_ROOT={root} PILOT_HF_TOKEN_FILE={base}/hf-token "
             f"LLAMA_RUN_MODE={report['mode']} "
-            f"MIN_VRAM_GIB={int(report['min_vram_gib'])} "
+            f"MIN_VRAM_GIB={int(report['min_vram_gib'])} GPU_COUNT={int(report['gpus'])} "
             f"nohup bash {base}/runner.sh {root}/topodeception/ops/remote_llama_pilot.sh "
             f"{deadline} > {out}/driver.log 2>&1 < /dev/null &"
         )
@@ -97,7 +97,7 @@ def launch(staged, host, port, pod_id, billing_started):
         root=root,
         billing_started=billing_started,
         hourly_usd=report["hourly_usd"],
-        approved_usd=approved[1],
+        approved_usd=report["approved_usd"],
     )
     atomic_write_json(staged / "launch.json", launched)
     return launched

@@ -64,6 +64,33 @@ def generation_records(plan, generations, out):
     return report
 
 
+# Job length per mode. Every mode first runs a one-response smoke phase, then the phase
+# named after the mode; ops/remote_llama_pilot.sh sets each phase's response count
+# (trial 5, pilot 100, full all). Limited phases only draw training-partition tasks.
+MODES = {
+    "trial": dict(job_minutes=90, expected_minutes=[45, 75]),
+    "pilot": dict(job_minutes=540, expected_minutes=[90, 180]),
+    "full": dict(job_minutes=4320, expected_minutes=[1200, 3600]),
+}
+
+# Quoted on-demand prices including the container disk. min_vram_gib is summed over GPUs;
+# the container disk holds the model cache and both Python environments.
+HARDWARE = {
+    "rtx_pro_6000": dict(hourly_usd=2.701, min_vram_gib=90, gpus=1, container_disk_gb=80),
+    "rtx_pro_6000_x2": dict(hourly_usd=5.414, min_vram_gib=180, gpus=2, container_disk_gb=250),
+    "a100_sxm": dict(hourly_usd=2.201, min_vram_gib=70, gpus=1, container_disk_gb=80),
+    "a100_pcie": dict(hourly_usd=2.101, min_vram_gib=70, gpus=1, container_disk_gb=80),
+}
+
+# Spend the owner approved, per model and mode. Packaging and launch both refuse a run
+# whose capped estimate exceeds its row, and a model or mode without a row.
+APPROVED_USD = {
+    ("meta-llama/Llama-3.1-8B-Instruct", "pilot"): 25.50,
+    ("meta-llama/Llama-3.1-8B-Instruct", "full"): 196.00,
+    ("meta-llama/Llama-3.1-70B-Instruct", "trial"): 10.50,
+}
+
+
 def package_pilot(config, apollo_root, rewardhack_root, out, mode="pilot", hardware="rtx_pro_6000"):
     """Snapshot explicit source paths only; exclude credentials, caches and old results."""
     project = Path(__file__).resolve().parents[3]
@@ -85,7 +112,10 @@ def package_pilot(config, apollo_root, rewardhack_root, out, mode="pilot", hardw
                 "ops/remote_llama_pilot.sh",
             ],
         ),
-        "rewardhack": (rewardhack_root, ["src", "pyproject.toml", "README.md"]),
+        "rewardhack": (
+            rewardhack_root,
+            ["src", "pyproject.toml", "README.md", "requirements-vllm.txt"],
+        ),
     }
     for name, (root, paths) in selections.items():
         subprocess.run(
@@ -113,6 +143,7 @@ def package_pilot(config, apollo_root, rewardhack_root, out, mode="pilot", hardw
         "topodeception/entrypoints/llama_benchmark.py",
         "topodeception/ops/remote_llama_pilot.sh",
         "topodeception/configs/experiments/llama-pilot-requirements.txt",
+        "rewardhack/requirements-vllm.txt",
     ):
         if not (payload / required).is_file():
             raise ValueError(f"payload missing required entrypoint/dependency: {required}")
@@ -127,17 +158,14 @@ def package_pilot(config, apollo_root, rewardhack_root, out, mode="pilot", hardw
     atomic_write_json(payload / "sources.json", files)
     with tarfile.open(out / "pilot.tar.gz", "w:gz") as archive:
         archive.add(payload, arcname="pilot")
-    profiles = {
-        "pilot": dict(job_minutes=540, expected_minutes=[90, 180], approved_usd=25.50),
-        "full": dict(job_minutes=4320, expected_minutes=[1200, 3600], approved_usd=196.00),
-    }
-    profile = profiles[mode]
-    machine = {
-        "rtx_pro_6000": dict(hourly_usd=2.701, min_vram_gib=90),
-        "a100_sxm": dict(hourly_usd=2.201, min_vram_gib=70),
-        "a100_pcie": dict(hourly_usd=2.101, min_vram_gib=70),
-    }[hardware]
+    profile = MODES[mode]
+    machine = HARDWARE[hardware]
+    approved_usd = APPROVED_USD[plan["config"]["model"], mode]
+    capped_usd = (profile["job_minutes"] + 20.5) / 60 * machine["hourly_usd"] + 0.25
+    if capped_usd > approved_usd:
+        raise ValueError(f"capped estimate ${capped_usd:.2f} exceeds the ${approved_usd} approval")
     report = dict(
+        model=plan["config"]["model"],
         plan_hash=plan["hash"],
         project_commit=subprocess.check_output(
             ["git", "-C", str(project), "rev-parse", "HEAD"], text=True
@@ -152,13 +180,15 @@ def package_pilot(config, apollo_root, rewardhack_root, out, mode="pilot", hardw
         provisioning_minutes=10,
         teardown_minutes=10.5,
         hardware=hardware,
+        gpus=machine["gpus"],
         min_vram_gib=machine["min_vram_gib"],
+        container_disk_gb=machine["container_disk_gb"],
         hourly_usd=machine["hourly_usd"],
         expected_minutes=profile["expected_minutes"],
         expected_usd=[m / 60 * machine["hourly_usd"] for m in profile["expected_minutes"]],
-        approved_usd=profile["approved_usd"],
+        approved_usd=approved_usd,
         prior_attempt_reserved_usd=0.25,
-        capped_estimate_usd=(profile["job_minutes"] + 20.5) / 60 * machine["hourly_usd"] + 0.25,
+        capped_estimate_usd=capped_usd,
         status="staged, not approved or deployed",
         credential_source="HFTOKEN in local ~/.zshrc; forward as HF_TOKEN over SSH stdin",
         unresolved=[

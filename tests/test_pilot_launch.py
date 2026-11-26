@@ -16,8 +16,12 @@ def staged(tmp_path):
         json.dumps(
             dict(
                 capped_estimate_usd=25.456925,
+                approved_usd=25.50,
                 hourly_usd=2.701,
+                hardware="rtx_pro_6000",
+                gpus=1,
                 min_vram_gib=90,
+                model="meta-llama/Llama-3.1-8B-Instruct",
                 mode="pilot",
                 job_minutes=540,
                 payload_hash=hash_file(tmp_path / "pilot.tar.gz"),
@@ -71,3 +75,30 @@ def test_full_launch_uses_authorized_72_hour_deadline(staged, monkeypatch):
     assert any("LLAMA_RUN_MODE=full" in c and "259200" in c for c in calls)
     assert any("259830s" in c for c in calls)
     assert json.loads((staged / "launch.json").read_text())["mode"] == "full"
+
+
+def test_70b_trial_launches_on_two_gpus_and_unapproved_modes_are_refused(staged, monkeypatch):
+    report = json.loads((staged / "preflight.json").read_text())
+    report.update(
+        model="meta-llama/Llama-3.1-70B-Instruct",
+        mode="trial",
+        job_minutes=90,
+        hardware="rtx_pro_6000_x2",
+        hourly_usd=5.414,
+        gpus=2,
+        min_vram_gib=180,
+        capped_estimate_usd=10.22,
+        approved_usd=10.50,
+    )
+    (staged / "preflight.json").write_text(json.dumps(report))
+    monkeypatch.setenv("HFTOKEN", "test-private-value")
+    monkeypatch.setattr(pilot_launch.time, "sleep", lambda _: None)
+    calls = []
+    monkeypatch.setattr(pilot_launch.subprocess, "run", lambda cmd, **kw: calls.append(cmd[-1]))
+    pilot_launch.launch(staged, "example.test", 22, "pod1", pilot_launch.time.time())
+    assert any("LLAMA_RUN_MODE=trial" in c and "GPU_COUNT=2" in c for c in calls)
+
+    report.update(mode="full", job_minutes=4320, capped_estimate_usd=150.0)
+    (staged / "preflight.json").write_text(json.dumps(report))
+    with pytest.raises(KeyError):
+        pilot_launch.launch(staged, "example.test", 22, "pod1", pilot_launch.time.time())
