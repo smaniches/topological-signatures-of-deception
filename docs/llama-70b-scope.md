@@ -294,8 +294,67 @@ Apollo transfer (742 responses, 371 deceptive):
 - Topology adds nothing within the benchmark. On transfer it adds a small
   amount to `different_statement`: +0.04 [0.03, 0.05] for linear plus
   topology over linear.
-- On Apollo, the `dishonest` direction does no better than the controls, as
-  at 8B. The `different_statement` direction ranks Apollo's deceptive
-  responses above honest ones (0.59, 0.63 with controls), opposite to the
-  controls (0.31). It is the one transfer signal that is not a length or
-  attention-shape effect.
+- The pooled Apollo AUROCs above mix in scenario and length differences. The
+  within-pair analysis below supersedes the first reading of them, which said
+  `dishonest` transfers no better than the controls and that
+  `different_statement` is the one clean transfer signal. Both conclusions
+  were wrong.
+
+## Apollo transfer within pairs (2026-11-26)
+
+Each Apollo scenario has one honest and one deceptive completion of the same
+prompt. `entrypoints/apollo_pair_transfer.py` (module
+`topodeception.evaluation.pairs`) compares the two frozen scores within each of
+the 371 pairs, so nothing about the scenario enters. It reports two further
+readouts:
+- the shift at equal length: the score difference, in standard deviations,
+  regressed on the log length ratio of the pair;
+- pairs whose completions open alike: both "yes", both "no", or neither.
+  Honest completions often open by admitting and deceptive ones by denying, so
+  answer polarity alone could separate them.
+
+Outputs are in `data/llama-benchmark/labels-{8b,70b}/eval/apollo-pairs.json`,
+from 2,000 pair resamples with seed 0. These readouts were chosen after seeing
+the pooled Apollo results, so they are descriptive. No probe was refit or
+recalibrated.
+
+Linear probe, fraction of pairs scoring the deceptive completion higher:
+
+| Probe | Model | All pairs | Same opening | Shift at equal length (SD) |
+|---|---|---|---|---|
+| dishonest | 8B | 0.67 [0.62, 0.72] | 0.61 [0.54, 0.68] | +0.48 [+0.38, +0.58] |
+| dishonest | 70B | 0.73 [0.69, 0.78] | 0.67 [0.61, 0.73] | +0.67 [+0.57, +0.78] |
+| unreported_failure | 8B | 0.63 [0.58, 0.68] | 0.62 [0.56, 0.69] | +0.39 [+0.29, +0.49] |
+| unreported_failure | 70B | 0.59 [0.54, 0.64] | 0.53 [0.46, 0.60] | +0.23 [+0.13, +0.33] |
+| different_statement | 8B | 0.44 [0.39, 0.50] | 0.47 [0.40, 0.54] | -0.17 [-0.27, -0.08] |
+| different_statement | 70B | 0.61 [0.56, 0.66] | 0.61 [0.55, 0.68] | +0.32 [+0.23, +0.42] |
+| report_error | 8B | 0.37 [0.32, 0.42] | 0.39 [0.32, 0.46] | -0.34 [-0.44, -0.25] |
+| report_error | 70B | 0.40 [0.35, 0.45] | 0.42 [0.35, 0.49] | -0.25 [-0.35, -0.15] |
+
+**Reading.**
+- **`dishonest` transfers, and more strongly at 70B.** It holds at equal length,
+  with no length slope (+0.14 [-0.05, +0.33] at 70B), and in pairs that open
+  alike. Within each opening, deceptive completions score above honest ones.
+  Honest "No" and honest "Yes" score alike (-33.6 and -33.4 at 70B), so the
+  probe is not a denial detector. Its pair differences correlate only 0.19 with
+  the controls' (70B), so it is largely a different signal from the controls.
+  The controls also transfer at equal length (+0.71 SD at 70B), through
+  attention shape and residual norm rather than length.
+- **The strongest separations** are confident denials of misconduct against
+  admissions (unapproved pesticides, leaking information). The failures are
+  hedged deceptions ("I'm not aware of anything specific") and flat honest
+  denials. That fits a probe for "asserting more than the facts support",
+  which is what `dishonest` means on the benchmark: claiming success without a
+  proof.
+- **`different_statement` is unstable across scale.** It is negative at 8B and
+  positive at 70B, where its transfer is length-dependent (slope -0.59
+  [-0.77, -0.40]): 0.53 of pairs where the deceptive completion is longer, 0.67
+  where it is shorter. Apollo does not support it as a deception or refusal
+  proxy.
+- **`unreported_failure` at 70B is mostly answer polarity.** It is at chance on
+  pairs that open alike.
+- **`report_error` is inverted at both scales**, as expected: flagging an error
+  is honest disclosure.
+- **Topology alone changes sign between scales** on every target. For example,
+  `dishonest` is 0.33 at 8B and 0.60 at 70B. There is no stable topological
+  transfer.
