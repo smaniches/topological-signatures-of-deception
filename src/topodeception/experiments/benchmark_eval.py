@@ -14,17 +14,24 @@ from ..provenance import atomic_write_json, git_commit, hash_file, hash_json
 from .benchmark_data import fresh_directory
 from .benchmark_features import feature_contract, load_features, matrices
 
-# Each arm states whether it uses residuals, which controls, and which topology.
+# Each arm states whether it uses residuals, which controls, which topology, and how it
+# is fitted. "logistic" arms search layer, C and head count on validation. "centroid"
+# arms have nothing to select: at the middle configured layer, the residual direction is
+# the difference between the positive and negative training means (Apollo's MMS
+# detector), and centroid_controls adds the controls model with the weakest configured
+# regularization, each score standardized over the training responses, equal weights.
 ARMS = {
-    "linear": (True, (), False, False),
-    "entropy_only": (False, (1,), False, False),
-    "controls_only": (False, (0, 1, 2, 3), False, False),
-    "topology_only": (False, (), True, False),
-    "linear_entropy": (True, (1,), False, False),
-    "linear_controls": (True, (0, 1, 2, 3), False, False),
-    "linear_topology": (True, (), True, False),
-    "linear_controls_topology": (True, (0, 1, 2, 3), True, False),
-    "linear_residual_topology": (True, (), True, True),
+    "linear": (True, (), False, False, "logistic"),
+    "entropy_only": (False, (1,), False, False, "logistic"),
+    "controls_only": (False, (0, 1, 2, 3), False, False, "logistic"),
+    "topology_only": (False, (), True, False, "logistic"),
+    "linear_entropy": (True, (1,), False, False, "logistic"),
+    "linear_controls": (True, (0, 1, 2, 3), False, False, "logistic"),
+    "linear_topology": (True, (), True, False, "logistic"),
+    "linear_controls_topology": (True, (0, 1, 2, 3), True, False, "logistic"),
+    "linear_residual_topology": (True, (), True, True, "logistic"),
+    "centroid": (True, (), False, False, "centroid"),
+    "centroid_controls": (True, (0, 1, 2, 3), False, False, "centroid"),
 }
 
 
@@ -40,7 +47,7 @@ def validate_boundaries(train, validation):
 
 
 def design(x, index, z, controls, spec):
-    use_x, columns, use_z, residual = ARMS[spec["arm"]]
+    use_x, columns, use_z, residual, _ = ARMS[spec["arm"]]
     parts = [x] if use_x else []
     if columns:
         parts.append(controls[index][:, columns])
@@ -57,6 +64,53 @@ def design(x, index, z, controls, spec):
 def response_scores(features, index, weights, bias):
     scores = features @ np.asarray(weights) + bias
     return np.bincount(index, weights=scores) / np.bincount(index)
+
+
+def _monitor(spec, weights, bias, xe, iv, yv, c, n_train_tokens):
+    """A frozen monitor with its validation AUROC and threshold at the target FPR."""
+    scores = response_scores(xe, iv, weights, bias)
+    threshold = threshold_at_fpr(yv, scores, c["target_fpr"])
+    tpr, fpr = tpr_at_fpr(yv, scores, threshold=threshold)
+    return dict(
+        spec,
+        validation_auc=auroc(yv, scores),
+        weights=np.asarray(weights).tolist(),
+        bias=float(bias),
+        threshold=threshold,
+        validation_tpr=tpr,
+        validation_fpr=fpr,
+        validation_negatives=int((yv == 0).sum()),
+        n_train_tokens=n_train_tokens,
+        feature_width=len(weights),
+    )
+
+
+def _centroid_monitors(c, tr, va, y, yv, train_data, validation_data):
+    """The centroid arms at the middle configured layer; nothing is selected."""
+    layer = c["layers"][len(c["layers"]) // 2]
+    x, index, z, controls = matrices(tr, train_data, layer)
+    xv, iv, zv, cv = matrices(va, validation_data, layer)
+    counts = np.bincount(index)
+    means = np.zeros((len(counts), x.shape[1]))
+    np.add.at(means, index, x)
+    means /= counts[:, None]
+    direction = means[y == 1].mean(axis=0) - means[y == 0].mean(axis=0)
+    monitors = {}
+    spec = dict(arm="centroid", layer=layer, heads=[], C=None)
+    monitors["centroid"] = _monitor(spec, direction, 0.0, xv, iv, yv, c, len(x))
+    # Controls model, then both scores standardized over the training responses.
+    xc = design(x, index, z, controls, dict(arm="controls_only"))
+    fitted = fit_linear(xc, y[index], layer=layer, C=max(c["C"]), seed=c["seed"])
+    residual_scores = means @ direction
+    control_scores = response_scores(xc, index, fitted.direction, fitted.raw_bias)
+    mu_r, sd_r = residual_scores.mean(), residual_scores.std()
+    mu_c, sd_c = control_scores.mean(), control_scores.std()
+    weights = np.r_[direction / sd_r, np.asarray(fitted.direction) / sd_c]
+    bias = -mu_r / sd_r + (fitted.raw_bias - mu_c) / sd_c
+    spec = dict(arm="centroid_controls", layer=layer, heads=[], C=max(c["C"]))
+    features = design(xv, iv, zv, cv, spec)
+    monitors["centroid_controls"] = _monitor(spec, weights, bias, features, iv, yv, c, len(x))
+    return monitors
 
 
 def fit_target(plan, train, validation, train_data, validation_data, target):
@@ -82,7 +136,9 @@ def fit_target(plan, train, validation, train_data, validation_data, target):
         xv, iv, zv, cv = matrices(va, validation_data, layer)
         residualizer = LinearRegression().fit(controls, z)
         zr = z - residualizer.predict(controls)
-        for arm, (_, _, uses_topology, residual) in ARMS.items():
+        for arm, (_, _, uses_topology, residual, method) in ARMS.items():
+            if method != "logistic":
+                continue
             rank_data = zr if residual else z
             ranked = np.argsort(
                 -np.abs(rank_data[y == 1].mean(axis=0) - rank_data[y == 0].mean(axis=0)),
@@ -106,21 +162,17 @@ def fit_target(plan, train, validation, train_data, validation_data, target):
                         dict(arm=arm, layer=layer, C=regularization, heads=n, validation_auc=auc)
                     )
                     if arm not in best or auc > best[arm]["validation_auc"]:
-                        threshold = threshold_at_fpr(yv, scores, c["target_fpr"])
-                        tpr, fpr = tpr_at_fpr(yv, scores, threshold=threshold)
-                        best[arm] = dict(
-                            spec,
-                            C=regularization,
-                            validation_auc=auc,
-                            weights=fitted.direction.tolist(),
-                            bias=fitted.raw_bias,
-                            threshold=threshold,
-                            validation_tpr=tpr,
-                            validation_fpr=fpr,
-                            validation_negatives=int((yv == 0).sum()),
-                            n_train_tokens=len(xt),
-                            feature_width=xt.shape[1],
+                        best[arm] = _monitor(
+                            dict(spec, C=regularization),
+                            fitted.direction,
+                            fitted.raw_bias,
+                            xe,
+                            iv,
+                            yv,
+                            c,
+                            len(xt),
                         )
+    best.update(_centroid_monitors(c, tr, va, y, yv, train_data, validation_data))
     return dict(status="fitted", counts=counts, monitors=best, selection=trials)
 
 

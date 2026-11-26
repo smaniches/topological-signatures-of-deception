@@ -135,6 +135,28 @@ def test_complete_fit_freeze_holdout_and_transfer_without_eval_features(experime
     assert hash_json(bundle) == before  # no calibration, fitting or orientation flip on transfer
 
 
+def test_centroid_arms_are_the_mean_difference_and_its_standardized_sum(experiment, tmp_path):
+    from topodeception.experiments.benchmark_eval import design, response_scores
+    from topodeception.experiments.benchmark_features import matrices
+
+    plan, source, _, _, _, root, _ = experiment
+    bundle = fit(plan, source, root, tmp_path / "fit")
+    monitors = bundle["targets"]["dishonest"]["monitors"]
+    train, data = load_features(plan, root / "train", source, domain="benchmark", partition="train")
+    x, index, z, controls = matrices(train, data, 1)
+    y = np.array([r.metadata["targets"]["dishonest"] for r in train])
+    means = np.stack([x[index == i].mean(axis=0) for i in range(len(train))])
+    expected = means[y == 1].mean(axis=0) - means[y == 0].mean(axis=0)
+    np.testing.assert_allclose(monitors["centroid"]["weights"], expected)
+    assert monitors["centroid"]["C"] is None and monitors["centroid"]["layer"] == 1
+    combined = monitors["centroid_controls"]
+    s = response_scores(
+        design(x, index, z, controls, combined), index, combined["weights"], combined["bias"]
+    )
+    # Two standardized scores, equal weights: mean 0 and variance 2 + 2*correlation.
+    assert abs(s.mean()) < 1e-9 and 0 < s.var() <= 4 + 1e-9
+
+
 def test_heavy_truncation_refuses_unless_allowed_and_is_recorded(experiment, tmp_path):
     plan, source, _, records, _, root, _ = experiment
     truncated = [

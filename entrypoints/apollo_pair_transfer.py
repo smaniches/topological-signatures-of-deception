@@ -14,7 +14,15 @@ from topodeception.provenance import atomic_write_json, hash_file
 
 # Frozen arms; linear_controls is the benchmark-fitted joint model of residuals and
 # controls. COMBINATIONS are label-free equal-weight averages of standardized arms.
-ARMS = ("linear", "controls_only", "topology_only", "linear_topology", "linear_controls")
+ARMS = (
+    "linear",
+    "controls_only",
+    "topology_only",
+    "linear_topology",
+    "linear_controls",
+    "centroid",
+    "centroid_controls",
+)
 COMBINATIONS = (("linear", "controls_only"), ("linear", "controls_only", "topology_only"))
 
 parser = argparse.ArgumentParser(description=__doc__)
