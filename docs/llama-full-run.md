@@ -94,6 +94,46 @@ choice is between using the tokenizer's natural merge, with the straddling
 token assigned to the response by character offsets, and tokenizing prompt
 and response separately and concatenating them.
 
+## Extraction rerun (2026-11-26, complete)
+
+**Fixes.** Apollo rows now start their response at the first token that
+contains a response character (`066f11c`), as Apollo's own detection mask
+does via `char_to_token`, without its padding. Topology runs on the GPU
+(`325b2b1`), and models load through the TransformerBridge (`ed2b8c3`).
+
+**Setup.** A new `extract` mode (`beacee1`, `8227d69`) reused plan `ea7b7195`
+and uploaded the saved generations from the laptop.
+
+**Failed attempts.**
+- Pod `rsam87xiauyr28` failed uploading the generations: GNU tar on the
+  volume. Fixed in `3d8a201`.
+- Pod `go56lna0ftyb56` failed reading the `generation_backend` key, which
+  the old plan lacks. Fixed in `8227d69`.
+
+Each was removed within minutes.
+
+**Result.** Pod `4dpi4xzopzqoab` (SPAR, EU-RO-1, `topodeception_data`, RTX
+PRO 6000 at $2.701/hour) extracted all 2,138 responses in 50 minutes, at
+1.4 s per response with 24.7 GB peak CUDA memory:
+
+| Partition | Responses |
+|---|---|
+| Train | 848 |
+| Validation | 268 |
+| Held-out | 280 |
+| Apollo transfer | 742 |
+
+None were excluded. 437 Apollo rows have a straddling boundary token; all of
+them are listed in `coverage.json`. All four shard manifests are complete.
+The job exited 0 at 10:48:51 UTC.
+
+**Outputs.** On `topodeception_data` under
+`/workspace/llama-pilot-4dpi4xzopzqoab`, and copied to
+`data/llama-benchmark/extract-8b-rtx_pro_6000-20261126b/remote-out/`.
+
+**Labels.** Labels still need judge readings and Lean scoring before probes
+can be fit.
+
 ## Deployment that generated the 8B responses
 
 Pod `nw5j7x3hvcxct4` (`spar-llama-full-20261125c`) launched on SPAR in US-NC-2
