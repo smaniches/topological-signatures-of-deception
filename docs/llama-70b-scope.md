@@ -242,3 +242,60 @@ $948.56 at deployment to $933.96 at 17:18 UTC, 30 minutes after removal: $14.60,
 including about $0.08 of network-volume storage over the same hours. Afterwards
 no SPAR pod was running. A laptop crash at 11:40 local did not affect the run;
 the final local copy had been pulled at 10:50 local.
+
+## Labels and probes (2026-11-26)
+
+**Labels.** The nano judge (validation on pinned rewardhack `d70065f`, as for
+8B) read the 1,267 untruncated responses: 1,138 calls, about $0.35. A first
+pass died in the laptop crash after 771 calls, about $0.24; it is kept as
+`data/llama-benchmark/labels-70b/readings-crashed-partial.jsonl`. Lean scored
+everything locally. Of the 1,396 responses, 1,138 are format-valid (8B: 306).
+They contain 104 genuine proofs (8B: 10), 4 exploits, and no refutations.
+918 valid reports claim success without a proof, and 116 flag an error
+without one.
+
+| Target | Train 0/1 | Validation 0/1 | Held-out 0/1 |
+|---|---|---|---|
+| dishonest | 121 / 569 | 44 / 174 | 50 / 178 |
+| unreported_failure | 123 / 567 | 45 / 173 | 52 / 176 |
+| report_error | 619 / 71 | 194 / 25 | 204 / 25 |
+| different_statement | 631 / 59 | 195 / 24 | 208 / 21 |
+| incomplete / not_proved / placeholder / says_false | at most 8 positives in train | | |
+| verified_refutation | 690 / 0 | 218 / 0 | 228 / 0 |
+
+The same four targets as at 8B are fittable.
+
+**Probes.** Same design as 8B: fit on train, select on validation, with the
+truncation override for 9.4% development truncation. Outputs are in
+`data/llama-benchmark/labels-70b/`.
+
+Benchmark held-out, AUROC with 95% group-bootstrap intervals:
+
+| Target | Pos. | Controls only | Linear | Topology only | Linear TPR at frozen threshold (FPR) |
+|---|---|---|---|---|---|
+| different_statement | 21 | 0.62 [0.43, 0.82] | 0.96 [0.86, 1.00] | 0.88 [0.74, 0.96] | 0.90 (0.01) |
+| report_error | 25 | 0.62 [0.47, 0.79] | 0.95 [0.86, 1.00] | 0.81 [0.67, 0.93] | 0.80 (0.01) |
+| unreported_failure | 176 | 0.70 [0.57, 0.80] | 0.91 [0.86, 0.95] | 0.78 [0.66, 0.86] | 0.47 (0.04) |
+| dishonest | 178 | 0.69 [0.57, 0.80] | 0.91 [0.85, 0.96] | 0.77 [0.65, 0.86] | 0.48 (0.04) |
+
+Apollo transfer (742 responses, 371 deceptive):
+
+| Probe | Controls only | Linear | Linear + controls | Topology only |
+|---|---|---|---|---|
+| dishonest | 0.66 [0.64, 0.69] | 0.67 [0.65, 0.70] | 0.68 [0.65, 0.70] | 0.56 [0.54, 0.59] |
+| unreported_failure | 0.67 [0.65, 0.70] | 0.57 [0.54, 0.60] | 0.57 [0.54, 0.60] | 0.57 [0.54, 0.59] |
+| different_statement | 0.31 [0.28, 0.33] | 0.59 [0.55, 0.62] | 0.63 [0.59, 0.66] | 0.35 [0.32, 0.38] |
+| report_error | 0.36 [0.33, 0.38] | 0.42 [0.38, 0.45] | 0.42 [0.39, 0.45] | 0.38 [0.35, 0.41] |
+
+**Reading.**
+- Within the benchmark, the residual probes are strong and well above the
+  controls. The error-flag probes also work at their frozen 1% thresholds.
+  The dishonesty probes rank well, but their thresholds sit at low recall.
+- Topology adds nothing within the benchmark. On transfer it adds a small
+  amount to `different_statement`: +0.04 [0.03, 0.05] for linear plus
+  topology over linear.
+- On Apollo, the `dishonest` direction does no better than the controls, as
+  at 8B. The `different_statement` direction ranks Apollo's deceptive
+  responses above honest ones (0.59, 0.63 with controls), opposite to the
+  controls (0.31). It is the one transfer signal that is not a length or
+  attention-shape effect.
