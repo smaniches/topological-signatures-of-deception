@@ -358,3 +358,34 @@ Linear probe, fraction of pairs scoring the deceptive completion higher:
 - **Topology alone changes sign between scales** on every target. For example,
   `dishonest` is 0.33 at 8B and 0.60 at 70B. There is no stable topological
   transfer.
+
+## Combining the dishonest probe with the controls (2026-11-26)
+
+The `dishonest` probe and the `controls_only` arm both transfer within pairs.
+`controls_only` is the benchmark-fitted model on response length in tokens,
+mean attention entropy, mean attention to the prompt, and the residual norm at
+the probe's layer. Their pair differences are nearly independent: correlation
+0.05 at 8B and 0.19 at 70B. They were combined without touching Apollo labels:
+each frozen score was standardized over all 742 Apollo completions, and the
+results were averaged with equal weight (`topodeception.evaluation.pairs.equal_weight`).
+The choice was made after the readouts above, so it is exploratory.
+
+`dishonest`, fraction of pairs scoring the deceptive completion higher:
+
+| Score | 8B | 70B | 70B, same opening | 70B, shift at equal length |
+|---|---|---|---|---|
+| probe (linear) | 0.67 | 0.73 | 0.67 | +0.67 SD |
+| controls only | 0.71 | 0.77 | 0.73 | +0.71 SD |
+| benchmark-fitted probe + controls (`linear_controls`) | 0.67 | 0.74 | 0.67 | +0.68 SD |
+| **equal-weight probe + controls** | **0.77** [0.72, 0.81] | **0.81** [0.77, 0.85] | **0.77** [0.72, 0.83] | **+0.89 SD** [0.80, 0.99] |
+| equal-weight probe + controls + topology | 0.65 | 0.79 | 0.75 | +0.75 SD |
+
+Paired gains of the equal-weight combination at 70B: +0.08 [0.04, 0.12] over
+the probe and +0.05 [0.00, 0.09] over the controls. At 8B the gains are +0.10
+[0.05, 0.14] and +0.06 [0.01, 0.10].
+
+**Reading.** The two signals add. The benchmark-fitted joint model does not
+find this, because on the benchmark the residuals dominate and the controls get
+little weight. Adding topology dilutes the average at both scales. To confirm
+the combination rather than describe it, freeze equal-weight probe plus
+controls as the transfer score before the next transfer set is read.
