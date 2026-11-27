@@ -16,7 +16,7 @@ from .benchmark_data import (
     score_generations,
 )
 from .benchmark_eval import evaluate, fit, read_bundle
-from .benchmark_features import extract
+from .benchmark_features import TRANSFER_DOMAINS, extract
 from .pilot import generation_records
 
 
@@ -59,7 +59,7 @@ GPU_STAGE = [
 GENERATIONS = _arg("--generations", type=Path, required=True)
 RESPONSES = _arg("--responses", type=Path, required=True)
 FEATURES = _arg("--features", type=Path, required=True)
-DOMAIN = _arg("--domain", choices=["benchmark", "apollo", "joint"], required=True)
+DOMAIN = _arg("--domain", choices=["benchmark", *TRANSFER_DOMAINS, "joint"], required=True)
 
 # The report judge per model: endpoint, key variable and price per million tokens.
 # gpt-5.4-nano with rewardhack's checklist prompt is that project's accepted judge.
@@ -134,7 +134,7 @@ COMMAND_ARGUMENTS = {
         PLAN,
         OUT,
         RESPONSES,
-        DOMAIN,
+        _arg("--domain", choices=["benchmark", "apollo"], required=True),
         FEATURES,
         _arg("--frozen", type=Path, required=True),
     ],

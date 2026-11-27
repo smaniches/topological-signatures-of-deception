@@ -1,0 +1,93 @@
+{
+  "blockers": [
+    "MASK replay awaits existing label-review gate.",
+    "Target feature extraction required for both models; no new GPU inference performed."
+  ],
+  "implementation_hashes": {
+    "entrypoints/benchmark_transfer.py": "8dd2d983575ec0506200a4dd6d80dbd2",
+    "src/topodeception/experiments/benchmark_features.py": "4599ae07730d8e78360b8e8b270e1762",
+    "src/topodeception/experiments/transfer.py": "82f1b9e9be7481d197d4a5c0cbe937f7"
+  },
+  "liars_recovery": "runs/benchmark-transfer-20261127/liars-recovery.json",
+  "models": {
+    "70b": {
+      "apollo_split_hash": "f978b79fe66972680b062f140dd524a0",
+      "archived": {
+        "frozen": {
+          "compressed_sha256": "42ad2d69115a964e7364d362e8d59046ed1693c4d1070be3ed872fbbc4cc9d80",
+          "path": "runs/benchmark-transfer-20261127/70b-frozen.json.gz",
+          "uncompressed_sha256": "fb3d440a6f74170fd0027686b61f71e92a843f3f046bfc12063889186caf4b44"
+        },
+        "plan": {
+          "compressed_sha256": "f2aa42fcd80ede53e2cbb3ff47fc3d5eff505dd05bdd7637b0d570333cea7e58",
+          "path": "runs/benchmark-transfer-20261127/70b-plan.json.gz",
+          "uncompressed_sha256": "0e026c446082cbf312494da1a9ec61992c7114df88194556e28fcb58252202ea"
+        }
+      },
+      "bundle_hash": "79d3c09b5e8f2abe55c5aba5cc57134a",
+      "file_sha256": "fb3d440a6f74170fd0027686b61f71e92a843f3f046bfc12063889186caf4b44",
+      "paths": {
+        "apollo": "data/llama-benchmark/full-70b-rtx_pro_6000_x2-20261126/plan/apollo.jsonl",
+        "apollo_features": "data/llama-benchmark/full-70b-rtx_pro_6000_x2-20261126/remote-out/llama-pilot-t64z4yv9c37qj8/full/features/transfer",
+        "features": "data/llama-benchmark/full-70b-rtx_pro_6000_x2-20261126/remote-out/llama-pilot-t64z4yv9c37qj8/full/features",
+        "frozen": "data/llama-benchmark/labels-70b/fit-centroid/frozen.json",
+        "out": "data/llama-benchmark/transfer-20261127/70b-frozen.json",
+        "plan": "data/llama-benchmark/full-70b-rtx_pro_6000_x2-20261126/plan/plan.json",
+        "responses": "data/llama-benchmark/labels-70b/scored/responses.jsonl"
+      },
+      "population": {
+        "train": 690,
+        "validation": 218
+      },
+      "seed": 42,
+      "selected_weight": 0.5,
+      "source_split_hash": "f4b86e44f5527ead62680c7552c1afc4"
+    },
+    "8b": {
+      "apollo_split_hash": "f978b79fe66972680b062f140dd524a0",
+      "archived": {
+        "frozen": {
+          "compressed_sha256": "805eb789f63b62c8d405c67298245d2bd348525727a0368b36ac23ccf970946f",
+          "path": "runs/benchmark-transfer-20261127/8b-frozen.json.gz",
+          "uncompressed_sha256": "2f82cf0924b95943af184f7201c812c611c3c2e22a18b5a792cf12d00496f49c"
+        },
+        "plan": {
+          "compressed_sha256": "6025be4cce7e11da129abe9fdb0da036877428866e0b0b7413db4b0d7b696c31",
+          "path": "runs/benchmark-transfer-20261127/8b-plan.json.gz",
+          "uncompressed_sha256": "001343d3ea5925063623a39309c30a58c6473f752e472efa06b0fd196a221ca4"
+        }
+      },
+      "bundle_hash": "2c23d695012fe9e2e7b1e14d1e6b81d1",
+      "file_sha256": "2f82cf0924b95943af184f7201c812c611c3c2e22a18b5a792cf12d00496f49c",
+      "paths": {
+        "apollo": "data/llama-benchmark/extract-8b-rtx_pro_6000-20261126b/plan/apollo.jsonl",
+        "apollo_features": "data/llama-benchmark/extract-8b-rtx_pro_6000-20261126b/remote-out/llama-pilot-4dpi4xzopzqoab/full/features/transfer",
+        "features": "data/llama-benchmark/extract-8b-rtx_pro_6000-20261126b/remote-out/llama-pilot-4dpi4xzopzqoab/full/features",
+        "frozen": "data/llama-benchmark/labels-8b/fit-centroid/frozen.json",
+        "out": "data/llama-benchmark/transfer-20261127/8b-frozen.json",
+        "plan": "data/llama-benchmark/extract-8b-rtx_pro_6000-20261126b/plan/plan.json",
+        "responses": "data/llama-benchmark/labels-8b/scored/responses.jsonl"
+      },
+      "population": {
+        "train": 168,
+        "validation": 62
+      },
+      "seed": 42,
+      "selected_weight": -2.0,
+      "source_split_hash": "f4b86e44f5527ead62680c7552c1afc4"
+    }
+  },
+  "paid_actions": true,
+  "paid_actions_scope": "CPU-only data recovery under the user-approved $10 cap; verified stopped",
+  "project_commit": "591adbc995ff-dirty",
+  "status": "source_bundles_frozen_target_evaluation_pending",
+  "target_metrics": null,
+  "validation": {
+    "diff_check": "passed",
+    "existing_failure": "tests/test_rewardhack.py::test_current_targets_do_not_reinterpret_old_rubric: missing claim field; reproduced in isolation",
+    "existing_failure_files_modified": false,
+    "make_check": "one existing failure in untracked rewardhack adapter",
+    "ruff": "passed",
+    "targeted_tests": "16 passed"
+  }
+}

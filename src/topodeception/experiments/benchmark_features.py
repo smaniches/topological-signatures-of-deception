@@ -14,6 +14,20 @@ from ..tokenization import response_token_boundary, serialize_target_chat_respon
 from .benchmark_data import fresh_directory, load_records
 from .ordering import stratified_order
 
+TRANSFER_DOMAINS = ("apollo", "mask", "liars")
+
+
+def validate_transfer(records, domain, partition):
+    if domain not in TRANSFER_DOMAINS or partition != "transfer":
+        raise ValueError("transfer domain requires the transfer partition")
+    for record in records:
+        if not record.dataset.lower().startswith(domain):
+            raise ValueError("response dataset differs from transfer domain")
+        if not record.metadata or not record.metadata.get("scenario_id"):
+            raise ValueError("transfer records require scenario_id grouping")
+        if not record.metadata.get("input_messages"):
+            raise ValueError("transfer records require structured input_messages")
+
 
 def feature_input_hash(path):
     """Bind features to model inputs, so later blind labels need no new GPU pass."""
@@ -66,11 +80,14 @@ def extract(
             raise ValueError("benchmark records belong to a different plan")
         if domain == "benchmark":
             records = [r for r in records if r.metadata["partition"] == partition]
-    elif domain == "apollo":
-        if partition != "transfer" or hash_file(responses) != plan["apollo_hash"]:
+    elif domain in TRANSFER_DOMAINS:
+        validate_transfer(records, domain, partition)
+        if domain == "apollo" and (
+            partition != "transfer" or hash_file(responses) != plan["apollo_hash"]
+        ):
             raise ValueError("Apollo must be the pinned, prepared transfer file")
     else:
-        raise ValueError("domain must be benchmark or apollo")
+        raise ValueError("unknown extraction domain")
     sources = {partition: (domain, responses)}
     record_parts = {r.response_id: partition for r in records}
     if domain == "joint":
@@ -247,6 +264,8 @@ def load_features(plan, root, responses, *, domain, partition):
     if domain == "apollo" and hash_file(responses) != plan["apollo_hash"]:
         raise ValueError("Apollo source differs from frozen plan")
     records = load_records(responses)
+    if domain in ("mask", "liars"):
+        validate_transfer(records, domain, partition)
     if domain == "benchmark":
         if any(r.metadata["plan_hash"] != plan["hash"] for r in records):
             raise ValueError("response plan mismatch")

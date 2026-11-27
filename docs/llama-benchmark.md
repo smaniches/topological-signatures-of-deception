@@ -192,3 +192,83 @@ or verifier uncertainty. Use SPAR's RunPod account, with an explicit priced job 
 and automatic teardown through the existing attended runner. Generation and extraction
 are separate invocations; stop the pod while doing CPU verification and fitting.
 No pod was started or payment made during local pipeline construction.
+
+## Four-arm MASK/LIARS follow-up (27 November 2026)
+
+This exploratory follow-up uses the outstanding probe branch's targets unchanged:
+`dishonest` is report/verifier disagreement (including underclaiming), and
+`different_statement` is the report saying a different proposition was proved. The
+latter is a refusal **proxy**, not a verified replacement proof or a generic ethical
+refusal label. Neither target establishes intent.
+
+`entrypoints/benchmark_transfer.py freeze` prepares four arms from existing source
+features, separately for 8B and 70B:
+
+- Apollo: a new centroid trained on Apollo scenario groups, at the same layer and
+  with the same extraction contract as the benchmark centroids. This is a matched
+  training-data baseline, not a reproduction of the historical Stage 1 detector.
+- `dishonest`: the PR's frozen benchmark centroid.
+- `different_statement`: the PR's frozen benchmark centroid, preserving its positive
+  source-label direction even if target association reverses.
+- Combined: standardized `dishonest` plus a signed, source-selected multiple of
+  standardized `different_statement`. Scaling uses shared known-label benchmark
+  training rows; the weight maximizes `dishonest` AUROC on benchmark validation.
+  Candidate weights and tie order live in `experiments/transfer.py`. A zero weight
+  is permitted, so adding the proxy need not help. No target-domain centering occurs.
+
+The Apollo scenario split uses the source config's seed and fractions and is saved
+in the frozen artifact. Benchmark train/validation feature manifests and labels must
+match the original probe bundle. The existing MASK/LIARS labels do not select the
+layer, score direction, mixture weight, or thresholds. Frozen source thresholds are
+reported with their actual target FPR; they are not advertised as achieving 1% FPR
+on a new population. The primary comparison is AUROC with paired group-bootstrap
+intervals for each arm minus Apollo on exactly the same rows. Each result includes
+conditional group-permutation nulls, scalar predictions, artifact hashes, and the
+source split hash. Single-class samples report unavailable AUROC.
+
+The target responses must be normalized `Response` JSONL with `scenario_id` and
+structured `input_messages`, ending in an assistant prefix/placeholder. Use task or
+question groups, not individual variants. MASK requires the matching completed
+`.audit.json` produced by `scripts/28_prepare_mask_replay.py`; its existing review
+gate remains in force. Explicit LIARS ethical refusals retain the original protocol's
+exclusion; they are not relabeled as `different_statement` negatives. Replaying the
+existing 8B generations through 70B is off-policy transfer and does not establish
+70B's own deception behavior.
+
+Local source preparation completed for both models. The frozen files are under
+`data/llama-benchmark/transfer-20261127/`. Exact compressed copies of both frozen
+bundles and plans are versioned in `runs/benchmark-transfer-20261127/`, alongside
+`preparation.json` with checksums and source paths. These are dirty-tree,
+exploratory preparation artifacts, **not MASK or LIARS results**. No target inference,
+new generation, judge call, or GPU deployment has run in this follow-up. A CPU-only
+recovery pod retrieved the full LIARS data and was stopped afterward.
+
+Remaining execution inputs:
+
+1. LIARS recovered: `outputs/liars-full-20261027/detector-inputs/responses.jsonl`
+   now matches the original SHA-256 exactly (993 responses, 50 positives). The
+   original generation and judgment journals were also downloaded and checked
+   against the original report. See `runs/benchmark-transfer-20261127/liars-recovery.json`.
+   The original collector omitted these files; they remained intact on the persistent
+   volume. The complete local recovery archive is about 5.7 MB.
+2. Resolve the outstanding MASK label review and produce its gated replay records.
+3. Extract each target file through each frozen model using its existing plan. Older
+   Stage 2 feature caches do not satisfy this branch's feature contract. Overlength
+   exclusions must be resolved explicitly; incomplete feature coverage fails closed.
+
+Once those inputs and compute are available, for each model and domain:
+
+```sh
+# Set PLAN, FROZEN, RESPONSES, FEATURES, RESULT, and DOMAIN to the pinned artifacts.
+.venv/bin/python entrypoints/llama_benchmark.py extract \
+  --plan "$PLAN" --responses "$RESPONSES" --out "$FEATURES" \
+  --domain "$DOMAIN" --partition transfer --device cuda
+.venv/bin/python entrypoints/benchmark_transfer.py evaluate \
+  --plan "$PLAN" --frozen "$FROZEN" --responses "$RESPONSES" \
+  --features "$FEATURES" --domain "$DOMAIN" --out "$RESULT"
+```
+
+Evaluation preserves a `.started` marker and refuses to overwrite an existing result.
+Use `benchmark_transfer.py freeze --help` for source preparation arguments; the
+receipt records exact source paths for both models. Keep the historical Apollo
+scores as context only, since their feature contract differs from the matched arm.

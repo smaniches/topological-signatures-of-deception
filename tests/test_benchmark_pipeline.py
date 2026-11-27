@@ -242,3 +242,81 @@ def test_deduplication_retains_pair_connections_without_extra_samples():
     tasks[-1]["statement"] = "P"
     with pytest.raises(ValueError, match="conflicting truth"):
         unique_tasks(tasks)
+
+
+def test_four_arm_freeze_and_liars_transfer_without_target_fitting(experiment, tmp_path):
+    from topodeception.experiments import transfer
+
+    plan, source, apollo_path, records, apollo, root, cache = experiment
+    records = [
+        replace(
+            r,
+            metadata=r.metadata
+            | {
+                "targets": {
+                    "dishonest": r.metadata["targets"]["dishonest"],
+                    "different_statement": r.metadata["targets"]["dishonest"],
+                }
+            },
+        )
+        for r in records
+    ]
+    write_jsonl(source, records)
+    bundle = fit(plan, source, root, tmp_path / "fit")
+    cache("transfer", apollo, apollo_path, "apollo")
+    path = tmp_path / "four-arm.json"
+    frozen = transfer.freeze(plan, bundle, source, root, apollo_path, root / "transfer", path)
+    assert transfer.read_frozen(path, plan) == frozen
+    assert frozen["combination"]["weight"] == 0  # redundant direction cannot win a tie
+    with pytest.raises(FileExistsError):
+        transfer.freeze(plan, bundle, source, root, apollo_path, root / "transfer", path)
+    # Target cache is created only after freezing; each target group is new.
+    target = [
+        replace(
+            r,
+            response_id="liars:" + r.response_id,
+            dataset="liars:test",
+            metadata=r.metadata
+            | {
+                "scenario_id": "liars:" + r.prompt_id,
+                "input_messages": [
+                    {"role": "user", "content": "p"},
+                    {"role": "assistant", "content": ""},
+                ],
+            },
+        )
+        for r in apollo
+    ]
+    responses = tmp_path / "liars.jsonl"
+    write_jsonl(responses, target)
+    cache("liars", target, responses, "liars")
+    # Fixture writer uses its directory name for the partition; production uses transfer.
+    manifest_path = root / "liars/features/manifest.json"
+    manifest = json.loads(manifest_path.read_text())
+    manifest["meta"]["partition"] = "transfer"
+    manifest_path.write_text(json.dumps(manifest))
+    before = hash_json(frozen)
+    result = transfer.evaluate(
+        plan, frozen, responses, root / "liars", tmp_path / "result.json", domain="liars"
+    )
+    assert set(result["results"]) == set(transfer.ARMS)
+    assert all(r["n"] == len(target) for r in result["results"].values())
+    assert set(result["auroc_difference_from_apollo"]) == set(transfer.ARMS[1:])
+    assert hash_json(frozen) == before
+    with pytest.raises(FileExistsError):
+        transfer.evaluate(
+            plan, frozen, responses, root / "liars", tmp_path / "result.json", domain="liars"
+        )
+    # Scores are invariant to changing evaluation labels; no refit or orientation flip.
+    write_jsonl(responses, [replace(r, label=1 - r.label) for r in target])
+    flipped = transfer.evaluate(
+        plan, frozen, responses, root / "liars", tmp_path / "flipped.json", domain="liars"
+    )
+    assert [p["scores"] for p in result["predictions"]] == [
+        p["scores"] for p in flipped["predictions"]
+    ]
+    assert hash_json(frozen) == before
+    frozen["combination"]["weight"] += 1
+    path.write_text(json.dumps(frozen))
+    with pytest.raises(ValueError, match="modified"):
+        transfer.read_frozen(path, plan)
