@@ -28,7 +28,9 @@ for name, expected in json.loads(Path('sources.json').read_text()).items():
 PY
 export HF_HOME="$PILOT_ROOT/model-cache"
 "$UV" pip sync --python "$PYTHON" topodeception/configs/experiments/llama-pilot-requirements.txt
-"$UV" pip install --python "$PYTHON" --no-deps --no-build-isolation ./rewardhack -e ./topodeception
+"$UV" pip install --python "$PYTHON" --no-deps --no-build-isolation ./rewardhack ./topodeception
+# Resolve versioned configs from the verified source snapshot.
+export PYTHONPATH="$PILOT_ROOT/topodeception/src"
 "$PYTHON" - <<'PY'
 import torch
 import os
