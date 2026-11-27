@@ -128,7 +128,7 @@ def package_pilot(
                 "src",
                 "tests",
                 "entrypoints",
-                "configs/experiments",
+                "configs",
                 "pyproject.toml",
                 "README.md",
                 "ops/remote_llama_pilot.sh",
