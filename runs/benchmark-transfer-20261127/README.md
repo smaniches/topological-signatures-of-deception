@@ -29,6 +29,13 @@ provisional automated labels; the 228 determinate primary human labels are a
 separate sensitivity check, not final adjudication. Neither reference is used
 to tune or choose the monitors.
 
+`mask-source-review.zip` preserves the original MASK requests, generations,
+automated labels and audit requirements, the complete local review-v1.3 packet
+(including its mapping and HTML review interfaces), and the submitted MASK
+ratings, notes and overlap review. Embedded and adjacent SHA-256 checksums were
+verified. The original packet manifest describes its pre-review state; the
+subsequent submitted ratings are the record of completed human work.
+
 ## Execution
 
 The user authorized a total below $100. A two-RTX-PRO-6000 pod runs timing pilots

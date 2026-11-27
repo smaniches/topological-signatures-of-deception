@@ -14,6 +14,6 @@ repos:
       - id: check-added-large-files
         args: [--maxkb=512]   # activations and shards do not belong in git
         # User-requested data archives; contents and hashes verified before committing.
-        exclude: ^runs/(liars-full-20261027/data/liars-full-20261027|benchmark-transfer-20261127/transfer-inputs)\.zip$
+        exclude: ^runs/(liars-full-20261027/data/liars-full-20261027|benchmark-transfer-20261127/(transfer-inputs|mask-source-review))\.zip$
       - id: detect-private-key
       - id: check-merge-conflict

@@ -1,0 +1,21 @@
+{
+  "pod_id": "v8kt4g9iizsnlk",
+  "billing_started": 1795781380.0,
+  "hourly_usd": 5.415,
+  "approved_usd": 100.0,
+  "removal_by": 1795839610.0,
+  "grace_seconds": 3600,
+  "project_commit": "37f248fab5267535162a9b943112f7ffd5ba9189",
+  "rewardhack_commit": "50c326bdbaf86fa9dc488016cbd6412fb4905c9c",
+  "payload_hash": "b9fdf7222b0f29883db1e60ae1524b60",
+  "runner_hash": "8ee856d64c707e14d764a94a9ce33d47",
+  "hardware": "rtx_pro_6000_x2",
+  "input_archive": "transfer-inputs.zip",
+  "status": "running",
+  "startup_corrections": [
+    "Include all versioned configs",
+    "Resolve configs from source snapshot via PYTHONPATH",
+    "Recreate environment on restart"
+  ],
+  "target_scoring_before_corrections": false
+}
