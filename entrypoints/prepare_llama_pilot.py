@@ -17,6 +17,7 @@ if __name__ == "__main__":
         "--reuse-plan",
         help="existing plan directory, for an extraction rerun on its saved generations",
     )
+    parser.add_argument("--transfer-inputs")
     args = parser.parse_args()
     print(
         json.dumps(
@@ -28,6 +29,7 @@ if __name__ == "__main__":
                 args.mode,
                 args.hardware,
                 reuse_plan=args.reuse_plan,
+                transfer_inputs=args.transfer_inputs,
             ),
             indent=2,
         )

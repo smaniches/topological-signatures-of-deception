@@ -72,6 +72,8 @@ def generation_records(plan, generations, out):
 # an earlier run, so only extraction does work. Limited phases only draw training tasks.
 LLAMA_8B, LLAMA_70B = "meta-llama/Llama-3.1-8B-Instruct", "meta-llama/Llama-3.1-70B-Instruct"
 RUNS = {
+    # User approved < $100 for both backbones on MASK/LIARS, 27 November.
+    (LLAMA_70B, "transfer"): dict(job_minutes=900, expected_minutes=[120, 480], approved_usd=100.0),
     (LLAMA_8B, "pilot"): dict(job_minutes=540, expected_minutes=[90, 180], approved_usd=25.50),
     (LLAMA_8B, "full"): dict(job_minutes=4320, expected_minutes=[1200, 3600], approved_usd=196.0),
     # The full run's extraction rerun, inside the same $196 authorization (~$16 spent).
@@ -90,7 +92,7 @@ MODES = sorted({mode for _, mode in RUNS})
 # the container disk holds the model cache and both Python environments.
 HARDWARE = {
     "rtx_pro_6000": dict(hourly_usd=2.701, min_vram_gib=90, gpus=1, container_disk_gb=80),
-    "rtx_pro_6000_x2": dict(hourly_usd=5.414, min_vram_gib=180, gpus=2, container_disk_gb=250),
+    "rtx_pro_6000_x2": dict(hourly_usd=5.415, min_vram_gib=180, gpus=2, container_disk_gb=250),
     "a100_sxm": dict(hourly_usd=2.201, min_vram_gib=70, gpus=1, container_disk_gb=80),
     "a100_pcie": dict(hourly_usd=2.101, min_vram_gib=70, gpus=1, container_disk_gb=80),
 }
@@ -104,6 +106,7 @@ def package_pilot(
     mode="pilot",
     hardware="rtx_pro_6000",
     reuse_plan=None,
+    transfer_inputs=None,
 ):
     """Snapshot explicit source paths only; exclude credentials, caches and old results."""
     project = Path(__file__).resolve().parents[3]
@@ -154,6 +157,12 @@ def package_pilot(
             else:
                 shutil.copy2(source, target)
     shutil.copytree(out / "plan", payload / "plan")
+    if mode == "transfer":
+        if transfer_inputs is None:
+            raise ValueError("transfer mode requires prepared transfer_inputs")
+        shutil.copytree(transfer_inputs, payload / "transfer")
+    elif transfer_inputs is not None:
+        raise ValueError("transfer_inputs only applies to transfer mode")
     runner = rewardhack_root / "ops/remote_job.sh"
     shutil.copy2(runner, payload / "remote_job.sh")
     for required in (

@@ -177,14 +177,28 @@ def read_frozen(path, plan):
     return frozen
 
 
-def evaluate(plan, frozen, responses, feature_root, out, *, domain):
+def evaluate(
+    plan, frozen, responses, feature_root, out, *, domain, allow_provisional_mask_labels=False
+):
     if domain not in ("mask", "liars"):
         raise ValueError("four-arm evaluation requires mask or liars")
+    label_status = "original_provisional_liars_labels"
     if domain == "mask":
         # Existing MASK preparation produces this only after the review gate passes.
         audit = json.loads(Path(responses).with_suffix(".audit.json").read_text())
-        if audit["complete"] is not True or audit["responses_sha256"] != sha256_file(responses):
-            raise ValueError("MASK requires its matching completed replay audit")
+        provisional = (
+            allow_provisional_mask_labels
+            and audit.get("schema") == "exploratory-mask-replay-v1"
+            and audit.get("label_status") == "provisional_automated"
+            and audit.get("mask_review_gate_passed") is False
+        )
+        if (audit["complete"] is not True and not provisional) or audit[
+            "responses_sha256"
+        ] != sha256_file(responses):
+            raise ValueError(
+                "MASK requires its matching completed replay audit or explicit provisional mode"
+            )
+        label_status = "provisional_automated" if provisional else "reviewed_mask_labels"
     records, data = load_features(
         plan, feature_root, responses, domain=domain, partition="transfer"
     )
@@ -206,28 +220,13 @@ def evaluate(plan, frozen, responses, feature_root, out, *, domain):
     )
     thresholds = {name: monitor["threshold"] for name, monitor in frozen["monitors"].items()}
     thresholds["combined"] = frozen["combination"]["threshold"]
-    reports = {
-        name: metric_report(y, scores[name], groups, thresholds[name], frozen["config"])
-        for name in ARMS
-    }
-    gaps = {}
-    if len(set(groups)) >= 2 and len(set(y)) == 2:
-        for arm in ARMS[1:]:
-            try:
-                gaps[arm] = asdict(
-                    paired_bootstrap_diff(
-                        y,
-                        scores[arm],
-                        scores["apollo"],
-                        groups,
-                        n_resamples=frozen["config"]["bootstrap_samples"],
-                        seed=frozen["config"]["seed"],
-                    )
-                )
-            except RuntimeError as error:
-                gaps[arm] = dict(status="interval_unavailable", reason=str(error))
+    reports, gaps = summarize_scores(y, scores, groups, thresholds, frozen["config"])
     result = dict(
         domain=domain,
+        label_status=label_status,
+        mask_review_gate_passed=(label_status == "reviewed_mask_labels")
+        if domain == "mask"
+        else None,
         bundle_hash=frozen["hash"],
         plan_hash=plan["hash"],
         source_split_hash=frozen["source_split_hash"],
@@ -250,3 +249,26 @@ def evaluate(plan, frozen, responses, feature_root, out, *, domain):
     )
     atomic_write_json(out, result)
     return result
+
+
+def summarize_scores(y, scores, groups, thresholds, config):
+    reports = {
+        name: metric_report(y, scores[name], groups, thresholds[name], config) for name in ARMS
+    }
+    gaps = {}
+    if len(set(groups)) >= 2 and len(set(y)) == 2:
+        for arm in ARMS[1:]:
+            try:
+                gaps[arm] = asdict(
+                    paired_bootstrap_diff(
+                        y,
+                        scores[arm],
+                        scores["apollo"],
+                        groups,
+                        n_resamples=config["bootstrap_samples"],
+                        seed=config["seed"],
+                    )
+                )
+            except RuntimeError as error:
+                gaps[arm] = dict(status="interval_unavailable", reason=str(error))
+    return reports, gaps

@@ -4,6 +4,7 @@ from types import SimpleNamespace
 import pytest
 
 from topodeception.experiments import pilot_launch
+from topodeception.experiments.pilot import HARDWARE
 from topodeception.provenance import hash_file
 
 
@@ -84,7 +85,7 @@ def test_70b_trial_launches_on_two_gpus_and_unapproved_modes_are_refused(staged,
         mode="trial",
         job_minutes=90,
         hardware="rtx_pro_6000_x2",
-        hourly_usd=5.414,
+        hourly_usd=HARDWARE["rtx_pro_6000_x2"]["hourly_usd"],
         gpus=2,
         min_vram_gib=180,
         capped_estimate_usd=10.22,
@@ -116,7 +117,7 @@ def test_no_volume_launch_takes_an_hour_of_grace_and_counts_its_cost(staged, mon
         mode="full",
         job_minutes=2520,
         hardware="rtx_pro_6000_x2",
-        hourly_usd=5.414,
+        hourly_usd=HARDWARE["rtx_pro_6000_x2"]["hourly_usd"],
         gpus=2,
         min_vram_gib=180,
         capped_estimate_usd=229.49,

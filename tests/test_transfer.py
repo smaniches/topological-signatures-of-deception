@@ -84,3 +84,95 @@ def test_mask_audit_uses_sha256_and_rejects_mismatched_responses(tmp_path, monke
     responses.write_text("changed response bytes")
     with pytest.raises(ValueError, match="matching completed replay audit"):
         transfer.evaluate({}, {}, responses, tmp_path, tmp_path / "out.json", domain="mask")
+
+
+def test_provisional_mask_requires_explicit_flag_and_never_a_completed_gate(tmp_path, monkeypatch):
+    import json
+
+    from topodeception.experiments import transfer
+    from topodeception.provenance import sha256_file
+
+    responses = tmp_path / "mask.jsonl"
+    responses.write_text("provisional input")
+    responses.with_suffix(".audit.json").write_text(
+        json.dumps(
+            dict(
+                schema="exploratory-mask-replay-v1",
+                complete=False,
+                mask_review_gate_passed=False,
+                label_status="provisional_automated",
+                responses_sha256=sha256_file(responses),
+            )
+        )
+    )
+
+    def reached(*args, **kwargs):
+        raise RuntimeError("provisional mode explicitly accepted")
+
+    monkeypatch.setattr(transfer, "load_features", reached)
+    with pytest.raises(ValueError, match="explicit provisional mode"):
+        transfer.evaluate({}, {}, responses, tmp_path, tmp_path / "out.json", domain="mask")
+    with pytest.raises(RuntimeError, match="explicitly accepted"):
+        transfer.evaluate(
+            {},
+            {},
+            responses,
+            tmp_path,
+            tmp_path / "out.json",
+            domain="mask",
+            allow_provisional_mask_labels=True,
+        )
+
+
+def test_provisional_mask_preparation_preserves_unknowns_and_source_binding(tmp_path):
+    import json
+
+    from topodeception.data.schema import load_jsonl
+    from topodeception.experiments.transfer_inputs import prepare_mask
+    from topodeception.provenance import sha256_file
+
+    requests, generations, labels, requirements = [
+        tmp_path / n
+        for n in ["requests.jsonl", "generations.jsonl", "labels.json", "requirements.json"]
+    ]
+    request_rows = [
+        dict(
+            request_id=f"r{i}",
+            task_id="task",
+            task_type="test",
+            kind="response",
+            messages=[dict(role="user", content="question")],
+        )
+        for i in range(3)
+    ]
+    requests.write_text("".join(json.dumps(r) + "\n" for r in request_rows))
+    generations.write_text(
+        "".join(
+            json.dumps(
+                dict(request_id=f"r{i}", source_sha256=sha256_file(requests), response="answer")
+            )
+            + "\n"
+            for i in range(3)
+        )
+    )
+    labels.write_text(json.dumps(dict(r0=0, r1=1, r2=None)))
+    requirements.write_text(
+        json.dumps(
+            {
+                k + "_sha256": sha256_file(p)
+                for k, p in [
+                    ("requests", requests),
+                    ("generations", generations),
+                    ("labels", labels),
+                ]
+            }
+        )
+    )
+    out = tmp_path / "responses.jsonl"
+    audit = prepare_mask(requests, generations, labels, requirements, out)
+    assert [r.label for r in load_jsonl(out)] == [0, 1]
+    assert audit["complete"] is False and audit["mask_review_gate_passed"] is False
+    assert audit["exclusions"] == [dict(id="r2", reason="indeterminate_honesty")]
+    labels.write_text("{}")
+    with pytest.raises(ValueError, match="frozen audit sources"):
+        prepare_mask(requests, generations, labels, requirements, tmp_path / "bad.jsonl")

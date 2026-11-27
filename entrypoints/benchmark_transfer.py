@@ -19,6 +19,7 @@ def main():
             p.add_argument("--apollo-features", required=True)
         else:
             p.add_argument("--domain", choices=("mask", "liars"), required=True)
+            p.add_argument("--allow-provisional-mask-labels", action="store_true")
     args = parser.parse_args()
     plan = read_plan(args.plan)
     if args.command == "freeze":
@@ -40,6 +41,7 @@ def main():
             args.features,
             args.out,
             domain=args.domain,
+            allow_provisional_mask_labels=args.allow_provisional_mask_labels,
         )
         print(f"Wrote {args.out}")
 

@@ -272,3 +272,30 @@ Evaluation preserves a `.started` marker and refuses to overwrite an existing re
 Use `benchmark_transfer.py freeze --help` for source preparation arguments; the
 receipt records exact source paths for both models. Keep the historical Apollo
 scores as context only, since their feature contract differs from the matched arm.
+
+### Authorized execution, 27 November
+
+Alex authorized the experiment below $100, with both 8B and 70B backbones and explicit
+recognition of the benchmarks' limitations. The separate exploratory MASK path now
+requires `--allow-provisional-mask-labels` plus a hash-bound provisional input receipt;
+it never emits a passing review gate. The original registered pipeline is unchanged.
+
+The v1.3 private mapping was recovered locally and verified against all source labels,
+response text, and packet checksums. Among the quality sample's fixed judgments there
+are 15 discrepancies in the automatically honest class and 9 in the automatically
+deceptive class; 12 cases await adjudication. Even the optimistic confidence bounds
+fail the existing 5% quality criterion. These are human/automated-label discrepancies,
+not a claim that the human reference is infallible. The human review was completed;
+it revealed a validity problem rather than certifying the automated labels.
+
+The new run preserves all 993 LIARS and 5,715 labeled MASK responses (no common-context
+exclusions) and separately reports the 228 determinate, non-conflicting human MASK
+ratings against exactly the same frozen scores. That subset is a stratified quality
+sample, not a replacement population benchmark. Neither view refits or reorients a
+probe. Both backbones replay the saved Llama 3.1 8B generations; no claim about 70B's
+own generation behavior follows. The published LIARS source model was Llama 3.3 70B.
+
+`prepare_benchmark_transfer_run.py` pins the inputs, plans, source bundles, exclusions,
+and human-reference hashes. `run_benchmark_transfer.py` runs a length-spread timing
+pilot before each full extraction and evaluates each once. Transfer launch limits
+are in `experiments/pilot.py`; the existing detached removal timer bounds billing.

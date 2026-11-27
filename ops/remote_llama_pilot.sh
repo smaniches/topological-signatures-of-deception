@@ -41,6 +41,11 @@ assert total >= int(os.environ['MIN_VRAM_GIB']) * 1024**3, 'GPUs have less memor
 PY
 CLI="$PILOT_ROOT/topodeception/entrypoints/llama_benchmark.py"
 PLAN="$PILOT_ROOT/plan/plan.json"
+if [[ "$LLAMA_RUN_MODE" == transfer ]]; then
+  "$PYTHON" "$PILOT_ROOT/topodeception/entrypoints/run_benchmark_transfer.py" \
+    --inputs "$PILOT_ROOT/transfer" --out "$REMOTE_JOB_OUT/transfer"
+  exit 0
+fi
 case "$LLAMA_RUN_MODE" in
   # The launcher copied a completed full generation in; generate and records see it as
   # done, so no generation backend is set up (plans from before the backend key qualify).
