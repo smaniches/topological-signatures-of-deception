@@ -11,11 +11,19 @@
   "runner_hash": "8ee856d64c707e14d764a94a9ce33d47",
   "hardware": "rtx_pro_6000_x2",
   "input_archive": "transfer-inputs.zip",
-  "status": "running",
+  "status": "complete",
   "startup_corrections": [
     "Include all versioned configs",
     "Resolve configs from source snapshot via PYTHONPATH",
     "Recreate environment on restart"
   ],
-  "target_scoring_before_corrections": false
+  "target_scoring_before_corrections": false,
+  "exit_code": 0,
+  "completed_jobs": 4,
+  "pod_removed": true,
+  "removal_verified_at": "2026-11-27T13:44:21.283359+00:00",
+  "removal_verification": "SPAR RunPod full inventory: experiment pod absent; all listed pods show $0/hr compute",
+  "conservative_rental_estimate_usd": 8.55,
+  "cost_interpretation": "Elapsed time through removal verification at the quoted total hourly rate; conservative estimate, not invoice; includes verification after actual removal.",
+  "verified_local_files": 1771
 }
