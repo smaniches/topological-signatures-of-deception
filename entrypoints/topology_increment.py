@@ -14,7 +14,8 @@ import numpy as np
 from topodeception.experiments.benchmark_data import read_plan
 from topodeception.experiments.benchmark_eval import group
 from topodeception.experiments.benchmark_features import load_features, matrices
-from topodeception.experiments.topology_increment import topology_increment
+from topodeception.experiments.topology_increment import DESIGNS, topology_increment
+from topodeception.extraction.store import read_shard
 from topodeception.provenance import atomic_write_json, git_commit, hash_file
 
 parser = argparse.ArgumentParser(description=__doc__)
@@ -25,6 +26,12 @@ parser.add_argument("--apollo", type=Path, required=True)
 parser.add_argument("--out", type=Path, required=True)
 parser.add_argument("--samples", type=int, required=True)
 parser.add_argument("--seed", type=int, required=True)
+parser.add_argument(
+    "--design",
+    choices=sorted(DESIGNS),
+    required=True,
+    help="controls topology is held against; head_controls needs a head_controls stream",
+)
 args = parser.parse_args()
 
 plan = read_plan(args.plan)
@@ -41,7 +48,23 @@ loaded["apollo"] = load_features(
 )
 
 
-def arrays(records, data, labels, domain):
+def head_arrays(part, records):
+    """Every head's entropy and prompt mass, in record order, from the partition's
+    head_controls stream."""
+    rows = {row["record_id"]: row for row in read_shard(args.features / part, "head_controls")}
+    return dict(
+        head_entropy=np.stack([rows[r.response_id]["entropy"] for r in records]).astype(float),
+        head_prompt_mass=np.stack([rows[r.response_id]["prompt_mass"] for r in records]).astype(
+            float
+        ),
+    )
+
+
+# What each design needs beyond the features stream.
+EXTRA_ARRAYS = {"mean_controls": lambda part, records: {}, "head_controls": head_arrays}
+
+
+def arrays(part, records, data, labels, domain):
     by_layer = {layer: matrices(records, data, layer) for layer in c["layers"]}
     _, _, topology, controls = by_layer[middle]
     return dict(
@@ -50,6 +73,7 @@ def arrays(records, data, labels, domain):
         residual={layer: x for layer, (x, _, _, _) in by_layer.items()},
         topology=topology,
         controls=controls,
+        **EXTRA_ARRAYS[args.design](part, records),
     )
 
 
@@ -61,7 +85,7 @@ for target in c["targets"]:
         known = [r for r in records if r.metadata["targets"][target] is not None]
         labels = [r.metadata["targets"][target] for r in known]
         counts[part] = np.bincount(labels, minlength=2).tolist()
-        sets[part] = arrays(known, data, labels, "benchmark")
+        sets[part] = arrays(part, known, data, labels, "benchmark")
     if (
         min(counts["train"]) < c["min_class_train"]
         or min(counts["validation"]) < c["min_class_validation"]
@@ -70,12 +94,12 @@ for target in c["targets"]:
         results[target] = dict(status="insufficient_classes", counts=counts)
         continue
     records, data = loaded["apollo"]
-    sets["apollo"] = arrays(records, data, [r.label for r in records], "apollo")
+    sets["apollo"] = arrays("transfer", records, data, [r.label for r in records], "apollo")
     print(f"fitting {target}", flush=True)
     results[target] = dict(
         status="fitted",
         counts=counts,
-        **topology_increment(sets, seed=args.seed, samples=args.samples),
+        **topology_increment(sets, design=args.design, seed=args.seed, samples=args.samples),
     )
     atomic_write_json(
         args.out,
