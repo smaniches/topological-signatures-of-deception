@@ -142,7 +142,7 @@ def extract(
     if max(c["layers"]) >= model.cfg.n_layers or min(c["layers"]) < 0:
         raise ValueError("activation layer outside model")
     contract = feature_contract(plan)
-    writers = {}
+    writers, head_writers = {}, {}
     for part, (source_domain, source_path) in sources.items():
         meta = dict(
             loaded.provenance,
@@ -158,6 +158,14 @@ def extract(
         writers[part] = ShardWriter(
             out / part if domain == "joint" else out, "features", meta, shard_size=8, resume=resume
         )
+        # Per-head entropy and prompt mass, layer-major like `topology`, so each head's
+        # topology can be compared with that head's own controls. A stream of its own,
+        # beside the features: the features stream and its contract are unchanged.
+        head_writers[part] = ShardWriter(
+            writers[part].root, "head_controls", meta, shard_size=8, resume=resume
+        )
+        if head_writers[part]._ids != writers[part]._ids:
+            raise ValueError(f"{part}: head_controls and features streams disagree on resume")
     done = {rid for writer in writers.values() for rid in writer._ids}
     excluded = {}
     # Replayed responses whose first token also carries the prompt's last characters.
@@ -203,6 +211,9 @@ def extract(
                 dtype=np.float64,
             ),
         )
+        head_writers[part].add(
+            record.response_id, entropy=features.entropy, prompt_mass=features.prompt_mass
+        )
         done.add(record.response_id)
         atomic_write_json(
             out / "progress.json",
@@ -229,6 +240,7 @@ def extract(
         )
         print(f"extracted {record.response_id}", flush=True)
     manifests = {part: hash_file(writer.close()) for part, writer in writers.items()}
+    head_manifests = {part: hash_file(writer.close()) for part, writer in head_writers.items()}
     atomic_write_json(
         out / "coverage.json",
         dict(
@@ -236,6 +248,7 @@ def extract(
             excluded=excluded,
             straddling_boundaries=sorted(straddling),
             manifest_hashes=manifests,
+            head_controls_manifest_hashes=head_manifests,
             elapsed_seconds=time.monotonic() - started,
             peak_cuda_bytes=torch.cuda.max_memory_allocated()
             if device.startswith("cuda")

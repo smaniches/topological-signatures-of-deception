@@ -323,6 +323,15 @@ def test_real_tiny_transformer_extraction_matches_independent_cache(tmp_path, mo
     np.testing.assert_allclose(x[0], arrays["layer_0"].mean(axis=0), atol=1e-7)
     assert index.tolist() == [0] and controls[0, 0] == 3
     assert controls[0, 3] == pytest.approx(np.linalg.norm(arrays["layer_0"], axis=1).mean())
+    # Per-head controls sit in their own stream; their means are the stored controls.
+    from topodeception.extraction.store import read_shard
+
+    (head,) = read_shard(tmp_path / "features", "head_controls")
+    assert head["record_id"] == records[0].response_id
+    np.testing.assert_array_equal(head["entropy"], features.entropy)
+    assert head["prompt_mass"].shape == data[records[0].response_id]["topology"].shape
+    assert controls[0, 1] == pytest.approx(head["entropy"].mean())
+    assert controls[0, 2] == pytest.approx(head["prompt_mass"].mean())
 
     from dataclasses import replace
 

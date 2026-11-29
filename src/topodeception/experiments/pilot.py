@@ -85,6 +85,10 @@ RUNS = {
     # No region with a volume has two of these GPUs, so the approval also covers the
     # one-hour removal grace of a run without one ($229.49 + $4.51).
     (LLAMA_70B, "full"): dict(job_minutes=2520, expected_minutes=[480, 840], approved_usd=235.0),
+    # Approved 29 Nov: re-extract the saved 70B responses to add per-head controls. The
+    # full run's extraction took 47 minutes plus about 10 of setup; the deadline is 2x
+    # that. $12.93 capped, plus $5.42 for the one-hour grace of a run without a volume.
+    (LLAMA_70B, "extract"): dict(job_minutes=120, expected_minutes=[50, 70], approved_usd=19.0),
 }
 MODES = sorted({mode for _, mode in RUNS})
 
