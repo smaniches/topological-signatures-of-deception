@@ -1,0 +1,100 @@
+"""Exploratory: what all-head MTop-Div adds beyond the residual probe and the controls.
+
+Reads existing benchmark and Apollo feature caches; no model is loaded. For every target
+with enough labelled responses it fits on train, selects on validation and reports the
+held-out partition and Apollo (see topodeception.experiments.topology_increment). These
+evaluation sets have been read before, so the results describe; they do not confirm.
+"""
+
+import argparse
+from pathlib import Path
+
+import numpy as np
+
+from topodeception.experiments.benchmark_data import read_plan
+from topodeception.experiments.benchmark_eval import group
+from topodeception.experiments.benchmark_features import load_features, matrices
+from topodeception.experiments.topology_increment import topology_increment
+from topodeception.provenance import atomic_write_json, git_commit, hash_file
+
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument("--plan", type=Path, required=True)
+parser.add_argument("--responses", type=Path, required=True, help="scored responses.jsonl")
+parser.add_argument("--features", type=Path, required=True, help="joint feature root")
+parser.add_argument("--apollo", type=Path, required=True)
+parser.add_argument("--out", type=Path, required=True)
+parser.add_argument("--samples", type=int, required=True)
+parser.add_argument("--seed", type=int, required=True)
+args = parser.parse_args()
+
+plan = read_plan(args.plan)
+c = plan["config"]
+middle = c["layers"][len(c["layers"]) // 2]
+loaded = {
+    part: load_features(
+        plan, args.features / part, args.responses, domain="benchmark", partition=part
+    )
+    for part in ("train", "validation", "held_out")
+}
+loaded["apollo"] = load_features(
+    plan, args.features / "transfer", args.apollo, domain="apollo", partition="transfer"
+)
+
+
+def arrays(records, data, labels, domain):
+    by_layer = {layer: matrices(records, data, layer) for layer in c["layers"]}
+    _, _, topology, controls = by_layer[middle]
+    return dict(
+        y=np.array(labels, dtype=int),
+        groups=[group(r, domain) for r in records],
+        residual={layer: x for layer, (x, _, _, _) in by_layer.items()},
+        topology=topology,
+        controls=controls,
+    )
+
+
+results = {}
+for target in c["targets"]:
+    sets, counts = {}, {}
+    for part in ("train", "validation", "held_out"):
+        records, data = loaded[part]
+        known = [r for r in records if r.metadata["targets"][target] is not None]
+        labels = [r.metadata["targets"][target] for r in known]
+        counts[part] = np.bincount(labels, minlength=2).tolist()
+        sets[part] = arrays(known, data, labels, "benchmark")
+    if (
+        min(counts["train"]) < c["min_class_train"]
+        or min(counts["validation"]) < c["min_class_validation"]
+        or min(counts["held_out"]) < 2
+    ):
+        results[target] = dict(status="insufficient_classes", counts=counts)
+        continue
+    records, data = loaded["apollo"]
+    sets["apollo"] = arrays(records, data, [r.label for r in records], "apollo")
+    print(f"fitting {target}", flush=True)
+    results[target] = dict(
+        status="fitted",
+        counts=counts,
+        **topology_increment(sets, seed=args.seed, samples=args.samples),
+    )
+    atomic_write_json(
+        args.out,
+        dict(
+            plan_hash=plan["hash"],
+            responses_hash=hash_file(args.responses),
+            project_commit=git_commit(),
+            controls_layer=middle,
+            seed=args.seed,
+            samples=args.samples,
+            interpretation="exploratory; held-out and Apollo were read before this analysis",
+            results=results,
+        ),
+    )
+for target, r in results.items():
+    if r["status"] != "fitted":
+        continue
+    for name, e in r["evaluation"].items():
+        for gap, g in e["gaps"].items():
+            print(
+                f"{target:20s} {name:9s} {gap:48s} {g['point']:+.3f} [{g['lo']:+.3f}, {g['hi']:+.3f}]"
+            )

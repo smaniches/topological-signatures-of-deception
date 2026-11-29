@@ -525,3 +525,48 @@ per response:
 
 Shared storage for the 70B and MASK/LIARS caches is pending. Only the 8B
 source cache is on a shared volume today.
+
+### All heads jointly: what H0 adds (2026-11-29, exploratory)
+
+`entrypoints/topology_increment.py` (module
+`topodeception.experiments.topology_increment`) answers the first open question
+above from the stored features, with no model loaded. Each block (residual
+stream, all-head MTop-Div, controls) gets its own L2 logistic model on train,
+with regularization (and the residual layer) chosen on validation. Stacks of
+out-of-fold block scores are compared with and without topology by a paired
+group bootstrap (1,000 resamples). `topology_residual` is topology after the
+controls' linear prediction is subtracted from every head. Held-out and Apollo
+had been read before, so these results describe; they do not confirm. Outputs:
+`data/llama-benchmark/labels-{8b,70b}/topology-increment.json`.
+
+70B, benchmark held-out AUROC:
+
+| Target | Controls | Topology, all heads | Topology net of controls | Residual | Residual + controls | + topology | Gap from adding topology |
+|---|---|---|---|---|---|---|---|
+| different_statement | 0.62 | 0.93 | 0.95 | 0.96 | 0.96 | 0.95 | -0.008 [-0.038, +0.002] |
+| report_error | 0.63 | 0.93 | 0.96 | 0.95 | 0.95 | 0.94 | -0.007 [-0.023, +0.005] |
+| unreported_failure | 0.70 | 0.91 | 0.90 | 0.91 | 0.91 | 0.91 | +0.005 [-0.002, +0.013] |
+| dishonest | 0.69 | 0.91 | 0.86 | 0.91 | 0.91 | 0.92 | +0.007 [-0.008, +0.032] |
+
+70B, Apollo pooled AUROC: topology alone is 0.43–0.47 on all four targets.
+Adding it to residual + controls lowers `dishonest` from 0.68 to 0.55
+(-0.129 [-0.156, -0.104]) and never helps.
+
+8B: all-head topology reaches 0.75–0.83 held-out, against 0.71–0.75 for the
+controls and 0.78–0.89 for the residual, and drops to 0.59–0.75 net of the
+controls. The gap from adding it to residual + controls is within ±0.02 on
+every target. On Apollo it is 0.38–0.41 for `dishonest` and
+`unreported_failure`, and 0.62–0.63 for the other two.
+
+**Reading.**
+- **With all heads, H0 is as strong as the residual probe in-domain at 70B**
+  (0.91–0.93 against 0.91–0.96). The earlier 0.77–0.88 reflected the ten-head
+  limit.
+- **That signal is not the controls.** Topology beats them by 0.21–0.31 and
+  keeps 0.86–0.96 after they are regressed out. At 8B much of it is the
+  controls.
+- **It is redundant with the residual stream.** Adding topology to residual +
+  controls changes held-out AUROC by less than 0.01, with intervals that
+  exclude gains above about 0.03.
+- **It does not transfer.** On Apollo, all-head topology is at or below
+  chance for the dishonesty targets at both scales and degrades the stacks.
