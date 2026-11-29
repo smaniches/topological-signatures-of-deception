@@ -523,8 +523,15 @@ per response:
 | 70B benchmark + Apollo | `data/llama-benchmark/full-70b-rtx_pro_6000_x2-20261126/remote-out/llama-pilot-t64z4yv9c37qj8/full/features` | `data/llama-benchmark/labels-70b/scored/responses.jsonl` | `runs/benchmark-transfer-20261127/70b-plan.json.gz` |
 | MASK/LIARS, 8B and 70B | `outputs/benchmark-transfer-20261127/llama-pilot-v8kt4g9iizsnlk-retry3/transfer/{8b,70b}-{mask,liars}/features` | inside `runs/benchmark-transfer-20261127/transfer-inputs.zip` | scenario and question groups in the same archive |
 
-Shared storage for the 70B and MASK/LIARS caches is pending. Only the 8B
-source cache is on a shared volume today.
+All three sets are also on the shared volume; see `docs/shared-data.md`.
+
+A second 70B extraction (29 November, pod `ansfk5dbnu44ca`, payload `4e3c8fc`)
+adds a `head_controls` stream beside the same features: every head's own
+attention entropy and prompt mass, 5,120 values each per response. It is at
+`data/llama-benchmark/extract-70b-rtx_pro_6000_x2-20261129/remote-out/llama-pilot-ansfk5dbnu44ca/full/features`
+(local only so far). Its `features` stream is bit-identical to the 26 November
+cache, and each response's head controls average to the stored
+`attention_controls` within 2e-7.
 
 ### All heads jointly: what H0 adds (2026-11-29, exploratory)
 
@@ -562,11 +569,61 @@ every target. On Apollo it is 0.38–0.41 for `dishonest` and
 - **With all heads, H0 is as strong as the residual probe in-domain at 70B**
   (0.91–0.93 against 0.91–0.96). The earlier 0.77–0.88 reflected the ten-head
   limit.
-- **That signal is not the controls.** Topology beats them by 0.21–0.31 and
-  keeps 0.86–0.96 after they are regressed out. At 8B much of it is the
-  controls.
+- **That signal is not the head-averaged controls.** Topology beats them by
+  0.21–0.31 and keeps 0.86–0.96 after they are regressed out. At 8B much of it
+  is the controls. The head-matched comparison below changes this reading:
+  against each head's own entropy and prompt mass, topology has no advantage.
 - **It is redundant with the residual stream.** Adding topology to residual +
   controls changes held-out AUROC by less than 0.01, with intervals that
   exclude gains above about 0.03.
 - **It does not transfer.** On Apollo, all-head topology is at or below
   chance for the dishonesty targets at both scales and degrades the stacks.
+
+These numbers are the `mean_controls` design, first produced at `eb2167a` and
+reproduced exactly by `--design mean_controls` since `4eee574`.
+
+### Head-matched controls (2026-11-29, exploratory)
+
+Every topology-against-controls comparison in this project so far, Stage 1
+included, set head-specific topology against entropy and prompt mass averaged
+over all heads. That favours topology: 5,120 head-specific values against three
+summary numbers. The `head_controls` design of the same entrypoint
+(`--design head_controls`, code at `4eee574`) uses the per-head controls from
+the 29 November extraction. Its controls block is the mean controls plus every
+head's own entropy and prompt mass (10,243 columns). `topology_head_residual`
+subtracts, from each head's topology, the train-fitted linear prediction from
+that head's own entropy and prompt mass and the mean controls. Everything else
+is as above. Output:
+`data/llama-benchmark/labels-70b/topology-increment-head-controls.json`.
+
+70B, benchmark held-out AUROC:
+
+| Target | Mean controls | Head controls | Topology, all heads | Topology − head controls | Head controls + topology, gap | Residual + head controls + topology, gap |
+|---|---|---|---|---|---|---|
+| different_statement | 0.62 | 0.93 | 0.93 | -0.007 [-0.026, +0.001] | -0.001 [-0.006, +0.001] | +0.000 [-0.002, +0.001] |
+| report_error | 0.63 | 0.93 | 0.93 | +0.000 [-0.019, +0.018] | -0.001 [-0.012, +0.010] | -0.001 [-0.006, +0.004] |
+| unreported_failure | 0.70 | 0.91 | 0.91 | +0.006 [-0.006, +0.018] | +0.005 [-0.003, +0.014] | +0.001 [-0.001, +0.003] |
+| dishonest | 0.69 | 0.91 | 0.91 | +0.004 [-0.008, +0.015] | +0.005 [-0.003, +0.012] | +0.000 [-0.005, +0.007] |
+
+Topology with each head's own controls regressed out still scores 0.88–0.97
+held-out. On Apollo the head controls score 0.44–0.55 and topology 0.43–0.47;
+adding topology never reliably helps and lowers `different_statement`
+(head controls + topology: -0.043 [-0.049, -0.037]).
+
+**Reading.**
+- **Per-head entropy and prompt mass match all-head MTop-Div in-domain.** Both
+  reach 0.91–0.93 on every target, and no interval for their difference
+  excludes zero. The 0.21–0.31 advantage over the controls reported above came
+  from averaging the controls over heads, not from topology.
+- **Topology adds nothing to them.** Stacked on the head controls it changes
+  held-out AUROC by at most 0.005, and by at most 0.001 once the residual
+  stream is included.
+- **Topology is not a linear copy of its own head's controls.** What is left
+  after regressing them out still separates the classes. That remainder is
+  redundant for classification with the full set of head controls, since the
+  stacks gain nothing from it. The data do not say whether it is a nonlinear
+  function of the same head's attention or shared with other heads.
+- **Neither attention feature transfers.** Head controls are near chance on
+  Apollo, as topology is.
+- **Not yet head-matched:** the 8B benchmark and the MASK/LIARS sets, whose
+  caches hold only head-averaged controls.
