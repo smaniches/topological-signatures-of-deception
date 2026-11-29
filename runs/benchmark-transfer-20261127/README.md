@@ -43,6 +43,11 @@ ratings, notes and overlap review. Embedded and adjacent SHA-256 checksums were
 verified. The original packet manifest describes its pre-review state; the
 subsequent submitted ratings are the record of completed human work.
 
+The archive is kept unchanged in restricted shared storage, not in Git:
+`/workspace/restricted/mask-review-20261127` on the SPAR `topodeception_data`
+volume. Its SHA-256 stays here in `mask-source-review.zip.sha256`; see
+`docs/shared-data.md` for retrieval.
+
 ## Execution
 
 The user authorized a total below $100. A two-RTX-PRO-6000 pod runs timing pilots
