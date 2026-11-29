@@ -532,6 +532,9 @@ attention entropy and prompt mass, 5,120 values each per response. It is at
 (local only so far). Its `features` stream is bit-identical to the 26 November
 cache, and each response's head controls average to the stored
 `attention_controls` within 2e-7.
+The extraction took 66 minutes. The pod was billed from 15:44 to 17:51 UTC,
+when it removed itself (SPAR audit log), for $11.55 of the $19 approved; $5.42
+of that was the one-hour removal grace of a run without a volume.
 
 ### All heads jointly: what H0 adds (2026-11-29, exploratory)
 
