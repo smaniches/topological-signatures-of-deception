@@ -1,5 +1,12 @@
 # Exploratory benchmark-to-MASK/LIARS transfer
 
+**Residual-only monitors, reported separately from Track A.** All four arms are
+centroids or combinations of centroids on residual activations; none uses
+MTop-Div. These results therefore say nothing about what H0 persistence adds.
+Track A results are in `docs/llama-70b-scope.md` ("Track A: MTop-Div results").
+The extracted feature shards do contain per-head MTop-Div for every response;
+see "Data available for Track A analysis" there.
+
 Four frozen arms are evaluated on the same saved responses: a matched Apollo
 centroid, the buggy-grader benchmark's `dishonest` centroid, its
 `different_statement` centroid, and their source-selected signed combination.

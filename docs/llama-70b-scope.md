@@ -302,6 +302,10 @@ Apollo transfer (742 responses, 371 deceptive):
 
 ## Apollo transfer within pairs (2026-11-26)
 
+*Residual-only and control results; Track A topology is summarized separately
+in "Track A: MTop-Div results" below.* The `topology_only` rows in the
+underlying readouts are covered there.
+
 Each Apollo scenario has one honest and one deceptive completion of the same
 prompt. `entrypoints/apollo_pair_transfer.py` (module
 `topodeception.evaluation.pairs`) compares the two frozen scores within each of
@@ -392,6 +396,9 @@ controls as the transfer score before the next transfer set is read.
 
 ## Centroid probes, frozen (2026-11-26, `1c1f545`)
 
+*Residual-only (`centroid`) and residual plus controls (`centroid_controls`);
+neither uses MTop-Div.*
+
 Two arms now sit beside the logistic ones in every frozen bundle. Neither
 selects anything on validation.
 - `centroid`: at the middle configured layer (8B: 16, 70B: 40), the residual
@@ -441,3 +448,80 @@ run had already shown all three 70B layers (pairs 0.81, 0.83, 0.75 at layers
   consistent with flagging a discrepancy being disclosure. The
   `different_statement` logistic probe's 70B transfer (0.61) is the outlier,
   not the rule.
+
+## Track A: MTop-Div results (2026-11-29)
+
+This section collects every result that uses MTop-Div (H0 persistence of the
+prompt-contracted attention graph). The residual-only monitors above (Apollo
+pairs, centroids) and the four MASK/LIARS arms in
+`runs/benchmark-transfer-20261127/` use no topology and are reported
+separately. All numbers come from the frozen logistic bundles
+(`labels-{8b,70b}/fit`).
+
+**How topology entered.** Heads were ranked by the difference in mean
+MTop-Div between the classes on train. The top 1, 3, 5 or 10 were kept, with
+the count chosen on validation. Every topology arm therefore used at most 10
+of the 1,024 (8B) or 5,120 (70B) heads. Joint use of all heads, and H0
+persistence beyond the per-head total, are untested.
+
+Benchmark held-out AUROC:
+
+| Target | 8B topology only | 8B controls only | 70B topology only | 70B controls only | 70B linear |
+|---|---|---|---|---|---|
+| different_statement | 0.78 [0.62, 0.97] | 0.72 | 0.88 [0.74, 0.96] | 0.62 | 0.96 |
+| report_error | 0.71 [0.50, 0.91] | 0.67 | 0.81 [0.67, 0.93] | 0.62 | 0.95 |
+| unreported_failure | 0.77 [0.55, 0.96] | 0.73 | 0.78 [0.66, 0.86] | 0.70 | 0.91 |
+| dishonest | 0.72 [0.45, 0.94] | 0.70 | 0.77 [0.65, 0.86] | 0.69 | 0.91 |
+
+Gap from adding topology to the residual probe (`linear_topology` minus
+`linear`), paired bootstrap on held-out:
+- **8B:** `dishonest` -0.002 [-0.013, +0.005]. The other three gaps are
+  exactly zero: the added heads changed no held-out ranking.
+- **70B:** `different_statement` +0.009 [-0.002, +0.036]; `dishonest` +0.000
+  [-0.003, +0.003]; `report_error` +0.000 [-0.003, +0.003];
+  `unreported_failure` -0.001 [-0.005, +0.001].
+
+On Apollo (742 responses, 371 scenario pairs):
+
+| Readout | 8B | 70B |
+|---|---|---|
+| `dishonest` topology only, pooled AUROC | 0.41 | 0.56 |
+| `dishonest` topology only, pairs with deceptive higher | 0.33 | 0.60 |
+| `different_statement` topology only, pairs | 0.64 | 0.28 |
+| `linear_topology` minus `linear`, `different_statement`, pooled | about 0 | +0.04 [+0.03, +0.05] |
+
+**Reading.**
+- **Topology carries signal in-domain.** At 70B, topology alone beats the
+  controls on every target (0.77–0.88 against 0.62–0.70).
+- **It adds nothing measurable to the residual probe** with at most 10 heads.
+  The intervals exclude gains above about 0.04.
+- **Its Apollo direction is unstable.** It flips sign between 8B and 70B on
+  every target, and including it dilutes the equal-weight transfer
+  combinations.
+- **Open questions** that the stored data can answer with no new GPU runs:
+  - all heads jointly, e.g. a regularized model on the full per-head vector;
+  - topology conditional on the residual score;
+  - whether H0 adds beyond the controls when per-head controls are matched.
+    Per-head entropy and prompt mass are not stored, only their means over
+    heads.
+
+### Data available for Track A analysis
+
+Feature shards (`features/*.npz`, each with a manifest of shard hashes) hold,
+per response:
+
+| Array | Contents |
+|---|---|
+| `topology` | per-head MTop-Div divided by response length, layer-major: 1,024 values (8B), 5,120 (70B) |
+| `layer_{L}` | residual stream at `resid_post`, mean-pooled over response tokens, at three layers (8B 12/16/20, 70B 30/40/50) |
+| `attention_controls` | response length in tokens, mean attention entropy over heads, mean attention mass on the prompt over heads |
+| `residual_norms` | residual norm at each of the three layers |
+
+| Set | Location (local, outside Git) | Labels | Splits |
+|---|---|---|---|
+| 8B benchmark + Apollo | `data/llama-benchmark/extract-8b-rtx_pro_6000-20261126b/remote-out/llama-pilot-4dpi4xzopzqoab/full/features`; also on the `topodeception_data` volume at `/workspace/llama-pilot-4dpi4xzopzqoab` | `data/llama-benchmark/labels-8b/scored/responses.jsonl`; Apollo labels in the pinned Apollo file | plan partitions, `runs/benchmark-transfer-20261127/8b-plan.json.gz` |
+| 70B benchmark + Apollo | `data/llama-benchmark/full-70b-rtx_pro_6000_x2-20261126/remote-out/llama-pilot-t64z4yv9c37qj8/full/features` | `data/llama-benchmark/labels-70b/scored/responses.jsonl` | `runs/benchmark-transfer-20261127/70b-plan.json.gz` |
+| MASK/LIARS, 8B and 70B | `outputs/benchmark-transfer-20261127/llama-pilot-v8kt4g9iizsnlk-retry3/transfer/{8b,70b}-{mask,liars}/features` | inside `runs/benchmark-transfer-20261127/transfer-inputs.zip` | scenario and question groups in the same archive |
+
+Shared storage for the 70B and MASK/LIARS caches is pending. Only the 8B
+source cache is on a shared volume today.

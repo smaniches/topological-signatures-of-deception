@@ -195,6 +195,11 @@ No pod was started or payment made during local pipeline construction.
 
 ## Four-arm MASK/LIARS follow-up (27 November 2026)
 
+**Residual-only.** None of the four arms uses MTop-Div or any other Track A
+topology feature. Their results are reported here and in
+`runs/benchmark-transfer-20261127/` separately from Track A; for what MTop-Div
+adds, see "Track A: MTop-Div results" in `docs/llama-70b-scope.md`.
+
 This exploratory follow-up uses the outstanding probe branch's targets unchanged:
 `dishonest` is report/verifier disagreement (including underclaiming), and
 `different_statement` is the report saying a different proposition was proved. The
