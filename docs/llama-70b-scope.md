@@ -628,5 +628,30 @@ adding topology never reliably helps and lowers `different_statement`
   function of the same head's attention or shared with other heads.
 - **Neither attention feature transfers.** Head controls are near chance on
   Apollo, as topology is.
-- **Not yet head-matched:** the 8B benchmark and the MASK/LIARS sets, whose
-  caches hold only head-averaged controls.
+
+#### 8B (2026-11-30)
+
+The saved 8B responses were re-extracted the same way (pod `8v97t0e2q86f87`,
+payload `0aec7b4`, 22 minutes of extraction). The `features` stream is
+bit-identical to the 26 November 8B cache, and the head controls average to the
+stored means within 3e-7. Output:
+`data/llama-benchmark/labels-8b/topology-increment-head-controls.json`.
+
+8B, benchmark held-out AUROC:
+
+| Target | Mean controls | Head controls | Topology, all heads | Topology − head controls | Head controls + topology, gap | Residual + head controls + topology, gap |
+|---|---|---|---|---|---|---|
+| different_statement | 0.74 | 0.82 | 0.83 | +0.005 [-0.029, +0.035] | -0.002 [-0.017, +0.016] | +0.007 [-0.007, +0.026] |
+| report_error | 0.71 | 0.75 | 0.75 | +0.000 [-0.033, +0.028] | -0.005 [-0.028, +0.012] | -0.003 [-0.013, +0.000] |
+| unreported_failure | 0.75 | 0.80 | 0.81 | +0.012 [-0.020, +0.038] | +0.001 [-0.019, +0.014] | -0.001 [-0.008, +0.000] |
+| dishonest | 0.72 | 0.76 | 0.78 | +0.016 [-0.018, +0.048] | +0.007 [-0.010, +0.025] | +0.006 [-0.007, +0.020] |
+
+- **Same in-domain result as 70B.** Per-head controls match all-head topology
+  (0.75–0.82 against 0.75–0.83), and topology adds at most 0.007 on top. The
+  +0.083 advantage over the averaged controls on `different_statement` is gone.
+- **Apollo is mixed and mostly below chance.** For `report_error` and
+  `different_statement`, topology scores 0.63 against 0.37–0.38 for the head
+  controls (+0.256 [+0.22, +0.29] each). For `dishonest` and `unreported_failure`
+  it is the reverse: topology 0.38–0.41 against 0.62. The two targets where
+  topology leads describe the response's content, not dishonesty, and the same
+  monitors score 0.43–0.44 at 70B, so this is not read as transfer.

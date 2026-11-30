@@ -18,6 +18,8 @@ Uploaded 29 November 2026 from the verified local copies.
 | `source-70b-head-controls/features` | the 29 November 70B re-extraction (added 30 November): the same `features` stream, with identical arrays, plus a `head_controls` stream in each partition holding every head's own attention `entropy` and `prompt_mass` (5,120 values each per response). Use it with `source-70b/plan.json` and `source-70b/labels` |
 | `analysis/topology-increment-{8b,70b}-mean-controls.json` | what all-head MTop-Div adds against head-averaged controls (`entrypoints/topology_increment.py --design mean_controls`) |
 | `analysis/topology-increment-70b-head-controls.json` | the same against each head's own controls (`--design head_controls`) |
+| `probes-{8b,70b}/{fit,fit-centroid}` | the frozen probe bundles (`frozen.json`): logistic arms and the centroid arms (added 30 November) |
+| `probes-{8b,70b}/{eval,eval-centroid}` | their one-time evaluations on the held-out partition and Apollo, with the within-pair Apollo readouts |
 | `apollo.jsonl` | pinned Apollo roleplaying responses, with labels and scenario IDs |
 | `transfer/{8b,70b}-{mask,liars}/` | MASK and LIARS feature shards (`features/`), pilot shards, evaluation and human-reference results |
 | `transfer/transfer-inputs.zip` | the prepared MASK/LIARS responses and labels, frozen monitors and plans (also committed under `runs/benchmark-transfer-20261127/`) |
