@@ -76,8 +76,10 @@ RUNS = {
     (LLAMA_70B, "transfer"): dict(job_minutes=900, expected_minutes=[120, 480], approved_usd=100.0),
     (LLAMA_8B, "pilot"): dict(job_minutes=540, expected_minutes=[90, 180], approved_usd=25.50),
     (LLAMA_8B, "full"): dict(job_minutes=4320, expected_minutes=[1200, 3600], approved_usd=196.0),
-    # The full run's extraction rerun, inside the same $196 authorization (~$16 spent).
-    (LLAMA_8B, "extract"): dict(job_minutes=720, expected_minutes=[60, 300], approved_usd=34.0),
+    # Approved 30 Nov: re-extract the saved 8B responses to add per-head controls. The
+    # 26 November extraction took 50 minutes plus about 10 of setup; the deadline is 2x
+    # that. $6.57 capped.
+    (LLAMA_8B, "extract"): dict(job_minutes=120, expected_minutes=[55, 75], approved_usd=7.0),
     (LLAMA_70B, "trial"): dict(job_minutes=90, expected_minutes=[45, 75], approved_usd=10.50),
     # Approved 26 Nov (SPAR budget near $1k). Expected 8-14 hours: batched vLLM generation
     # under an hour, then 2,138 extractions at an estimated 10-20 s with GPU topology. The

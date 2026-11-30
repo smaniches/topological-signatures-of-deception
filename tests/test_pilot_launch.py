@@ -178,7 +178,7 @@ def test_pull_reports_done_only_when_checked_before_the_copy(tmp_path, monkeypat
 
 def test_extract_launch_seeds_generations_and_requires_a_seed(staged, tmp_path, monkeypatch):
     report = json.loads((staged / "preflight.json").read_text())
-    report.update(mode="extract", job_minutes=720, capped_estimate_usd=33.58)
+    report.update(mode="extract", job_minutes=120, capped_estimate_usd=6.57)
     (staged / "preflight.json").write_text(json.dumps(report))
     seed = tmp_path / "old-run"
     (seed / "full/generations").mkdir(parents=True)
