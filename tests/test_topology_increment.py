@@ -1,4 +1,5 @@
 import numpy as np
+import pytest
 
 from topodeception.experiments import topology_increment as module
 from topodeception.experiments.topology_increment import topology_increment
@@ -238,6 +239,7 @@ def test_every_signal_gets_the_same_comparisons_in_every_design_and_method():
             for member in members
         }
         singles = {(a, b) for a, b in gaps if a in blocks and b in blocks}
+        expected_singles = {(name, "family") for name in blocks if name != "family"}
         assert set(gaps) == leave_one_out | singles
         assert all(m in blocks for members in stacks.values() for m in members)
         assert all(arm in blocks or arm in stacks for gap in gaps for arm in gap)
@@ -246,12 +248,16 @@ def test_every_signal_gets_the_same_comparisons_in_every_design_and_method():
             suffix = "" if standardized else "_raw"
             for residual in module.RESIDUALS:
                 members = [residual + suffix, "controls", "topology" + suffix]
-                assert blocks[members[0]][1] == blocks[members[2]][1] == standardized
+                assert blocks[members[0]][2] == blocks[members[2]][2] == standardized
                 assert "+".join(members) in stacks
                 for i, a in enumerate(members):
                     for b in members[i + 1 :]:
                         assert f"{a}+{b}" in stacks
                         assert (b, a) in singles
+                        expected_singles.add((b, a))
+        # Exactly those single-block pairs, and every block stacked on the family baseline.
+        assert singles == expected_singles
+        assert all(f"family+{name}" in stacks for name in blocks if name != "family")
 
 
 def test_designs_differ_only_in_the_controls_block():
@@ -298,19 +304,21 @@ def test_task_family_baseline_and_within_family_view_expose_a_task_type_shortcut
     e = topology_increment(sets, design="mean_controls", method="logistic", seed=0, samples=100)[
         "evaluation"
     ]["held_out"]
-    assert e["families"] == 2
+    assert set(e["family_counts"]) == {"easy", "hard"}
     # Pooled, the residual looks like a detector, but no better than task type alone.
     assert e["auroc"]["residual"]["point"] > 0.75 and e["auroc"]["family"]["point"] > 0.75
     assert abs(e["gaps"]["residual - family"]["point"]) < 0.05
     assert e["gaps"]["family+residual - family"]["hi"] < 0.05
-    # Within families it is at chance, and the family baseline cannot separate anything.
+    # Within families it is at chance. The family baseline cannot rank rows of one
+    # family, so no arm built on it is reported there.
     within = e["within_family"]
     assert abs(within["auroc"]["residual"]["point"] - 0.5) < 0.1
-    assert within["auroc"]["family"]["point"] == 0.5
-    assert set(within["gaps"]) == set(e["gaps"])
+    assert not any("family" in arm for arm in within["auroc"])
+    assert not any("family" in gap for gap in within["gaps"])
+    assert set(within["gaps"]) == {gap for gap in e["gaps"] if "family" not in gap}
 
 
-def test_a_single_family_set_has_no_within_family_view():
+def test_a_single_family_set_has_no_within_family_view_or_family_arms():
     e = topology_increment(
         _sets(np.random.default_rng(14), 1.0),
         design="mean_controls",
@@ -318,5 +326,58 @@ def test_a_single_family_set_has_no_within_family_view():
         seed=0,
         samples=20,
     )["evaluation"]["held_out"]
-    assert e["families"] == 1 and "within_family" not in e
-    assert e["auroc"]["family"]["point"] == 0.5
+    assert list(e["family_counts"]) == ["only"] and "within_family" not in e
+    assert not any("family" in arm for arm in e["auroc"])
+    assert not any("family" in gap for gap in e["gaps"])
+
+
+def test_family_baseline_ranks_by_train_rate_under_either_method_and_handles_new_families():
+    x = np.zeros((1000, 3))
+    family = np.repeat([0, 1, 2], [800, 40, 160])
+    x[np.arange(1000), family] = 1
+    # Unequal sizes: the standardized centroid misorders families 0 and 1 here.
+    y = (np.random.default_rng(15).random(1000) < np.array([0.5, 0.7, 0.05])[family]).astype(int)
+    model = module._FamilyRate().fit(x, y)
+    scores = model.decision_function(np.vstack([np.eye(3), np.zeros((1, 3))]))
+    assert scores[1] > scores[0] > scores[2]
+    # A family absent from train scores the overall rate, between the extremes.
+    assert scores[3] == pytest.approx(y.mean()) and scores[1] > scores[3] > scores[2]
+    for method in module.METHODS:
+        spec = module._arms(method)[0]["family"]
+        assert isinstance(spec[1](None, 0), module._FamilyRate) and spec[2] is False
+
+
+def test_within_family_auroc_is_the_share_of_same_family_pairs_ranked_correctly():
+    rng = np.random.default_rng(16)
+    family = rng.integers(0, 4, size=120)
+    family[family == 3] = 2
+    label = rng.integers(0, 2, size=120)
+    label[family == 0] = 1  # one family holds a single class and contributes no pair
+    values = rng.normal(size=120) + label
+    right = pairs = 0
+    for i in range(120):
+        for j in range(120):
+            if family[i] == family[j] and label[i] == 1 and label[j] == 0:
+                pairs += 1
+                right += values[i] > values[j]
+    assert module._within_family_auroc(2 * family + label, values) == pytest.approx(right / pairs)
+    assert np.isnan(module._within_family_auroc(2 * family + 1, values))
+
+
+def test_shared_resample_intervals_match_the_paired_and_single_bootstraps():
+    from topodeception.evaluation.bootstrap import (
+        bootstrap_draws,
+        interval,
+        paired_bootstrap_diff,
+        prompt_grouped_bootstrap,
+    )
+
+    rng = np.random.default_rng(17)
+    y = np.arange(200) % 2
+    groups = [str(i // 2) for i in range(200)]
+    a, b = rng.normal(size=200) + y, rng.normal(size=200) + 0.5 * y
+    points, draws = bootstrap_draws(y, dict(a=a, b=b), groups, n_resamples=300, seed=3)
+    single = prompt_grouped_bootstrap(y, a, groups, n_resamples=300, seed=3)
+    paired = paired_bootstrap_diff(y, a, b, groups, n_resamples=300, seed=3)
+    assert interval(points["a"], draws["a"], seed=3) == single
+    assert interval(points["a"] - points["b"], draws["a"] - draws["b"], seed=3) == paired

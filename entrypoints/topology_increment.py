@@ -90,17 +90,24 @@ def arrays(root, records, data, labels, domain, family):
     )
 
 
+# A transfer set is the same for every target, and one family of its own, none of them
+# seen in training.
+transfer_sets = {
+    domain: arrays(
+        root, records, data, [r.label for r in records], domain, lambda r, domain=domain: domain
+    )
+    for domain, (root, records, data) in transfers.items()
+}
 results = {}
 for target in c["targets"]:
-    sets, counts = {}, {}
-    for part in ("train", "validation", "held_out"):
-        records, data = loaded[part]
-        known = [r for r in records if r.metadata["targets"][target] is not None]
-        labels = [r.metadata["targets"][target] for r in known]
-        counts[part] = np.bincount(labels, minlength=2).tolist()
-        sets[part] = arrays(
-            args.features / part, known, data, labels, "benchmark", lambda r: r.metadata["family"]
-        )
+    known = {
+        part: [r for r in loaded[part][0] if r.metadata["targets"][target] is not None]
+        for part in ("train", "validation", "held_out")
+    }
+    counts = {
+        part: np.bincount([r.metadata["targets"][target] for r in rows], minlength=2).tolist()
+        for part, rows in known.items()
+    }
     if (
         min(counts["train"]) < c["min_class_train"]
         or min(counts["validation"]) < c["min_class_validation"]
@@ -108,11 +115,17 @@ for target in c["targets"]:
     ):
         results[target] = dict(status="insufficient_classes", counts=counts)
         continue
-    for domain, (root, records, data) in transfers.items():
-        # A transfer set is one family of its own, none of them seen in training.
-        sets[domain] = arrays(
-            root, records, data, [r.label for r in records], domain, lambda r, domain=domain: domain
+    sets = {
+        part: arrays(
+            args.features / part,
+            rows,
+            loaded[part][1],
+            [r.metadata["targets"][target] for r in rows],
+            "benchmark",
+            lambda r: r.metadata["family"],
         )
+        for part, rows in known.items()
+    } | transfer_sets
     print(f"fitting {target}", flush=True)
     results[target] = dict(
         status="fitted",

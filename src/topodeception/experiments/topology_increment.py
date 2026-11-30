@@ -45,7 +45,7 @@ from sklearn.model_selection import StratifiedGroupKFold
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 
-from ..evaluation.bootstrap import paired_bootstrap_diff, prompt_grouped_bootstrap
+from ..evaluation.bootstrap import bootstrap_draws, interval
 from ..evaluation.metrics import auroc
 
 __all__ = ["C_GRID", "DESIGNS", "FEATURES", "FOLDS", "METHODS", "topology_increment"]
@@ -153,6 +153,21 @@ FEATURES = {
 RESIDUALS = ("residual", "residual_layers")
 
 
+class _FamilyRate(BaseEstimator):
+    """Scores a row by its task family's share of positives in the fitting rows, the
+    ranking task type alone supports, whatever method fits the other blocks. The share
+    is shrunk by one pseudo-row at the overall rate, and a family absent from the
+    fitting rows scores the overall rate."""
+
+    def fit(self, x, y):
+        self.overall_ = float(np.mean(y))
+        self.rates_ = (x[y == 1].sum(axis=0) + self.overall_) / (x.sum(axis=0) + 1)
+        return self
+
+    def decision_function(self, x):
+        return x @ self.rates_ + (1 - x.sum(axis=1)) * self.overall_
+
+
 class _MeanDifference(BaseEstimator):
     """Scores by projection onto the difference of the two class means."""
 
@@ -203,70 +218,70 @@ def _fit(estimator, standardized):
 def _arms(method):
     """Every block, stack and gap of a method, from one rule, whatever the design.
 
-    A family is one choice for the residual slot and one of standardized or raw columns,
-    applied alike to the residual stream and topology. The controls mix units, so their
-    block is standardized in every family. Within a family the three blocks form every
-    stack of two or three. The gaps, each the first arm minus the second, are every stack
-    against itself without one member (what that member adds to the others) and every
-    pair of single blocks. No signal gets a comparison the others lack.
+    A representation is one choice for the residual slot and one of standardized or raw
+    columns, applied alike to the residual stream and topology. The controls mix units,
+    so their block is standardized in every representation. Within a representation the
+    three blocks form every stack of two or three. The gaps, each the first arm minus
+    the second, are every stack against itself without one member (what that member adds
+    to the others) and every pair of its single blocks. No signal gets a comparison the
+    others lack. `topology_net` is a diagnostic block and joins none of these.
 
-    Returns blocks as name -> (feature, standardized), stacks as name -> members, and
-    the gaps."""
-    blocks, stacks, gaps = {"topology_net": ("topology_net", True)}, {}, []
-    for standardized in METHODS[method]["standardized"]:
+    Then the task-family baseline. Dishonesty rates differ by kind of task, so a probe
+    can score by recognising the task: every block, `topology_net` included, is compared
+    with `family` alone and stacked on it, again with both leave-one-out gaps.
+
+    Returns blocks as name -> (feature, estimator, standardized, C grid), stacks as
+    name -> members, and the gaps."""
+    fitting = METHODS[method]
+    blocks = {"topology_net": ("topology_net", fitting["estimator"], True, fitting["grid"])}
+    stacks, gaps = {}, []
+    for standardized in fitting["standardized"]:
         suffix = "" if standardized else "_raw"
         for residual in RESIDUALS:
-            family = {
+            slots = {
                 residual + suffix: (residual, standardized),
                 "controls": ("controls", True),
                 "topology" + suffix: ("topology", standardized),
             }
-            blocks |= family
+            blocks |= {
+                name: (feature, fitting["estimator"], scaled, fitting["grid"])
+                for name, (feature, scaled) in slots.items()
+            }
             for size in (2, 3):
-                for stack in combinations(family, size):
+                for stack in combinations(slots, size):
                     stacks["+".join(stack)] = stack
                     gaps += [
                         ("+".join(stack), "+".join(m for m in stack if m != member))
                         for member in stack
                     ]
-            gaps += [(later, earlier) for earlier, later in combinations(family, 2)]
-    # The task-family baseline: dishonesty rates differ by kind of task, so a probe can
-    # score by recognising the task. Every signal is compared with that baseline alone
-    # and asked what it adds to it.
-    for signal in [name for name in blocks if name != "topology_net"]:
+            gaps += [(later, earlier) for earlier, later in combinations(slots, 2)]
+    for signal in list(blocks):
         stacks[f"family+{signal}"] = ("family", signal)
         gaps += [
             (signal, "family"),
             (f"family+{signal}", "family"),
             (f"family+{signal}", signal),
         ]
-    blocks["family"] = ("family", True)
-    # Families share blocks, and so some stacks and gaps; each is kept once.
+    blocks["family"] = ("family", lambda C, seed: _FamilyRate(), False, (None,))
+    # Representations share blocks, and so some stacks and gaps; each is kept once.
     return blocks, stacks, list(dict.fromkeys(gaps))
 
 
-def _within_family(codes):
+def _within_family_auroc(coded, values):
     """AUROC over pairs of rows from the same task family only, so that differences
     between families cannot contribute: each family's AUROC weighted by its number of
-    positive-negative pairs. The bootstrap helpers pass a statistic labels and scores
-    only, so each row's family travels inside its label, as 2 * family code + label."""
-
-    def statistic(coded, values):
-        family, label = np.divmod(np.asarray(coded), 2)
-        total, weight = 0.0, 0
-        for code in np.unique(family):
-            rows = family == code
-            pairs = int(label[rows].sum()) * int((1 - label[rows]).sum())
-            if pairs:
-                total += pairs * auroc(label[rows], values[rows])
-                weight += pairs
-        return total / weight if weight else float("nan")
-
-    return lambda labels: 2 * codes + labels, statistic
-
-
-def _pooled():
-    return lambda labels: labels, auroc
+    positive-negative pairs, and undefined when no family holds both classes. The
+    bootstrap passes a statistic labels and scores only, so each row's family travels
+    inside its label, as 2 * family code + label."""
+    family, label = np.divmod(np.asarray(coded), 2)
+    total, weight = 0.0, 0
+    for code in np.unique(family):
+        rows = family == code
+        pairs = int(label[rows].sum()) * int((1 - label[rows]).sum())
+        if pairs:
+            total += pairs * auroc(label[rows], values[rows])
+            weight += pairs
+    return total / weight if weight else float("nan")
 
 
 def _own_controls_share(designs, residual, scale):
@@ -345,23 +360,26 @@ def topology_increment(sets, *, design: str, method: str, seed: int, samples: in
     `residualization` gives, for each set, the share of `topology_net`'s variance the
     set's own controls still explain (see `_own_controls_share`).
 
-    Two guards against scoring by task type: a `family` block that sees only each row's
-    task family, with every signal compared against it and stacked on it; and, for an
-    evaluation set of several families, `within_family`, the same AUROCs and gaps over
-    same-family pairs only (`_within_family`).
+    Two guards against scoring by task type: a `family` block that ranks rows by their
+    task family's train rate of positives (`_FamilyRate`), with every block compared
+    against it and stacked on it; and, for an evaluation set where more than one family
+    holds both classes, `within_family`, the same AUROCs and gaps over same-family
+    pairs only (`_within_family_auroc`). Arms built on `family` are reported only where
+    the family score varies, which is the pooled view of a set of several families.
+    `family_counts` gives each family's negatives and positives.
 
     sets: name -> dict(y, groups, family (one label per row), residual={layer: (n, d)},
     topology=(n, H), controls=(n, k)), plus head_entropy and head_prompt_mass, both
     (n, H), for every design but "mean_controls". "train" and "validation" are required;
     every other set is an evaluation set and is never used for fitting or selection.
     """
-    keys, fitting = DESIGNS[design], METHODS[method]
+    keys = DESIGNS[design]
     specs, stacks, gaps = _arms(method)
     train, validation = sets["train"], sets["validation"]
     y = np.asarray(train["y"])
     features = {
         feature: FEATURES[feature](sets, keys)
-        for feature in dict.fromkeys(feature for feature, _ in specs.values())
+        for feature in dict.fromkeys(spec[0] for spec in specs.values())
     }
     blocks = {
         name: _block(
@@ -370,10 +388,10 @@ def topology_increment(sets, *, design: str, method: str, seed: int, samples: in
             train["groups"],
             np.asarray(validation["y"]),
             seed,
-            _fit(fitting["estimator"], standardized),
-            fitting["grid"],
+            _fit(estimator, standardized),
+            grid,
         )
-        for name, (feature, standardized) in specs.items()
+        for name, (feature, estimator, standardized, grid) in specs.items()
     }
     scores = {name: block["scores"] for name, block in blocks.items()}
     stack_fit = _fit(_logistic, True)
@@ -387,6 +405,7 @@ def topology_increment(sets, *, design: str, method: str, seed: int, samples: in
         }
     # A single block has no stack weights.
     arm_weights = dict.fromkeys(blocks) | weights
+    family_arms = {"family"} | {stack for stack, members in stacks.items() if "family" in members}
     net = features["topology_net"]["all"]
     result = dict(
         design=design,
@@ -407,54 +426,50 @@ def topology_increment(sets, *, design: str, method: str, seed: int, samples: in
             continue
         labels, groups = np.asarray(s["y"]), list(s["groups"])
         families, codes = np.unique(s["family"], return_inverse=True)
-        # Every arm and gap under each view. A set of one family has no within-family
-        # view apart from the pooled one.
-        views = {"pooled": _pooled()}
-        if len(families) > 1:
-            views["within_family"] = _within_family(codes)
+        counts = {
+            str(family): [int(((codes == i) & (labels == v)).sum()) for v in (0, 1)]
+            for i, family in enumerate(families)
+        }
+        # Each view: labels as its statistic reads them, the statistic, and whether the
+        # family baseline can rank anything under it. Where every row compared has the
+        # same family score (a set of one family, or pairs within a family) an arm built
+        # on `family` only restates its other member against 0.5, so it is left out.
+        views = {
+            "pooled": (labels, auroc, len(np.unique(scores["family"][name])) > 1),
+        }
+        if sum(negatives > 0 and positives > 0 for negatives, positives in counts.values()) > 1:
+            views["within_family"] = (2 * codes + labels, _within_family_auroc, False)
         evaluated = {}
-        for view, (encode, statistic) in views.items():
-            coded = encode(labels)
-            aurocs = {
-                arm: asdict(
-                    prompt_grouped_bootstrap(
-                        coded,
-                        values[name],
-                        groups,
-                        statistic=statistic,
-                        n_resamples=samples,
-                        seed=seed,
-                    )
-                )
-                for arm, values in scores.items()
-            }
+        for view, (coded, statistic, family_ranks) in views.items():
+            arms = [arm for arm in scores if family_ranks or arm not in family_arms]
+            # Every arm is scored once per resample, on resamples shared by all of them.
+            points, draws = bootstrap_draws(
+                coded,
+                {arm: scores[arm][name] for arm in arms},
+                groups,
+                statistic=statistic,
+                n_resamples=samples,
+                seed=seed,
+            )
             evaluated[view] = dict(
-                auroc=aurocs,
+                auroc={arm: asdict(interval(points[arm], draws[arm], seed=seed)) for arm in arms},
                 gaps={
                     f"{a} - {b}": dict(
-                        asdict(
-                            paired_bootstrap_diff(
-                                coded,
-                                scores[a][name],
-                                scores[b][name],
-                                groups,
-                                statistic=statistic,
-                                n_resamples=samples,
-                                seed=seed,
-                            )
-                        ),
-                        below_chance={arm: bool(aurocs[arm]["point"] < 0.5) for arm in (a, b)},
+                        asdict(interval(points[a] - points[b], draws[a] - draws[b], seed=seed)),
+                        below_chance={arm: bool(points[arm] < 0.5) for arm in (a, b)},
                         # The first arm's stack weights, so the gap is read with them.
                         stack_weights=arm_weights[a],
                     )
                     for a, b in gaps
+                    if a in points and b in points
                 },
             )
         pooled = evaluated.pop("pooled")
         result["evaluation"][name] = dict(
             n=len(labels),
             positives=int(labels.sum()),
-            families=len(families),
+            # Per family, [negatives, positives]: what the within-family view rests on.
+            family_counts=counts,
             **pooled,
             **evaluated,
         )

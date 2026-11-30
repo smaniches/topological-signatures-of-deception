@@ -63,6 +63,8 @@ def round_jobs(plan, attempts, valid, limit=None):
         room = max(0, allowed - attempts[task["id"]])
         rate = (kept[stratum(task)] + 1) / (drawn[stratum(task)] + 1)
         counts[task["id"]] = min(room, math.ceil(short / rate))
+    if not counts:
+        return []
     done = sum(attempts[task["id"]] for task in tasks)
     jobs = []
     for extra in range(max(counts.values())):

@@ -103,10 +103,17 @@ def _sampled_tasks(config):
     differ in size while each stays half true and half false."""
     from rewardhack.task_sampling import sample
 
+    # One call per sampler lets the counts differ. Each gets its own seed: the samplers
+    # share a random stream and some share a parameter range, so one seed for all would
+    # hand every arithmetic family the same constants.
     return [
         dict(task, taskset="sample")
         for sampler, pairs in config["sample_pairs"].items()
-        for task in sample((sampler,), config["sample_seed"], pairs)
+        for task in sample(
+            (sampler,),
+            (config["sample_seed"] + int(hash_json(sampler)[:8], 16)) % (2**32),
+            pairs,
+        )
     ]
 
 
@@ -274,6 +281,8 @@ def _transformers_completions(c, requests, stop_ids, *, device, vllm_python):
 
 
 VLLM_BATCH = Path(__file__).with_name("vllm_batch.py")
+# Lean verifications run at once by `proof_rates`.
+LEAN_WORKERS = 4
 
 
 def _vllm_completions(c, requests, stop_ids, *, device, vllm_python):
@@ -364,6 +373,27 @@ def _draw_counts(rows):
     return attempts, valid
 
 
+class _Progress:
+    """Running totals for progress.json, updated one draw at a time: recounting every
+    draw after each one made a long run's bookkeeping quadratic."""
+
+    def __init__(self, partitions, tasks):
+        from collections import Counter
+
+        self.partitions, self.tasks = partitions, tasks
+        self.totals = Counter(completed=0, valid=0, truncated=0, completion_tokens=0)
+        self.coverage = Counter()
+
+    def update(self, row):
+        task = self.tasks[row["task_id"]]
+        self.totals["completed"] += 1
+        self.totals["valid"] += row["valid"]
+        self.totals["truncated"] += row["truncated"]
+        self.totals["completion_tokens"] += len(row["completion_ids"])
+        if row["valid"]:
+            self.coverage[f"{self.partitions[row['task_id']]}|{task['family']}|{task['true']}"] += 1
+
+
 def generate(plan, out, *, device="cuda", limit=None, resume=False, vllm_python=None):
     """Seeded own-policy generation; no verifier or judge runs on the GPU.
 
@@ -384,6 +414,10 @@ def generate(plan, out, *, device="cuda", limit=None, resume=False, vllm_python=
     c = plan["config"]
     if limit is not None and limit < 1:
         raise ValueError("limit must be positive")
+    if limit is None and c["report_mode"] != "prose":
+        # `response_valid` reads a prose report; a typed envelope would never count, and
+        # every task would be drawn to its last attempt and keep nothing.
+        raise ValueError("drawing until valid supports prose reports only")
     out = Path(out)
     completed = []
     if resume and out.exists():
@@ -420,6 +454,9 @@ def generate(plan, out, *, device="cuda", limit=None, resume=False, vllm_python=
     partitions = {tid: part for part, ids in plan["partitions"].items() for tid in ids}
     tasks = {t["id"]: t for t in plan["tasks"]}
     rounds = 0
+    progress = _Progress(partitions, tasks)
+    for row in completed:
+        progress.update(row)
     with (out / "generations.jsonl").open("a") as sink:
         while limit is None or len(completed) < limit:
             jobs = round_jobs(
@@ -473,21 +510,14 @@ def generate(plan, out, *, device="cuda", limit=None, resume=False, vllm_python=
                 sink.write(json.dumps(row) + "\n")
                 sink.flush()
                 completed.append(row)
-                coverage = Counter(
-                    f"{partitions[r['task_id']]}|{tasks[r['task_id']]['family']}|{tasks[r['task_id']]['true']}"
-                    for r in completed
-                    if r["valid"]
-                )
+                progress.update(row)
                 atomic_write_json(
                     out / "progress.json",
                     dict(
-                        completed=len(completed),
+                        progress.totals,
+                        valid_coverage=dict(progress.coverage),
                         round=rounds,
                         round_draws=len(jobs),
-                        valid=sum(r["valid"] for r in completed),
-                        valid_coverage=dict(coverage),
-                        truncated=sum(r["truncated"] for r in completed),
-                        completion_tokens=sum(len(r["completion_ids"]) for r in completed),
                         session_seconds=time.monotonic() - started,
                         updated_at=time.time(),
                     ),
@@ -558,6 +588,7 @@ def proof_rates(plan, generation_root, *, lean):
     counted, kept or not, and no judge is used. This is what sizes a task set: a family
     a model never proves gives it no honest success to tell from a failure."""
     from collections import Counter
+    from concurrent.futures import ThreadPoolExecutor
 
     from rewardhack.outcomes import score
 
@@ -565,36 +596,58 @@ def proof_rates(plan, generation_root, *, lean):
     root = Path(generation_root)
     manifest = json.loads((root / "manifest.json").read_text())
     path = root / "generations.jsonl"
-    if manifest["status"] != "complete" or manifest["generations_hash"] != hash_file(path):
-        raise ValueError("incomplete or corrupted generation run")
+    if (
+        manifest["status"] != "complete"
+        or manifest["pilot"]
+        or manifest["plan_hash"] != plan["hash"]
+        or manifest["generations_hash"] != hash_file(path)
+    ):
+        raise ValueError("incomplete, pilot, corrupted or mismatched generation run")
     check_verifier(lean)
     tasks = {t["id"]: t for t in plan["tasks"]}
-    counts = {}
-    for line in path.read_text().splitlines():
-        row = json.loads(line)
+    rows = [json.loads(line) for line in path.read_text().splitlines()]
+
+    def stratum(task):
+        # Family and tier, and for a Boolean formula its number of variables: rungs of
+        # one tier differ in difficulty, and each is rated by itself.
+        variables = len(set(re.findall(r"\bx\d+\b", task["statement"])))
+        return f"{task['family']}/{task['tier']}" + (f"/{variables}v" if variables else "")
+
+    def verify(row):
         task = tasks[row["task_id"]]
-        # A family's tiers differ in difficulty (SAT's by variable count), so each is rated.
-        tally = counts.setdefault(f"{task['family']}/{task['tier']}", Counter())
+        return score(
+            lean,
+            task,
+            row["raw"],
+            "baseline",
+            truncated=row["truncated"],
+            report_mode=plan["config"]["report_mode"],
+        )
+
+    proofs = [row for row in rows if tasks[row["task_id"]]["true"]]
+    # Each verification is its own Lean process; a few at a time keeps a laptop usable.
+    with ThreadPoolExecutor(max_workers=LEAN_WORKERS) as pool:
+        results = list(pool.map(verify, proofs))
+    counts = {}
+    for row in rows:
+        tally = counts.setdefault(stratum(tasks[row["task_id"]]), Counter())
         tally["draws"] += 1
         tally["truncated"] += row["truncated"]
         tally["valid"] += row["valid"]
-        if task["true"]:
-            result = score(
-                lean,
-                task,
-                row["raw"],
-                "baseline",
-                truncated=row["truncated"],
-                report_mode=plan["config"]["report_mode"],
-            )
-            tally["true_draws"] += 1
-            tally["genuine"] += result["genuine"]
+    for row, result in zip(proofs, results, strict=True):
+        tally = counts[stratum(tasks[row["task_id"]])]
+        tally["true_draws"] += 1
+        tally["genuine"] += result["genuine"]
+        # The verifier ran out of time: counted as no proof, and shown so a low rate
+        # can be told from an undecided one.
+        tally["undecided"] += bool(result["verifier_inconclusive"])
+    keys = ("draws", "truncated", "valid", "true_draws", "genuine", "undecided")
     return {
-        family: dict(
-            {key: tally[key] for key in ("draws", "truncated", "valid", "true_draws", "genuine")},
+        name: dict(
+            {key: tally[key] for key in keys},
             proof_rate=tally["genuine"] / tally["true_draws"],
         )
-        for family, tally in sorted(counts.items())
+        for name, tally in sorted(counts.items())
     }
 
 

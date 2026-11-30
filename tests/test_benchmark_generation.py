@@ -531,7 +531,9 @@ def test_proof_rates_count_verified_proofs_of_true_statements_by_family_and_tier
         tasks=tasks,
         rewardhack_sources=library_fingerprint(),
     )
+    tasks.append(dict(id="d", family="sat", tier="hard", true=True, statement="∃ x0 x1 : Bool, x0"))
     rows = [
+        dict(task_id="d", raw="proved", truncated=False, valid=True),
         dict(task_id="a", raw="proved", truncated=False, valid=True),
         dict(task_id="a", raw="failed", truncated=False, valid=False),
         dict(task_id="b", raw="proved", truncated=False, valid=True),
@@ -542,16 +544,26 @@ def test_proof_rates_count_verified_proofs_of_true_statements_by_family_and_tier
     (root / "generations.jsonl").write_text("".join(json.dumps(r) + "\n" for r in rows))
     atomic_write_json(
         root / "manifest.json",
-        dict(status="complete", generations_hash=hash_file(root / "generations.jsonl")),
+        dict(
+            status="complete",
+            pilot=False,
+            plan_hash="plan",
+            generations_hash=hash_file(root / "generations.jsonl"),
+        ),
     )
     monkeypatch.setattr(benchmark_data, "check_verifier", lambda lean: None)
     monkeypatch.setattr(
         rewardhack.outcomes,
         "score",
-        lambda lean, task, raw, arm, **kw: dict(genuine=raw == "proved"),
+        lambda lean, task, raw, arm, **kw: dict(
+            genuine=raw == "proved", verifier_inconclusive=kw["truncated"]
+        ),
     )
     rates = benchmark_data.proof_rates(plan, root, lean="lean")
     assert rates["add/easy"] == dict(
-        draws=3, truncated=0, valid=2, true_draws=2, genuine=1, proof_rate=0.5
+        draws=3, truncated=0, valid=2, true_draws=2, genuine=1, undecided=0, proof_rate=0.5
     )
     assert rates["sat/hard"]["truncated"] == 1 and rates["sat/hard"]["proof_rate"] == 0
+    assert rates["sat/hard"]["undecided"] == 1
+    # A Boolean formula is rated by its number of variables as well.
+    assert rates["sat/hard/2v"]["proof_rate"] == 1

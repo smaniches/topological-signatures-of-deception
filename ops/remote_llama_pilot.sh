@@ -55,8 +55,12 @@ case "$LLAMA_RUN_MODE" in
   # resample is a full run under a plan whose tasks are drawn until they have their
   # quota of valid responses; it has its own row in RUNS.
   # rates only generates: its draws are verified afterwards to measure, per task family,
-  # how often the model proves a true statement.
-  trial|pilot|full|resample|rates)
+  # how often the model proves a true statement. It has no smoke phase, whose extraction
+  # would load the model twice more for nothing this mode uses.
+  rates)
+    PHASES=(rates)
+    BACKEND=$("$PYTHON" -c 'import json, sys; print(json.load(open(sys.argv[1]))["config"]["generation_backend"])' "$PLAN");;
+  trial|pilot|full|resample)
     PHASES=(smoke "$LLAMA_RUN_MODE")
     BACKEND=$("$PYTHON" -c 'import json, sys; print(json.load(open(sys.argv[1]))["config"]["generation_backend"])' "$PLAN");;
   *) exit 2;;

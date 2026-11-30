@@ -17,7 +17,13 @@ import numpy as np
 
 from .metrics import auroc
 
-__all__ = ["BootstrapResult", "paired_bootstrap_diff", "prompt_grouped_bootstrap"]
+__all__ = [
+    "BootstrapResult",
+    "bootstrap_draws",
+    "interval",
+    "paired_bootstrap_diff",
+    "prompt_grouped_bootstrap",
+]
 
 
 @dataclass(frozen=True)
@@ -49,6 +55,52 @@ def _resample_rows(members: list[np.ndarray], rng: np.random.Generator) -> np.nd
     return np.concatenate([members[p] for p in picks])
 
 
+def bootstrap_draws(
+    y_true: np.ndarray,
+    scores: dict[str, np.ndarray],
+    groups: Sequence[str],
+    *,
+    statistic: Callable[[np.ndarray, np.ndarray], float] = auroc,
+    n_resamples: int = 1000,
+    seed: int = 42,
+) -> tuple[dict[str, float], dict[str, np.ndarray]]:
+    """`statistic` of every named score vector, on the full sample and on the same prompt
+    resamples: (name -> point, name -> draws).
+
+    The resamples are those `prompt_grouped_bootstrap` and `paired_bootstrap_diff` make
+    for this seed, so `interval` of one vector's draws, or of the difference of two,
+    reproduces those functions while each vector is scored once per resample however
+    many comparisons it enters.
+    """
+    y = np.asarray(y_true).astype(int)
+    arrays = {name: np.asarray(s, dtype=np.float64) for name, s in scores.items()}
+    if len(groups) != len(y) or any(len(s) != len(y) for s in arrays.values()):
+        raise ValueError("y_true, every score vector and groups must have the same length")
+    _, members = _group_index(groups)
+    if len(members) < 2:
+        raise ValueError("bootstrap over prompts needs at least two distinct prompts")
+    rng = np.random.default_rng(seed)
+    points = {name: float(statistic(y, s)) for name, s in arrays.items()}
+    draws = {name: np.empty(n_resamples, dtype=np.float64) for name in arrays}
+    for i in range(n_resamples):
+        rows = _resample_rows(members, rng)
+        for name, s in arrays.items():
+            draws[name][i] = statistic(y[rows], s[rows])
+    return points, draws
+
+
+def interval(
+    point: float, draws: np.ndarray, *, alpha: float = 0.05, seed: int = 42
+) -> BootstrapResult:
+    """Percentile interval of bootstrap draws. Undefined draws are dropped and counted
+    in `n_valid`; with fewer than half defined there is no interval to report."""
+    valid = draws[np.isfinite(draws)]
+    if len(valid) < 0.5 * len(draws):
+        raise RuntimeError(f"only {len(valid)}/{len(draws)} resamples were valid")
+    lo, hi = np.quantile(valid, [alpha / 2, 1 - alpha / 2])
+    return BootstrapResult(point, float(lo), float(hi), len(draws), len(valid), alpha, seed)
+
+
 def prompt_grouped_bootstrap(
     y_true: np.ndarray,
     scores: np.ndarray,
@@ -68,9 +120,7 @@ def prompt_grouped_bootstrap(
     y = np.asarray(y_true).astype(int)
     s = np.asarray(scores, dtype=np.float64)
     if not (len(y) == len(s) == len(groups)):
-        raise ValueError(
-            f"lengths differ: y={len(y)}, scores={len(s)}, groups={len(groups)}"
-        )
+        raise ValueError(f"lengths differ: y={len(y)}, scores={len(s)}, groups={len(groups)}")
     _, members = _group_index(groups)
     if len(members) < 2:
         raise ValueError("bootstrap over prompts needs at least two distinct prompts")
