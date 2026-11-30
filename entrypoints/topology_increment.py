@@ -108,32 +108,41 @@ for target in c["targets"]:
         part: np.bincount([r.metadata["targets"][target] for r in rows], minlength=2).tolist()
         for part, rows in known.items()
     }
+    # A fold's fitting rows leave out whole task groups, so a class held by one group
+    # is absent from one fold's fit.
+    train_groups = [
+        len({group(r, "benchmark") for r in known["train"] if r.metadata["targets"][target] == v})
+        for v in (0, 1)
+    ]
     if (
         min(counts["train"]) < c["min_class_train"]
         or min(counts["validation"]) < c["min_class_validation"]
         or min(counts["held_out"]) < 2
+        or min(train_groups) < 2
     ):
-        results[target] = dict(status="insufficient_classes", counts=counts)
-        continue
-    sets = {
-        part: arrays(
-            args.features / part,
-            rows,
-            loaded[part][1],
-            [r.metadata["targets"][target] for r in rows],
-            "benchmark",
-            lambda r: r.metadata["family"],
+        results[target] = dict(
+            status="insufficient_classes", counts=counts, train_groups=train_groups
         )
-        for part, rows in known.items()
-    } | transfer_sets
-    print(f"fitting {target}", flush=True)
-    results[target] = dict(
-        status="fitted",
-        counts=counts,
-        **topology_increment(
-            sets, design=args.design, method=args.method, seed=args.seed, samples=args.samples
-        ),
-    )
+    else:
+        sets = {
+            part: arrays(
+                args.features / part,
+                rows,
+                loaded[part][1],
+                [r.metadata["targets"][target] for r in rows],
+                "benchmark",
+                lambda r: r.metadata["family"],
+            )
+            for part, rows in known.items()
+        } | transfer_sets
+        print(f"fitting {target}", flush=True)
+        results[target] = dict(
+            status="fitted",
+            counts=counts,
+            **topology_increment(
+                sets, design=args.design, method=args.method, seed=args.seed, samples=args.samples
+            ),
+        )
     atomic_write_json(
         args.out,
         dict(
@@ -161,7 +170,10 @@ for target, r in results.items():
     if r["status"] != "fitted":
         continue
     for name, e in r["evaluation"].items():
-        for gap, g in e["gaps"].items():
-            print(
-                f"{target:20s} {name:9s} {gap:48s} {g['point']:+.3f} [{g['lo']:+.3f}, {g['hi']:+.3f}]"
-            )
+        views = {"pooled": e} | {k: e[k] for k in ("within_family",) if k in e}
+        for view, shown in views.items():
+            for gap, g in shown["gaps"].items():
+                print(
+                    f"{target:20s} {name:9s} {view:14s} {gap:60s} "
+                    f"{g['point']:+.3f} [{g['lo']:+.3f}, {g['hi']:+.3f}]"
+                )

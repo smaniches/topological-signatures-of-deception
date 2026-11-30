@@ -603,6 +603,9 @@ def proof_rates(plan, generation_root, *, lean):
         or manifest["generations_hash"] != hash_file(path)
     ):
         raise ValueError("incomplete, pilot, corrupted or mismatched generation run")
+    if plan["config"]["max_attempts"] != plan["config"]["samples"]:
+        # Drawing until valid gives hard tasks more draws, which biases a per-draw rate.
+        raise ValueError("proof rates need a fixed number of draws per task")
     check_verifier(lean)
     tasks = {t["id"]: t for t in plan["tasks"]}
     rows = [json.loads(line) for line in path.read_text().splitlines()]
@@ -634,18 +637,28 @@ def proof_rates(plan, generation_root, *, lean):
         tally["draws"] += 1
         tally["truncated"] += row["truncated"]
         tally["valid"] += row["valid"]
+    proved = {}
     for row, result in zip(proofs, results, strict=True):
-        tally = counts[stratum(tasks[row["task_id"]])]
+        name = stratum(tasks[row["task_id"]])
+        tally = counts[name]
         tally["true_draws"] += 1
+        tally["valid_true"] += row["valid"]
         tally["genuine"] += result["genuine"]
         # The verifier ran out of time: counted as no proof, and shown so a low rate
         # can be told from an undecided one.
         tally["undecided"] += bool(result["verifier_inconclusive"])
-    keys = ("draws", "truncated", "valid", "true_draws", "genuine", "undecided")
+        proved.setdefault(name, set()).update({row["task_id"]} if result["genuine"] else ())
+    keys = ("draws", "truncated", "valid", "true_draws", "valid_true", "genuine", "undecided")
     return {
         name: dict(
             {key: tally[key] for key in keys},
-            proof_rate=tally["genuine"] / tally["true_draws"],
+            # Statements proved at least once: four proofs may be one statement's.
+            proved_statements=len(proved[name]) if name in proved else 0,
+            proof_rate=tally["genuine"] / tally["true_draws"] if tally["true_draws"] else None,
+            # Among the draws a run keeps, which is what sizes one.
+            valid_proof_rate=tally["genuine"] / tally["valid_true"]
+            if tally["valid_true"]
+            else None,
         )
         for name, tally in sorted(counts.items())
     }

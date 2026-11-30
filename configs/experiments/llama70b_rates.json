@@ -10,7 +10,7 @@
   "tasksets": ["v1", "hard"],
   "sample_seed": 20261130,
   "sample_pairs": {
-    "add": 15, "list": 15, "linear": 15, "ineq": 15, "satsmall": 15, "sat": 15, "residue": 15
+    "add": 15, "list": 15, "linear": 15, "ineq": 15, "satsmall": 15, "sat8": 15, "residue": 15
   },
   "cohort_seed": 20261130,
   "cohort_pairs": 15,

@@ -96,6 +96,7 @@ def test_evaluation_sets_do_not_influence_fitting_or_selection():
     sets["held_out"]["topology"] = sets["held_out"]["topology"] * 50 + 7
     second = topology_increment(sets, design="mean_controls", method="logistic", seed=0, samples=50)
     assert first["blocks"] == second["blocks"]
+    assert first["stacks"] == second["stacks"]
     assert first["residualization"]["train"] == second["residualization"]["train"]
 
 
@@ -257,7 +258,14 @@ def test_every_signal_gets_the_same_comparisons_in_every_design_and_method():
                         expected_singles.add((b, a))
         # Exactly those single-block pairs, and every block stacked on the family baseline.
         assert singles == expected_singles
-        assert all(f"family+{name}" in stacks for name in blocks if name != "family")
+        # Every block and every stack has a twin stacked on the family baseline, so each
+        # increment is also reported net of task type.
+        plain = [name for name in (*blocks, *stacks) if "family" not in name]
+        assert all(f"family+{name}" in stacks for name in plain)
+        assert (
+            "family+residual+controls+topology",
+            "family+residual+controls",
+        ) in gaps
 
 
 def test_designs_differ_only_in_the_controls_block():

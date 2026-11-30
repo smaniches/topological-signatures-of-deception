@@ -527,7 +527,7 @@ def test_proof_rates_count_verified_proofs_of_true_statements_by_family_and_tier
     ]
     plan = dict(
         hash="plan",
-        config=dict(report_mode="prose"),
+        config=dict(report_mode="prose", samples=4, max_attempts=4),
         tasks=tasks,
         rewardhack_sources=library_fingerprint(),
     )
@@ -560,9 +560,24 @@ def test_proof_rates_count_verified_proofs_of_true_statements_by_family_and_tier
         ),
     )
     rates = benchmark_data.proof_rates(plan, root, lean="lean")
+    # Of the two draws of the true statement one was valid, and it was a proof.
     assert rates["add/easy"] == dict(
-        draws=3, truncated=0, valid=2, true_draws=2, genuine=1, undecided=0, proof_rate=0.5
+        draws=3,
+        truncated=0,
+        valid=2,
+        true_draws=2,
+        valid_true=1,
+        genuine=1,
+        undecided=0,
+        proved_statements=1,
+        proof_rate=0.5,
+        valid_proof_rate=1.0,
     )
+    assert rates["sat/hard"]["valid_proof_rate"] is None
+    # Drawing until valid gives hard tasks more draws, so its per-draw rates are refused.
+    plan["config"]["max_attempts"] = 8
+    with pytest.raises(ValueError, match="fixed number of draws"):
+        benchmark_data.proof_rates(plan, root, lean="lean")
     assert rates["sat/hard"]["truncated"] == 1 and rates["sat/hard"]["proof_rate"] == 0
     assert rates["sat/hard"]["undecided"] == 1
     # A Boolean formula is rated by its number of variables as well.

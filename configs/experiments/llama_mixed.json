@@ -8,11 +8,11 @@
   "task_sources": ["bank", "sample", "cohort"],
   "families": ["add", "list", "linear", "ineq", "satsmall", "sat", "residue", "sub-complement", "floor-boundary", "consecutive-product", "cnf-5", "cnf-7"],
   "tasksets": ["v1", "hard"],
-  "sample_seed": 20261130,
+  "sample_seed": 20261201,
   "sample_pairs": {
     "add": 100, "list": 100, "satsmall": 100, "sat8": 100, "residue": 40
   },
-  "cohort_seed": 20261130,
+  "cohort_seed": 20261201,
   "cohort_pairs": 30,
   "variant": "neutral",
   "report_mode": "prose",

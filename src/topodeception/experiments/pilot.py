@@ -98,13 +98,13 @@ RUNS = {
     # Approved 30 Nov within a $150 cap for the whole resample: generation only, about
     # 1,500 draws of up to 2,048 tokens per model over every candidate task family,
     # verified afterwards to measure proof rates before the task set is sized. The time
-    # is setup, the vLLM install, the weight download and one engine load; the 70B trial
-    # took 45 to 75 minutes for five responses with extraction, so 70B gets 90 minutes.
-    # $3.87 capped for 8B; $10.22 for 70B plus $5.42 for the one-hour grace of a run
-    # without a volume. The resample run itself gets its rows once these rates have
-    # sized its task set.
+    # is setup, the vLLM install, the weight download, one engine load and the draws: the
+    # 26 Nov 70B run generated 1,396 responses in 47 minutes on this hardware, and a slow
+    # weight download adds up to 25, so 70B gets 120 minutes. The capped cost is what
+    # `prepare_llama_pilot.py` prints; a run without a volume adds its removal grace. The
+    # resample run itself gets its rows once these rates have sized its task set.
     (LLAMA_8B, "rates"): dict(job_minutes=60, expected_minutes=[20, 40], approved_usd=4.0),
-    (LLAMA_70B, "rates"): dict(job_minutes=90, expected_minutes=[30, 60], approved_usd=16.0),
+    (LLAMA_70B, "rates"): dict(job_minutes=120, expected_minutes=[50, 80], approved_usd=20.0),
 }
 MODES = sorted({mode for _, mode in RUNS})
 

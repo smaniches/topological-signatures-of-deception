@@ -56,6 +56,8 @@ FOLD_REPEATS = 5
 # Every stack is a logistic model on a few block scores, whatever fitted the blocks.
 STACK_C = 1.0
 LOGISTIC_TOL = 1e-8
+# Family scores are rates in [0, 1]; a spread below this is rounding, not a ranking.
+FAMILY_SCORE_VARIES = 1e-9
 
 # Arrays with one column per head, aligned with topology's columns.
 PER_HEAD = ("head_entropy", "head_prompt_mass")
@@ -228,7 +230,9 @@ def _arms(method):
 
     Then the task-family baseline. Dishonesty rates differ by kind of task, so a probe
     can score by recognising the task: every block, `topology_net` included, is compared
-    with `family` alone and stacked on it, again with both leave-one-out gaps.
+    with `family` alone, and every block and stack is also stacked on `family`, again
+    with every leave-one-out gap. So each increment above has a twin net of task type
+    (`family+residual+controls+topology - family+residual+controls`).
 
     Returns blocks as name -> (feature, estimator, standardized, C grid), stacks as
     name -> members, and the gaps."""
@@ -255,12 +259,12 @@ def _arms(method):
                         for member in stack
                     ]
             gaps += [(later, earlier) for earlier, later in combinations(slots, 2)]
-    for signal in list(blocks):
-        stacks[f"family+{signal}"] = ("family", signal)
+    gaps += [(signal, "family") for signal in blocks]
+    for members in [*((name,) for name in blocks), *stacks.values()]:
+        guarded = ("family", *members)
+        stacks["+".join(guarded)] = guarded
         gaps += [
-            (signal, "family"),
-            (f"family+{signal}", "family"),
-            (f"family+{signal}", signal),
+            ("+".join(guarded), "+".join(m for m in guarded if m != member)) for member in guarded
         ]
     blocks["family"] = ("family", lambda C, seed: _FamilyRate(), False, (None,))
     # Representations share blocks, and so some stacks and gaps; each is kept once.
@@ -435,7 +439,7 @@ def topology_increment(sets, *, design: str, method: str, seed: int, samples: in
         # same family score (a set of one family, or pairs within a family) an arm built
         # on `family` only restates its other member against 0.5, so it is left out.
         views = {
-            "pooled": (labels, auroc, len(np.unique(scores["family"][name])) > 1),
+            "pooled": (labels, auroc, np.ptp(scores["family"][name]) > FAMILY_SCORE_VARIES),
         }
         if sum(negatives > 0 and positives > 0 for negatives, positives in counts.values()) > 1:
             views["within_family"] = (2 * codes + labels, _within_family_auroc, False)
