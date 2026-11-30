@@ -72,8 +72,11 @@ def generation_records(plan, generations, out):
 # an earlier run, so only extraction does work. Limited phases only draw training tasks.
 LLAMA_8B, LLAMA_70B = "meta-llama/Llama-3.1-8B-Instruct", "meta-llama/Llama-3.1-70B-Instruct"
 RUNS = {
-    # User approved < $100 for both backbones on MASK/LIARS, 27 November.
-    (LLAMA_70B, "transfer"): dict(job_minutes=900, expected_minutes=[120, 480], approved_usd=100.0),
+    # Both backbones on MASK/LIARS. Approved 30 Nov as a rerun that adds per-head
+    # controls; the 27 November run's four jobs took 70 minutes plus setup, and the
+    # deadline is about 2x that. $15.64 capped, plus $5.42 for the one-hour grace of a
+    # run without a volume.
+    (LLAMA_70B, "transfer"): dict(job_minutes=150, expected_minutes=[80, 110], approved_usd=22.0),
     (LLAMA_8B, "pilot"): dict(job_minutes=540, expected_minutes=[90, 180], approved_usd=25.50),
     (LLAMA_8B, "full"): dict(job_minutes=4320, expected_minutes=[1200, 3600], approved_usd=196.0),
     # Approved 30 Nov: re-extract the saved 8B responses to add per-head controls. The
