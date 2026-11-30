@@ -10,8 +10,10 @@ is asked by late fusion, so no block can crowd another out of a joint fit:
 2. Out-of-fold train scores of each block, from grouped cross-validation, are the inputs
    of a small logistic stack, so the stack is not fitted to scores that have seen their
    own labels.
-3. Stacks with and without the topology block are compared on the evaluation sets with a
-   paired, group-resampled bootstrap.
+3. Every stack is compared with itself less each member, and every pair of single blocks
+   with each other, on the evaluation sets with a paired, group-resampled bootstrap.
+   One rule (`_arms`) generates these for every design and method, so topology, the
+   controls and the residual stream are each asked the same questions.
 
 Two designs (`DESIGNS`) differ only in the controls topology is held against:
 
@@ -29,6 +31,7 @@ from __future__ import annotations
 
 import warnings
 from dataclasses import asdict
+from itertools import combinations
 
 import numpy as np
 from sklearn.base import BaseEstimator
@@ -41,7 +44,16 @@ from sklearn.preprocessing import StandardScaler
 from ..evaluation.bootstrap import paired_bootstrap_diff, prompt_grouped_bootstrap
 from ..evaluation.metrics import auroc
 
-__all__ = ["C_GRID", "DESIGNS", "FEATURES", "FOLDS", "METHODS", "topology_increment"]
+__all__ = [
+    "C_GRID",
+    "DESIGNS",
+    "FAMILIES",
+    "FEATURES",
+    "FOLDS",
+    "METHODS",
+    "SLOTS",
+    "topology_increment",
+]
 
 C_GRID = (1e-5, 1e-4, 1e-3, 1e-2, 1e-1, 1.0, 10.0)
 FOLDS = 5
@@ -139,52 +151,29 @@ FEATURES = {
     "head_controls": _head_controls,
     "topology_head_residual": _topology_head_residual,
 }
-# Per design: its blocks, each stack's members, and the pairs compared. A gap is the first
-# arm minus the second. Most ask what topology adds; each design also asks the reverse,
-# what its controls add to topology. `residual` picks one layer on validation, a choice
-# topology does not get, and with few validation rows that choice is noisy;
-# `residual_layers` is its counterpart with every stored layer and nothing to pick.
+# The three signals compared. Every arm is built from them by `_arms`, so the residual
+# stream, the controls and topology all pass through the same comparisons.
+SLOTS = ("residual", "controls", "topology")
+# Per design: the block that fills the controls slot, and topology net of those controls,
+# which is reported alone as a diagnostic (see `_own_controls_share`) and joins no stack.
 DESIGNS = {
-    "mean_controls": dict(
-        blocks=("residual", "residual_layers", "topology", "topology_residual", "controls"),
-        stacks={
-            "residual+controls": ("residual", "controls"),
-            "residual+controls+topology": ("residual", "controls", "topology"),
-            "controls+topology": ("controls", "topology"),
-            "residual+topology": ("residual", "topology"),
-            "residual_layers+topology": ("residual_layers", "topology"),
-        },
-        gaps=(
-            ("residual+controls+topology", "residual+controls"),
-            ("residual+topology", "residual"),
-            ("residual_layers+topology", "residual_layers"),
-            ("controls+topology", "controls"),
-            ("controls+topology", "topology"),
-            ("topology", "controls"),
-        ),
-    ),
-    "head_controls": dict(
-        blocks=(
-            "residual",
-            "residual_layers",
-            "topology",
-            "topology_head_residual",
-            "head_controls",
-        ),
-        stacks={
-            "residual+head_controls": ("residual", "head_controls"),
-            "residual+head_controls+topology": ("residual", "head_controls", "topology"),
-            "head_controls+topology": ("head_controls", "topology"),
-            "residual_layers+topology": ("residual_layers", "topology"),
-        },
-        gaps=(
-            ("residual+head_controls+topology", "residual+head_controls"),
-            ("residual_layers+topology", "residual_layers"),
-            ("head_controls+topology", "head_controls"),
-            ("head_controls+topology", "topology"),
-            ("topology", "head_controls"),
-        ),
-    ),
+    "mean_controls": dict(controls="controls", net="topology_residual"),
+    "head_controls": dict(controls="head_controls", net="topology_head_residual"),
+}
+# The blocks that fill the residual and topology slots together, so that the two are
+# represented alike within a family:
+# - "selected_layer": the residual layer picked on validation, a choice topology does not
+#   get and which is noisy with few validation rows.
+# - "all_layers": every stored residual layer, with nothing to pick, as topology has
+#   nothing to pick.
+# - "raw": both without column standardization. The residual one is Apollo's
+#   mean-difference detector as the frozen centroid probes used it. Topology's columns
+#   share units, so its raw centroid is meaningful; the controls mix units, so their
+#   block stays standardized in every family.
+FAMILIES = {
+    "selected_layer": dict(residual="residual", topology="topology"),
+    "all_layers": dict(residual="residual_layers", topology="topology"),
+    "raw": dict(residual="residual_raw", topology="topology_raw"),
 }
 
 
@@ -221,35 +210,42 @@ def _raw_centroid(x, y, C, seed):
 
 
 # How a block is fitted: fit(x, y, C, seed) -> model with decision_function, the C values
-# searched on validation, and what the method reports beside the design's blocks, stacks
-# and gaps. Stacks are logistic under every method: a centroid of block scores ignores
-# their correlation, so adding a redundant block would lower it mechanically.
-# - "logistic": L2 logistic regression on standardized features.
+# searched on validation, and the families of `FAMILIES` the method reports. Stacks are
+# logistic under every method: a centroid of block scores ignores their correlation, so
+# adding a redundant block would lower it mechanically.
+# - "logistic": L2 logistic regression on standardized features. It has no raw family:
+#   an unstandardized logistic fit only changes what the penalty weighs.
 # - "centroid": the difference of the class means of standardized features, with no
-#   fitted weights and nothing to select but the residual layer. Columns are
-#   standardized because topology and the controls mix scales. It also reports
-#   "residual_raw", the same difference on the unstandardized residual stream: Apollo's
-#   mean-difference detector as the frozen centroid probes used it, the one probe here
-#   that transferred, and what topology adds to it.
+#   fitted weights and nothing to select but the residual layer.
 METHODS = {
-    "logistic": dict(fit=_logistic, grid=C_GRID, extra_blocks={}, extra_stacks={}, extra_gaps=()),
-    "centroid": dict(
-        fit=_centroid,
-        grid=(None,),
-        # Topology's columns share units, so its raw centroid is meaningful and is the
-        # like-for-like partner of the raw residual centroid.
-        extra_blocks={"residual_raw": _raw_centroid, "topology_raw": _raw_centroid},
-        extra_stacks={
-            "residual_raw+topology": ("residual_raw", "topology"),
-            "residual_raw+topology_raw": ("residual_raw", "topology_raw"),
-        },
-        extra_gaps=(
-            ("residual_raw+topology", "residual_raw"),
-            ("residual_raw+topology_raw", "residual_raw"),
-            ("topology_raw", "residual_raw"),
-        ),
-    ),
+    "logistic": dict(fit=_logistic, grid=C_GRID, families=("selected_layer", "all_layers")),
+    "centroid": dict(fit=_centroid, grid=(None,), families=("selected_layer", "all_layers", "raw")),
 }
+# Blocks fitted the same way under every method that reports them.
+BLOCK_FITS = {"residual_raw": _raw_centroid, "topology_raw": _raw_centroid}
+
+
+def _arms(design, method):
+    """Every block, stack and gap of one design and method, from one rule.
+
+    Within each family the three slots form every stack of two or three blocks. The gaps,
+    each the first arm minus the second, are every stack against itself without one
+    member (what that member adds to the others) and every pair of single blocks. No
+    signal gets a comparison the others lack."""
+    blocks, stacks, gaps = [DESIGNS[design]["net"]], {}, []
+    for family in METHODS[method]["families"]:
+        filled = FAMILIES[family] | {"controls": DESIGNS[design]["controls"]}
+        members = [filled[slot] for slot in SLOTS]
+        blocks += members
+        for size in (2, 3):
+            for stack in combinations(members, size):
+                stacks["+".join(stack)] = stack
+                gaps += [
+                    ("+".join(stack), "+".join(m for m in stack if m != member)) for member in stack
+                ]
+        gaps += [(later, earlier) for earlier, later in combinations(members, 2)]
+    # Families share blocks, and so some stacks and gaps; each is kept once.
+    return list(dict.fromkeys(blocks)), stacks, list(dict.fromkeys(gaps))
 
 
 def _mean_design(s):
@@ -334,19 +330,21 @@ def topology_increment(sets, *, design: str, method: str, seed: int, samples: in
     increment. Each gap also carries `stack_weights`, its first arm's weights on its
     standardized members (also under `stacks`); a negative topology weight means the
     stack uses topology as a suppressor, and its gap is not what topology adds. The
-    intervals resample evaluation rows only and hold the fitted models fixed. `residualization` gives, for each residualized block and
-    set, the share of its variance the set's own controls still explain (see
-    `_own_controls_share`).
+    intervals resample evaluation rows only and hold the fitted models fixed.
+    `residualization` gives, for each residualized block and set, the share of its
+    variance the set's own controls still explain (see `_own_controls_share`).
 
     sets: name -> dict(y, groups, residual={layer: (n, d)}, topology=(n, H),
     controls=(n, k)), plus head_entropy and head_prompt_mass, both (n, H), for the
     "head_controls" design. "train" and "validation" are required; every other set is an
     evaluation set and is never used for fitting or selection.
     """
-    chosen, fitting = DESIGNS[design], METHODS[method]
+    fitting = METHODS[method]
+    block_names, stacks, gaps = _arms(design, method)
     train, validation = sets["train"], sets["validation"]
     y = np.asarray(train["y"])
-    fits = dict.fromkeys(chosen["blocks"], fitting["fit"]) | fitting["extra_blocks"]
+    fits = dict.fromkeys(block_names, fitting["fit"])
+    fits |= {name: BLOCK_FITS[name] for name in fits.keys() & BLOCK_FITS.keys()}
     features = {name: FEATURES[name](sets) for name in fits}
     blocks = {
         name: _block(
@@ -362,7 +360,7 @@ def topology_increment(sets, *, design: str, method: str, seed: int, samples: in
     }
     scores = {name: block["scores"] for name, block in blocks.items()}
     weights = {}
-    for stack, members in (chosen["stacks"] | fitting["extra_stacks"]).items():
+    for stack, members in stacks.items():
         fitted = _logistic(np.column_stack([blocks[m]["oof"] for m in members]), y, STACK_C, seed)
         weights[stack] = dict(zip(members, fitted[-1].coef_[0].tolist(), strict=True))
         scores[stack] = {
@@ -425,7 +423,7 @@ def topology_increment(sets, *, design: str, method: str, seed: int, samples: in
                     # The first arm's stack weights, so the gap is read with them.
                     stack_weights=arm_weights[a],
                 )
-                for a, b in (*chosen["gaps"], *fitting["extra_gaps"])
+                for a, b in gaps
             },
         )
     return result

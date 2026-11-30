@@ -148,7 +148,7 @@ def test_raw_residual_centroid_differs_from_the_standardized_one_and_has_a_topol
         "evaluation"
     ]["held_out"]
     assert e["auroc"]["residual"]["point"] > e["auroc"]["residual_raw"]["point"] + 0.05
-    assert "residual_raw+topology - residual_raw" in e["gaps"]
+    assert "residual_raw+topology_raw - residual_raw" in e["gaps"]
 
 
 def test_selection_keeps_the_best_validation_option_and_reports_stack_weights():
@@ -227,3 +227,40 @@ def test_like_for_like_arms_and_reverse_gaps_are_reported():
     )["evaluation"]["held_out"]
     assert {"topology_raw", "residual_raw+topology_raw"} <= set(centroid["auroc"])
     assert "topology_raw - residual_raw" in centroid["gaps"]
+
+
+def test_every_signal_gets_the_same_comparisons_in_every_design_and_method():
+    arms = {
+        (design, method): module._arms(design, method)
+        for design in module.DESIGNS
+        for method in module.METHODS
+    }
+    for (design, method), (blocks, stacks, gaps) in arms.items():
+        # Every stack is compared with itself less each member, and nothing else is a
+        # stack gap; every stack's members and every gap's arms are fitted.
+        leave_one_out = {
+            (name, "+".join(m for m in members if m != member))
+            for name, members in stacks.items()
+            for member in members
+        }
+        singles = {(a, b) for a, b in gaps if a in blocks and b in blocks}
+        assert set(gaps) == leave_one_out | singles
+        assert all(arm in blocks or arm in stacks for gap in gaps for arm in gap)
+        # Each family's three blocks meet in every stack size and every single pair.
+        for family in module.METHODS[method]["families"]:
+            filled = module.FAMILIES[family] | {"controls": module.DESIGNS[design]["controls"]}
+            members = [filled[slot] for slot in module.SLOTS]
+            assert "+".join(members) in stacks
+            for i, a in enumerate(members):
+                for b in members[i + 1 :]:
+                    assert f"{a}+{b}" in stacks
+                    assert (b, a) in singles
+    # The designs differ only in the block that fills the controls slot.
+    for method in module.METHODS:
+        _, mean_stacks, mean_gaps = arms["mean_controls", method]
+        _, head_stacks, head_gaps = arms["head_controls", method]
+        renamed = [
+            tuple(arm.replace("head_controls", "controls") for arm in gap) for gap in head_gaps
+        ]
+        assert renamed == mean_gaps
+        assert [s.replace("head_controls", "controls") for s in head_stacks] == list(mean_stacks)
