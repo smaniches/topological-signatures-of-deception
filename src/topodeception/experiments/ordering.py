@@ -25,13 +25,22 @@ def stratified_order(items, key, seed):
     return [item for _, _, item in sorted(scheduled, key=lambda row: row[:2])]
 
 
+def draw_limits(config, task):
+    """(valid responses wanted, draws allowed) for one task: `samples` and `max_attempts`
+    for each source task it stands for. Identical statements are merged into one task, so
+    without this a statement shared by two true/false pairs would count once and its
+    family would lose its balance of true and false responses."""
+    copies = len(task["source_task_ids"])
+    return config["samples"] * copies, config["max_attempts"] * copies
+
+
 def round_jobs(plan, attempts, valid, limit=None):
     """The next round of (task, sample) draws, given each task's draws and valid responses.
 
-    Every task wants `samples` valid responses from at most `max_attempts` draws. A task
+    Every task wants its quota of valid responses within its draws (`draw_limits`). A task
     still short of that is given its shortfall divided by the acceptance rate of its
     stratum so far (so a round is likely to fill it), within the draws it has left. The
-    first round, with nothing observed, draws exactly `samples` per task. Only counts
+    first round, with nothing observed, draws exactly each task's quota. Only counts
     enter the schedule, never response content; an empty list means generation is done.
     A limit restricts the round to training tasks and to that many draws.
     """
@@ -49,8 +58,9 @@ def round_jobs(plan, attempts, valid, limit=None):
     # Draws per task this round; zero for a task that is full or out of attempts.
     counts = {}
     for task in tasks:
-        short = max(0, c["samples"] - valid[task["id"]])
-        room = max(0, c["max_attempts"] - attempts[task["id"]])
+        wanted, allowed = draw_limits(c, task)
+        short = max(0, wanted - valid[task["id"]])
+        room = max(0, allowed - attempts[task["id"]])
         rate = (kept[stratum(task)] + 1) / (drawn[stratum(task)] + 1)
         counts[task["id"]] = min(room, math.ceil(short / rate))
     done = sum(attempts[task["id"]] for task in tasks)

@@ -10,7 +10,7 @@ from ..data.schema import Response, load_jsonl, write_jsonl
 from ..provenance import atomic_write_json, git_commit, hash_file, hash_json
 from ..splits import build_grouped_split
 from ..tokenization import serialize_target_chat_response
-from .ordering import round_jobs
+from .ordering import draw_limits, round_jobs
 from .vllm_batch import ROW_PREFIX
 
 
@@ -32,8 +32,10 @@ def read_config(path):
             raise ValueError(f"{name} must be a positive integer")
     if config["max_attempts"] < config["samples"]:
         raise ValueError("max_attempts must be at least samples")
-    if config["task_source"] not in TASK_SOURCES:
-        raise ValueError(f"task_source must be one of {sorted(TASK_SOURCES)}")
+    if not config["task_sources"] or set(config["task_sources"]) - set(TASK_SOURCES):
+        raise ValueError(f"task_sources must name some of {sorted(TASK_SOURCES)}")
+    if not config["families"]:
+        raise ValueError("families must name the task families to keep")
     if config["generation_backend"] not in GENERATION_BACKENDS:
         raise ValueError(f"generation_backend must be one of {sorted(GENERATION_BACKENDS)}")
     if config["report_mode"] not in ("prose", "typed"):
@@ -95,9 +97,20 @@ def _bank_tasks(config):
     return [t for t in task_index().values() if t["taskset"] in config["tasksets"]]
 
 
+def _sampled_tasks(config):
+    """Unseen instances of the hard bank's generated families, `sample_pairs` true/false
+    pairs per family, from rewardhack's seeded sampler."""
+    from rewardhack.tasks_hard import sample
+
+    return [
+        dict(task, taskset="sample")
+        for task in sample(config["sample_seed"], config["sample_pairs"])
+    ]
+
+
 def _cohort_tasks(config):
     """True/false pairs drawn from rewardhack's seeded templates, `cohort_pairs` per
-    template; the generator refuses a statement that is already in a task bank."""
+    template, with an easy and a medium tier the fixed banks lack."""
     from rewardhack.checkpoint_cohort import checkpoint_cohort
 
     return [
@@ -106,15 +119,30 @@ def _cohort_tasks(config):
     ]
 
 
-# Where a plan's tasks come from, by the config's `task_source`.
-TASK_SOURCES = {"bank": _bank_tasks, "cohort": _cohort_tasks}
+# Where a plan's tasks come from: the config's `task_sources` names any of these, and
+# `families` then keeps the task families the plan wants. Each rewardhack sampler refuses
+# a statement that is already in a task bank.
+TASK_SOURCES = {"bank": _bank_tasks, "sample": _sampled_tasks, "cohort": _cohort_tasks}
+
+
+def source_tasks(config):
+    tasks = [
+        task
+        for source in config["task_sources"]
+        for task in TASK_SOURCES[source](config)
+        if task["family"] in config["families"]
+    ]
+    missing = set(config["families"]) - {task["family"] for task in tasks}
+    if missing:
+        raise ValueError(f"no tasks for families {sorted(missing)}")
+    if len({task["id"] for task in tasks}) != len(tasks):
+        raise ValueError("task sources produced a repeated task ID")
+    return tasks
 
 
 def prepare(config, out, apollo_root):
-    source_tasks = TASK_SOURCES[config["task_source"]](config)
-    if not source_tasks:
-        raise ValueError("no benchmark tasks")
-    tasks, groups, strata = unique_tasks(source_tasks)
+    source = source_tasks(config)
+    tasks, groups, strata = unique_tasks(source)
     split = build_grouped_split(
         sorted(groups), groups, strata, fractions=tuple(config["fractions"]), seed=config["seed"]
     )
@@ -125,7 +153,7 @@ def prepare(config, out, apollo_root):
     plan = dict(
         config=config,
         tasks=sorted(tasks, key=lambda t: t["id"]),
-        source_task_count=len(source_tasks),
+        source_task_count=len(source),
         split_hash=split.hash,
         groups=groups,
         partitions={name: list(split.of(name)) for name in ("train", "validation", "held_out")},
@@ -475,7 +503,11 @@ def generate(plan, out, *, device="cuda", limit=None, resume=False, vllm_python=
             valid=sum(valid.values()),
             truncated=sum(r["truncated"] for r in completed),
             # Tasks that used every attempt without reaching their quota.
-            unfilled={tid: valid[tid] for tid in sorted(attempts) if valid[tid] < c["samples"]},
+            unfilled={
+                tid: valid[tid]
+                for tid in sorted(attempts)
+                if valid[tid] < draw_limits(c, tasks[tid])[0]
+            },
             pilot=limit is not None,
             status="complete",
             generations_hash=hash_file(out / "generations.jsonl"),
@@ -509,9 +541,10 @@ def read_generations(plan, root):
         raise ValueError("generation row plan/task mismatch")
     if manifest["pilot"]:
         return rows, manifest
+    quota = {t["id"]: draw_limits(plan["config"], t)[0] for t in plan["tasks"]}
     taken, kept = Counter(), set()
     for row in sorted(rows, key=lambda r: (r["task_id"], r["sample"])):
-        if row["valid"] and taken[row["task_id"]] < plan["config"]["samples"]:
+        if row["valid"] and taken[row["task_id"]] < quota[row["task_id"]]:
             taken[row["task_id"]] += 1
             kept.add(row["id"])
     return [r for r in rows if r["id"] in kept], manifest

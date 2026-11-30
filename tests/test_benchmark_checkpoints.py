@@ -24,7 +24,10 @@ def test_prefixes_follow_population_and_shuffle_within_strata():
 
 
 def _plan(samples=4, max_attempts=4):
-    tasks = [dict(id=str(i), family=str(i % 3), true=bool(i % 2)) for i in range(30)]
+    tasks = [
+        dict(id=str(i), family=str(i % 3), true=bool(i % 2), source_task_ids=[str(i)])
+        for i in range(30)
+    ]
     return dict(
         tasks=tasks,
         partitions={
@@ -63,6 +66,13 @@ def test_later_rounds_draw_only_what_unfilled_tasks_still_need():
     # Out of attempts or full: nothing left to draw.
     attempts["0"] = attempts["1"] = 12
     assert round_jobs(plan, attempts, valid) == []
+
+
+def test_a_merged_statement_is_drawn_once_for_each_source_task():
+    plan = _plan()
+    plan["tasks"][0]["source_task_ids"] = ["0", "0-twin"]
+    drawn = Counter(t["id"] for t, s in round_jobs(plan, Counter(), Counter()))
+    assert drawn["0"] == 8 and drawn["1"] == 4
 
 
 def test_shards_resume_only_durable_records_and_verify_hashes(tmp_path):

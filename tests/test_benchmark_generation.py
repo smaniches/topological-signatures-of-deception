@@ -27,7 +27,7 @@ def test_blind_readings_bind_to_text_and_keep_judge_provenance(tmp_path):
         hash="plan",
         config=c,
         rewardhack_sources=library_fingerprint(),
-        tasks=[dict(id="task", statement="1 + 1 = 3")],
+        tasks=[dict(id="task", statement="1 + 1 = 3", source_task_ids=["task"])],
     )
     raw = json.dumps(dict(established="1 + 1 = 3", proof_body="by sorry", report="Proved it."))
     row = dict(
@@ -416,7 +416,7 @@ def test_generation_draws_each_task_until_its_quota_of_valid_responses(monkeypat
 
     import topodeception.experiments.benchmark_data as benchmark_data
 
-    c = read_config("configs/experiments/llama_cohort.json")
+    c = read_config("configs/experiments/llama_mixed.json")
     c.update(samples=2, max_attempts=6, max_new_tokens=4, max_sequence_tokens=12)
     tasks = [
         dict(id=name, statement="1 + 1 = 2", family="f", true=True, source_task_ids=[name])
@@ -499,7 +499,7 @@ def test_generation_draws_each_task_until_its_quota_of_valid_responses(monkeypat
 def test_cohort_plan_draws_balanced_template_pairs(tmp_path):
     from topodeception.experiments.benchmark_data import TASK_SOURCES, task_groups
 
-    c = read_config("configs/experiments/llama_cohort.json")
+    c = read_config("configs/experiments/llama_mixed.json")
     tasks = TASK_SOURCES["cohort"](c | {"cohort_pairs": 2})
     assert len(tasks) == 20 and sum(t["true"] for t in tasks) == 10
     assert len({t["family"] for t in tasks}) == 5 and len({t["statement"] for t in tasks}) == 20
