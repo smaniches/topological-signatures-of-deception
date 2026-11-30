@@ -23,7 +23,11 @@ def _sets(rng, topology_signal):
 
 def test_independent_topology_signal_shows_as_a_positive_gap():
     result = topology_increment(
-        _sets(np.random.default_rng(0), 1.0), design="mean_controls", seed=0, samples=200
+        _sets(np.random.default_rng(0), 1.0),
+        design="mean_controls",
+        method="logistic",
+        seed=0,
+        samples=200,
     )
     gap = result["evaluation"]["held_out"]["gaps"]["residual+controls+topology - residual+controls"]
     assert gap["lo"] > 0
@@ -32,7 +36,11 @@ def test_independent_topology_signal_shows_as_a_positive_gap():
 
 def test_uninformative_topology_adds_nothing():
     result = topology_increment(
-        _sets(np.random.default_rng(1), 0.0), design="mean_controls", seed=0, samples=200
+        _sets(np.random.default_rng(1), 0.0),
+        design="mean_controls",
+        method="logistic",
+        seed=0,
+        samples=200,
     )
     e = result["evaluation"]["held_out"]
     gap = e["gaps"]["residual+controls+topology - residual+controls"]
@@ -49,9 +57,26 @@ def test_head_matched_design_removes_what_a_heads_own_controls_explain():
         s["head_entropy"] = rng.normal(size=(n, 12)) + 1.5 * s["y"][:, None] * (np.arange(12) < 4)
         s["head_prompt_mass"] = rng.normal(size=(n, 12))
         s["topology"] = s["head_entropy"] + 0.3 * rng.normal(size=(n, 12))
-    result = topology_increment(sets, design="head_controls", seed=0, samples=200)
+    result = topology_increment(
+        sets, design="head_controls", method="logistic", seed=0, samples=200
+    )
     e = result["evaluation"]["held_out"]
     assert e["auroc"]["topology"]["point"] > 0.85  # looks strong against mean controls
     assert abs(e["auroc"]["topology_head_residual"]["point"] - 0.5) < 0.12  # gone when matched
     gap = e["gaps"]["residual+head_controls+topology - residual+head_controls"]
     assert gap["hi"] < 0.05
+
+
+def test_centroid_method_scores_every_block_without_a_regularization_choice():
+    result = topology_increment(
+        _sets(np.random.default_rng(3), 1.0),
+        design="mean_controls",
+        method="centroid",
+        seed=0,
+        samples=200,
+    )
+    assert result["method"] == "centroid"
+    assert all(block["C"] is None for block in result["blocks"].values())
+    e = result["evaluation"]["held_out"]
+    assert e["auroc"]["topology"]["point"] > 0.8  # four informative heads of twelve
+    assert abs(e["auroc"]["controls"]["point"] - 0.5) < 0.12

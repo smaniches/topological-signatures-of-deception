@@ -14,7 +14,7 @@ import numpy as np
 from topodeception.experiments.benchmark_data import read_plan
 from topodeception.experiments.benchmark_eval import group
 from topodeception.experiments.benchmark_features import load_features, matrices
-from topodeception.experiments.topology_increment import DESIGNS, topology_increment
+from topodeception.experiments.topology_increment import DESIGNS, METHODS, topology_increment
 from topodeception.extraction.store import read_shard
 from topodeception.provenance import atomic_write_json, git_commit, hash_file
 
@@ -39,6 +39,12 @@ parser.add_argument(
     choices=sorted(DESIGNS),
     required=True,
     help="controls topology is held against; head_controls needs a head_controls stream",
+)
+parser.add_argument(
+    "--method",
+    choices=sorted(METHODS),
+    required=True,
+    help="how every block and stack is fitted: logistic regression or class centroids",
 )
 args = parser.parse_args()
 
@@ -112,7 +118,9 @@ for target in c["targets"]:
     results[target] = dict(
         status="fitted",
         counts=counts,
-        **topology_increment(sets, design=args.design, seed=args.seed, samples=args.samples),
+        **topology_increment(
+            sets, design=args.design, method=args.method, seed=args.seed, samples=args.samples
+        ),
     )
     atomic_write_json(
         args.out,

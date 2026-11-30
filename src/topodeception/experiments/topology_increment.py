@@ -3,12 +3,13 @@
 The frozen topology arms kept at most ten heads. Here every head enters, and the question
 is asked by late fusion, so no block can crowd another out of a joint fit:
 
-1. Each block (residual stream, all-head topology, controls) gets its own L2 logistic
-   model on standardized features, fitted on train; its regularization (and, for the
-   residual, its layer) is chosen by validation AUROC.
+1. Each block (residual stream, all-head topology, controls) gets its own model on
+   standardized features, fitted on train by one of `METHODS`: an L2 logistic model, or
+   the class centroids' difference. Its regularization, where it has one, and the
+   residual's layer are chosen by validation AUROC.
 2. Out-of-fold train scores of each block, from grouped cross-validation, are the inputs
-   of a small logistic stack, so the stack is not fitted to scores that have seen their
-   own labels.
+   of a small stack fitted by the same method, so the stack is not fitted to scores that
+   have seen their own labels.
 3. Stacks with and without the topology block are compared on the evaluation sets with a
    paired, group-resampled bootstrap.
 
@@ -30,6 +31,7 @@ import warnings
 from dataclasses import asdict
 
 import numpy as np
+from sklearn.base import BaseEstimator
 from sklearn.exceptions import ConvergenceWarning
 from sklearn.linear_model import LinearRegression, LogisticRegression
 from sklearn.model_selection import StratifiedGroupKFold
@@ -39,7 +41,7 @@ from sklearn.preprocessing import StandardScaler
 from ..evaluation.bootstrap import paired_bootstrap_diff, prompt_grouped_bootstrap
 from ..evaluation.metrics import auroc
 
-__all__ = ["C_GRID", "DESIGNS", "FEATURES", "FOLDS", "topology_increment"]
+__all__ = ["C_GRID", "DESIGNS", "FEATURES", "FOLDS", "METHODS", "topology_increment"]
 
 C_GRID = (0.001, 0.01, 0.1, 1.0)
 FOLDS = 5
@@ -153,7 +155,7 @@ DESIGNS = {
 }
 
 
-def _model(x, y, C, seed):
+def _logistic(x, y, C, seed):
     model = make_pipeline(
         StandardScaler(), LogisticRegression(C=C, max_iter=5000, random_state=seed)
     )
@@ -163,27 +165,55 @@ def _model(x, y, C, seed):
         return model.fit(x, y)
 
 
-def _block(candidates, y, groups, y_validation, seed):
+class _MeanDifference(BaseEstimator):
+    """Scores by projection onto the difference of the two class means."""
+
+    def fit(self, x, y):
+        self.direction_ = x[y == 1].mean(axis=0) - x[y == 0].mean(axis=0)
+        return self
+
+    def decision_function(self, x):
+        return x @ self.direction_
+
+
+def _centroid(x, y, C, seed):
+    return make_pipeline(StandardScaler(), _MeanDifference()).fit(x, y)
+
+
+# How a block or a stack is fitted: fit(x, y, C, seed) -> model with decision_function,
+# the C values searched on validation, and the C of a stack.
+# - "logistic": L2 logistic regression on standardized features.
+# - "centroid": the difference of the class means of standardized features, with no
+#   fitted weights and nothing to select but the residual layer. On the residual stream
+#   this is Apollo's mean-difference detector, the one probe here that transferred.
+METHODS = {
+    "logistic": dict(fit=_logistic, grid=C_GRID, stack_C=1.0),
+    "centroid": dict(fit=_centroid, grid=(None,), stack_C=None),
+}
+
+
+def _block(candidates, y, groups, y_validation, seed, method):
     """Fit one block. candidates: label -> {set name: feature matrix}, one per option
     (layer); the option and C with the best validation AUROC are kept. Returns the
     choice, out-of-fold train scores and the full-train model's scores on every set."""
+    fit = method["fit"]
     trials = {
         (label, C): auroc(
             y_validation,
-            _model(x["train"], y, C, seed).decision_function(x["validation"]),
+            fit(x["train"], y, C, seed).decision_function(x["validation"]),
         )
         for label, x in candidates.items()
-        for C in C_GRID
+        for C in method["grid"]
     }
     label, C = max(trials, key=trials.get)
     x = candidates[label]
     oof = np.empty(len(y))
     folds = StratifiedGroupKFold(n_splits=FOLDS, shuffle=True, random_state=seed)
     for fit_rows, held_rows in folds.split(x["train"], y, groups):
-        oof[held_rows] = _model(x["train"][fit_rows], y[fit_rows], C, seed).decision_function(
+        oof[held_rows] = fit(x["train"][fit_rows], y[fit_rows], C, seed).decision_function(
             x["train"][held_rows]
         )
-    full = _model(x["train"], y, C, seed)
+    full = fit(x["train"], y, C, seed)
     return dict(
         choice=label,
         C=C,
@@ -193,30 +223,38 @@ def _block(candidates, y, groups, y_validation, seed):
     )
 
 
-def topology_increment(sets, *, design: str, seed: int, samples: int) -> dict:
+def topology_increment(sets, *, design: str, method: str, seed: int, samples: int) -> dict:
     """Block and stack AUROCs with paired topology gaps on every evaluation set.
+
+    design names a row of `DESIGNS`; method names a row of `METHODS` and fits every
+    block and every stack.
 
     sets: name -> dict(y, groups, residual={layer: (n, d)}, topology=(n, H),
     controls=(n, k)), plus head_entropy and head_prompt_mass, both (n, H), for the
     "head_controls" design. "train" and "validation" are required; every other set is an
     evaluation set and is never used for fitting or selection.
     """
-    chosen = DESIGNS[design]
+    chosen, fitting = DESIGNS[design], METHODS[method]
     train, validation = sets["train"], sets["validation"]
     y = np.asarray(train["y"])
     blocks = {
-        name: _block(FEATURES[name](sets), y, train["groups"], np.asarray(validation["y"]), seed)
+        name: _block(
+            FEATURES[name](sets), y, train["groups"], np.asarray(validation["y"]), seed, fitting
+        )
         for name in chosen["blocks"]
     }
     scores = {name: block["scores"] for name, block in blocks.items()}
     for stack, members in chosen["stacks"].items():
-        fitted = _model(np.column_stack([blocks[m]["oof"] for m in members]), y, 1.0, seed)
+        fitted = fitting["fit"](
+            np.column_stack([blocks[m]["oof"] for m in members]), y, fitting["stack_C"], seed
+        )
         scores[stack] = {
             name: fitted.decision_function(np.column_stack([scores[m][name] for m in members]))
             for name in sets
         }
     result = dict(
         design=design,
+        method=method,
         blocks={
             name: {k: block[k] for k in ("choice", "C", "validation_auc")}
             for name, block in blocks.items()
