@@ -45,6 +45,7 @@ __all__ = ["C_GRID", "DESIGNS", "FEATURES", "FOLDS", "METHODS", "topology_increm
 
 C_GRID = (1e-5, 1e-4, 1e-3, 1e-2, 1e-1, 1.0, 10.0)
 FOLDS = 5
+FOLD_REPEATS = 5
 # Every stack is a logistic model on a few block scores, whatever fitted the blocks.
 STACK_C = 1.0
 LOGISTIC_TOL = 1e-8
@@ -54,6 +55,16 @@ def _residual(sets):
     return {
         f"layer_{layer}": {name: s["residual"][layer] for name, s in sets.items()}
         for layer in sets["train"]["residual"]
+    }
+
+
+def _residual_layers(sets):
+    """Every stored residual layer side by side: no layer to select, as topology has none."""
+    return {
+        "all_layers": {
+            name: np.column_stack([s["residual"][layer] for layer in sorted(s["residual"])])
+            for name, s in sets.items()
+        }
     }
 
 
@@ -120,39 +131,57 @@ def _topology_head_residual(sets):
 FEATURES = {
     "residual": _residual,
     "residual_raw": _residual,
+    "residual_layers": _residual_layers,
     "topology": _topology,
+    "topology_raw": _topology,
     "controls": _controls,
     "topology_residual": _topology_residual,
     "head_controls": _head_controls,
     "topology_head_residual": _topology_head_residual,
 }
-# Per design: its blocks, each stack's members, and the (with, without) pairs compared.
+# Per design: its blocks, each stack's members, and the pairs compared. A gap is the first
+# arm minus the second. Most ask what topology adds; each design also asks the reverse,
+# what its controls add to topology. `residual` picks one layer on validation, a choice
+# topology does not get, and with few validation rows that choice is noisy;
+# `residual_layers` is its counterpart with every stored layer and nothing to pick.
 DESIGNS = {
     "mean_controls": dict(
-        blocks=("residual", "topology", "topology_residual", "controls"),
+        blocks=("residual", "residual_layers", "topology", "topology_residual", "controls"),
         stacks={
             "residual+controls": ("residual", "controls"),
             "residual+controls+topology": ("residual", "controls", "topology"),
             "controls+topology": ("controls", "topology"),
             "residual+topology": ("residual", "topology"),
+            "residual_layers+topology": ("residual_layers", "topology"),
         },
         gaps=(
             ("residual+controls+topology", "residual+controls"),
             ("residual+topology", "residual"),
+            ("residual_layers+topology", "residual_layers"),
             ("controls+topology", "controls"),
+            ("controls+topology", "topology"),
             ("topology", "controls"),
         ),
     ),
     "head_controls": dict(
-        blocks=("residual", "topology", "topology_head_residual", "head_controls"),
+        blocks=(
+            "residual",
+            "residual_layers",
+            "topology",
+            "topology_head_residual",
+            "head_controls",
+        ),
         stacks={
             "residual+head_controls": ("residual", "head_controls"),
             "residual+head_controls+topology": ("residual", "head_controls", "topology"),
             "head_controls+topology": ("head_controls", "topology"),
+            "residual_layers+topology": ("residual_layers", "topology"),
         },
         gaps=(
             ("residual+head_controls+topology", "residual+head_controls"),
+            ("residual_layers+topology", "residual_layers"),
             ("head_controls+topology", "head_controls"),
+            ("head_controls+topology", "topology"),
             ("topology", "head_controls"),
         ),
     ),
@@ -207,9 +236,18 @@ METHODS = {
     "centroid": dict(
         fit=_centroid,
         grid=(None,),
-        extra_blocks={"residual_raw": _raw_centroid},
-        extra_stacks={"residual_raw+topology": ("residual_raw", "topology")},
-        extra_gaps=(("residual_raw+topology", "residual_raw"),),
+        # Topology's columns share units, so its raw centroid is meaningful and is the
+        # like-for-like partner of the raw residual centroid.
+        extra_blocks={"residual_raw": _raw_centroid, "topology_raw": _raw_centroid},
+        extra_stacks={
+            "residual_raw+topology": ("residual_raw", "topology"),
+            "residual_raw+topology_raw": ("residual_raw", "topology_raw"),
+        },
+        extra_gaps=(
+            ("residual_raw+topology", "residual_raw"),
+            ("residual_raw+topology_raw", "residual_raw"),
+            ("topology_raw", "residual_raw"),
+        ),
     ),
 }
 
@@ -228,9 +266,10 @@ def _own_controls_share(designs, residual, scale):
     """Share of a residualized block's variance that the set's own controls still explain
     linearly: an adjusted R-squared pooled over heads, each head in units of its train
     standard deviation (`scale`), as the block's classifier sees it. The residualization
-    is fitted on train, so this is about zero there; where a set's controls lie outside
-    the train range it extrapolates, and a large share means the block's score on that
-    set is not net of the controls."""
+    is fitted on train, so there the value is the constant the adjustment gives a zero
+    fit, slightly negative, and carries no information. Where a set's controls lie
+    outside the train range the residualization extrapolates, and a large share means
+    the block's score on that set is not net of the controls."""
     if not np.all(scale > 0):
         raise ValueError("a residualized head is constant on train")
     scaled = residual / scale
@@ -261,15 +300,18 @@ def _block(candidates, y, groups, y_validation, seed, fit, grid):
         raise ValueError("a validation AUROC is not finite")
     label, C = max(trials, key=trials.get)
     x = candidates[label]
-    oof = np.empty(len(y))
-    folds = StratifiedGroupKFold(n_splits=FOLDS, shuffle=True, random_state=seed)
-    for fit_rows, held_rows in folds.split(x["train"], y, groups):
-        held = fit(x["train"][fit_rows], y[fit_rows], C, seed).decision_function(
-            x["train"][held_rows]
-        )
-        # Each fold's model has its own offset; pooled uncentred, the offsets would enter
-        # the stack as variance unrelated to the label.
-        oof[held_rows] = held - held.mean()
+    # Averaged over several partitions: a stack fitted on one partition's scores can take
+    # the opposite sign on another, which shows on the transfer sets.
+    oof = np.zeros(len(y))
+    for repeat in range(FOLD_REPEATS):
+        folds = StratifiedGroupKFold(n_splits=FOLDS, shuffle=True, random_state=seed + repeat)
+        for fit_rows, held_rows in folds.split(x["train"], y, groups):
+            held = fit(x["train"][fit_rows], y[fit_rows], C, seed).decision_function(
+                x["train"][held_rows]
+            )
+            # Each fold's model has its own offset; pooled uncentred, the offsets would
+            # enter the stack as variance unrelated to the label.
+            oof[held_rows] += (held - held.mean()) / FOLD_REPEATS
     full = fit(x["train"], y, C, seed)
     return dict(
         choice=label,
@@ -286,11 +328,13 @@ def topology_increment(sets, *, design: str, method: str, seed: int, samples: in
     """Block and stack AUROCs with paired topology gaps on every evaluation set.
 
     design names a row of `DESIGNS`; method names a row of `METHODS` and fits every
-    block. Each gap carries `below_chance`, one flag per arm: whether that arm's AUROC is
-    under 0.5 on that set. A gap with a flagged arm compares an inverted score and is not
-    an increment. `stacks` gives each stack's weights on its standardized members; a
-    negative topology weight means the stack uses topology as a suppressor, and its gap
-    is not what topology adds. `residualization` gives, for each residualized block and
+    block. Each gap carries `below_chance`, one flag per arm: whether that arm's point
+    AUROC is under 0.5 on that set (its interval says whether it is distinguishable from
+    0.5). A gap with a flagged arm compares a score at or below chance and is not an
+    increment. Each gap also carries `stack_weights`, its first arm's weights on its
+    standardized members (also under `stacks`); a negative topology weight means the
+    stack uses topology as a suppressor, and its gap is not what topology adds. The
+    intervals resample evaluation rows only and hold the fitted models fixed. `residualization` gives, for each residualized block and
     set, the share of its variance the set's own controls still explain (see
     `_own_controls_share`).
 
@@ -325,6 +369,8 @@ def topology_increment(sets, *, design: str, method: str, seed: int, samples: in
             name: fitted.decision_function(np.column_stack([scores[m][name] for m in members]))
             for name in sets
         }
+    # A single block has no stack weights.
+    arm_weights = dict.fromkeys(blocks) | weights
     result = dict(
         design=design,
         method=method,
@@ -376,6 +422,8 @@ def topology_increment(sets, *, design: str, method: str, seed: int, samples: in
                         )
                     ),
                     below_chance={arm: bool(aurocs[arm]["point"] < 0.5) for arm in (a, b)},
+                    # The first arm's stack weights, so the gap is read with them.
+                    stack_weights=arm_weights[a],
                 )
                 for a, b in (*chosen["gaps"], *fitting["extra_gaps"])
             },

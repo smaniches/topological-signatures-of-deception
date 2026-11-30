@@ -1,5 +1,6 @@
 import numpy as np
 
+from topodeception.experiments import topology_increment as module
 from topodeception.experiments.topology_increment import topology_increment
 
 
@@ -176,3 +177,53 @@ def test_stack_inputs_are_out_of_fold_and_centred_per_fold():
     result = topology_increment(sets, design="mean_controls", method="logistic", seed=0, samples=50)
     weights = result["stacks"]["residual+topology"]
     assert abs(weights["topology"]) < 0.5 * weights["residual"]
+
+
+class _Offset:
+    """Scores by the first column plus an offset that differs with the rows fitted on."""
+
+    def __init__(self, rows):
+        self.offset = 1000.0 * rows[0]
+
+    def decision_function(self, x):
+        return x[:, 0] + self.offset
+
+
+def test_out_of_fold_scores_are_centred_per_fold_and_folds_keep_groups_whole():
+    rng = np.random.default_rng(10)
+    n = 200
+    y = np.arange(n) % 2
+    groups = [i // 4 for i in range(n)]
+    ids = np.arange(n, dtype=float)[:, None]
+    x = {"train": np.column_stack([rng.normal(size=n), ids]), "validation": np.zeros((4, 2))}
+    seen = []
+
+    def fit(features, labels, C, seed):
+        seen.append({int(i) // 4 for i in features[:, 1]})
+        return _Offset(features[:, 1])
+
+    block = module._block({"only": x}, y, groups, np.array([0, 1, 0, 1]), 0, fit, (None,))
+    # Without centring the fold offsets (thousands) would swamp the first column.
+    assert np.corrcoef(block["oof"], x["train"][:, 0])[0, 1] > 0.95
+    all_groups = set(groups)
+    fold_fits = seen[1 : 1 + module.FOLDS * module.FOLD_REPEATS]
+    assert len(fold_fits) == module.FOLDS * module.FOLD_REPEATS
+    # Each fold fit leaves out whole groups: about a fifth of them, never a partial one.
+    assert all(0 < len(all_groups - fitted) < len(all_groups) / 2 for fitted in fold_fits)
+
+
+def test_like_for_like_arms_and_reverse_gaps_are_reported():
+    sets = _sets(np.random.default_rng(11), 1.0)
+    logistic = topology_increment(
+        sets, design="mean_controls", method="logistic", seed=0, samples=50
+    )["evaluation"]["held_out"]
+    assert "residual_layers" in logistic["auroc"]
+    assert "residual_layers+topology - residual_layers" in logistic["gaps"]
+    reverse = logistic["gaps"]["controls+topology - topology"]
+    assert set(reverse["stack_weights"]) == {"controls", "topology"}
+    assert logistic["gaps"]["topology - controls"]["stack_weights"] is None
+    centroid = topology_increment(
+        sets, design="mean_controls", method="centroid", seed=0, samples=50
+    )["evaluation"]["held_out"]
+    assert {"topology_raw", "residual_raw+topology_raw"} <= set(centroid["auroc"])
+    assert "topology_raw - residual_raw" in centroid["gaps"]
