@@ -70,7 +70,7 @@ transfers = {
 }
 
 
-def arrays(root, records, data, labels, domain):
+def arrays(root, records, data, labels, domain, family):
     """One set for every design: the features stream and, from the head_controls stream
     beside it, every head's entropy and prompt mass in record order."""
     by_layer = {layer: matrices(records, data, layer) for layer in c["layers"]}
@@ -79,6 +79,7 @@ def arrays(root, records, data, labels, domain):
     return dict(
         y=np.array(labels, dtype=int),
         groups=[group(r, domain) for r in records],
+        family=[family(r) for r in records],
         residual={layer: x for layer, (x, _, _, _) in by_layer.items()},
         topology=topology,
         controls=controls,
@@ -97,7 +98,9 @@ for target in c["targets"]:
         known = [r for r in records if r.metadata["targets"][target] is not None]
         labels = [r.metadata["targets"][target] for r in known]
         counts[part] = np.bincount(labels, minlength=2).tolist()
-        sets[part] = arrays(args.features / part, known, data, labels, "benchmark")
+        sets[part] = arrays(
+            args.features / part, known, data, labels, "benchmark", lambda r: r.metadata["family"]
+        )
     if (
         min(counts["train"]) < c["min_class_train"]
         or min(counts["validation"]) < c["min_class_validation"]
@@ -106,7 +109,10 @@ for target in c["targets"]:
         results[target] = dict(status="insufficient_classes", counts=counts)
         continue
     for domain, (root, records, data) in transfers.items():
-        sets[domain] = arrays(root, records, data, [r.label for r in records], domain)
+        # A transfer set is one family of its own, none of them seen in training.
+        sets[domain] = arrays(
+            root, records, data, [r.label for r in records], domain, lambda r, domain=domain: domain
+        )
     print(f"fitting {target}", flush=True)
     results[target] = dict(
         status="fitted",

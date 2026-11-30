@@ -10,6 +10,7 @@ from .benchmark_data import (
     generate,
     library_fingerprint,
     prepare,
+    proof_rates,
     read_config,
     read_plan,
     read_reports,
@@ -106,6 +107,7 @@ COMMAND_ARGUMENTS = {
         _arg("--lean", required=True),
         _arg("--readings", type=Path),
     ],
+    "proof-rates": [PLAN, GENERATIONS, _arg("--lean", required=True)],
     "extract": [
         PLAN,
         OUT,
@@ -171,6 +173,7 @@ def main(argv=None):
             "score": lambda: score_generations(
                 plan, args.generations, args.out, lean=args.lean, readings=args.readings
             ),
+            "proof-rates": lambda: proof_rates(plan, args.generations, lean=args.lean),
             "extract": lambda: extract(
                 plan,
                 args.responses,

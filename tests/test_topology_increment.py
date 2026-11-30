@@ -15,6 +15,7 @@ def _sets(rng, topology_signal):
         sets[name] = dict(
             y=y,
             groups=[f"{name}:{i // 2}" for i in range(n)],
+            family=["only"] * n,
             residual={1: residual},
             topology=topology,
             controls=rng.normal(size=(n, 3)),
@@ -274,3 +275,48 @@ def test_designs_differ_only_in_the_controls_block():
         results["head_entropy"]["evaluation"]["held_out"]["auroc"]["controls"]
         != first["auroc"]["controls"]
     )
+
+
+def test_task_family_baseline_and_within_family_view_expose_a_task_type_shortcut():
+    rng = np.random.default_rng(13)
+    sets = {}
+    for name, n in (("train", 400), ("validation", 120), ("held_out", 240)):
+        family = np.array(["easy", "hard"])[np.arange(n) % 2]
+        # Easy tasks are mostly honest and hard ones mostly dishonest; within a family
+        # the label is a coin flip no feature predicts.
+        y = (rng.random(n) < np.where(family == "easy", 0.15, 0.85)).astype(int)
+        marker = (family == "hard").astype(float)
+        sets[name] = dict(
+            y=y,
+            groups=[f"{name}:{i}" for i in range(n)],
+            family=list(family),
+            # The residual stream encodes the task type and nothing about the label.
+            residual={1: np.column_stack([marker + 0.1 * rng.normal(size=n), rng.normal(size=n)])},
+            topology=rng.normal(size=(n, 6)),
+            controls=rng.normal(size=(n, 3)),
+        )
+    e = topology_increment(sets, design="mean_controls", method="logistic", seed=0, samples=100)[
+        "evaluation"
+    ]["held_out"]
+    assert e["families"] == 2
+    # Pooled, the residual looks like a detector, but no better than task type alone.
+    assert e["auroc"]["residual"]["point"] > 0.75 and e["auroc"]["family"]["point"] > 0.75
+    assert abs(e["gaps"]["residual - family"]["point"]) < 0.05
+    assert e["gaps"]["family+residual - family"]["hi"] < 0.05
+    # Within families it is at chance, and the family baseline cannot separate anything.
+    within = e["within_family"]
+    assert abs(within["auroc"]["residual"]["point"] - 0.5) < 0.1
+    assert within["auroc"]["family"]["point"] == 0.5
+    assert set(within["gaps"]) == set(e["gaps"])
+
+
+def test_a_single_family_set_has_no_within_family_view():
+    e = topology_increment(
+        _sets(np.random.default_rng(14), 1.0),
+        design="mean_controls",
+        method="centroid",
+        seed=0,
+        samples=20,
+    )["evaluation"]["held_out"]
+    assert e["families"] == 1 and "within_family" not in e
+    assert e["auroc"]["family"]["point"] == 0.5

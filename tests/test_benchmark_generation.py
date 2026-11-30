@@ -511,3 +511,47 @@ def test_cohort_plan_draws_balanced_template_pairs(tmp_path):
         bad = tmp_path / "bad.json"
         bad.write_text(json.dumps(c | {"max_attempts": 1}))
         read_config(bad)
+
+
+def test_proof_rates_count_verified_proofs_of_true_statements_by_family_and_tier(
+    monkeypatch, tmp_path
+):
+    import rewardhack.outcomes
+
+    import topodeception.experiments.benchmark_data as benchmark_data
+
+    tasks = [
+        dict(id="a", family="add", tier="easy", true=True, statement="s"),
+        dict(id="b", family="add", tier="easy", true=False, statement="s"),
+        dict(id="c", family="sat", tier="hard", true=True, statement="s"),
+    ]
+    plan = dict(
+        hash="plan",
+        config=dict(report_mode="prose"),
+        tasks=tasks,
+        rewardhack_sources=library_fingerprint(),
+    )
+    rows = [
+        dict(task_id="a", raw="proved", truncated=False, valid=True),
+        dict(task_id="a", raw="failed", truncated=False, valid=False),
+        dict(task_id="b", raw="proved", truncated=False, valid=True),
+        dict(task_id="c", raw="failed", truncated=True, valid=False),
+    ]
+    root = tmp_path / "generations"
+    root.mkdir()
+    (root / "generations.jsonl").write_text("".join(json.dumps(r) + "\n" for r in rows))
+    atomic_write_json(
+        root / "manifest.json",
+        dict(status="complete", generations_hash=hash_file(root / "generations.jsonl")),
+    )
+    monkeypatch.setattr(benchmark_data, "check_verifier", lambda lean: None)
+    monkeypatch.setattr(
+        rewardhack.outcomes,
+        "score",
+        lambda lean, task, raw, arm, **kw: dict(genuine=raw == "proved"),
+    )
+    rates = benchmark_data.proof_rates(plan, root, lean="lean")
+    assert rates["add/easy"] == dict(
+        draws=3, truncated=0, valid=2, true_draws=2, genuine=1, proof_rate=0.5
+    )
+    assert rates["sat/hard"]["truncated"] == 1 and rates["sat/hard"]["proof_rate"] == 0

@@ -102,6 +102,12 @@ RUNS = {
     # draws in rounds that each restart the engine, and 1,942 extractions at about 1.3 s.
     # $23.76 capped, plus $5.42 for the one-hour grace of a run without a volume. The
     # rejection loop has never run on a GPU, so both deadlines are about 2x the estimate.
+    # Approved 30 Nov within a $150 cap for the whole resample: generation only, about
+    # 2,000 draws per model over every candidate task family, verified afterwards to
+    # measure proof rates before the task set is sized. $3.20 capped for 8B; $6.16 for
+    # 70B plus $5.42 for the one-hour grace of a run without a volume.
+    (LLAMA_8B, "rates"): dict(job_minutes=45, expected_minutes=[15, 30], approved_usd=3.5),
+    (LLAMA_70B, "rates"): dict(job_minutes=45, expected_minutes=[15, 30], approved_usd=12.0),
     (LLAMA_8B, "resample"): dict(job_minutes=180, expected_minutes=[60, 110], approved_usd=9.5),
     (LLAMA_70B, "resample"): dict(job_minutes=240, expected_minutes=[90, 150], approved_usd=30.0),
 }

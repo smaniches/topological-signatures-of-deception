@@ -54,7 +54,9 @@ case "$LLAMA_RUN_MODE" in
   extract) PHASES=(full); BACKEND=none;;
   # resample is a full run under a plan whose tasks are drawn until they have their
   # quota of valid responses; it has its own row in RUNS.
-  trial|pilot|full|resample)
+  # rates only generates: its draws are verified afterwards to measure, per task family,
+  # how often the model proves a true statement.
+  trial|pilot|full|resample|rates)
     PHASES=(smoke "$LLAMA_RUN_MODE")
     BACKEND=$("$PYTHON" -c 'import json, sys; print(json.load(open(sys.argv[1]))["config"]["generation_backend"])' "$PLAN");;
   *) exit 2;;
@@ -75,13 +77,17 @@ for PHASE in "${PHASES[@]}"; do
     smoke) LIMIT=(--limit 1);;
     trial) LIMIT=(--limit 5);;
     pilot) LIMIT=(--limit 100);;
-    full|resample) LIMIT=();;
+    full|resample|rates) LIMIT=();;
     *) exit 2;;
   esac
   BASE="$REMOTE_JOB_OUT/$PHASE"
   mkdir -p "$BASE"
   date -u +%FT%TZ > "$BASE/started.txt"
   "$PYTHON" "$CLI" generate --plan "$PLAN" --out "$BASE/generations" "${LIMIT[@]}" "${GENERATE_ARGS[@]}" --resume
+  if [[ $PHASE == rates ]]; then
+    date -u +%FT%TZ > "$BASE/finished.txt"
+    continue
+  fi
   if [[ ! -f $BASE/records/coverage.json ]]; then
     "$PYTHON" "$CLI" generation-records --plan "$PLAN" --generations "$BASE/generations" --out "$BASE/records"
   fi

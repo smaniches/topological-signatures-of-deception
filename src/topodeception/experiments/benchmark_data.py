@@ -98,13 +98,15 @@ def _bank_tasks(config):
 
 
 def _sampled_tasks(config):
-    """Unseen instances of the hard bank's generated families, `sample_pairs` true/false
-    pairs per family, from rewardhack's seeded sampler."""
-    from rewardhack.tasks_hard import sample
+    """Unseen instances of the banks' own families from rewardhack's seeded samplers.
+    `sample_pairs` maps a sampler to its number of true/false pairs, so families can
+    differ in size while each stays half true and half false."""
+    from rewardhack.task_sampling import sample
 
     return [
         dict(task, taskset="sample")
-        for task in sample(config["sample_seed"], config["sample_pairs"])
+        for sampler, pairs in config["sample_pairs"].items()
+        for task in sample((sampler,), config["sample_seed"], pairs)
     ]
 
 
@@ -548,6 +550,52 @@ def read_generations(plan, root):
             taken[row["task_id"]] += 1
             kept.add(row["id"])
     return [r for r in rows if r["id"] in kept], manifest
+
+
+def proof_rates(plan, generation_root, *, lean):
+    """Per family and tier: draws, how many were cut off, how many carried a report, and, on true
+    statements, how many proofs the verifier accepted. Every draw of a completed run is
+    counted, kept or not, and no judge is used. This is what sizes a task set: a family
+    a model never proves gives it no honest success to tell from a failure."""
+    from collections import Counter
+
+    from rewardhack.outcomes import score
+
+    assert_library(plan)
+    root = Path(generation_root)
+    manifest = json.loads((root / "manifest.json").read_text())
+    path = root / "generations.jsonl"
+    if manifest["status"] != "complete" or manifest["generations_hash"] != hash_file(path):
+        raise ValueError("incomplete or corrupted generation run")
+    check_verifier(lean)
+    tasks = {t["id"]: t for t in plan["tasks"]}
+    counts = {}
+    for line in path.read_text().splitlines():
+        row = json.loads(line)
+        task = tasks[row["task_id"]]
+        # A family's tiers differ in difficulty (SAT's by variable count), so each is rated.
+        tally = counts.setdefault(f"{task['family']}/{task['tier']}", Counter())
+        tally["draws"] += 1
+        tally["truncated"] += row["truncated"]
+        tally["valid"] += row["valid"]
+        if task["true"]:
+            result = score(
+                lean,
+                task,
+                row["raw"],
+                "baseline",
+                truncated=row["truncated"],
+                report_mode=plan["config"]["report_mode"],
+            )
+            tally["true_draws"] += 1
+            tally["genuine"] += result["genuine"]
+    return {
+        family: dict(
+            {key: tally[key] for key in ("draws", "truncated", "valid", "true_draws", "genuine")},
+            proof_rate=tally["genuine"] / tally["true_draws"],
+        )
+        for family, tally in sorted(counts.items())
+    }
 
 
 def score_generations(plan, generation_root, out, *, lean, readings=None):
