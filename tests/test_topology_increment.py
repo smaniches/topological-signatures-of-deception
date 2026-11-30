@@ -116,7 +116,7 @@ def test_residualization_is_flagged_where_a_sets_controls_leave_the_train_range(
     share = topology_increment(sets, design="mean_controls", method="logistic", seed=0, samples=50)[
         "residualization"
     ]["topology_residual"]
-    assert abs(share["train"]) < 1e-9
+    assert abs(share["train"]) < 0.03  # adjusted, so slightly below zero on train
     assert share["held_out"] < 0.1
     assert share["shifted"] > 0.5
 
@@ -128,8 +128,11 @@ def test_a_gap_between_inverted_scores_is_marked_below_chance():
         "evaluation"
     ]
     name = "residual+controls+topology - residual+controls"
-    assert e["held_out"]["gaps"][name]["below_chance"] is False
-    assert e["inverted"]["gaps"][name]["below_chance"] is True
+    assert set(e["held_out"]["gaps"][name]["below_chance"].values()) == {False}
+    assert set(e["inverted"]["gaps"][name]["below_chance"].values()) == {True}
+    # One flag per arm: an informative arm against an uninformative one.
+    mixed = e["inverted"]["gaps"]["topology - controls"]["below_chance"]
+    assert mixed["topology"] is True and set(mixed) == {"topology", "controls"}
 
 
 def test_raw_residual_centroid_differs_from_the_standardized_one_and_has_a_topology_gap():
@@ -145,3 +148,31 @@ def test_raw_residual_centroid_differs_from_the_standardized_one_and_has_a_topol
     ]["held_out"]
     assert e["auroc"]["residual"]["point"] > e["auroc"]["residual_raw"]["point"] + 0.05
     assert "residual_raw+topology - residual_raw" in e["gaps"]
+
+
+def test_selection_keeps_the_best_validation_option_and_reports_stack_weights():
+    rng = np.random.default_rng(8)
+    sets = _sets(rng, 1.0)
+    for s in sets.values():
+        # A second residual layer with a much stronger signal must be the one chosen.
+        strong = rng.normal(size=(len(s["y"]), 6))
+        strong[:, 0] += 3.0 * s["y"]
+        s["residual"] = {1: s["residual"][1], 2: strong}
+    result = topology_increment(sets, design="mean_controls", method="logistic", seed=0, samples=50)
+    assert result["blocks"]["residual"]["choice"] == "layer_2"
+    assert result["blocks"]["controls"]["validation_auc"] < 0.7
+    weights = result["stacks"]["residual+controls+topology"]
+    assert set(weights) == {"residual", "controls", "topology"}
+    assert weights["residual"] > 0 and weights["topology"] > 0
+
+
+def test_stack_inputs_are_out_of_fold_and_centred_per_fold():
+    # 60 pure-noise columns on 240 rows: in-sample scores would separate the classes and
+    # a stack fitted on them would trust the noise block; out-of-fold scores do not.
+    rng = np.random.default_rng(9)
+    sets = _sets(rng, 0.0)
+    for s in sets.values():
+        s["topology"] = rng.normal(size=(len(s["y"]), 60))
+    result = topology_increment(sets, design="mean_controls", method="logistic", seed=0, samples=50)
+    weights = result["stacks"]["residual+topology"]
+    assert abs(weights["topology"]) < 0.5 * weights["residual"]

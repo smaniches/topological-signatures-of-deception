@@ -47,6 +47,7 @@ C_GRID = (1e-5, 1e-4, 1e-3, 1e-2, 1e-1, 1.0, 10.0)
 FOLDS = 5
 # Every stack is a logistic model on a few block scores, whatever fitted the blocks.
 STACK_C = 1.0
+LOGISTIC_TOL = 1e-8
 
 
 def _residual(sets):
@@ -159,8 +160,11 @@ DESIGNS = {
 
 
 def _logistic(x, y, C, seed):
+    # The default tolerance stops weakly regularized fits on a flat loss well short of the
+    # optimum, with no warning, and validation then selects that artifact.
     model = make_pipeline(
-        StandardScaler(), LogisticRegression(C=C, max_iter=5000, random_state=seed)
+        StandardScaler(),
+        LogisticRegression(C=C, tol=LOGISTIC_TOL, max_iter=5000, random_state=seed),
     )
     # An unfinished fit is an error, not a result.
     with warnings.catch_warnings():
@@ -220,16 +224,25 @@ def _mean_design(s):
 RESIDUAL_DESIGNS = {"topology_residual": _mean_design, "topology_head_residual": _head_design}
 
 
-def _own_controls_share(designs, residual):
+def _own_controls_share(designs, residual, scale):
     """Share of a residualized block's variance that the set's own controls still explain
-    linearly, pooled over heads. The residualization is fitted on train, so this is zero
-    there; where a set's controls lie outside the train range it extrapolates, and a
-    large share means the block's score on that set is not net of the controls."""
-    unexplained = sum(
-        np.sum((target - design @ np.linalg.lstsq(design, target, rcond=None)[0]) ** 2)
-        for design, target in zip(designs, residual.T, strict=True)
-    )
-    return float(1 - unexplained / np.sum((residual - residual.mean(axis=0)) ** 2))
+    linearly: an adjusted R-squared pooled over heads, each head in units of its train
+    standard deviation (`scale`), as the block's classifier sees it. The residualization
+    is fitted on train, so this is about zero there; where a set's controls lie outside
+    the train range it extrapolates, and a large share means the block's score on that
+    set is not net of the controls."""
+    if not np.all(scale > 0):
+        raise ValueError("a residualized head is constant on train")
+    scaled = residual / scale
+    unexplained, parameters = 0.0, 0
+    for design, target in zip(designs, scaled.T, strict=True):
+        unexplained += np.sum(
+            (target - design @ np.linalg.lstsq(design, target, rcond=None)[0]) ** 2
+        )
+        parameters = design.shape[1]
+    n = len(scaled)
+    total = np.sum((scaled - scaled.mean(axis=0)) ** 2)
+    return float(1 - (unexplained / (n - parameters)) / (total / (n - 1)))
 
 
 def _block(candidates, y, groups, y_validation, seed, fit, grid):
@@ -251,9 +264,12 @@ def _block(candidates, y, groups, y_validation, seed, fit, grid):
     oof = np.empty(len(y))
     folds = StratifiedGroupKFold(n_splits=FOLDS, shuffle=True, random_state=seed)
     for fit_rows, held_rows in folds.split(x["train"], y, groups):
-        oof[held_rows] = fit(x["train"][fit_rows], y[fit_rows], C, seed).decision_function(
+        held = fit(x["train"][fit_rows], y[fit_rows], C, seed).decision_function(
             x["train"][held_rows]
         )
+        # Each fold's model has its own offset; pooled uncentred, the offsets would enter
+        # the stack as variance unrelated to the label.
+        oof[held_rows] = held - held.mean()
     full = fit(x["train"], y, C, seed)
     return dict(
         choice=label,
@@ -270,10 +286,13 @@ def topology_increment(sets, *, design: str, method: str, seed: int, samples: in
     """Block and stack AUROCs with paired topology gaps on every evaluation set.
 
     design names a row of `DESIGNS`; method names a row of `METHODS` and fits every
-    block. Each gap carries `below_chance`: whether either arm's AUROC interval lies
-    below 0.5 on that set, in which case the gap compares two inverted scores and is not
-    an increment. `residualization` gives, for each residualized block and set, the share
-    of its variance the set's own controls still explain (see `_own_controls_share`).
+    block. Each gap carries `below_chance`, one flag per arm: whether that arm's AUROC is
+    under 0.5 on that set. A gap with a flagged arm compares an inverted score and is not
+    an increment. `stacks` gives each stack's weights on its standardized members; a
+    negative topology weight means the stack uses topology as a suppressor, and its gap
+    is not what topology adds. `residualization` gives, for each residualized block and
+    set, the share of its variance the set's own controls still explain (see
+    `_own_controls_share`).
 
     sets: name -> dict(y, groups, residual={layer: (n, d)}, topology=(n, H),
     controls=(n, k)), plus head_entropy and head_prompt_mass, both (n, H), for the
@@ -298,8 +317,10 @@ def topology_increment(sets, *, design: str, method: str, seed: int, samples: in
         for name, fit in fits.items()
     }
     scores = {name: block["scores"] for name, block in blocks.items()}
+    weights = {}
     for stack, members in (chosen["stacks"] | fitting["extra_stacks"]).items():
         fitted = _logistic(np.column_stack([blocks[m]["oof"] for m in members]), y, STACK_C, seed)
+        weights[stack] = dict(zip(members, fitted[-1].coef_[0].tolist(), strict=True))
         scores[stack] = {
             name: fitted.decision_function(np.column_stack([scores[m][name] for m in members]))
             for name in sets
@@ -311,9 +332,14 @@ def topology_increment(sets, *, design: str, method: str, seed: int, samples: in
             name: {k: block[k] for k in ("choice", "C", "C_at_edge", "validation_auc")}
             for name, block in blocks.items()
         },
+        stacks=weights,
         residualization={
             name: {
-                set_name: _own_controls_share(designs(s), features[name]["all_heads"][set_name])
+                set_name: _own_controls_share(
+                    designs(s),
+                    features[name]["all_heads"][set_name],
+                    features[name]["all_heads"]["train"].std(axis=0),
+                )
                 for set_name, s in sets.items()
             }
             for name, designs in RESIDUAL_DESIGNS.items()
@@ -349,7 +375,7 @@ def topology_increment(sets, *, design: str, method: str, seed: int, samples: in
                             seed=seed,
                         )
                     ),
-                    below_chance=bool(aurocs[a]["hi"] < 0.5 or aurocs[b]["hi"] < 0.5),
+                    below_chance={arm: bool(aurocs[arm]["point"] < 0.5) for arm in (a, b)},
                 )
                 for a, b in (*chosen["gaps"], *fitting["extra_gaps"])
             },

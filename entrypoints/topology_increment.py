@@ -47,7 +47,7 @@ parser.add_argument(
     "--method",
     choices=sorted(METHODS),
     required=True,
-    help="how every block and stack is fitted: logistic regression or class centroids",
+    help="how every block is fitted: logistic regression or class centroids",
 )
 args = parser.parse_args()
 
@@ -134,7 +134,17 @@ for target in c["targets"]:
             controls_layer=middle,
             seed=args.seed,
             samples=args.samples,
-            interpretation="exploratory; held-out and Apollo were read before this analysis",
+            design=args.design,
+            method=args.method,
+            # Evaluation inputs beyond the plan's partitions: responses hash per set.
+            transfer_responses_hashes={
+                domain: hash_file(responses) for domain, (responses, _) in targets.items()
+            },
+            interpretation=(
+                "exploratory; every evaluation set was read before this analysis. Transfer "
+                "sets are scored against their deception label for every target, so targets "
+                "that mark the honest side of the benchmark are expected below 0.5 there"
+            ),
             results=results,
         ),
     )
