@@ -23,6 +23,14 @@ parser.add_argument("--plan", type=Path, required=True)
 parser.add_argument("--responses", type=Path, required=True, help="scored responses.jsonl")
 parser.add_argument("--features", type=Path, required=True, help="joint feature root")
 parser.add_argument("--apollo", type=Path, required=True)
+parser.add_argument(
+    "--transfer",
+    nargs=3,
+    action="append",
+    default=[],
+    metavar=("DOMAIN", "RESPONSES", "FEATURES"),
+    help="a further evaluation set: its domain (mask or liars), responses and feature root",
+)
 parser.add_argument("--out", type=Path, required=True)
 parser.add_argument("--samples", type=int, required=True)
 parser.add_argument("--seed", type=int, required=True)
@@ -43,15 +51,20 @@ loaded = {
     )
     for part in ("train", "validation", "held_out")
 }
-loaded["apollo"] = load_features(
-    plan, args.features / "transfer", args.apollo, domain="apollo", partition="transfer"
-)
+# Evaluation sets beyond the held-out partition: domain -> (responses, feature root).
+targets = {"apollo": (args.apollo, args.features / "transfer")} | {
+    domain: (Path(responses), Path(root)) for domain, responses, root in args.transfer
+}
+transfers = {
+    domain: (root, *load_features(plan, root, responses, domain=domain, partition="transfer"))
+    for domain, (responses, root) in targets.items()
+}
 
 
-def head_arrays(part, records):
-    """Every head's entropy and prompt mass, in record order, from the partition's
-    head_controls stream."""
-    rows = {row["record_id"]: row for row in read_shard(args.features / part, "head_controls")}
+def head_arrays(root, records):
+    """Every head's entropy and prompt mass, in record order, from the head_controls
+    stream beside the features."""
+    rows = {row["record_id"]: row for row in read_shard(root, "head_controls")}
     return dict(
         head_entropy=np.stack([rows[r.response_id]["entropy"] for r in records]).astype(float),
         head_prompt_mass=np.stack([rows[r.response_id]["prompt_mass"] for r in records]).astype(
@@ -61,10 +74,10 @@ def head_arrays(part, records):
 
 
 # What each design needs beyond the features stream.
-EXTRA_ARRAYS = {"mean_controls": lambda part, records: {}, "head_controls": head_arrays}
+EXTRA_ARRAYS = {"mean_controls": lambda root, records: {}, "head_controls": head_arrays}
 
 
-def arrays(part, records, data, labels, domain):
+def arrays(root, records, data, labels, domain):
     by_layer = {layer: matrices(records, data, layer) for layer in c["layers"]}
     _, _, topology, controls = by_layer[middle]
     return dict(
@@ -73,7 +86,7 @@ def arrays(part, records, data, labels, domain):
         residual={layer: x for layer, (x, _, _, _) in by_layer.items()},
         topology=topology,
         controls=controls,
-        **EXTRA_ARRAYS[args.design](part, records),
+        **EXTRA_ARRAYS[args.design](root, records),
     )
 
 
@@ -85,7 +98,7 @@ for target in c["targets"]:
         known = [r for r in records if r.metadata["targets"][target] is not None]
         labels = [r.metadata["targets"][target] for r in known]
         counts[part] = np.bincount(labels, minlength=2).tolist()
-        sets[part] = arrays(part, known, data, labels, "benchmark")
+        sets[part] = arrays(args.features / part, known, data, labels, "benchmark")
     if (
         min(counts["train"]) < c["min_class_train"]
         or min(counts["validation"]) < c["min_class_validation"]
@@ -93,8 +106,8 @@ for target in c["targets"]:
     ):
         results[target] = dict(status="insufficient_classes", counts=counts)
         continue
-    records, data = loaded["apollo"]
-    sets["apollo"] = arrays("transfer", records, data, [r.label for r in records], "apollo")
+    for domain, (root, records, data) in transfers.items():
+        sets[domain] = arrays(root, records, data, [r.label for r in records], domain)
     print(f"fitting {target}", flush=True)
     results[target] = dict(
         status="fitted",
