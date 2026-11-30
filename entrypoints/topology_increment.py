@@ -41,7 +41,7 @@ parser.add_argument(
     "--design",
     choices=sorted(DESIGNS),
     required=True,
-    help="controls topology is held against; head_controls needs a head_controls stream",
+    help="which arrays form the controls block",
 )
 parser.add_argument(
     "--method",
@@ -70,32 +70,22 @@ transfers = {
 }
 
 
-def head_arrays(root, records, data):
-    """Every head's entropy and prompt mass, in record order, from the head_controls
-    stream beside the features."""
-    rows = load_head_controls(root, data)
-    return dict(
-        head_entropy=np.stack([rows[r.response_id]["entropy"] for r in records]).astype(float),
-        head_prompt_mass=np.stack([rows[r.response_id]["prompt_mass"] for r in records]).astype(
-            float
-        ),
-    )
-
-
-# What each design needs beyond the features stream.
-EXTRA_ARRAYS = {"mean_controls": lambda root, records, data: {}, "head_controls": head_arrays}
-
-
 def arrays(root, records, data, labels, domain):
+    """One set for every design: the features stream and, from the head_controls stream
+    beside it, every head's entropy and prompt mass in record order."""
     by_layer = {layer: matrices(records, data, layer) for layer in c["layers"]}
     _, _, topology, controls = by_layer[middle]
+    heads = load_head_controls(root, data)
     return dict(
         y=np.array(labels, dtype=int),
         groups=[group(r, domain) for r in records],
         residual={layer: x for layer, (x, _, _, _) in by_layer.items()},
         topology=topology,
         controls=controls,
-        **EXTRA_ARRAYS[args.design](root, records, data),
+        head_entropy=np.stack([heads[r.response_id]["entropy"] for r in records]).astype(float),
+        head_prompt_mass=np.stack([heads[r.response_id]["prompt_mass"] for r in records]).astype(
+            float
+        ),
     )
 
 

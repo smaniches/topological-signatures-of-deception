@@ -64,8 +64,8 @@ def test_head_matched_design_removes_what_a_heads_own_controls_explain():
     )
     e = result["evaluation"]["held_out"]
     assert e["auroc"]["topology"]["point"] > 0.85  # looks strong against mean controls
-    assert abs(e["auroc"]["topology_head_residual"]["point"] - 0.5) < 0.12  # gone when matched
-    gap = e["gaps"]["residual+head_controls+topology - residual+head_controls"]
+    assert abs(e["auroc"]["topology_net"]["point"] - 0.5) < 0.12  # gone when matched
+    gap = e["gaps"]["residual+controls+topology - residual+controls"]
     assert gap["hi"] < 0.05
 
 
@@ -94,10 +94,7 @@ def test_evaluation_sets_do_not_influence_fitting_or_selection():
     sets["held_out"]["topology"] = sets["held_out"]["topology"] * 50 + 7
     second = topology_increment(sets, design="mean_controls", method="logistic", seed=0, samples=50)
     assert first["blocks"] == second["blocks"]
-    assert (
-        first["residualization"]["topology_residual"]["train"]
-        == (second["residualization"]["topology_residual"]["train"])
-    )
+    assert first["residualization"]["train"] == second["residualization"]["train"]
 
 
 def test_residualization_is_flagged_where_a_sets_controls_leave_the_train_range():
@@ -116,7 +113,7 @@ def test_residualization_is_flagged_where_a_sets_controls_leave_the_train_range(
     sets["shifted"] = shifted
     share = topology_increment(sets, design="mean_controls", method="logistic", seed=0, samples=50)[
         "residualization"
-    ]["topology_residual"]
+    ]
     assert abs(share["train"]) < 0.03  # adjusted, so slightly below zero on train
     assert share["held_out"] < 0.1
     assert share["shifted"] > 0.5
@@ -230,12 +227,8 @@ def test_like_for_like_arms_and_reverse_gaps_are_reported():
 
 
 def test_every_signal_gets_the_same_comparisons_in_every_design_and_method():
-    arms = {
-        (design, method): module._arms(design, method)
-        for design in module.DESIGNS
-        for method in module.METHODS
-    }
-    for (design, method), (blocks, stacks, gaps) in arms.items():
+    for method, row in module.METHODS.items():
+        blocks, stacks, gaps = module._arms(method)
         # Every stack is compared with itself less each member, and nothing else is a
         # stack gap; every stack's members and every gap's arms are fitted.
         leave_one_out = {
@@ -245,22 +238,39 @@ def test_every_signal_gets_the_same_comparisons_in_every_design_and_method():
         }
         singles = {(a, b) for a, b in gaps if a in blocks and b in blocks}
         assert set(gaps) == leave_one_out | singles
+        assert all(m in blocks for members in stacks.values() for m in members)
         assert all(arm in blocks or arm in stacks for gap in gaps for arm in gap)
         # Each family's three blocks meet in every stack size and every single pair.
-        for family in module.METHODS[method]["families"]:
-            filled = module.FAMILIES[family] | {"controls": module.DESIGNS[design]["controls"]}
-            members = [filled[slot] for slot in module.SLOTS]
-            assert "+".join(members) in stacks
-            for i, a in enumerate(members):
-                for b in members[i + 1 :]:
-                    assert f"{a}+{b}" in stacks
-                    assert (b, a) in singles
-    # The designs differ only in the block that fills the controls slot.
-    for method in module.METHODS:
-        _, mean_stacks, mean_gaps = arms["mean_controls", method]
-        _, head_stacks, head_gaps = arms["head_controls", method]
-        renamed = [
-            tuple(arm.replace("head_controls", "controls") for arm in gap) for gap in head_gaps
-        ]
-        assert renamed == mean_gaps
-        assert [s.replace("head_controls", "controls") for s in head_stacks] == list(mean_stacks)
+        for standardized in row["standardized"]:
+            suffix = "" if standardized else "_raw"
+            for residual in module.RESIDUALS:
+                members = [residual + suffix, "controls", "topology" + suffix]
+                assert blocks[members[0]][1] == blocks[members[2]][1] == standardized
+                assert "+".join(members) in stacks
+                for i, a in enumerate(members):
+                    for b in members[i + 1 :]:
+                        assert f"{a}+{b}" in stacks
+                        assert (b, a) in singles
+
+
+def test_designs_differ_only_in_the_controls_block():
+    rng = np.random.default_rng(12)
+    sets = _sets(rng, 1.0)
+    for s in sets.values():
+        s["head_entropy"] = rng.normal(size=s["topology"].shape)
+        s["head_prompt_mass"] = rng.normal(size=s["topology"].shape)
+    results = {
+        design: topology_increment(sets, design=design, method="centroid", seed=0, samples=20)
+        for design in module.DESIGNS
+    }
+    first = results["mean_controls"]["evaluation"]["held_out"]
+    for design, result in results.items():
+        e = result["evaluation"]["held_out"]
+        assert set(e["auroc"]) == set(first["auroc"]) and set(e["gaps"]) == set(first["gaps"])
+        # Blocks that do not involve the controls score the same under every design.
+        for arm in ("residual", "residual_layers", "topology", "residual_raw", "topology_raw"):
+            assert e["auroc"][arm] == first["auroc"][arm], (design, arm)
+    assert (
+        results["head_entropy"]["evaluation"]["held_out"]["auroc"]["controls"]
+        != first["auroc"]["controls"]
+    )
