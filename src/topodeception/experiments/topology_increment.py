@@ -116,6 +116,7 @@ def _topology_head_residual(sets):
 # Each block's features: sets -> {option label: {set name: feature matrix}}.
 FEATURES = {
     "residual": _residual,
+    "residual_raw": _residual,
     "topology": _topology,
     "controls": _controls,
     "topology_residual": _topology_residual,
@@ -180,30 +181,39 @@ def _centroid(x, y, C, seed):
     return make_pipeline(StandardScaler(), _MeanDifference()).fit(x, y)
 
 
+def _raw_centroid(x, y, C, seed):
+    return _MeanDifference().fit(x, y)
+
+
 # How a block or a stack is fitted: fit(x, y, C, seed) -> model with decision_function,
-# the C values searched on validation, and the C of a stack.
+# the C values searched on validation, the C of a stack, and further blocks the method
+# reports beside the design's, each with its own fit.
 # - "logistic": L2 logistic regression on standardized features.
 # - "centroid": the difference of the class means of standardized features, with no
-#   fitted weights and nothing to select but the residual layer. On the residual stream
-#   this is Apollo's mean-difference detector, the one probe here that transferred.
+#   fitted weights and nothing to select but the residual layer. Columns are
+#   standardized because topology and the controls mix scales. It also reports
+#   "residual_raw", the same difference on the unstandardized residual stream: Apollo's
+#   mean-difference detector as the frozen centroid probes used it, the one probe here
+#   that transferred.
 METHODS = {
-    "logistic": dict(fit=_logistic, grid=C_GRID, stack_C=1.0),
-    "centroid": dict(fit=_centroid, grid=(None,), stack_C=None),
+    "logistic": dict(fit=_logistic, grid=C_GRID, stack_C=1.0, extra_blocks={}),
+    "centroid": dict(
+        fit=_centroid, grid=(None,), stack_C=None, extra_blocks={"residual_raw": _raw_centroid}
+    ),
 }
 
 
-def _block(candidates, y, groups, y_validation, seed, method):
+def _block(candidates, y, groups, y_validation, seed, fit, grid):
     """Fit one block. candidates: label -> {set name: feature matrix}, one per option
     (layer); the option and C with the best validation AUROC are kept. Returns the
     choice, out-of-fold train scores and the full-train model's scores on every set."""
-    fit = method["fit"]
     trials = {
         (label, C): auroc(
             y_validation,
             fit(x["train"], y, C, seed).decision_function(x["validation"]),
         )
         for label, x in candidates.items()
-        for C in method["grid"]
+        for C in grid
     }
     label, C = max(trials, key=trials.get)
     x = candidates[label]
@@ -237,11 +247,18 @@ def topology_increment(sets, *, design: str, method: str, seed: int, samples: in
     chosen, fitting = DESIGNS[design], METHODS[method]
     train, validation = sets["train"], sets["validation"]
     y = np.asarray(train["y"])
+    fits = dict.fromkeys(chosen["blocks"], fitting["fit"]) | fitting["extra_blocks"]
     blocks = {
         name: _block(
-            FEATURES[name](sets), y, train["groups"], np.asarray(validation["y"]), seed, fitting
+            FEATURES[name](sets),
+            y,
+            train["groups"],
+            np.asarray(validation["y"]),
+            seed,
+            fit,
+            fitting["grid"],
         )
-        for name in chosen["blocks"]
+        for name, fit in fits.items()
     }
     scores = {name: block["scores"] for name, block in blocks.items()}
     for stack, members in chosen["stacks"].items():

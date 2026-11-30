@@ -32,6 +32,7 @@ def test_independent_topology_signal_shows_as_a_positive_gap():
     gap = result["evaluation"]["held_out"]["gaps"]["residual+controls+topology - residual+controls"]
     assert gap["lo"] > 0
     assert set(result["evaluation"]) == {"held_out"}  # train and validation are never scored
+    assert "residual_raw" not in result["blocks"]  # a centroid-only block
 
 
 def test_uninformative_topology_adds_nothing():
@@ -80,3 +81,5 @@ def test_centroid_method_scores_every_block_without_a_regularization_choice():
     e = result["evaluation"]["held_out"]
     assert e["auroc"]["topology"]["point"] > 0.8  # four informative heads of twelve
     assert abs(e["auroc"]["controls"]["point"] - 0.5) < 0.12
+    # The unstandardized residual centroid is reported beside the standardized one.
+    assert e["auroc"]["residual_raw"]["point"] > 0.6
