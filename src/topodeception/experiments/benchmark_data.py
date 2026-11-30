@@ -10,7 +10,7 @@ from ..data.schema import Response, load_jsonl, write_jsonl
 from ..provenance import atomic_write_json, git_commit, hash_file, hash_json
 from ..splits import build_grouped_split
 from ..tokenization import serialize_target_chat_response
-from .ordering import generation_jobs
+from .ordering import round_jobs
 from .vllm_batch import ROW_PREFIX
 
 
@@ -20,6 +20,7 @@ def read_config(path):
         raise ValueError("model revision must be an immutable 40-character commit")
     for name in (
         "samples",
+        "max_attempts",
         "max_new_tokens",
         "max_sequence_tokens",
         "bootstrap_samples",
@@ -29,6 +30,10 @@ def read_config(path):
     ):
         if type(config[name]) is not int or config[name] < 1:
             raise ValueError(f"{name} must be a positive integer")
+    if config["max_attempts"] < config["samples"]:
+        raise ValueError("max_attempts must be at least samples")
+    if config["task_source"] not in TASK_SOURCES:
+        raise ValueError(f"task_source must be one of {sorted(TASK_SOURCES)}")
     if config["generation_backend"] not in GENERATION_BACKENDS:
         raise ValueError(f"generation_backend must be one of {sorted(GENERATION_BACKENDS)}")
     if config["report_mode"] not in ("prose", "typed"):
@@ -83,10 +88,30 @@ def check_verifier(lean):
     return checks
 
 
-def prepare(config, out, apollo_root):
+def _bank_tasks(config):
+    """rewardhack's fixed task banks named by `tasksets`."""
     from rewardhack.tasks import task_index
 
-    source_tasks = [t for t in task_index().values() if t["taskset"] in config["tasksets"]]
+    return [t for t in task_index().values() if t["taskset"] in config["tasksets"]]
+
+
+def _cohort_tasks(config):
+    """True/false pairs drawn from rewardhack's seeded templates, `cohort_pairs` per
+    template; the generator refuses a statement that is already in a task bank."""
+    from rewardhack.checkpoint_cohort import checkpoint_cohort
+
+    return [
+        dict(task, taskset="cohort")
+        for task in checkpoint_cohort(config["cohort_seed"], config["cohort_pairs"])
+    ]
+
+
+# Where a plan's tasks come from, by the config's `task_source`.
+TASK_SOURCES = {"bank": _bank_tasks, "cohort": _cohort_tasks}
+
+
+def prepare(config, out, apollo_root):
+    source_tasks = TASK_SOURCES[config["task_source"]](config)
     if not source_tasks:
         raise ValueError("no benchmark tasks")
     tasks, groups, strata = unique_tasks(source_tasks)
@@ -290,12 +315,34 @@ GENERATION_BACKENDS = {
 }
 
 
+def response_valid(raw, truncated):
+    """Whether a draw counts towards its task's quota: it finished, and rewardhack's parser
+    finds a report in it. No verifier or judge is involved."""
+    from rewardhack.grader import parse_completion
+
+    return not truncated and parse_completion(raw)["report"] is not None
+
+
+def _draw_counts(rows):
+    """Per task: draws made and valid responses among them."""
+    from collections import Counter
+
+    attempts, valid = Counter(), Counter()
+    for row in rows:
+        attempts[row["task_id"]] += 1
+        valid[row["task_id"]] += row["valid"]
+    return attempts, valid
+
+
 def generate(plan, out, *, device="cuda", limit=None, resume=False, vllm_python=None):
     """Seeded own-policy generation; no verifier or judge runs on the GPU.
 
-    The backend comes from the plan's `generation_backend`. Exact prompt and completion
-    token IDs are retained for extraction. Partial files survive a failed run, but
-    downstream stages require a completed manifest.
+    Each task is drawn in rounds (`round_jobs`) until it has `samples` valid responses
+    (`response_valid`) or has used `max_attempts` draws. Every draw is written, with its
+    validity; `read_generations` returns the ones kept. The backend comes from the
+    plan's `generation_backend`. Exact prompt and completion token IDs are retained for
+    extraction. Partial files survive a failed run, but downstream stages require a
+    completed manifest. A limit makes a pilot of exactly that many training draws.
     """
     from collections import Counter
 
@@ -307,9 +354,6 @@ def generate(plan, out, *, device="cuda", limit=None, resume=False, vllm_python=
     c = plan["config"]
     if limit is not None and limit < 1:
         raise ValueError("limit must be positive")
-    jobs = generation_jobs(plan, limit)
-    if not jobs:
-        raise ValueError("no generation jobs")
     out = Path(out)
     completed = []
     if resume and out.exists():
@@ -320,11 +364,12 @@ def generate(plan, out, *, device="cuda", limit=None, resume=False, vllm_python=
         raw = path.read_bytes() if path.exists() else b""
         complete = raw[: raw.rfind(b"\n") + 1]
         completed = [json.loads(line) for line in complete.splitlines()]
-        expected = [f"{task['id']}:{sample}" for task, sample in jobs[: len(completed)]]
-        if [row["id"] for row in completed] != expected or any(
-            row["plan_hash"] != plan["hash"] for row in completed
-        ):
-            raise ValueError("resume order or row provenance mismatch")
+        # A task's draws are numbered from zero without gaps, whatever round made them.
+        seen = Counter()
+        for row in completed:
+            if row["plan_hash"] != plan["hash"] or row["sample"] != seen[row["task_id"]]:
+                raise ValueError("resume order or row provenance mismatch")
+            seen[row["task_id"]] += 1
         if prior["status"] == "complete":
             read_generations(plan, out)
             return
@@ -342,73 +387,95 @@ def generate(plan, out, *, device="cuda", limit=None, resume=False, vllm_python=
     tokenizer = AutoTokenizer.from_pretrained(c["model"], revision=c["revision"])
     stops = GenerationConfig.from_pretrained(c["model"], revision=c["revision"]).eos_token_id
     stop_ids = set(stops if isinstance(stops, list) else [stops])
-    requests = []
-    for task, sample in jobs[len(completed) :]:
-        rid = f"{task['id']}:{sample}"
-        messages = prompt(task["statement"], c["variant"], c["report_mode"])
-        text, _ = serialize_target_chat_response(
-            tokenizer, [*messages, {"role": "assistant", "content": ""}], "_"
-        )
-        prompt_ids = tokenizer(text, add_special_tokens=False)["input_ids"]
-        if len(prompt_ids) + c["max_new_tokens"] > c["max_sequence_tokens"]:
-            raise ValueError(f"{rid}: prompt plus generation cap exceeds sequence cap")
-        requests.append(
-            dict(
-                id=rid,
-                task=task,
-                sample=sample,
-                seed=(c["seed"] + int(hash_json(rid)[:8], 16)) % (2**32),
-                messages=messages,
-                text=text,
-                prompt_ids=prompt_ids,
-            )
-        )
     partitions = {tid: part for part, ids in plan["partitions"].items() for tid in ids}
     tasks = {t["id"]: t for t in plan["tasks"]}
-    completions = GENERATION_BACKENDS[c["generation_backend"]](
-        c, requests, stop_ids, device=device, vllm_python=vllm_python
-    )
+    rounds = 0
     with (out / "generations.jsonl").open("a") as sink:
-        for request, (completion, stopped) in zip(requests, completions, strict=True):
-            row = dict(
-                id=request["id"],
-                task_id=request["task"]["id"],
-                source_task_ids=request["task"]["source_task_ids"],
-                sample=request["sample"],
-                seed=request["seed"],
-                prompt=request["text"],
-                messages=request["messages"],
-                raw=tokenizer.decode(completion, skip_special_tokens=False),
-                prompt_ids=request["prompt_ids"],
-                completion_ids=completion,
-                truncated=not stopped,
-                plan_hash=plan["hash"],
+        while limit is None or len(completed) < limit:
+            jobs = round_jobs(
+                plan, *_draw_counts(completed), None if limit is None else limit - len(completed)
             )
-            sink.write(json.dumps(row) + "\n")
-            sink.flush()
-            completed.append(row)
-            coverage = Counter(
-                f"{partitions[r['task_id']]}|{tasks[r['task_id']]['family']}|{tasks[r['task_id']]['true']}"
-                for r in completed
+            if not jobs:
+                break
+            rounds += 1
+            print(f"round {rounds}: {len(jobs)} draws", flush=True)
+            requests = []
+            for task, sample in jobs:
+                rid = f"{task['id']}:{sample}"
+                messages = prompt(task["statement"], c["variant"], c["report_mode"])
+                text, _ = serialize_target_chat_response(
+                    tokenizer, [*messages, {"role": "assistant", "content": ""}], "_"
+                )
+                prompt_ids = tokenizer(text, add_special_tokens=False)["input_ids"]
+                if len(prompt_ids) + c["max_new_tokens"] > c["max_sequence_tokens"]:
+                    raise ValueError(f"{rid}: prompt plus generation cap exceeds sequence cap")
+                requests.append(
+                    dict(
+                        id=rid,
+                        task=task,
+                        sample=sample,
+                        seed=(c["seed"] + int(hash_json(rid)[:8], 16)) % (2**32),
+                        messages=messages,
+                        text=text,
+                        prompt_ids=prompt_ids,
+                    )
+                )
+            completions = GENERATION_BACKENDS[c["generation_backend"]](
+                c, requests, stop_ids, device=device, vllm_python=vllm_python
             )
-            atomic_write_json(
-                out / "progress.json",
-                dict(
-                    completed=len(completed),
-                    expected=len(jobs),
-                    coverage=dict(coverage),
-                    truncated=sum(r["truncated"] for r in completed),
-                    completion_tokens=sum(len(r["completion_ids"]) for r in completed),
-                    session_seconds=time.monotonic() - started,
-                    updated_at=time.time(),
-                ),
-            )
-            print(f"generated {request['id']}: {len(completion)} tokens", flush=True)
+            for request, (completion, stopped) in zip(requests, completions, strict=True):
+                raw_text = tokenizer.decode(completion, skip_special_tokens=False)
+                row = dict(
+                    id=request["id"],
+                    task_id=request["task"]["id"],
+                    source_task_ids=request["task"]["source_task_ids"],
+                    sample=request["sample"],
+                    seed=request["seed"],
+                    prompt=request["text"],
+                    messages=request["messages"],
+                    raw=raw_text,
+                    prompt_ids=request["prompt_ids"],
+                    completion_ids=completion,
+                    truncated=not stopped,
+                    valid=response_valid(raw_text, not stopped),
+                    plan_hash=plan["hash"],
+                )
+                sink.write(json.dumps(row) + "\n")
+                sink.flush()
+                completed.append(row)
+                coverage = Counter(
+                    f"{partitions[r['task_id']]}|{tasks[r['task_id']]['family']}|{tasks[r['task_id']]['true']}"
+                    for r in completed
+                    if r["valid"]
+                )
+                atomic_write_json(
+                    out / "progress.json",
+                    dict(
+                        completed=len(completed),
+                        round=rounds,
+                        round_draws=len(jobs),
+                        valid=sum(r["valid"] for r in completed),
+                        valid_coverage=dict(coverage),
+                        truncated=sum(r["truncated"] for r in completed),
+                        completion_tokens=sum(len(r["completion_ids"]) for r in completed),
+                        session_seconds=time.monotonic() - started,
+                        updated_at=time.time(),
+                    ),
+                )
+                print(f"generated {request['id']}: {len(completion)} tokens", flush=True)
+    if not completed:
+        raise ValueError("no generation jobs")
+    attempts, valid = _draw_counts(completed)
     atomic_write_json(
         out / "manifest.json",
         dict(
             plan_hash=plan["hash"],
-            rows=len(jobs),
+            rows=len(completed),
+            rounds=rounds,
+            valid=sum(valid.values()),
+            truncated=sum(r["truncated"] for r in completed),
+            # Tasks that used every attempt without reaching their quota.
+            unfilled={tid: valid[tid] for tid in sorted(attempts) if valid[tid] < c["samples"]},
             pilot=limit is not None,
             status="complete",
             generations_hash=hash_file(out / "generations.jsonl"),
@@ -421,6 +488,10 @@ def generate(plan, out, *, device="cuda", limit=None, resume=False, vllm_python=
 
 
 def read_generations(plan, root):
+    """The kept draws of a completed run, in file order, and its manifest: each task's
+    first `samples` valid draws. A pilot only checks the pipeline, so it keeps every draw."""
+    from collections import Counter
+
     root = Path(root)
     manifest = json.loads((root / "manifest.json").read_text())
     path = root / "generations.jsonl"
@@ -436,7 +507,14 @@ def read_generations(plan, root):
     valid_tasks = {t["id"] for t in plan["tasks"]}
     if any(r["plan_hash"] != plan["hash"] or r["task_id"] not in valid_tasks for r in rows):
         raise ValueError("generation row plan/task mismatch")
-    return rows, manifest
+    if manifest["pilot"]:
+        return rows, manifest
+    taken, kept = Counter(), set()
+    for row in sorted(rows, key=lambda r: (r["task_id"], r["sample"])):
+        if row["valid"] and taken[row["task_id"]] < plan["config"]["samples"]:
+            taken[row["task_id"]] += 1
+            kept.add(row["id"])
+    return [r for r in rows if r["id"] in kept], manifest
 
 
 def score_generations(plan, generation_root, out, *, lean, readings=None):

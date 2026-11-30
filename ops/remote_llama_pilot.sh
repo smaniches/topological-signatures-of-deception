@@ -52,7 +52,9 @@ case "$LLAMA_RUN_MODE" in
   # The launcher copied a completed full generation in; generate and records see it as
   # done, so no generation backend is set up (plans from before the backend key qualify).
   extract) PHASES=(full); BACKEND=none;;
-  trial|pilot|full)
+  # resample is a full run under a plan whose tasks are drawn until they have their
+  # quota of valid responses; it has its own row in RUNS.
+  trial|pilot|full|resample)
     PHASES=(smoke "$LLAMA_RUN_MODE")
     BACKEND=$("$PYTHON" -c 'import json, sys; print(json.load(open(sys.argv[1]))["config"]["generation_backend"])' "$PLAN");;
   *) exit 2;;
@@ -73,7 +75,7 @@ for PHASE in "${PHASES[@]}"; do
     smoke) LIMIT=(--limit 1);;
     trial) LIMIT=(--limit 5);;
     pilot) LIMIT=(--limit 100);;
-    full) LIMIT=();;
+    full|resample) LIMIT=();;
     *) exit 2;;
   esac
   BASE="$REMOTE_JOB_OUT/$PHASE"
@@ -84,7 +86,7 @@ for PHASE in "${PHASES[@]}"; do
     "$PYTHON" "$CLI" generation-records --plan "$PLAN" --generations "$BASE/generations" --out "$BASE/records"
   fi
   case "$PHASE" in
-    full) DOMAIN=(--domain joint --partition all --apollo "$PILOT_ROOT/plan/apollo.jsonl");;
+    full|resample) DOMAIN=(--domain joint --partition all --apollo "$PILOT_ROOT/plan/apollo.jsonl");;
     *) DOMAIN=(--domain benchmark --partition train);;
   esac
   "$PYTHON" "$CLI" extract --plan "$PLAN" --responses "$BASE/records/responses.jsonl" \

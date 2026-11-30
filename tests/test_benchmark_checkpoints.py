@@ -3,7 +3,7 @@ from collections import Counter
 import numpy as np
 import pytest
 
-from topodeception.experiments.ordering import generation_jobs, stratified_order
+from topodeception.experiments.ordering import round_jobs, stratified_order
 from topodeception.extraction.store import ShardWriter, read_manifest, read_shard
 
 
@@ -23,21 +23,46 @@ def test_prefixes_follow_population_and_shuffle_within_strata():
     assert [i for g, i in ordered if g == "large"] != list(range(600))
 
 
-def test_generation_visits_every_task_before_repeating():
+def _plan(samples=4, max_attempts=4):
     tasks = [dict(id=str(i), family=str(i % 3), true=bool(i % 2)) for i in range(30)]
-    plan = dict(
+    return dict(
         tasks=tasks,
         partitions={
             "train": [str(i) for i in range(20)],
             "held_out": [str(i) for i in range(20, 30)],
         },
-        config={"seed": 42, "samples": 4},
+        config={"seed": 42, "samples": samples, "max_attempts": max_attempts},
     )
-    jobs = generation_jobs(plan)
+
+
+def test_generation_visits_every_task_before_repeating():
+    plan = _plan()
+    jobs = round_jobs(plan, Counter(), Counter())
     assert len(jobs) == 120
     for start in range(0, 120, 30):
         assert len({t["id"] for t, s in jobs[start : start + 30]}) == 30
-    assert all(t["id"] in plan["partitions"]["train"] for t, s in generation_jobs(plan, 40))
+    assert sorted(s for t, s in jobs if t["id"] == "0") == [0, 1, 2, 3]
+    limited = round_jobs(plan, Counter(), Counter(), 40)
+    assert len(limited) == 40
+    assert all(t["id"] in plan["partitions"]["train"] for t, s in limited)
+
+
+def test_later_rounds_draw_only_what_unfilled_tasks_still_need():
+    plan = _plan(samples=4, max_attempts=12)
+    attempts = Counter({t["id"]: 4 for t in plan["tasks"]})
+    # Task 0 has one valid response of four draws, task 1 has none, every other is full.
+    valid = Counter({t["id"]: 4 for t in plan["tasks"]}) | Counter()
+    valid["0"], valid["1"] = 1, 0
+    jobs = round_jobs(plan, attempts, valid)
+    drawn = Counter(t["id"] for t, s in jobs)
+    assert set(drawn) == {"0", "1"}
+    # More than the bare shortfall, because their strata have rejected draws; never
+    # beyond the attempts left, and numbered after the draws already made.
+    assert 3 < drawn["0"] <= 8 and 4 < drawn["1"] <= 8
+    assert min(s for t, s in jobs) == 4
+    # Out of attempts or full: nothing left to draw.
+    attempts["0"] = attempts["1"] = 12
+    assert round_jobs(plan, attempts, valid) == []
 
 
 def test_shards_resume_only_durable_records_and_verify_hashes(tmp_path):

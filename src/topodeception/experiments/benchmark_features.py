@@ -15,6 +15,11 @@ from .benchmark_data import fresh_directory, load_records
 from .ordering import stratified_order
 
 TRANSFER_DOMAINS = ("apollo", "mask", "liars")
+# Whether a domain's feature cache belongs to one plan. Benchmark responses come from the
+# plan's tasks and Apollo is frozen into it. MASK and LIARS features depend only on the
+# model, the feature contract and their own responses, none of which a plan's tasks
+# change, so one extraction serves every plan that shares the contract.
+PLAN_BOUND = {"benchmark": True, "apollo": True, "mask": False, "liars": False}
 
 
 def validate_transfer(records, domain, partition):
@@ -266,12 +271,13 @@ def load_features(plan, root, responses, *, domain, partition):
     meta = manifest["meta"]
     expected = dict(
         contract=feature_contract(plan),
-        plan_hash=plan["hash"],
         domain=domain,
         partition=partition,
         responses_hash=feature_input_hash(responses),
         pilot=False,
     )
+    if PLAN_BOUND[domain]:
+        expected["plan_hash"] = plan["hash"]
     if any(meta[k] != value for k, value in expected.items()):
         raise ValueError("feature provenance does not match plan/domain/partition/source")
     if domain == "apollo" and hash_file(responses) != plan["apollo_hash"]:

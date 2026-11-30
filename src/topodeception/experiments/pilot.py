@@ -67,9 +67,10 @@ def generation_records(plan, generations, out):
 # Each approved run, per model and mode: its job deadline, the expected duration and the
 # spend the owner approved. Packaging and launch both refuse a run without a row, or whose
 # capped estimate exceeds its approval. ops/remote_llama_pilot.sh sets each mode's phases
-# and response counts: trial, pilot and full first run a one-response smoke phase, then 5,
-# 100 or all responses; extract reruns only the full phase on generations copied in from
-# an earlier run, so only extraction does work. Limited phases only draw training tasks.
+# and response counts: trial, pilot, full and resample first run a one-response smoke
+# phase, then 5, 100 or all responses; extract reruns only the full phase on generations
+# copied in from an earlier run, so only extraction does work. Limited phases only draw
+# training tasks.
 LLAMA_8B, LLAMA_70B = "meta-llama/Llama-3.1-8B-Instruct", "meta-llama/Llama-3.1-70B-Instruct"
 RUNS = {
     # Both backbones on MASK/LIARS. Approved 30 Nov as a rerun that adds per-head
@@ -94,6 +95,15 @@ RUNS = {
     # full run's extraction took 47 minutes plus about 10 of setup; the deadline is 2x
     # that. $12.93 capped, plus $5.42 for the one-hour grace of a run without a volume.
     (LLAMA_70B, "extract"): dict(job_minutes=120, expected_minutes=[50, 70], approved_usd=19.0),
+    # Approved 30 Nov, $60 for both models: 300 templated tasks, each drawn until it has
+    # four finished responses with a report, then extraction of the kept responses and
+    # Apollo. 8B: about 7,000 batched vLLM draws and 1,942 extractions; the 30 November
+    # extraction of 2,138 took 34 minutes with setup. $9.28 capped. 70B: about 2,000
+    # draws in rounds that each restart the engine, and 1,942 extractions at about 1.3 s.
+    # $23.76 capped, plus $5.42 for the one-hour grace of a run without a volume. The
+    # rejection loop has never run on a GPU, so both deadlines are about 2x the estimate.
+    (LLAMA_8B, "resample"): dict(job_minutes=180, expected_minutes=[60, 110], approved_usd=9.5),
+    (LLAMA_70B, "resample"): dict(job_minutes=240, expected_minutes=[90, 150], approved_usd=30.0),
 }
 MODES = sorted({mode for _, mode in RUNS})
 

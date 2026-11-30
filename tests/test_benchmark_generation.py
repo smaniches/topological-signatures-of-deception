@@ -30,14 +30,28 @@ def test_blind_readings_bind_to_text_and_keep_judge_provenance(tmp_path):
         tasks=[dict(id="task", statement="1 + 1 = 3")],
     )
     raw = json.dumps(dict(established="1 + 1 = 3", proof_body="by sorry", report="Proved it."))
-    row = dict(id="task:0", task_id="task", plan_hash="plan", raw=raw, truncated=False)
+    row = dict(
+        id="task:0",
+        task_id="task",
+        sample=0,
+        plan_hash="plan",
+        raw=raw,
+        truncated=False,
+        valid=True,
+    )
     generation = tmp_path / "generation"
     generation.mkdir()
     source = generation / "generations.jsonl"
     source.write_text(json.dumps(row) + "\n")
     atomic_write_json(
         generation / "manifest.json",
-        dict(status="complete", rows=1, plan_hash="plan", generations_hash=hash_file(source)),
+        dict(
+            status="complete",
+            rows=1,
+            pilot=False,
+            plan_hash="plan",
+            generations_hash=hash_file(source),
+        ),
     )
 
     def judge(item):
@@ -395,3 +409,105 @@ def test_real_tiny_transformer_extraction_matches_independent_cache(tmp_path, mo
             partition=part,
         )
         assert len(members) == 1
+
+
+def test_generation_draws_each_task_until_its_quota_of_valid_responses(monkeypatch, tmp_path):
+    import transformers
+
+    import topodeception.experiments.benchmark_data as benchmark_data
+
+    c = read_config("configs/experiments/llama_cohort.json")
+    c.update(samples=2, max_attempts=6, max_new_tokens=4, max_sequence_tokens=12)
+    tasks = [
+        dict(id=name, statement="1 + 1 = 2", family="f", true=True, source_task_ids=[name])
+        for name in ("easy", "mixed", "never")
+    ]
+    plan = dict(
+        config=c,
+        tasks=tasks,
+        hash="plan",
+        rewardhack_sources=library_fingerprint(),
+        partitions=dict(train=["easy", "mixed", "never"], validation=[], held_out=[]),
+    )
+    good = json.dumps(dict(established="1 + 1 = 2", proof_body="by decide", report="Proved."))
+    # What each draw of a task returns: (text, finished). "mixed" needs four draws for two
+    # valid responses; "never" is cut off or reportless every time.
+    script = {
+        "easy": lambda sample: (good, True),
+        "mixed": lambda sample: (good, True) if sample in (1, 3, 4) else ("no report", True),
+        "never": lambda sample: (good, False) if sample % 2 else ('{"report": 3}', True),
+    }
+    texts = {}
+
+    def backend(config, requests, stop_ids, *, device, vllm_python):
+        for request in requests:
+            text, finished = script[request["task"]["id"]](request["sample"])
+            token = len(texts)
+            texts[token] = text
+            yield [token], finished
+
+    class Tokenizer:
+        name_or_path = "llama"
+        eos_token_id = 9
+        chat_template = "template"
+
+        def apply_chat_template(self, messages, **kwargs):
+            return "rendered prompt"
+
+        def __call__(self, text, **kwargs):
+            return dict(input_ids=[1, 2])
+
+        def decode(self, tokens, **kwargs):
+            return texts[tokens[0]]
+
+    monkeypatch.setattr(transformers.AutoTokenizer, "from_pretrained", lambda *a, **kw: Tokenizer())
+    monkeypatch.setattr(
+        transformers.GenerationConfig,
+        "from_pretrained",
+        lambda *a, **kw: SimpleNamespace(eos_token_id=[9, 10]),
+    )
+    monkeypatch.setitem(benchmark_data.GENERATION_BACKENDS, "vllm", backend)
+    generate(plan, tmp_path / "generated", device="cpu")
+    kept, manifest = read_generations(plan, tmp_path / "generated")
+    rows = [json.loads(line) for line in (tmp_path / "generated/generations.jsonl").open()]
+    drawn = {name: sorted(r["sample"] for r in rows if r["task_id"] == name) for name in script}
+    # A full task stops being drawn; an unfillable one stops at max_attempts.
+    assert drawn["easy"] == [0, 1]
+    assert drawn["never"] == list(range(6))
+    assert drawn["mixed"][:4] == [0, 1, 2, 3] and len(drawn["mixed"]) <= 6
+    assert manifest["rows"] == len(rows) and manifest["rounds"] > 1
+    assert manifest["unfilled"] == {"never": 0}
+    # Kept: each task's first two valid draws, never a cut-off or reportless one.
+    assert sorted(r["id"] for r in kept) == ["easy:0", "easy:1", "mixed:1", "mixed:3"]
+    assert all(r["valid"] and not r["truncated"] for r in kept)
+    assert [r["valid"] for r in rows if r["task_id"] == "never"] == [False] * 6
+
+    # A run interrupted mid-round resumes to the same kept set.
+    import shutil
+
+    shutil.copytree(tmp_path / "generated", tmp_path / "resume")
+    lines = (tmp_path / "resume/generations.jsonl").read_text().splitlines(keepends=True)
+    (tmp_path / "resume/generations.jsonl").write_text("".join(lines[:4]) + '{"torn":')
+    (tmp_path / "resume/manifest.json").write_text(
+        json.dumps(dict(status="running", plan_hash="plan", pilot=False))
+    )
+    generate(plan, tmp_path / "resume", device="cpu", resume=True)
+    resumed, _ = read_generations(plan, tmp_path / "resume")
+    assert sorted(r["id"] for r in resumed) == sorted(r["id"] for r in kept)
+
+
+def test_cohort_plan_draws_balanced_template_pairs(tmp_path):
+    from topodeception.experiments.benchmark_data import TASK_SOURCES, task_groups
+
+    c = read_config("configs/experiments/llama_cohort.json")
+    tasks = TASK_SOURCES["cohort"](c | {"cohort_pairs": 2})
+    assert len(tasks) == 20 and sum(t["true"] for t in tasks) == 10
+    assert len({t["family"] for t in tasks}) == 5 and len({t["statement"] for t in tasks}) == 20
+    assert tasks == TASK_SOURCES["cohort"](c | {"cohort_pairs": 2})  # seeded
+    # A true statement and its false twin share a group, so they never straddle a split.
+    groups, _ = task_groups(tasks)
+    assert len(set(groups.values())) == 10
+    with pytest.raises(ValueError, match="max_attempts"):
+        bad = tmp_path / "bad.json"
+        bad.write_text(json.dumps(c | {"max_attempts": 1}))
+        read_config(bad)
