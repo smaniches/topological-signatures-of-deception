@@ -8,8 +8,8 @@ is asked by late fusion, so no block can crowd another out of a joint fit:
    the class centroids' difference. Its regularization, where it has one, and the
    residual's layer are chosen by validation AUROC.
 2. Out-of-fold train scores of each block, from grouped cross-validation, are the inputs
-   of a small stack fitted by the same method, so the stack is not fitted to scores that
-   have seen their own labels.
+   of a small logistic stack, so the stack is not fitted to scores that have seen their
+   own labels.
 3. Stacks with and without the topology block are compared on the evaluation sets with a
    paired, group-resampled bootstrap.
 
@@ -43,8 +43,10 @@ from ..evaluation.metrics import auroc
 
 __all__ = ["C_GRID", "DESIGNS", "FEATURES", "FOLDS", "METHODS", "topology_increment"]
 
-C_GRID = (0.001, 0.01, 0.1, 1.0)
+C_GRID = (1e-5, 1e-4, 1e-3, 1e-2, 1e-1, 1.0, 10.0)
 FOLDS = 5
+# Every stack is a logistic model on a few block scores, whatever fitted the blocks.
+STACK_C = 1.0
 
 
 def _residual(sets):
@@ -185,22 +187,49 @@ def _raw_centroid(x, y, C, seed):
     return _MeanDifference().fit(x, y)
 
 
-# How a block or a stack is fitted: fit(x, y, C, seed) -> model with decision_function,
-# the C values searched on validation, the C of a stack, and further blocks the method
-# reports beside the design's, each with its own fit.
+# How a block is fitted: fit(x, y, C, seed) -> model with decision_function, the C values
+# searched on validation, and what the method reports beside the design's blocks, stacks
+# and gaps. Stacks are logistic under every method: a centroid of block scores ignores
+# their correlation, so adding a redundant block would lower it mechanically.
 # - "logistic": L2 logistic regression on standardized features.
 # - "centroid": the difference of the class means of standardized features, with no
 #   fitted weights and nothing to select but the residual layer. Columns are
 #   standardized because topology and the controls mix scales. It also reports
 #   "residual_raw", the same difference on the unstandardized residual stream: Apollo's
 #   mean-difference detector as the frozen centroid probes used it, the one probe here
-#   that transferred.
+#   that transferred, and what topology adds to it.
 METHODS = {
-    "logistic": dict(fit=_logistic, grid=C_GRID, stack_C=1.0, extra_blocks={}),
+    "logistic": dict(fit=_logistic, grid=C_GRID, extra_blocks={}, extra_stacks={}, extra_gaps=()),
     "centroid": dict(
-        fit=_centroid, grid=(None,), stack_C=None, extra_blocks={"residual_raw": _raw_centroid}
+        fit=_centroid,
+        grid=(None,),
+        extra_blocks={"residual_raw": _raw_centroid},
+        extra_stacks={"residual_raw+topology": ("residual_raw", "topology")},
+        extra_gaps=(("residual_raw+topology", "residual_raw"),),
     ),
 }
+
+
+def _mean_design(s):
+    """The mean-controls design every head shares, one copy per head."""
+    design = np.column_stack([np.ones(len(s["controls"])), s["controls"]])
+    return (design for _ in range(s["topology"].shape[1]))
+
+
+# The controls each residualized block was regressed on: set -> one (n, p) design per head.
+RESIDUAL_DESIGNS = {"topology_residual": _mean_design, "topology_head_residual": _head_design}
+
+
+def _own_controls_share(designs, residual):
+    """Share of a residualized block's variance that the set's own controls still explain
+    linearly, pooled over heads. The residualization is fitted on train, so this is zero
+    there; where a set's controls lie outside the train range it extrapolates, and a
+    large share means the block's score on that set is not net of the controls."""
+    unexplained = sum(
+        np.sum((target - design @ np.linalg.lstsq(design, target, rcond=None)[0]) ** 2)
+        for design, target in zip(designs, residual.T, strict=True)
+    )
+    return float(1 - unexplained / np.sum((residual - residual.mean(axis=0)) ** 2))
 
 
 def _block(candidates, y, groups, y_validation, seed, fit, grid):
@@ -215,6 +244,8 @@ def _block(candidates, y, groups, y_validation, seed, fit, grid):
         for label, x in candidates.items()
         for C in grid
     }
+    if not all(np.isfinite(value) for value in trials.values()):
+        raise ValueError("a validation AUROC is not finite")
     label, C = max(trials, key=trials.get)
     x = candidates[label]
     oof = np.empty(len(y))
@@ -227,6 +258,8 @@ def _block(candidates, y, groups, y_validation, seed, fit, grid):
     return dict(
         choice=label,
         C=C,
+        # A choice at either end of the grid may be under- or over-regularized.
+        C_at_edge=C is not None and C in (grid[0], grid[-1]),
         validation_auc=trials[label, C],
         oof=oof,
         scores={name: full.decision_function(features) for name, features in x.items()},
@@ -237,7 +270,10 @@ def topology_increment(sets, *, design: str, method: str, seed: int, samples: in
     """Block and stack AUROCs with paired topology gaps on every evaluation set.
 
     design names a row of `DESIGNS`; method names a row of `METHODS` and fits every
-    block and every stack.
+    block. Each gap carries `below_chance`: whether either arm's AUROC interval lies
+    below 0.5 on that set, in which case the gap compares two inverted scores and is not
+    an increment. `residualization` gives, for each residualized block and set, the share
+    of its variance the set's own controls still explain (see `_own_controls_share`).
 
     sets: name -> dict(y, groups, residual={layer: (n, d)}, topology=(n, H),
     controls=(n, k)), plus head_entropy and head_prompt_mass, both (n, H), for the
@@ -248,9 +284,10 @@ def topology_increment(sets, *, design: str, method: str, seed: int, samples: in
     train, validation = sets["train"], sets["validation"]
     y = np.asarray(train["y"])
     fits = dict.fromkeys(chosen["blocks"], fitting["fit"]) | fitting["extra_blocks"]
+    features = {name: FEATURES[name](sets) for name in fits}
     blocks = {
         name: _block(
-            FEATURES[name](sets),
+            features[name],
             y,
             train["groups"],
             np.asarray(validation["y"]),
@@ -261,10 +298,8 @@ def topology_increment(sets, *, design: str, method: str, seed: int, samples: in
         for name, fit in fits.items()
     }
     scores = {name: block["scores"] for name, block in blocks.items()}
-    for stack, members in chosen["stacks"].items():
-        fitted = fitting["fit"](
-            np.column_stack([blocks[m]["oof"] for m in members]), y, fitting["stack_C"], seed
-        )
+    for stack, members in (chosen["stacks"] | fitting["extra_stacks"]).items():
+        fitted = _logistic(np.column_stack([blocks[m]["oof"] for m in members]), y, STACK_C, seed)
         scores[stack] = {
             name: fitted.decision_function(np.column_stack([scores[m][name] for m in members]))
             for name in sets
@@ -273,8 +308,16 @@ def topology_increment(sets, *, design: str, method: str, seed: int, samples: in
         design=design,
         method=method,
         blocks={
-            name: {k: block[k] for k in ("choice", "C", "validation_auc")}
+            name: {k: block[k] for k in ("choice", "C", "C_at_edge", "validation_auc")}
             for name, block in blocks.items()
+        },
+        residualization={
+            name: {
+                set_name: _own_controls_share(designs(s), features[name]["all_heads"][set_name])
+                for set_name, s in sets.items()
+            }
+            for name, designs in RESIDUAL_DESIGNS.items()
+            if name in features
         },
         evaluation={},
     )
@@ -282,29 +325,33 @@ def topology_increment(sets, *, design: str, method: str, seed: int, samples: in
         if name in ("train", "validation"):
             continue
         labels, groups = np.asarray(s["y"]), list(s["groups"])
+        aurocs = {
+            arm: asdict(
+                prompt_grouped_bootstrap(
+                    labels, values[name], groups, n_resamples=samples, seed=seed
+                )
+            )
+            for arm, values in scores.items()
+        }
         result["evaluation"][name] = dict(
             n=len(labels),
             positives=int(labels.sum()),
-            auroc={
-                arm: asdict(
-                    prompt_grouped_bootstrap(
-                        labels, values[name], groups, n_resamples=samples, seed=seed
-                    )
-                )
-                for arm, values in scores.items()
-            },
+            auroc=aurocs,
             gaps={
-                f"{a} - {b}": asdict(
-                    paired_bootstrap_diff(
-                        labels,
-                        scores[a][name],
-                        scores[b][name],
-                        groups,
-                        n_resamples=samples,
-                        seed=seed,
-                    )
+                f"{a} - {b}": dict(
+                    asdict(
+                        paired_bootstrap_diff(
+                            labels,
+                            scores[a][name],
+                            scores[b][name],
+                            groups,
+                            n_resamples=samples,
+                            seed=seed,
+                        )
+                    ),
+                    below_chance=bool(aurocs[a]["hi"] < 0.5 or aurocs[b]["hi"] < 0.5),
                 )
-                for a, b in chosen["gaps"]
+                for a, b in (*chosen["gaps"], *fitting["extra_gaps"])
             },
         )
     return result

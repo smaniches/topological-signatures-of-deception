@@ -45,7 +45,7 @@ def test_uninformative_topology_adds_nothing():
     )
     e = result["evaluation"]["held_out"]
     gap = e["gaps"]["residual+controls+topology - residual+controls"]
-    assert gap["lo"] < 0.02 and gap["hi"] > -0.05 and abs(gap["point"]) < 0.05
+    assert gap["lo"] < 0 < gap["hi"] and abs(gap["point"]) < 0.05
     assert abs(e["auroc"]["topology"]["point"] - 0.5) < 0.12
 
 
@@ -83,3 +83,65 @@ def test_centroid_method_scores_every_block_without_a_regularization_choice():
     assert abs(e["auroc"]["controls"]["point"] - 0.5) < 0.12
     # The unstandardized residual centroid is reported beside the standardized one.
     assert e["auroc"]["residual_raw"]["point"] > 0.6
+
+
+def test_evaluation_sets_do_not_influence_fitting_or_selection():
+    sets = _sets(np.random.default_rng(4), 1.0)
+    first = topology_increment(sets, design="mean_controls", method="logistic", seed=0, samples=50)
+    # Make the held-out set adversarial: its labels and features now disagree with train.
+    sets["held_out"]["y"] = 1 - sets["held_out"]["y"]
+    sets["held_out"]["topology"] = sets["held_out"]["topology"] * 50 + 7
+    second = topology_increment(sets, design="mean_controls", method="logistic", seed=0, samples=50)
+    assert first["blocks"] == second["blocks"]
+    assert (
+        first["residualization"]["topology_residual"]["train"]
+        == (second["residualization"]["topology_residual"]["train"])
+    )
+
+
+def test_residualization_is_flagged_where_a_sets_controls_leave_the_train_range():
+    rng = np.random.default_rng(5)
+    sets = _sets(rng, 0.0)
+    for s in sets.values():
+        # Topology depends on the first control quadratically: linear on train's range only.
+        s["topology"] = s["topology"] + (s["controls"][:, :1] + 3) ** 2
+    shifted = {k: np.array(v) if k != "residual" else v for k, v in sets["held_out"].items()}
+    shifted["controls"] = shifted["controls"] + 8
+    shifted["topology"] = (
+        sets["held_out"]["topology"]
+        - ((sets["held_out"]["controls"][:, :1] + 3) ** 2)
+        + (shifted["controls"][:, :1] + 3) ** 2
+    )
+    sets["shifted"] = shifted
+    share = topology_increment(sets, design="mean_controls", method="logistic", seed=0, samples=50)[
+        "residualization"
+    ]["topology_residual"]
+    assert abs(share["train"]) < 1e-9
+    assert share["held_out"] < 0.1
+    assert share["shifted"] > 0.5
+
+
+def test_a_gap_between_inverted_scores_is_marked_below_chance():
+    sets = _sets(np.random.default_rng(6), 1.0)
+    sets["inverted"] = dict(sets["held_out"], y=1 - sets["held_out"]["y"])
+    e = topology_increment(sets, design="mean_controls", method="logistic", seed=0, samples=200)[
+        "evaluation"
+    ]
+    name = "residual+controls+topology - residual+controls"
+    assert e["held_out"]["gaps"][name]["below_chance"] is False
+    assert e["inverted"]["gaps"][name]["below_chance"] is True
+
+
+def test_raw_residual_centroid_differs_from_the_standardized_one_and_has_a_topology_gap():
+    rng = np.random.default_rng(7)
+    sets = _sets(rng, 1.0)
+    for s in sets.values():
+        # One huge-variance noise column: it swamps the raw centroid, not the standardized.
+        s["residual"] = {
+            1: np.column_stack([s["residual"][1], 1000 * rng.normal(size=len(s["y"]))])
+        }
+    e = topology_increment(sets, design="mean_controls", method="centroid", seed=0, samples=200)[
+        "evaluation"
+    ]["held_out"]
+    assert e["auroc"]["residual"]["point"] > e["auroc"]["residual_raw"]["point"] + 0.05
+    assert "residual_raw+topology - residual_raw" in e["gaps"]

@@ -311,6 +311,36 @@ def load_features(plan, root, responses, *, domain, partition):
     return records, data
 
 
+def load_head_controls(root, data):
+    """Every head's own entropy and prompt mass for the rows `load_features` returned.
+
+    The head_controls stream sits beside the features stream and must come from the same
+    extraction: complete, the same provenance, the same record IDs and one value per
+    topology head. Returns record ID -> dict(entropy, prompt_mass).
+    """
+    root = Path(root)
+    manifest = read_manifest(root, "head_controls")
+    if manifest["status"] != "complete":
+        raise ValueError("head_controls checkpoint is incomplete")
+    if manifest["meta"] != read_manifest(root, "features")["meta"]:
+        raise ValueError("head_controls and features come from different extractions")
+    rows = {}
+    for row in read_shard(root, "head_controls"):
+        rid = row["record_id"]
+        if rid in rows:
+            raise ValueError("duplicate head_controls ID")
+        rows[rid] = row
+    if set(rows) != set(data):
+        raise ValueError("head_controls and features cover different responses")
+    for rid, row in rows.items():
+        heads = data[rid]["topology"].shape
+        if row["entropy"].shape != heads or row["prompt_mass"].shape != heads:
+            raise ValueError("head_controls width differs from topology")
+        if not (np.all(np.isfinite(row["entropy"])) and np.all(np.isfinite(row["prompt_mass"]))):
+            raise ValueError("non-finite head_controls")
+    return rows
+
+
 def matrices(records, data, layer):
     arrays = [data[r.response_id][f"layer_{layer}"] for r in records]
     x = np.concatenate(arrays).astype(np.float64)

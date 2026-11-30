@@ -13,9 +13,12 @@ import numpy as np
 
 from topodeception.experiments.benchmark_data import read_plan
 from topodeception.experiments.benchmark_eval import group
-from topodeception.experiments.benchmark_features import load_features, matrices
+from topodeception.experiments.benchmark_features import (
+    load_features,
+    load_head_controls,
+    matrices,
+)
 from topodeception.experiments.topology_increment import DESIGNS, METHODS, topology_increment
-from topodeception.extraction.store import read_shard
 from topodeception.provenance import atomic_write_json, git_commit, hash_file
 
 parser = argparse.ArgumentParser(description=__doc__)
@@ -67,10 +70,10 @@ transfers = {
 }
 
 
-def head_arrays(root, records):
+def head_arrays(root, records, data):
     """Every head's entropy and prompt mass, in record order, from the head_controls
     stream beside the features."""
-    rows = {row["record_id"]: row for row in read_shard(root, "head_controls")}
+    rows = load_head_controls(root, data)
     return dict(
         head_entropy=np.stack([rows[r.response_id]["entropy"] for r in records]).astype(float),
         head_prompt_mass=np.stack([rows[r.response_id]["prompt_mass"] for r in records]).astype(
@@ -80,7 +83,7 @@ def head_arrays(root, records):
 
 
 # What each design needs beyond the features stream.
-EXTRA_ARRAYS = {"mean_controls": lambda root, records: {}, "head_controls": head_arrays}
+EXTRA_ARRAYS = {"mean_controls": lambda root, records, data: {}, "head_controls": head_arrays}
 
 
 def arrays(root, records, data, labels, domain):
@@ -92,7 +95,7 @@ def arrays(root, records, data, labels, domain):
         residual={layer: x for layer, (x, _, _, _) in by_layer.items()},
         topology=topology,
         controls=controls,
-        **EXTRA_ARRAYS[args.design](root, records),
+        **EXTRA_ARRAYS[args.design](root, records, data),
     )
 
 
