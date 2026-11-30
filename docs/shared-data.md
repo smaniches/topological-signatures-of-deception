@@ -15,6 +15,9 @@ Uploaded 29 November 2026 from the verified local copies.
 | `source-8b/labels` | `responses.jsonl` (benchmark targets and metadata), `scored.json`, `manifest.json` |
 | `source-8b/plan.json` | 8B plan: tasks, partitions (the splits) and the frozen configuration |
 | `source-70b/…` | the same three items for Llama-3.1-70B |
+| `source-70b-head-controls/features` | the 29 November 70B re-extraction (added 30 November): the same `features` stream, with identical arrays, plus a `head_controls` stream in each partition holding every head's own attention `entropy` and `prompt_mass` (5,120 values each per response). Use it with `source-70b/plan.json` and `source-70b/labels` |
+| `analysis/topology-increment-{8b,70b}-mean-controls.json` | what all-head MTop-Div adds against head-averaged controls (`entrypoints/topology_increment.py --design mean_controls`) |
+| `analysis/topology-increment-70b-head-controls.json` | the same against each head's own controls (`--design head_controls`) |
 | `apollo.jsonl` | pinned Apollo roleplaying responses, with labels and scenario IDs |
 | `transfer/{8b,70b}-{mask,liars}/` | MASK and LIARS feature shards (`features/`), pilot shards, evaluation and human-reference results |
 | `transfer/transfer-inputs.zip` | the prepared MASK/LIARS responses and labels, frozen monitors and plans (also committed under `runs/benchmark-transfer-20261127/`) |

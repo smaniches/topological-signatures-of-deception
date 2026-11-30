@@ -529,7 +529,7 @@ A second 70B extraction (29 November, pod `ansfk5dbnu44ca`, payload `4e3c8fc`)
 adds a `head_controls` stream beside the same features: every head's own
 attention entropy and prompt mass, 5,120 values each per response. It is at
 `data/llama-benchmark/extract-70b-rtx_pro_6000_x2-20261129/remote-out/llama-pilot-ansfk5dbnu44ca/full/features`
-(local only so far). Its `features` stream is bit-identical to the 26 November
+and on the shared volume under `source-70b-head-controls` (`docs/shared-data.md`). Its `features` stream is bit-identical to the 26 November
 cache, and each response's head controls average to the stored
 `attention_controls` within 2e-7.
 The extraction took 66 minutes. The pod was billed from 15:44 to 17:51 UTC,
