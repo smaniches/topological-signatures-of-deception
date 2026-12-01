@@ -10,7 +10,8 @@ import csv
 import importlib.metadata
 import itertools
 import json
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import ProcessPoolExecutor
+from multiprocessing import get_context
 from pathlib import Path
 
 import numpy as np
@@ -95,29 +96,35 @@ def run_cell(
     return path
 
 
+# The loaded grid, set before the worker processes fork so that they share its arrays
+# instead of each loading or receiving a copy.
+_GRID = {}
+
+
+def _run_forked_cell(cell):
+    analysis, design, method = cell
+    return run_cell(**_GRID, analysis=analysis, design=design, method=method)
+
+
 def run_grid(plan, partitions, transfer_sets, inputs, *, seed, samples, out, workers):
-    """Every cell of the grid, `workers` at a time on the same loaded arrays, then the
-    summary table. Failures propagate."""
+    """Every cell of the grid, `workers` processes at a time, then the summary table.
+
+    Processes, not threads: the bootstrap is Python code, which threads run one at a
+    time. They are forked after loading, so every process reads the same arrays without
+    copying them. Failures propagate."""
     Path(out).mkdir(parents=True, exist_ok=True)
     cells = list(itertools.product(ANALYSES, DESIGNS, METHODS))
-    with ThreadPoolExecutor(max_workers=workers) as pool:
-        paths = list(
-            pool.map(
-                lambda cell: run_cell(
-                    plan,
-                    partitions,
-                    transfer_sets,
-                    inputs,
-                    analysis=cell[0],
-                    design=cell[1],
-                    method=cell[2],
-                    seed=seed,
-                    samples=samples,
-                    out=out,
-                ),
-                cells,
-            )
-        )
+    _GRID.update(
+        plan=plan,
+        partitions=partitions,
+        transfer_sets=transfer_sets,
+        inputs=inputs,
+        seed=seed,
+        samples=samples,
+        out=out,
+    )
+    with ProcessPoolExecutor(max_workers=workers, mp_context=get_context("fork")) as pool:
+        paths = list(pool.map(_run_forked_cell, cells))
     return write_summary(paths, Path(out) / "summary.csv")
 
 

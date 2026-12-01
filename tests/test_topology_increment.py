@@ -530,3 +530,40 @@ def test_grid_summary_has_a_row_for_every_reported_number(tmp_path):
     assert {r["view"] for r in topology} == {"pooled", "within_family"}
     assert {r["set"] for r in topology} >= {"held_out:a", "held_out:b"}
     assert {r["source"] for r in family} == {"a", "b", "all"}
+
+
+def test_grid_cells_run_in_forked_processes_that_share_the_loaded_state(monkeypatch, tmp_path):
+    import json
+    import os
+
+    from topodeception.experiments import analysis_grid
+
+    def fake_cell(
+        plan, partitions, transfer_sets, inputs, *, analysis, design, method, seed, samples, out
+    ):
+        path = tmp_path / f"{analysis}-{design}-{method}.json"
+        # The forked process sees the parent's loaded state, and is another process.
+        path.write_text(
+            json.dumps(
+                dict(
+                    analysis=analysis,
+                    design=design,
+                    method=method,
+                    pid=os.getpid(),
+                    plan=plan["hash"],
+                    results={},
+                )
+            )
+        )
+        return path
+
+    monkeypatch.setattr(analysis_grid, "run_cell", fake_cell)
+    summary = analysis_grid.run_grid(
+        dict(hash="plan"), {}, {}, {}, seed=0, samples=1, out=tmp_path, workers=2
+    )
+    files = [json.loads(p.read_text()) for p in tmp_path.glob("*-*-*.json")]
+    expected = len(analysis_grid.ANALYSES) * len(module.DESIGNS) * len(module.METHODS)
+    assert len(files) == expected
+    assert {f["plan"] for f in files} == {"plan"}
+    assert os.getpid() not in {f["pid"] for f in files}
+    assert summary.exists()
