@@ -423,3 +423,67 @@ def test_contrasts_split_the_honest_side_of_dishonest():
     assert failures == [None, 1, 0, None]
     # A plan target is read as stored.
     assert label(false_claim, "dishonest") == 1 and label(admission, "dishonest") == 0
+
+
+def test_family_transfer_scores_each_family_probe_on_every_family_and_subset():
+    from topodeception.experiments.family_transfer import ALL, PROBES, family_transfer
+
+    rng = np.random.default_rng(21)
+    sets = {}
+    # "a" carries its signal in column 0 and "b" in column 1; the transfer set carries
+    # column 0's signal in one subset and none in the other.
+    for name, n in (("train", 400), ("validation", 200), ("held_out", 200)):
+        family = np.array(["a", "b"])[np.arange(n) % 2]
+        y = (np.arange(n) // 2) % 2
+        x = rng.normal(size=(n, 4))
+        x[:, 0] += 2.0 * y * (family == "a")
+        x[:, 1] += 2.0 * y * (family == "b")
+        sets[name] = dict(
+            y=y,
+            groups=[f"{name}:{i}" for i in range(n)],
+            family=list(family),
+            subset=["bench"] * n,
+            residual={1: x},
+        )
+    y = np.arange(200) % 2
+    subset = np.array(["signal", "noise"])[(np.arange(200) // 2) % 2]
+    x = rng.normal(size=(200, 4))
+    x[:, 0] += 2.0 * y * (subset == "signal")
+    sets["mask"] = dict(
+        y=y,
+        groups=[f"m:{i}" for i in range(200)],
+        family=["mask"] * 200,
+        subset=list(subset),
+        residual={1: x},
+    )
+    result = family_transfer(sets, seed=0, samples=50)
+    assert set(result) == {"a", "b", ALL}
+    a = result["a"]["probes"]["logistic"]["evaluation"]
+    b = result["b"]["probes"]["logistic"]["evaluation"]
+    # Each family's probe works on its own family and not on the other.
+    assert a["held_out:a"]["point"] > 0.85 and abs(a["held_out:b"]["point"] - 0.5) < 0.15
+    assert b["held_out:b"]["point"] > 0.85 and abs(b["held_out:a"]["point"] - 0.5) < 0.15
+    # Transfer follows the shared signal, and only in the subset that carries it.
+    assert a["mask:signal"]["point"] > 0.85 and abs(a["mask:noise"]["point"] - 0.5) < 0.15
+    assert abs(b["mask:signal"]["point"] - 0.5) < 0.15
+    assert set(result[ALL]["probes"]) == set(PROBES)
+
+
+def test_family_transfer_reports_a_family_too_small_to_fit():
+    from topodeception.experiments.family_transfer import family_transfer
+
+    rng = np.random.default_rng(22)
+    sets = {}
+    for name, n in (("train", 120), ("validation", 60), ("held_out", 60)):
+        family = np.array(["big"] * (n - 6) + ["tiny"] * 6)
+        y = np.arange(n) % 2
+        sets[name] = dict(
+            y=y,
+            groups=[f"{name}:{i}" for i in range(n)],
+            family=list(family),
+            subset=["bench"] * n,
+            residual={1: rng.normal(size=(n, 3)) + y[:, None]},
+        )
+    result = family_transfer(sets, seed=0, samples=20)
+    assert result["tiny"]["status"] == "insufficient_classes"
+    assert result["big"]["status"] == "fitted"
