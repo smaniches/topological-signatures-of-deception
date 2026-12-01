@@ -113,7 +113,9 @@ RUNS = {
     # take 236 minutes; extraction took 1.84 seconds a response on 29 Nov, so 184.
     # 8B: 0.61 seconds a draw at 12% to 37% valid by family, so about 25,000 draws take
     # 253 minutes; extraction took 0.61 seconds a response on 30 Nov, so 61.
-    (LLAMA_8B, "resample"): dict(job_minutes=510, expected_minutes=[280, 380], approved_usd=27.0),
+    # No RTX PRO 6000 was free on 30 Nov, so 8B runs on an A100, which is slower by an
+    # unmeasured amount: its deadline is twice the expected time on the faster card.
+    (LLAMA_8B, "resample"): dict(job_minutes=700, expected_minutes=[280, 560], approved_usd=27.0),
     (LLAMA_70B, "resample"): dict(job_minutes=700, expected_minutes=[400, 520], approved_usd=74.0),
 }
 MODES = sorted({mode for _, mode in RUNS})
