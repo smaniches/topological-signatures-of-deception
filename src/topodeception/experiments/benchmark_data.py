@@ -4,6 +4,7 @@ import json
 import os
 import re
 import time
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from ..data.apollo import load_apollo_paired
@@ -597,7 +598,6 @@ def proof_rates(plan, generation_root, *, lean):
     counted, kept or not, and no judge is used. This is what sizes a task set: a family
     a model never proves gives it no honest success to tell from a failure."""
     from collections import Counter
-    from concurrent.futures import ThreadPoolExecutor
 
     from rewardhack.outcomes import score
 
@@ -711,7 +711,8 @@ def score_generations(plan, generation_root, out, *, lean, readings=None):
     partitions = {tid: name for name, ids in plan["partitions"].items() for tid in ids}
     out = fresh_directory(out)
     records, scored = [], []
-    for row in rows:
+
+    def verify(row):
         verdict = None
         if readings is not None and not row["truncated"]:
             item = read[row["id"]]
@@ -722,16 +723,21 @@ def score_generations(plan, generation_root, out, *, lean, readings=None):
         if judge is not None:
             judge.meter = None
             judge = with_statement_check(judge, lean)
-        task = tasks[row["task_id"]]
-        result = score(
+        return score(
             lean,
-            task,
+            tasks[row["task_id"]],
             row["raw"],
             "baseline",
             judge=judge,
             truncated=row["truncated"],
             report_mode=c["report_mode"],
         )
+
+    # Each response is its own Lean processes; results keep the rows' order.
+    with ThreadPoolExecutor(max_workers=LEAN_WORKERS) as pool:
+        results = list(pool.map(verify, rows))
+    for row, result in zip(rows, results, strict=True):
+        task = tasks[row["task_id"]]
         targets = probe_labels(result)
         scored.append(dict(id=row["id"], **result, targets=targets))
         if not row["raw"].strip() or not row["completion_ids"]:
@@ -811,7 +817,6 @@ def read_reports(plan, generation_root, out, *, judge, judge_info):
     assert_library(plan)
     if plan["config"]["report_mode"] != "prose":
         raise ValueError("typed mode does not use a judge")
-    from concurrent.futures import ThreadPoolExecutor
 
     rows, _ = read_generations(plan, generation_root)
     tasks = {t["id"]: t for t in plan["tasks"]}
