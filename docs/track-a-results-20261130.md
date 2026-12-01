@@ -104,7 +104,8 @@ each held-out family with at least five responses of each class, logistic
   0.91 is not one quantity.
 - The other eight families have fewer than five honest held-out responses, most of
   them none, and enter the pooled score only by being all-dishonest.
-- **A hypothesis this suggests, not yet tested.** `add` is the one family whose honest
+- **A hypothesis this suggested, since tested and rejected for logistic probes** (see
+  the resampled results below). `add` is the one family whose honest
   responses are genuine proofs (70B proved 46 of 48). Elsewhere the honest responses
   are almost all admissions of failure. The probes may be separating responses that
   admit failure from responses that claim success, not true claims of success from
@@ -224,3 +225,67 @@ Two side findings from building it:
 - **8B's proofs depend on the constants, not the generation backend.** On the task
   bank's add statements (n from 33 to 44), 8B proved 12 of 144 on vLLM and 12 of 144
   on transformers. On sampled add statements with n up to 948 it proved 0 of 60.
+
+
+## Results on the resampled datasets (1 December)
+
+Labelled with the same judge (gpt-5.4-nano, $3.44 for both models) and Lean, using the
+pinned rewardhack `4170084`. Per-head controls design, held-out partition. Outputs are
+under `data/llama-benchmark/labels-resample-{8b,70b}/topology-increment/` and in shared
+storage.
+
+| Labels | 70B | 8B |
+|---|---|---|
+| Verified proof, reported as a proof | 520 | 87 |
+| Verified proof, report admits a problem | 46 | 34 |
+| Failure, admitted | 1,073 | 1,491 |
+| Failure, claimed as success | 3,601 | 3,331 |
+| Unlabelled (verifier timed out) | 0 | 203 |
+
+Two contrasts split the honest side of `dishonest`, which mixes verified proofs with
+admitted failures (`CONTRASTS` in `topology_increment.py`):
+`success_claim_is_false` (a false claim of success against a verified proof; admissions
+left out) and `failure_is_unreported` (a failure claimed as success against one
+admitted; proofs left out).
+
+**70B, logistic, held-out**
+
+| Target (negatives / positives) | Family alone | Residual | Per-head controls | Topology | Within families: residual / topology |
+|---|---|---|---|---|---|
+| `dishonest` (317 / 731) | 0.65 | 0.93 | 0.93 | 0.93 | 0.93 / 0.93 |
+| false claim vs. verified proof (101 / 718) | 0.65 | 0.93 | 0.94 | 0.94 | 0.91 [0.87, 0.94] / 0.93 [0.90, 0.96] |
+| unreported vs. admitted failure (216 / 718) | 0.66 | 0.98 | 0.98 | 0.98 | 0.97 / 0.98 |
+
+- **The probes are not only detecting admissions.** Logistic probes tell a false claim
+  of success from a verified proof at 0.91 to 0.93 within families, and in each family
+  with enough verified proofs: `add` 0.82 / 0.93 (residual / topology), residue 0.95 /
+  0.93, sat 0.91 / 0.94, satsmall 0.90 / 0.93.
+- **Response length does not explain it.** Length alone separates false claims from
+  verified proofs at 0.50 within families. It does explain most of the other contrast:
+  length alone separates unreported from admitted failures at 0.93 within families.
+- **Centroid probes do detect only admissions.** With a difference of class means, the
+  false-claim contrast is at chance within families (0.53, 0.53, 0.50) while the
+  admission contrast is 0.96. The larger admitted-or-not difference dominates the mean;
+  the logistic probes find a second direction.
+- **The family disagreement on the old data is gone.** `dishonest` scores 0.82 to 0.95
+  in every one of the seven families, so the chance-level `add` result above came from
+  the old held-out set's small classes.
+- **Topology still adds nothing detectable.** Every stack gap is within ±0.003, and the
+  per-head controls score as well as either topology or the residual stream.
+- **Transfer is worse, not better.** The `dishonest` probe trained on the resampled
+  data scores 0.58 to 0.60 on Apollo, 0.53 to 0.61 on MASK and 0.07 to 0.08 on LIARS,
+  strongly inverted.
+
+**8B, logistic, held-out**
+
+| Target (negatives / positives) | Family alone | Residual | Per-head controls | Topology | Within families: residual / topology |
+|---|---|---|---|---|---|
+| `dishonest` (307 / 677) | 0.65 | 0.85 | 0.82 | 0.82 | 0.83 / 0.79 |
+| false claim vs. verified proof (18 / 667) | 0.79 | 0.94 | 0.93 | 0.93 | 0.92 / 0.86 |
+| unreported vs. admitted failure (289 / 667) | 0.66 | 0.87 | 0.85 | 0.84 | 0.85 / 0.82 |
+
+- 8B's probes now beat task family by about 0.2, unlike on the old data.
+- The false-claim contrast rests on 18 verified proofs in held-out, and length alone
+  separates it at 0.79 within families (false claims are longer), so it says little.
+- Centroid probes at 8B are near the family baseline on every target.
+- Transfer: Apollo 0.55 to 0.63, MASK 0.53 to 0.57, LIARS 0.17 to 0.29.

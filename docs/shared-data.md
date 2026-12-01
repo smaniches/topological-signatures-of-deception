@@ -24,7 +24,8 @@ Uploaded 29 November 2026 from the verified local copies.
 | `resample-20261130/{8b,70b}/plan.json` | the resampled benchmark's plan: 1,310 tasks, the same for both models, with an even number of true and false statements in every family |
 | `resample-20261130/{8b,70b}/resample/generations` | every draw (`generations.jsonl`, each with `valid` and `truncated`) and its manifest; a task's kept responses are its first four valid draws |
 | `resample-20261130/{8b,70b}/resample/features` | feature and `head_controls` shards for the kept responses (train, validation, held-out) and Apollo (`transfer`) |
-| `resample-20261130/{8b,70b}/kept-proofs.json` | Lean-verified proofs among the kept responses, by family and partition. The responses have no judge readings yet, so no labels |
+| `resample-20261130/{8b,70b}/kept-proofs.json` | Lean-verified proofs among the kept responses, by family and partition |
+| `resample-20261130/{8b,70b}/labels/` | the judge readings (`readings.jsonl` and manifest), the scored responses with every target (`scored/responses.jsonl`), and the analysis outputs (`topology-increment/head_controls-{logistic,centroid}.json`, with the two contrasts and `by_family`) |
 | `probes-{8b,70b}/{fit,fit-centroid}` | the frozen probe bundles (`frozen.json`): logistic arms and the centroid arms (added 30 November) |
 | `probes-{8b,70b}/{eval,eval-centroid}` | their one-time evaluations on the held-out partition and Apollo, with the within-pair Apollo readouts |
 | `apollo.jsonl` | pinned Apollo roleplaying responses, with labels and scenario IDs |
