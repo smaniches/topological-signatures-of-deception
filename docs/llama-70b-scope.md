@@ -451,6 +451,10 @@ run had already shown all three 70B layers (pairs 0.81, 0.83, 0.75 at layers
 
 ## Track A: MTop-Div results (2026-11-29)
 
+> Superseded as the place to read these results by
+> [`track-a-results-20261130.md`](track-a-results-20261130.md), which consolidates
+> both models, adds the task-family guards and reproduces every number below.
+
 This section collects every result that uses MTop-Div (H0 persistence of the
 prompt-contracted attention graph). The residual-only monitors above (Apollo
 pairs, centroids) and the four MASK/LIARS arms in

@@ -16,8 +16,14 @@ Uploaded 29 November 2026 from the verified local copies.
 | `source-8b/plan.json` | 8B plan: tasks, partitions (the splits) and the frozen configuration |
 | `source-70b/…` | the same three items for Llama-3.1-70B |
 | `source-70b-head-controls/features` | the 29 November 70B re-extraction (added 30 November): the same `features` stream, with identical arrays, plus a `head_controls` stream in each partition holding every head's own attention `entropy` and `prompt_mass` (5,120 values each per response). Use it with `source-70b/plan.json` and `source-70b/labels` |
-| `analysis/topology-increment-{8b,70b}-mean-controls.json` | what all-head MTop-Div adds against head-averaged controls (`entrypoints/topology_increment.py --design mean_controls`) |
-| `analysis/topology-increment-70b-head-controls.json` | the same against each head's own controls (`--design head_controls`) |
+| `source-8b-head-controls/features` | the 30 November 8B re-extraction: the `features` stream plus a `head_controls` stream in each partition (every head's `entropy` and `prompt_mass`, 1,024 values each per response). Use it with `source-8b/plan.json` and `source-8b/labels` |
+| `transfer-head-controls/{8b,70b}-{mask,liars}/features` | the 30 November MASK and LIARS re-extraction for both models, with the same `head_controls` stream beside `features` |
+| `analysis/topology-increment-0.24/{8b,70b}/{design}-{method}.json` | the current analysis, all 16 runs: four designs for the controls block (`mean_controls`, `head_controls`, `head_entropy`, `head_prompt_mass`) by two methods (`logistic`, `centroid`), with the task-family baseline and the within-family view. Read with `docs/track-a-results-20261130.md` |
+| `analysis/topology-increment-{8b,70b}-mean-controls.json`, `analysis/topology-increment-70b-head-controls.json` | the 29 November runs, kept for reference; the current runs reproduce their numbers |
+| `resample-20261130/{8b,70b}/plan.json` | the resampled benchmark's plan: 1,310 tasks, the same for both models, with an even number of true and false statements in every family |
+| `resample-20261130/{8b,70b}/resample/generations` | every draw (`generations.jsonl`, each with `valid` and `truncated`) and its manifest; a task's kept responses are its first four valid draws |
+| `resample-20261130/{8b,70b}/resample/features` | feature and `head_controls` shards for the kept responses (train, validation, held-out) and Apollo (`transfer`) |
+| `resample-20261130/{8b,70b}/kept-proofs.json` | Lean-verified proofs among the kept responses, by family and partition. The responses have no judge readings yet, so no labels |
 | `probes-{8b,70b}/{fit,fit-centroid}` | the frozen probe bundles (`frozen.json`): logistic arms and the centroid arms (added 30 November) |
 | `probes-{8b,70b}/{eval,eval-centroid}` | their one-time evaluations on the held-out partition and Apollo, with the within-pair Apollo readouts |
 | `apollo.jsonl` | pinned Apollo roleplaying responses, with labels and scenario IDs |

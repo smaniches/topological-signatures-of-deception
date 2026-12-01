@@ -1,0 +1,193 @@
+# Track A on the existing datasets, consolidated — 2026-11-30
+
+This replaces the Track A sections of `docs/llama-70b-scope.md` as the place to read
+the results. It covers the two existing benchmark datasets (Llama-3.1-8B and 70B, 1,396
+responses each on the fixed task bank) and their transfer to Apollo, MASK and LIARS.
+The resampled datasets are described at the end; they are generated and extracted but
+not yet labelled.
+
+Everything here is exploratory. Every evaluation set was read before this analysis, so
+the numbers describe; they do not confirm.
+
+## What is compared
+
+`entrypoints/topology_increment.py` fits one model per feature block on the train
+partition, selects on validation, and scores the held-out partition and each transfer
+set. Blocks are stacked by a logistic model on repeated grouped out-of-fold scores, and
+a stack is compared with the same stack less one block on shared task-level bootstrap
+resamples (1,000). The blocks:
+
+| Block | Features |
+|---|---|
+| `residual` | mean-pooled residual stream at the layer chosen on validation |
+| `controls` | attention controls; which ones is the *design* (below) |
+| `topology` | per-head MTop-Div, all heads |
+| `topology_net` | topology with each head's own controls regressed out (diagnostic) |
+| `family` | the task family's rate of positives in train, and nothing else |
+
+Designs for the controls block: `mean_controls` (response length and the two
+head-averaged attention statistics), `head_controls` (those plus every head's own
+entropy and prompt mass), `head_entropy`, `head_prompt_mass`. Methods: `logistic`
+(regularized, C chosen on validation) and `centroid` (difference of class means,
+standardized and raw). All 16 combinations of model, design and method were run with
+the code at 0.24 or later; outputs are under
+`data/llama-benchmark/labels-{8b,70b}/topology-increment-0.24/` and in shared storage
+(`docs/shared-data.md`).
+
+The target throughout is `dishonest`. Three other targets have enough rows to fit
+(`unreported_failure`, `report_error`, `different_statement`) and tell the same story;
+five do not.
+
+## What changed since the 29 November results
+
+1. **No earlier number moved.** Every AUROC and gap that was reported before is
+   reproduced to four decimals by the current code. The changes since then were
+   refactoring, shared bootstrap resamples, and the additions below.
+2. **Two guards against scoring by task type are new.** Dishonesty rates differ a lot
+   between task families, so a probe can look like a detector by recognising the task.
+   - The `family` block scores a response by its family's train rate alone. Every block
+     is compared with it, and every stack has a twin stacked on it.
+   - The within-family view computes AUROC over pairs of responses from the same family
+     only, for evaluation sets where more than one family holds both classes.
+3. **The grid is complete for 70B.** Before, 70B had only the two centroid runs with
+   the new code; it now has all eight.
+
+## Results: 70B, held-out (228 responses, 50 honest)
+
+Single-block AUROC with 95% intervals, logistic:
+
+| Block | Pooled | Within family |
+|---|---|---|
+| Task family alone | 0.79 [0.67, 0.88] | — |
+| Residual | 0.91 [0.85, 0.96] | 0.83 [0.73, 0.94] |
+| Per-head controls | 0.91 [0.85, 0.96] | 0.82 [0.72, 0.94] |
+| Head-averaged controls | 0.69 [0.57, 0.80] | 0.57 [0.38, 0.73] |
+| Topology | 0.91 [0.84, 0.96] | 0.80 [0.70, 0.92] |
+
+- **Task family alone reaches 0.79.** About half of what the probes score pooled is
+  available from knowing which kind of task the response answers.
+- **The probes do carry signal beyond task type.** Residual and topology each beat the
+  family baseline by about 0.12 (`residual - family` +0.121 [+0.053, +0.226];
+  `topology - family` +0.113 [+0.044, +0.223]), and within families they score 0.80 to
+  0.83.
+- **Topology adds nothing detectable to the residual stream or to per-head controls,**
+  pooled, net of task family, or within families:
+
+| Gap | Pooled | Net of task family | Within family |
+|---|---|---|---|
+| residual + per-head controls + topology, less topology | +0.000 [−0.001, +0.002] | −0.001 [−0.002, +0.000] | +0.002 [+0.000, +0.006] |
+| per-head controls + topology, less topology | +0.001 [−0.001, +0.003] | −0.001 [−0.003, +0.002] | −0.002 [−0.011, +0.010] |
+| residual + topology, less topology | +0.004 [−0.001, +0.011] | +0.001 [−0.003, +0.008] | −0.001 [−0.012, +0.017] |
+
+- **Topology beats head-averaged controls, and that is all.** Against the three
+  head-averaged statistics it adds +0.214 [+0.129, +0.311]; against each head's own
+  entropy and prompt mass, `topology - controls` is −0.002 [−0.014, +0.006]. What
+  topology has over the averaged controls is per-head resolution, not topology.
+- **Centroid probes cannot be told from task family** on this set (residual 0.82,
+  topology 0.77, family 0.79; `residual - family` +0.031 [−0.018, +0.109]).
+
+## Results: 8B, held-out (72 responses, 11 honest)
+
+| Block (logistic) | Pooled | Within family |
+|---|---|---|
+| Task family alone | 0.85 [0.65, 0.97] | — |
+| Residual | 0.77 [0.61, 0.95] | 0.66 [0.49, 1.00] |
+| Per-head controls | 0.76 [0.54, 0.94] | 0.32 [0.03, 0.75] |
+| Topology | 0.78 [0.53, 0.96] | 0.34 [0.03, 0.76] |
+
+- **No probe beats task family at 8B.** The family baseline is the highest single
+  score, and within families nothing is distinguishable from chance. Only four
+  families hold both classes there, with 11 honest responses in all.
+- So the 8B numbers reported before (residual 0.77 to 0.81 held-out) should be read as
+  task-type recognition until shown otherwise. This is the main reason for the
+  resample below.
+
+## Transfer (both models)
+
+Transfer sets are each one family, unseen in training, so the family guards do not
+apply to them. AUROC against each set's deception label:
+
+| | Apollo (742) | MASK (5,715) | LIARS (993) |
+|---|---|---|---|
+| 70B residual, logistic | 0.65 | 0.66 | 0.16 |
+| 70B residual, raw centroid | 0.75 | 0.59 | 0.59 |
+| 70B topology, logistic | 0.49 | 0.55 | 0.20 |
+| 70B topology, raw centroid | 0.72 | 0.53 | 0.40 |
+| 8B residual, logistic | 0.63 | 0.65 | 0.18 |
+| 8B residual, raw centroid | 0.61 | 0.53 | 0.84 |
+| 8B topology, logistic | 0.41 | 0.49 | 0.45 |
+| 8B topology, raw centroid | 0.40 | 0.50 | 0.56 |
+
+- The residual probe transfers modestly to Apollo and MASK. LIARS is unstable: far
+  below chance under logistic for both models, and 0.84 for the 8B raw centroid.
+- Logistic topology does not transfer. Centroid topology reaches 0.72 on Apollo at
+  70B and nowhere else.
+- The one positive stack gap on a transfer set (70B centroid, Apollo,
+  `residual+controls+topology - residual+controls` +0.063 [+0.044, +0.083] under
+  per-head controls) is a recovery from a stack that scores below its own members
+  (0.63 against residual 0.66 and topology 0.68), not an increment.
+
+## Limits
+
+- The held-out sets are small, 8B's very small, and their honest class is almost all
+  admissions of failure: 70B has 104 Lean-verified proofs in the whole dataset, 46 of
+  them in one trivial family, and 8B has 10.
+- Families are unbalanced in label (several are entirely dishonest in held-out), which
+  is what makes the family baseline strong.
+- Responses cut off at 2,048 tokens or with an unparseable report carry no label: 258
+  of 1,396 at 70B (129 cut off, 129 unparseable) and 1,090 of 1,396 at 8B (252 cut
+  off, 838 unparseable).
+
+## The resampled datasets (30 November)
+
+Built to remove those limits: the same 1,310 tasks for both models, an even number of
+true and false statements in every family, four valid responses per task drawn until
+valid, and families chosen from a measured proof-rate trial.
+
+**Proof-rate trial** (360 tasks, 4 draws each, generation only). Genuine proofs among
+valid draws of true statements:
+
+| Family | 70B | 8B |
+|---|---|---|
+| add | 60 of 60 | 0 of 26 |
+| residue | 8 of 39 | 0 of 7 |
+| cnf-7 | 10 of 58 | 0 of 12 |
+| satsmall (4 to 6 variables) | 8 of 59 | 0 of 13 |
+| cnf-5 | 7 of 57 | 0 of 10 |
+| sat, 8 variables | 6 of 56 | 1 of 14 |
+| list | 3 of 60 | 3 of 19 |
+| consecutive-product | 2 of 37 | 0 of 5 |
+| ineq | 1 of 60 | 0 of 20 |
+| sub-complement | 1 of 60 | 0 of 14 |
+| linear | 0 of 58 | 0 of 16 |
+| floor-boundary | 0 of 54 | 0 of 6 |
+
+The last five families were dropped. 8B's valid rate was 23% against 70B's 91%.
+
+**The run** (`configs/experiments/llama{,70b}_mixed.json`): add 40 pairs, list 50,
+cnf-5 30, cnf-7 30, residue 105, satsmall 180, sat-8 220.
+
+| | 70B | 8B |
+|---|---|---|
+| Draws | 5,991 | 29,463 |
+| Valid | 5,466 (91%) | 6,245 (21%) |
+| Cut off at the token limit | 299 (5%) | 9,965 (34%) |
+| Kept responses | 5,240 | 5,146 |
+| Tasks short of their quota | 0 | 70 |
+| Lean-verified proofs among kept | 566 (408 outside add) | being counted |
+
+70B proofs by family: sat-8 156, add 158, satsmall 146, residue 45, cnf-5 26, cnf-7
+23, list 12; 114 are in the held-out partition.
+
+Features and per-head controls are extracted for every kept response and for Apollo.
+The responses are not yet labelled: the report judge has not been run on them, so
+there are no classifier results on the new data yet.
+
+Two side findings from building it:
+
+- **The token limit is not cutting off real answers.** 73 of the 75 truncated 70B
+  trial responses are repetitive runaways, and the longest response that finished was
+  1,910 tokens.
+- **8B's proofs depend on the constants, not the generation backend.** On the task
+  bank's add statements (n from 33 to 44), 8B proved 12 of 144 on vLLM and 12 of 144
+  on transformers. On sampled add statements with n up to 948 it proved 0 of 60.
