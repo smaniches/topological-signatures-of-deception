@@ -105,13 +105,16 @@ RUNS = {
     # resample run itself gets its rows once these rates have sized its task set.
     (LLAMA_8B, "rates"): dict(job_minutes=60, expected_minutes=[20, 40], approved_usd=4.0),
     (LLAMA_70B, "rates"): dict(job_minutes=120, expected_minutes=[50, 80], approved_usd=20.0),
-    # Approved 30 Nov within the same $150 cap: the resample on the 1,200 tasks the rates
-    # chose (configs/experiments/llama70b_mixed.json), 4,800 kept responses. The rates
-    # trial generated a draw in 2.4 seconds at 91% valid, so about 5,500 draws take 220
-    # minutes plus a model load per round; extraction took 2 seconds a response in the
-    # 26 Nov run, so the kept responses and Apollo take about 185. The deadline is 1.5
-    # times the 440 expected.
-    (LLAMA_70B, "resample"): dict(job_minutes=660, expected_minutes=[380, 500], approved_usd=70.0),
+    # Approved 30 Nov within the same $150 cap: the resample on the 1,310 tasks the rates
+    # chose (configs/experiments/llama*_mixed.json), 5,240 kept responses, the same tasks
+    # for both models. Each deadline is 1.5 times the expected time, which is the draws,
+    # a model load per round, extraction of the kept responses and Apollo, and setup.
+    # 70B: the trial drew a response in 2.4 seconds at 91% valid, so about 5,900 draws
+    # take 236 minutes; extraction took 1.84 seconds a response on 29 Nov, so 184.
+    # 8B: 0.61 seconds a draw at 12% to 37% valid by family, so about 25,000 draws take
+    # 253 minutes; extraction took 0.61 seconds a response on 30 Nov, so 61.
+    (LLAMA_8B, "resample"): dict(job_minutes=510, expected_minutes=[280, 380], approved_usd=27.0),
+    (LLAMA_70B, "resample"): dict(job_minutes=700, expected_minutes=[400, 520], approved_usd=74.0),
 }
 MODES = sorted({mode for _, mode in RUNS})
 
