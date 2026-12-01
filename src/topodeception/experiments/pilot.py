@@ -115,7 +115,10 @@ RUNS = {
     # 253 minutes; extraction took 0.61 seconds a response on 30 Nov, so 61.
     # No RTX PRO 6000 was free on 30 Nov, so 8B runs on an A100, which is slower by an
     # unmeasured amount: its deadline is twice the expected time on the faster card.
-    (LLAMA_8B, "resample"): dict(job_minutes=700, expected_minutes=[280, 560], approved_usd=27.0),
+    # The approval was raised to $35 that day so the run can take whichever of the A100s
+    # or an RTX PRO 6000 is free, in any region, with the removal grace of a run without
+    # a volume ($34.91 at most, on the RTX PRO 6000).
+    (LLAMA_8B, "resample"): dict(job_minutes=700, expected_minutes=[280, 560], approved_usd=35.0),
     # No pair of RTX PRO 6000s was free either, so 70B runs on one B200 under a $90 cap
     # approved that day. At $9.03 an hour the cap allows a 520-minute deadline, which
     # still covers the 455 minutes expected at the pair's measured speed.
