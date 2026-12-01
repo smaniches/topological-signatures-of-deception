@@ -174,10 +174,16 @@ cnf-5 30, cnf-7 30, residue 105, satsmall 180, sat-8 220.
 | Cut off at the token limit | 299 (5%) | 9,965 (34%) |
 | Kept responses | 5,240 | 5,146 |
 | Tasks short of their quota | 0 | 70 |
-| Lean-verified proofs among kept | 566 (408 outside add) | being counted |
+| Lean-verified proofs among kept | 566 (408 outside add) | 121 (102 outside add) |
 
 70B proofs by family: sat-8 156, add 158, satsmall 146, residue 45, cnf-5 26, cnf-7
 23, list 12; 114 are in the held-out partition.
+
+8B proofs by family: sat-8 48, list 22, satsmall 21, add 19, cnf-7 8, cnf-5 3, residue
+0; 28 are in the held-out partition. The earlier 8B dataset had 10 in all. The
+verifier ran out of time on 100 of 8B's kept true responses (none of 70B's), which
+count as no proof. The 70 tasks that fell short leave 8B's kept true and false
+responses within 1% of even in every family.
 
 Features and per-head controls are extracted for every kept response and for Apollo.
 The responses are not yet labelled: the report judge has not been run on them, so
