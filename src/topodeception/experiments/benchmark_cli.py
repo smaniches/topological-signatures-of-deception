@@ -62,15 +62,11 @@ RESPONSES = _arg("--responses", type=Path, required=True)
 FEATURES = _arg("--features", type=Path, required=True)
 DOMAIN = _arg("--domain", choices=["benchmark", *TRANSFER_DOMAINS, "joint"], required=True)
 
-# The report judge per model: endpoint, key variable and price per million tokens.
-# gpt-5.4-nano with rewardhack's checklist prompt is that project's accepted judge.
+# The report judge per model: endpoint and key variable. gpt-5.4-nano with rewardhack's
+# checklist prompt is that project's accepted judge; its price is rewardhack's too
+# (`rewardhack.model_io.price`).
 JUDGES = {
-    "gpt-5.4-nano": dict(
-        base_url="https://api.openai.com/v1",
-        key_env="OPENAI_API_KEY",
-        usd_per_m_input=0.20,
-        usd_per_m_output=1.25,
-    ),
+    "gpt-5.4-nano": dict(base_url="https://api.openai.com/v1", key_env="OPENAI_API_KEY"),
 }
 
 # Every subcommand's arguments in one row, so adding a stage or flag touches one place.
@@ -212,6 +208,7 @@ def main(argv=None):
 
 def read(plan, args):
     from rewardhack.judge import make_judge
+    from rewardhack.model_io import price
 
     validation = json.loads(args.judge_validation.read_text())
     if (
@@ -236,6 +233,9 @@ def read(plan, args):
             validation_kind=validation["validation_kind"],
             revision=validation["revision"],
             **JUDGES[args.judge_model],
+            **dict(
+                zip(("usd_per_m_input", "usd_per_m_output"), price(args.judge_model), strict=True)
+            ),
         ),
     )
     return judge.meter.totals

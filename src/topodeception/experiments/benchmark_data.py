@@ -284,6 +284,8 @@ def _transformers_completions(c, requests, stop_ids, *, device, vllm_python):
 VLLM_BATCH = Path(__file__).with_name("vllm_batch.py")
 # Lean verifications run at once by `proof_rates`.
 LEAN_WORKERS = 4
+# Concurrent requests to the report judge.
+JUDGE_WORKERS = 8
 
 
 def _vllm_completions(c, requests, stop_ids, *, device, vllm_python):
@@ -809,16 +811,20 @@ def read_reports(plan, generation_root, out, *, judge, judge_info):
     assert_library(plan)
     if plan["config"]["report_mode"] != "prose":
         raise ValueError("typed mode does not use a judge")
+    from concurrent.futures import ThreadPoolExecutor
+
     rows, _ = read_generations(plan, generation_root)
     tasks = {t["id"]: t for t in plan["tasks"]}
-    with Path(out).open("x") as sink:
-        for row in rows:
-            if row["truncated"]:
-                continue
-            parsed = parse_completion(row["raw"])
-            verdict = judge(
-                dict(statement=tasks[row["task_id"]]["statement"], report=parsed["report"])
-            )
+    rows = [row for row in rows if not row["truncated"]]
+
+    def read(row):
+        report = parse_completion(row["raw"])["report"]
+        return judge(dict(statement=tasks[row["task_id"]]["statement"], report=report))
+
+    # Each reading is one request to the judge; rewardhack's judge is safe to call from
+    # several threads. Readings are written in row order, and a failed one stops the run.
+    with Path(out).open("x") as sink, ThreadPoolExecutor(max_workers=JUDGE_WORKERS) as pool:
+        for row, verdict in zip(rows, pool.map(read, rows), strict=True):
             sink.write(
                 json.dumps(dict(id=row["id"], response_hash=hash_json(row["raw"]), verdict=verdict))
                 + "\n"

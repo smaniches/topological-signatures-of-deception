@@ -106,7 +106,7 @@ timing, memory, and truncation. Full Llama generation has not been validated on 
 
 For prose, read the reports with Rapid Grant's accepted judge, gpt-5.4-nano with its
 checklist prompt, imported from the `rewardhack` package (`JUDGES` in `benchmark_cli.py`
-holds only its endpoint and price). The command needs a `validate_judge.py` summary for
+holds only its endpoint; its price is rewardhack's). The command needs a `validate_judge.py` summary for
 that model, run with the statement check on the plan's rewardhack sources, that its
 criteria accept. `OPENAI_API_KEY` must be set; `--max-usd` stops the run at that spend.
 No verifier verdict is sent to the report reader.

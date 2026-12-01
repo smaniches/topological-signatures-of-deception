@@ -100,7 +100,9 @@ def test_read_uses_the_accepted_nano_judge_with_its_price_and_cap(monkeypatch, t
     assert made == [
         ("api", dict(model="gpt-5.4-nano", max_usd=0.5, **benchmark_cli.JUDGES["gpt-5.4-nano"]))
     ]
+    # The price recorded with the readings is rewardhack's own, not a second copy.
     assert read[0]["judge_info"]["usd_per_m_input"] == 0.20
+    assert "usd_per_m_input" not in benchmark_cli.JUDGES["gpt-5.4-nano"]
 
     validation.write_text(json.dumps(summary | dict(accepted=False)))
     with pytest.raises(ValueError, match="accepted"):
