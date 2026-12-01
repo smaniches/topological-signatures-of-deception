@@ -542,7 +542,7 @@ of that was the one-hour removal grace of a run without a volume.
 
 ### All heads jointly: what H0 adds (2026-11-29, exploratory)
 
-`entrypoints/topology_increment.py` (module
+`entrypoints/analysis_grid.py` (module
 `topodeception.experiments.topology_increment`) answers the first open question
 above from the stored features, with no model loaded. Each block (residual
 stream, all-head MTop-Div, controls) gets its own L2 logistic model on train,

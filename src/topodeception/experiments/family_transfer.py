@@ -1,10 +1,11 @@
 """Which task families give probes that transfer.
 
-A residual-stream probe is fitted on the training rows of one task family, or of all of
-them, and scored on every held-out family and every transfer set, and on each subset of a
-transfer set built from several sources (MASK's). Each probe chooses its layer, and its C
-where it has one, by AUROC on the validation rows of the same family. Probes are those of
-the topology-increment analysis, on the residual stream only (`PROBES`).
+Every single block of the topology-increment analysis (its `_arms` rule, for the given
+design and method) is fitted on the training rows of one task family, or of all of them,
+and scored on every held-out family and every transfer set, and on each subset of a
+transfer set built from several sources (MASK's). Each choice of layer and C is made on
+the validation rows of the same family, as `select` makes it for the pooled analysis.
+There are no stacks here, only single blocks.
 """
 
 from dataclasses import asdict
@@ -12,17 +13,9 @@ from dataclasses import asdict
 import numpy as np
 
 from ..evaluation.bootstrap import bootstrap_draws, interval
-from ..evaluation.metrics import auroc
-from .topology_increment import C_GRID, FAMILY_MIN_CLASS, _fit, _logistic, _MeanDifference
+from .topology_increment import DESIGNS, FAMILY_MIN_CLASS, FEATURES, _arms, _fit, select
 
 ALL = "all"
-# Each probe: estimator(C, seed), the C values searched, and whether columns are
-# standardized. "centroid_raw" is Apollo's mean-difference detector on raw activations.
-PROBES = {
-    "logistic": (_logistic, C_GRID, True),
-    "centroid": (lambda C, seed: _MeanDifference(), (None,), True),
-    "centroid_raw": (lambda C, seed: _MeanDifference(), (None,), False),
-}
 # Each evaluation set and the row attribute its cells are split by: the held-out
 # partition by task family, a transfer set by the source it was built from.
 SPLIT_BY = {"held_out": "family", "apollo": "subset", "mask": "subset", "liars": "subset"}
@@ -50,14 +43,18 @@ def _rows(s, family):
     return np.flatnonzero(np.asarray(s["family"]) == family)
 
 
-def family_transfer(sets, *, seed, samples):
-    """For each training source (every family, then all together) and probe, the chosen
-    layer and C, the validation AUROC, and AUROC with a group-bootstrap interval on every
-    cell with at least FAMILY_MIN_CLASS rows of each class. A source with fewer than that
-    in its training or validation rows is reported as insufficient.
+def family_transfer(sets, *, design, method, seed, samples):
+    """For each training source (every family, then all together) and block, the choice
+    and validation AUROC, and AUROC with a group-bootstrap interval on every cell with at
+    least FAMILY_MIN_CLASS rows of each class. A source with fewer than that in its
+    training or validation rows is reported as insufficient.
 
-    sets: as for `topology_increment`, with `subset` on every set; "train" and
-    "validation" fit and select, every other set only evaluates."""
+    sets: as for `topology_increment`, with `subset` on every set. The `family` block is
+    left out: fitted within one family it is a constant."""
+    keys = DESIGNS[design]
+    specs, _, _ = _arms(method)
+    specs = {name: spec for name, spec in specs.items() if name != "family"}
+    features = {f: FEATURES[f](sets, keys) for f in dict.fromkeys(s[0] for s in specs.values())}
     train, validation = sets["train"], sets["validation"]
     sources = {f: f for f in sorted(set(train["family"]))} | {ALL: None}
     cells = _cells(sets)
@@ -71,42 +68,38 @@ def family_transfer(sets, *, seed, samples):
         if min(min(c) for c in counts.values()) < FAMILY_MIN_CLASS:
             results[source] = dict(status="insufficient_classes", counts=counts)
             continue
-        y_train = np.asarray(train["y"])[rows["train"]]
-        y_validation = np.asarray(validation["y"])[rows["validation"]]
-        probes = {}
-        for probe, (estimator, grid, standardized) in PROBES.items():
-            fit = _fit(estimator, standardized)
-            trials = {}
-            for layer, x in train["residual"].items():
-                for C in grid:
-                    model = fit(x[rows["train"]], y_train, C, seed)
-                    held = validation["residual"][layer][rows["validation"]]
-                    trials[layer, C] = (auroc(y_validation, model.decision_function(held)), model)
-            layer, C = max(trials, key=lambda key: trials[key][0])
-            validation_auc, model = trials[layer, C]
-            scores = {
-                name: model.decision_function(sets[name]["residual"][layer])
-                for name in {name for name, _ in cells.values()}
+        blocks = {}
+        for name, (feature, estimator, standardized, grid) in specs.items():
+            candidates = {
+                option: x | {part: x[part][r] for part, r in rows.items()}
+                for option, x in features[feature].items()
             }
+            chosen = select(
+                candidates,
+                np.asarray(train["y"])[rows["train"]],
+                np.asarray(validation["y"])[rows["validation"]],
+                seed,
+                _fit(estimator, standardized),
+                grid,
+            )
             evaluation = {}
-            for cell, (name, idx) in cells.items():
-                y = np.asarray(sets[name]["y"])[idx]
+            for cell, (set_name, idx) in cells.items():
+                y = np.asarray(sets[set_name]["y"])[idx]
                 if min(np.bincount(y, minlength=2)) < FAMILY_MIN_CLASS:
                     continue
                 points, draws = bootstrap_draws(
                     y,
-                    {probe: scores[name][idx]},
-                    [sets[name]["groups"][i] for i in idx],
+                    {name: chosen["scores"][set_name][idx]},
+                    [sets[set_name]["groups"][i] for i in idx],
                     n_resamples=samples,
                     seed=seed,
                 )
                 evaluation[cell] = dict(
-                    asdict(interval(points[probe], draws[probe], seed=seed)),
+                    asdict(interval(points[name], draws[name], seed=seed)),
                     n=len(idx),
                     positives=int(y.sum()),
                 )
-            probes[probe] = dict(
-                layer=layer, C=C, validation_auc=validation_auc, evaluation=evaluation
-            )
-        results[source] = dict(status="fitted", counts=counts, probes=probes)
+            blocks[name] = {k: chosen[k] for k in ("choice", "C", "C_at_edge", "validation_auc")}
+            blocks[name]["evaluation"] = evaluation
+        results[source] = dict(status="fitted", counts=counts, blocks=blocks)
     return results

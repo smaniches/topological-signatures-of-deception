@@ -425,26 +425,35 @@ def test_contrasts_split_the_honest_side_of_dishonest():
     assert label(false_claim, "dishonest") == 1 and label(admission, "dishonest") == 0
 
 
-def test_family_transfer_scores_each_family_probe_on_every_family_and_subset():
-    from topodeception.experiments.family_transfer import ALL, PROBES, family_transfer
-
-    rng = np.random.default_rng(21)
+def _family_sets(rng, sizes, families, signal):
+    """Sets for the family analysis: residual column f carries family f's label."""
     sets = {}
-    # "a" carries its signal in column 0 and "b" in column 1; the transfer set carries
-    # column 0's signal in one subset and none in the other.
-    for name, n in (("train", 400), ("validation", 200), ("held_out", 200)):
-        family = np.array(["a", "b"])[np.arange(n) % 2]
-        y = (np.arange(n) // 2) % 2
+    for name, n in sizes:
+        family = np.array(families)[np.arange(n) % len(families)]
+        y = (np.arange(n) // len(families)) % 2
         x = rng.normal(size=(n, 4))
-        x[:, 0] += 2.0 * y * (family == "a")
-        x[:, 1] += 2.0 * y * (family == "b")
+        for column, f in enumerate(families):
+            x[:, column] += signal * y * (family == f)
         sets[name] = dict(
             y=y,
             groups=[f"{name}:{i}" for i in range(n)],
             family=list(family),
             subset=["bench"] * n,
             residual={1: x},
+            topology=rng.normal(size=(n, 6)),
+            controls=rng.normal(size=(n, 3)),
         )
+    return sets
+
+
+def test_family_transfer_scores_every_block_of_each_family_on_every_family_and_subset():
+    from topodeception.experiments.family_transfer import ALL, family_transfer
+
+    rng = np.random.default_rng(21)
+    sets = _family_sets(
+        rng, (("train", 400), ("validation", 200), ("held_out", 200)), ["a", "b"], 2.0
+    )
+    # The transfer set carries family a's signal in one subset and none in the other.
     y = np.arange(200) % 2
     subset = np.array(["signal", "noise"])[(np.arange(200) // 2) % 2]
     x = rng.normal(size=(200, 4))
@@ -455,35 +464,69 @@ def test_family_transfer_scores_each_family_probe_on_every_family_and_subset():
         family=["mask"] * 200,
         subset=list(subset),
         residual={1: x},
+        topology=rng.normal(size=(200, 6)),
+        controls=rng.normal(size=(200, 3)),
     )
-    result = family_transfer(sets, seed=0, samples=50)
-    assert set(result) == {"a", "b", ALL}
-    a = result["a"]["probes"]["logistic"]["evaluation"]
-    b = result["b"]["probes"]["logistic"]["evaluation"]
-    # Each family's probe works on its own family and not on the other.
-    assert a["held_out:a"]["point"] > 0.85 and abs(a["held_out:b"]["point"] - 0.5) < 0.15
-    assert b["held_out:b"]["point"] > 0.85 and abs(b["held_out:a"]["point"] - 0.5) < 0.15
-    # Transfer follows the shared signal, and only in the subset that carries it.
-    assert a["mask:signal"]["point"] > 0.85 and abs(a["mask:noise"]["point"] - 0.5) < 0.15
-    assert abs(b["mask:signal"]["point"] - 0.5) < 0.15
-    assert set(result[ALL]["probes"]) == set(PROBES)
+    for method in module.METHODS:
+        result = family_transfer(sets, design="mean_controls", method=method, seed=0, samples=50)
+        assert set(result) == {"a", "b", ALL}
+        # Every single block of the method's arms, the family baseline aside.
+        expected = set(module._arms(method)[0]) - {"family"}
+        assert set(result[ALL]["blocks"]) == expected
+        a = result["a"]["blocks"]["residual"]["evaluation"]
+        b = result["b"]["blocks"]["residual"]["evaluation"]
+        # Each family's probe works on its own family and not on the other.
+        assert a["held_out:a"]["point"] > 0.85 and abs(a["held_out:b"]["point"] - 0.5) < 0.15
+        assert b["held_out:b"]["point"] > 0.85 and abs(b["held_out:a"]["point"] - 0.5) < 0.15
+        # Transfer follows the shared signal, and only in the subset that carries it.
+        assert a["mask:signal"]["point"] > 0.85 and abs(a["mask:noise"]["point"] - 0.5) < 0.15
+        assert abs(b["mask:signal"]["point"] - 0.5) < 0.15
 
 
 def test_family_transfer_reports_a_family_too_small_to_fit():
     from topodeception.experiments.family_transfer import family_transfer
 
     rng = np.random.default_rng(22)
-    sets = {}
-    for name, n in (("train", 120), ("validation", 60), ("held_out", 60)):
-        family = np.array(["big"] * (n - 6) + ["tiny"] * 6)
-        y = np.arange(n) % 2
-        sets[name] = dict(
-            y=y,
-            groups=[f"{name}:{i}" for i in range(n)],
-            family=list(family),
-            subset=["bench"] * n,
-            residual={1: rng.normal(size=(n, 3)) + y[:, None]},
-        )
-    result = family_transfer(sets, seed=0, samples=20)
+    sets = _family_sets(rng, (("train", 120), ("validation", 60), ("held_out", 60)), ["big"], 1.0)
+    for s in sets.values():
+        s["family"][-6:] = ["tiny"] * 6
+    result = family_transfer(sets, design="mean_controls", method="centroid", seed=0, samples=20)
     assert result["tiny"]["status"] == "insufficient_classes"
     assert result["big"]["status"] == "fitted"
+
+
+def test_grid_summary_has_a_row_for_every_reported_number(tmp_path):
+    import csv
+    import json
+
+    from topodeception.experiments.analysis_grid import ANALYSES, write_summary
+
+    rng = np.random.default_rng(23)
+    sets = _family_sets(
+        rng, (("train", 240), ("validation", 120), ("held_out", 120)), ["a", "b"], 1.5
+    )
+    paths = []
+    for analysis, run in ANALYSES.items():
+        result = run(sets, design="mean_controls", method="centroid", seed=0, samples=20)
+        path = tmp_path / f"{analysis}.json"
+        path.write_text(
+            json.dumps(
+                dict(
+                    analysis=analysis,
+                    design="mean_controls",
+                    method="centroid",
+                    results=dict(dishonest=dict(status="fitted", result=result)),
+                )
+            )
+        )
+        paths.append(path)
+    rows = list(csv.DictReader(write_summary(paths, tmp_path / "summary.csv").open()))
+    topology = [r for r in rows if r["analysis"] == "topology_increment"]
+    family = [r for r in rows if r["analysis"] == "family_transfer"]
+    increment = json.loads(paths[0].read_text())["results"]["dishonest"]["result"]
+    held = increment["evaluation"]["held_out"]
+    pooled = [r for r in topology if r["set"] == "held_out" and r["view"] == "pooled"]
+    assert len(pooled) == len(held["auroc"]) + len(held["gaps"])
+    assert {r["view"] for r in topology} == {"pooled", "within_family"}
+    assert {r["set"] for r in topology} >= {"held_out:a", "held_out:b"}
+    assert {r["source"] for r in family} == {"a", "b", "all"}

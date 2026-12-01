@@ -11,7 +11,9 @@ the numbers describe; they do not confirm.
 
 ## What is compared
 
-`entrypoints/topology_increment.py` fits one model per feature block on the train
+`entrypoints/analysis_grid.py` runs every analysis, design and method below over every
+target, one file each, and writes `summary.csv` with every number. The topology-increment
+analysis fits one model per feature block on the train
 partition, selects on validation, and scores the held-out partition and each transfer
 set. Blocks are stacked by a logistic model on repeated grouped out-of-fold scores, and
 a stack is compared with the same stack less one block on shared task-level bootstrap

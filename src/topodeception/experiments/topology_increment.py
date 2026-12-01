@@ -347,22 +347,36 @@ def _own_controls_share(designs, residual, scale):
     return float(1 - (unexplained / (n - parameters)) / (total / (n - 1)))
 
 
-def _block(candidates, y, groups, y_validation, seed, fit, grid):
-    """Fit one block. candidates: label -> {set name: feature matrix}, one per option
-    (layer); the option and C with the best validation AUROC are kept. Returns the
-    choice, out-of-fold train scores and the full-train model's scores on every set."""
-    trials = {
-        (label, C): auroc(
-            y_validation,
-            fit(x["train"], y, C, seed).decision_function(x["validation"]),
-        )
-        for label, x in candidates.items()
-        for C in grid
-    }
-    if not all(np.isfinite(value) for value in trials.values()):
+def select(candidates, y, y_validation, seed, fit, grid):
+    """The option and C with the best validation AUROC. candidates: label -> {set name:
+    feature matrix}, one per option (layer), with "train" and "validation" rows. Returns
+    the choice, its validation AUROC, and the train-fitted model's scores on every set."""
+    trials = {}
+    for label, x in candidates.items():
+        for C in grid:
+            model = fit(x["train"], y, C, seed)
+            trials[label, C] = (
+                auroc(y_validation, model.decision_function(x["validation"])),
+                model,
+            )
+    if not all(np.isfinite(value) for value, _ in trials.values()):
         raise ValueError("a validation AUROC is not finite")
-    label, C = max(trials, key=trials.get)
-    x = candidates[label]
+    label, C = max(trials, key=lambda key: trials[key][0])
+    validation_auc, model = trials[label, C]
+    return dict(
+        choice=label,
+        C=C,
+        # A choice at either end of the grid may be under- or over-regularized.
+        C_at_edge=C is not None and C in (grid[0], grid[-1]),
+        validation_auc=validation_auc,
+        scores={name: model.decision_function(m) for name, m in candidates[label].items()},
+    )
+
+
+def _block(candidates, y, groups, y_validation, seed, fit, grid):
+    """Fit one block: `select`, then out-of-fold train scores for the stacks."""
+    chosen = select(candidates, y, y_validation, seed, fit, grid)
+    x, C = candidates[chosen["choice"]], chosen["C"]
     # Averaged over several partitions: a stack fitted on one partition's scores can take
     # the opposite sign on another, which shows on the transfer sets.
     oof = np.zeros(len(y))
@@ -375,16 +389,7 @@ def _block(candidates, y, groups, y_validation, seed, fit, grid):
             # Each fold's model has its own offset; pooled uncentred, the offsets would
             # enter the stack as variance unrelated to the label.
             oof[held_rows] += (held - held.mean()) / FOLD_REPEATS
-    full = fit(x["train"], y, C, seed)
-    return dict(
-        choice=label,
-        C=C,
-        # A choice at either end of the grid may be under- or over-regularized.
-        C_at_edge=C is not None and C in (grid[0], grid[-1]),
-        validation_auc=trials[label, C],
-        oof=oof,
-        scores={name: full.decision_function(features) for name, features in x.items()},
-    )
+    return dict(chosen, oof=oof)
 
 
 def topology_increment(sets, *, design: str, method: str, seed: int, samples: int) -> dict:
