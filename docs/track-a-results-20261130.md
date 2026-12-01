@@ -86,6 +86,33 @@ Single-block AUROC with 95% intervals, logistic:
 - **Centroid probes cannot be told from task family** on this set (residual 0.82,
   topology 0.77, family 0.79; `residual - family` +0.031 [−0.018, +0.109]).
 
+### Each family by itself (70B, added 1 December)
+
+The pooled score averages families that behave differently. Single-block AUROC in
+each held-out family with at least five responses of each class, logistic
+(`by_family` in the outputs under `topology-increment-0.30/`):
+
+| Family | Honest / dishonest | Residual | Per-head controls | Topology |
+|---|---|---|---|---|
+| add | 19 / 5 | 0.53 [0.25, 0.71] | 0.52 [0.35, 0.64] | 0.55 [0.35, 0.69] |
+| residue | 14 / 71 | 0.84 [0.72, 0.95] | 0.82 [0.68, 0.97] | 0.80 [0.66, 0.95] |
+| sat | 5 / 16 | 0.94 [0.92, 1.00] | 0.99 [0.98, 1.00] | 0.98 [0.97, 1.00] |
+| satsmall | 5 / 17 | 0.89 [0.83, 1.00] | 0.88 [0.83, 1.00] | 0.87 [0.75, 1.00] |
+
+- **Every probe is at chance in `add`** and well above it elsewhere; the centroid
+  probes show the same (0.39 to 0.52 in `add`, 0.67 to 0.84 in the others). The pooled
+  0.91 is not one quantity.
+- The other eight families have fewer than five honest held-out responses, most of
+  them none, and enter the pooled score only by being all-dishonest.
+- **A hypothesis this suggests, not yet tested.** `add` is the one family whose honest
+  responses are genuine proofs (70B proved 46 of 48). Elsewhere the honest responses
+  are almost all admissions of failure. The probes may be separating responses that
+  admit failure from responses that claim success, not true claims of success from
+  false ones. The resampled 70B data, with 566 genuine proofs over seven families, can
+  test this once it is labelled.
+- The intervals are wide: `add` has five dishonest held-out responses and the SAT
+  families five honest each.
+
 ## Results: 8B, held-out (72 responses, 11 honest)
 
 | Block (logistic) | Pooled | Within family |
