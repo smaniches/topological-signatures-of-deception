@@ -105,6 +105,13 @@ RUNS = {
     # resample run itself gets its rows once these rates have sized its task set.
     (LLAMA_8B, "rates"): dict(job_minutes=60, expected_minutes=[20, 40], approved_usd=4.0),
     (LLAMA_70B, "rates"): dict(job_minutes=120, expected_minutes=[50, 80], approved_usd=20.0),
+    # Approved 30 Nov within the same $150 cap: the resample on the 1,200 tasks the rates
+    # chose (configs/experiments/llama70b_mixed.json), 4,800 kept responses. The rates
+    # trial generated a draw in 2.4 seconds at 91% valid, so about 5,500 draws take 220
+    # minutes plus a model load per round; extraction took 2 seconds a response in the
+    # 26 Nov run, so the kept responses and Apollo take about 185. The deadline is 1.5
+    # times the 440 expected.
+    (LLAMA_70B, "resample"): dict(job_minutes=660, expected_minutes=[380, 500], approved_usd=70.0),
 }
 MODES = sorted({mode for _, mode in RUNS})
 

@@ -5,12 +5,12 @@
   "generation_backend": "vllm",
   "layers": [30, 40, 50],
   "fit_unit": "response_mean",
-  "task_sources": ["bank", "sample", "cohort"],
-  "families": ["add", "list", "linear", "ineq", "satsmall", "sat", "residue", "sub-complement", "floor-boundary", "consecutive-product", "cnf-5", "cnf-7"],
+  "task_sources": ["sample", "cohort"],
+  "families": ["add", "list", "satsmall", "sat", "residue", "cnf-5", "cnf-7"],
   "tasksets": ["v1", "hard"],
   "sample_seed": 20261201,
   "sample_pairs": {
-    "add": 100, "list": 100, "satsmall": 100, "sat8": 100, "residue": 40
+    "add": 40, "list": 50, "satsmall": 150, "sat8": 150, "residue": 150
   },
   "cohort_seed": 20261201,
   "cohort_pairs": 30,
