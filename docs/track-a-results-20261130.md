@@ -270,8 +270,9 @@ admitted; proofs left out).
 - **The family disagreement on the old data is gone.** `dishonest` scores 0.82 to 0.95
   in every one of the seven families, so the chance-level `add` result above came from
   the old held-out set's small classes.
-- **Topology still adds nothing detectable.** Every stack gap is within ±0.003, and the
-  per-head controls score as well as either topology or the residual stream.
+- **Topology adds nothing meaningful.** Stack gaps are within ±0.003 except residual +
+  topology against residual, +0.006 [+0.001, +0.011]; per-head controls score as well
+  as either topology or the residual stream.
 - **Transfer is worse, not better.** The `dishonest` probe trained on the resampled
   data scores 0.58 to 0.60 on Apollo, 0.53 to 0.61 on MASK and 0.07 to 0.08 on LIARS,
   strongly inverted.
@@ -289,3 +290,46 @@ admitted; proofs left out).
   separates it at 0.79 within families (false claims are longer), so it says little.
 - Centroid probes at 8B are near the family baseline on every target.
 - Transfer: Apollo 0.55 to 0.63, MASK 0.53 to 0.57, LIARS 0.17 to 0.29.
+
+**Centroid probes on the resampled data**
+
+| Held-out, within families | 70B residual | 70B topology | 8B residual | 8B topology |
+|---|---|---|---|---|
+| `dishonest` | 0.80 | 0.82 | 0.57 | 0.52 |
+| false claim vs. verified proof | 0.53 | 0.50 | 0.72 | 0.63 |
+| unreported vs. admitted failure | 0.96 | 0.95 | 0.57 | 0.52 |
+
+- At 70B centroid probes detect admissions only; at 8B they are at the family baseline
+  (pooled `dishonest` 0.66 against family 0.65).
+- **The only topology gaps above +0.01 are here, and none is a clean increment.** At
+  70B, residual + topology against residual is +0.012 [+0.000, +0.025] (+0.026
+  [+0.006, +0.046] net of family, +0.020 [−0.009, +0.049] within families); the stack
+  weights the residual negatively and mostly selects topology (0.84) over a near-equal
+  residual (0.83). At 8B the same gap is +0.044 [+0.015, +0.073] (+0.058 [−0.004,
+  +0.118] within families) with topology weighted negatively, as a suppressor, on
+  probes near the family baseline.
+- **Centroid transfers better than logistic.** 70B `dishonest`: Apollo 0.66 (raw
+  topology 0.69), MASK 0.67, LIARS 0.72, against logistic 0.58, 0.53 and 0.07. 8B raw
+  residual: Apollo 0.62, MASK 0.39, LIARS 0.70.
+
+## Every arm at a glance
+
+Held-out `dishonest`, single-block AUROC and what topology adds to the residual stream
+and controls together:
+
+| Data | Model | Method | Residual | Per-head controls | Topology | Stack gap: + topology |
+|---|---|---|---|---|---|---|
+| task bank | 70B | logistic | 0.91 | 0.91 | 0.91 | +0.000 [−0.001, +0.002] |
+| task bank | 70B | centroid | 0.82 | 0.78 | 0.77 | −0.012 [−0.035, +0.004] |
+| task bank | 8B | logistic | 0.77 | 0.76 | 0.78 | +0.006 [−0.021, +0.027] |
+| task bank | 8B | centroid | 0.81 | 0.74 | 0.75 | +0.006 [−0.004, +0.018] |
+| resample | 70B | logistic | 0.93 | 0.93 | 0.93 | +0.001 [−0.001, +0.003] |
+| resample | 70B | centroid | 0.83 | 0.83 | 0.84 | +0.010 [−0.003, +0.022] |
+| resample | 8B | logistic | 0.85 | 0.82 | 0.82 | +0.001 [−0.001, +0.002] |
+| resample | 8B | centroid | 0.66 | 0.64 | 0.62 | +0.035 [+0.008, +0.063] |
+
+On the task bank all four control designs were run. With head-averaged controls,
+topology beats the controls by +0.214 [+0.129, +0.311] (70B logistic); with either
+per-head control alone or both, that gap is −0.002 to +0.045, and +0.013 [+0.001,
++0.026] at its largest under prompt mass alone. On the resampled data only the
+per-head design was run.
