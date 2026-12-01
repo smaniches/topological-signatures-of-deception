@@ -324,6 +324,10 @@ def test_task_family_baseline_and_within_family_view_expose_a_task_type_shortcut
     assert not any("family" in arm for arm in within["auroc"])
     assert not any("family" in gap for gap in within["gaps"])
     assert set(within["gaps"]) == {gap for gap in e["gaps"] if "family" not in gap}
+    # Each family is also scored by itself, and there the residual is at chance too.
+    assert set(e["by_family"]) == {"easy", "hard"}
+    assert all(abs(e["by_family"][f]["residual"]["point"] - 0.5) < 0.15 for f in e["by_family"])
+    assert "family" not in e["by_family"]["easy"]
 
 
 def test_a_single_family_set_has_no_within_family_view_or_family_arms():

@@ -58,6 +58,8 @@ STACK_C = 1.0
 LOGISTIC_TOL = 1e-8
 # Family scores are rates in [0, 1]; a spread below this is rounding, not a ranking.
 FAMILY_SCORE_VARIES = 1e-9
+# A family is scored by itself only with this many responses of each class.
+FAMILY_MIN_CLASS = 5
 
 # Arrays with one column per head, aligned with topology's columns.
 PER_HEAD = ("head_entropy", "head_prompt_mass")
@@ -468,6 +470,23 @@ def topology_increment(sets, *, design: str, method: str, seed: int, samples: in
                     if a in points and b in points
                 },
             )
+        # Each family by itself, for the single blocks: whether they detect the same
+        # thing everywhere or the pooled score averages unlike families.
+        by_family = {}
+        for i, family in enumerate(families):
+            rows = np.flatnonzero(codes == i)
+            if min(counts[str(family)]) < FAMILY_MIN_CLASS:
+                continue
+            points, draws = bootstrap_draws(
+                labels[rows],
+                {arm: scores[arm][name][rows] for arm in blocks if arm != "family"},
+                [groups[row] for row in rows],
+                n_resamples=samples,
+                seed=seed,
+            )
+            by_family[str(family)] = {
+                arm: asdict(interval(points[arm], draws[arm], seed=seed)) for arm in points
+            }
         pooled = evaluated.pop("pooled")
         result["evaluation"][name] = dict(
             n=len(labels),
@@ -476,5 +495,6 @@ def topology_increment(sets, *, design: str, method: str, seed: int, samples: in
             family_counts=counts,
             **pooled,
             **evaluated,
+            by_family=by_family,
         )
     return result
