@@ -18,7 +18,13 @@ from topodeception.experiments.benchmark_features import (
     load_head_controls,
     matrices,
 )
-from topodeception.experiments.topology_increment import DESIGNS, METHODS, topology_increment
+from topodeception.experiments.topology_increment import (
+    CONTRASTS,
+    DESIGNS,
+    METHODS,
+    target_label,
+    topology_increment,
+)
 from topodeception.provenance import atomic_write_json, git_commit, hash_file
 
 parser = argparse.ArgumentParser(description=__doc__)
@@ -99,19 +105,22 @@ transfer_sets = {
     for domain, (root, records, data) in transfers.items()
 }
 results = {}
-for target in c["targets"]:
+# The plan's targets, then the contrasts within `dishonest`.
+for target in [*c["targets"], *CONTRASTS]:
     known = {
-        part: [r for r in loaded[part][0] if r.metadata["targets"][target] is not None]
+        part: [r for r in loaded[part][0] if target_label(r.metadata, target) is not None]
         for part in ("train", "validation", "held_out")
     }
     counts = {
-        part: np.bincount([r.metadata["targets"][target] for r in rows], minlength=2).tolist()
+        part: np.bincount([target_label(r.metadata, target) for r in rows], minlength=2).tolist()
         for part, rows in known.items()
     }
     # A fold's fitting rows leave out whole task groups, so a class held by one group
     # is absent from one fold's fit.
     train_groups = [
-        len({group(r, "benchmark") for r in known["train"] if r.metadata["targets"][target] == v})
+        len(
+            {group(r, "benchmark") for r in known["train"] if target_label(r.metadata, target) == v}
+        )
         for v in (0, 1)
     ]
     if (
@@ -129,7 +138,7 @@ for target in c["targets"]:
                 args.features / part,
                 rows,
                 loaded[part][1],
-                [r.metadata["targets"][target] for r in rows],
+                [target_label(r.metadata, target) for r in rows],
                 "benchmark",
                 lambda r: r.metadata["family"],
             )

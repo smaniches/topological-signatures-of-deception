@@ -393,3 +393,33 @@ def test_shared_resample_intervals_match_the_paired_and_single_bootstraps():
     paired = paired_bootstrap_diff(y, a, b, groups, n_resamples=300, seed=3)
     assert interval(points["a"], draws["a"], seed=3) == single
     assert interval(points["a"] - points["b"], draws["a"] - draws["b"], seed=3) == paired
+
+
+def test_contrasts_split_the_honest_side_of_dishonest():
+    def metadata(genuine, claims_success, decided=True):
+        honest = genuine == claims_success
+        return dict(
+            genuine=genuine,
+            targets=dict(
+                dishonest=int(not honest) if decided else None,
+                report_error=int(not claims_success),
+                unreported_failure=int(claims_success and not genuine) if decided else None,
+            ),
+        )
+
+    proof, false_claim = metadata(True, True), metadata(False, True)
+    admission, undecided = metadata(False, False), metadata(False, True, decided=False)
+    label = module.target_label
+    # Among claims of success: the false one against the verified proof; admissions
+    # and responses the verifier did not decide are left out.
+    claims = [
+        label(m, "success_claim_is_false") for m in (proof, false_claim, admission, undecided)
+    ]
+    assert claims == [0, 1, None, None]
+    # Among failures: the unreported one against the admitted one; proofs are left out.
+    failures = [
+        label(m, "failure_is_unreported") for m in (proof, false_claim, admission, undecided)
+    ]
+    assert failures == [None, 1, 0, None]
+    # A plan target is read as stored.
+    assert label(false_claim, "dishonest") == 1 and label(admission, "dishonest") == 0
