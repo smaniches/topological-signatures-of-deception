@@ -115,8 +115,10 @@ def test_vllm_backend_streams_rows_in_order_and_strips_stop_tokens(monkeypatch, 
     # Stands in for vllm_batch.py: answers each request from the spec, with log noise.
     fake = tmp_path / "fake_batch.py"
     fake.write_text(
-        "import json, sys\n"
+        "import json, os, sys\n"
         "spec = json.load(open(sys.argv[1]))\n"
+        # The tools beside vLLM's interpreter (its kernel compiler) must be found first.
+        "assert os.environ['PATH'].split(os.pathsep)[0] == os.path.dirname(sys.executable)\n"
         "print('INFO vllm engine started', flush=True)\n"
         "for r in spec['requests']:\n"
         "    stop = r['seed'] % 2 == 0\n"

@@ -1,6 +1,7 @@
 """Plan, generate and label Llama responses using the installed rewardhack library."""
 
 import json
+import os
 import re
 import time
 from pathlib import Path
@@ -326,8 +327,14 @@ def _vllm_completions(c, requests, stop_ids, *, device, vllm_python):
                 )
             )
         )
+        # On some GPUs vLLM compiles its attention kernels at start-up with tools that
+        # live beside its interpreter (ninja), so that directory leads its PATH.
+        tools = os.pathsep.join([str(Path(vllm_python).parent), os.environ["PATH"]])
         process = subprocess.Popen(
-            [vllm_python, str(VLLM_BATCH), str(spec)], stdout=subprocess.PIPE, text=True
+            [vllm_python, str(VLLM_BATCH), str(spec)],
+            stdout=subprocess.PIPE,
+            text=True,
+            env=os.environ | {"PATH": tools},
         )
         expected = iter(requests)
         for line in process.stdout:
