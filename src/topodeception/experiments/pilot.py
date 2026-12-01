@@ -116,7 +116,10 @@ RUNS = {
     # No RTX PRO 6000 was free on 30 Nov, so 8B runs on an A100, which is slower by an
     # unmeasured amount: its deadline is twice the expected time on the faster card.
     (LLAMA_8B, "resample"): dict(job_minutes=700, expected_minutes=[280, 560], approved_usd=27.0),
-    (LLAMA_70B, "resample"): dict(job_minutes=700, expected_minutes=[400, 520], approved_usd=74.0),
+    # No pair of RTX PRO 6000s was free either, so 70B runs on one B200 under a $90 cap
+    # approved that day. At $9.03 an hour the cap allows a 520-minute deadline, which
+    # still covers the 455 minutes expected at the pair's measured speed.
+    (LLAMA_70B, "resample"): dict(job_minutes=520, expected_minutes=[250, 460], approved_usd=90.0),
 }
 MODES = sorted({mode for _, mode in RUNS})
 
@@ -127,6 +130,8 @@ HARDWARE = {
     "rtx_pro_6000_x2": dict(hourly_usd=5.415, min_vram_gib=180, gpus=2, container_disk_gb=250),
     "a100_sxm": dict(hourly_usd=2.201, min_vram_gib=70, gpus=1, container_disk_gb=80),
     "a100_pcie": dict(hourly_usd=2.101, min_vram_gib=70, gpus=1, container_disk_gb=80),
+    # One card that holds the 70B model, for when no pair of RTX PRO 6000s is free.
+    "b200": dict(hourly_usd=9.025, min_vram_gib=170, gpus=1, container_disk_gb=250),
 }
 
 

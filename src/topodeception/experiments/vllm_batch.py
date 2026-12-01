@@ -13,9 +13,11 @@ import sys
 from pathlib import Path
 
 ROW_PREFIX = "VLLM_ROW "
-# Large enough to keep the GPUs saturated, small enough that progress shows up often
-# and an interrupted run loses little.
-CHUNK = 64
+# vLLM refills a finished request's slot from the rest of its chunk, and a chunk ends
+# when its longest response does. At 64 nearly every chunk held a response that ran to
+# the token limit, so the GPUs idled behind it; a chunk several times what fits at once
+# keeps them full. An interrupted run loses the chunk in flight.
+CHUNK = 512
 
 
 def main(spec_path):
