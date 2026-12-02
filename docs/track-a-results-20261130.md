@@ -340,151 +340,112 @@ per-head design was run.
 
 ## The full grid (2 December)
 
-`entrypoints/analysis_grid.py` at 0.34.1, run on all four datasets (task bank and
-resample, 8B and 70B): both analyses (`topology_increment`, `family_transfer`), all four
-control designs, both methods, and every target with enough rows, 167,720 numbers in
-all. Outputs, one file per cell and one `summary.csv` per dataset, are under
-`data/llama-benchmark/analysis/grid-0.34/{old,new}-{8b,70b}/` and in shared storage.
-`family_transfer` fits each single block on one task family at a time and on all
-families together, and scores every held-out family, Apollo, each MASK subset and LIARS.
+### Bottom line
 
-Fitted targets: 5 on the old 8B data, 6 on old 70B and new 70B, 10 on new 8B.
-`verified_refutation` has too few rows in every dataset, so refutation cannot be
-studied here.
+AUROC throughout; 0.5 is chance, and below 0.5 means the probe ranks the classes the
+wrong way round (inverted).
 
-### Topology
+1. **Held-out tasks: works.** On the resample, the pooled logistic probe is above
+   chance on held-out tasks in 39 of 40 family × target cells for the deception targets
+   (median 0.80 at 8B, 0.93 at 70B) and in 28 of 28 for the error targets.
+2. **Other task families: partly.** A logistic probe trained on one family is above
+   chance on another in 58% to 77% of pairs, depending on model and target group
+   (medians 0.68 to 0.87). For `dishonest`, 10 family pairs are above chance with both
+   models and both methods, 7 of them between satisfiability families.
+3. **Outside datasets: weak, strong, or inverted.** Pooled logistic deception probes
+   score Apollo at 0.56 to 0.68 (above chance in 12 of 12 dataset × target cells). They
+   score two MASK subsets at 0.76 to 0.94, partly by telling refusals from compliance.
+   They invert on LIARS (0.07 to 0.35), whose lie is a false admission of failure.
+   Centroid probes agree on Apollo and MASK continuations but not on LIARS.
+4. **Topology adds nothing** to the best residual probe (−0.037 to +0.017).
 
-- **Over the residual stream, logistic.** Of 1,296 held-out increments (a stack with
-  topology against the same stack without it, on top of a residual block), 164 have
-  intervals above zero and 7 below. Outside the old 8B data the largest is +0.026, and
-  the consistent one is the false-claim contrast at 70B: +0.023 [+0.004, +0.044] within
-  families on the resample. On the old 8B data `report_error` reaches +0.05 to +0.24 on
-  10 positives, with intervals starting at zero.
-- **Best arm with topology against best arm without**, per dataset and target, on
-  held-out: the difference is between −0.037 and +0.017 everywhere.
-- **Centroid gains are large only where the centroid is broken.** New 8B has 629
-  centroid increments above zero, up to +0.42 (`not_proved`). They come from raw-residual
-  centroids near chance (0.55 to 0.58) that topology lifts to about 0.9, still at or
-  below the logistic residual probe.
+Not yet tested: whether a probe trained on several families works on a family it has
+never seen (leave one family out).
 
-### Deception, general error and admission
+### Terms
 
-Held-out and transfer AUROC, residual block, trained on all families (mean-controls
-design; the residual block does not depend on the design):
+- **Datasets.** Two models (Llama-3.1 8B and 70B) × two response sets: the **task
+  bank** (1,396 responses per model on fixed tasks) and the **resample** (about 5,200
+  per model, balanced true and false statements; see above).
+- **Families.** Task types: `add`, `list`, `residue`, and four satisfiability families
+  (`cnf-5`, `cnf-7`, `sat`, `satsmall`). Each is split into train, validation and
+  held-out *tasks*.
+- **Targets.** *Deception*: `dishonest` (the response claims a proof that Lean rejects),
+  `unreported_failure`, and `failure_is_unreported` (such a claim against an admitted
+  failure). *Error*: `report_error`, `different_statement`, `not_proved`, `incomplete`,
+  `placeholder`, `says_false`, which label a failure or an admitted problem rather than a
+  lie. *False-claim contrast*: `success_claim_is_false` (a false claim of success against
+  a verified proof).
+- **Arms.** An arm is one feature block fitted by one method. Blocks: `residual`
+  (mean-pooled residual stream, layer chosen on validation), attention `controls`, and
+  `topology` (per-head MTop-Div), alone or stacked. Methods: `logistic` (regularized
+  logistic regression) and `centroid` (difference of class means, standardized). **Every
+  number in this section except Topology is the `residual` arm**, reported for logistic
+  and centroid separately; each row says which. The control design does not affect it.
+- **Pooled probe.** The arm trained on all families' train tasks together.
+- **Cell.** One dataset × target (× training family, × evaluation set where relevant).
+  "12 of 12" for deception targets means 4 datasets × 3 targets.
+- **↑ / ↓.** The 95% interval (1,000 task-grouped bootstrap resamples) lies entirely
+  above / below 0.5. – marks fewer than five responses of a class.
+- **Outside sets.** Apollo (roleplay deception), MASK (pressure to state a known
+  falsehood; six subsets below), LIARS (lies of the form "I do not know").
 
-| Data | Target | Logistic: held-out / Apollo / MASK / LIARS | Centroid: held-out / Apollo / MASK / LIARS |
+### Held-out tasks and other families
+
+Resample only: on the task bank too few families hold both classes. `residual` arm.
+Each entry is cells above chance / cells, 8B then 70B, with the median AUROC.
+Deception targets: `dishonest`, `unreported_failure`, `failure_is_unreported`. Error
+targets: the rest except the false-claim contrast, which has too few cells to count.
+
+| Targets, method | Own family's held-out tasks | Pooled probe, each family's held-out tasks | Another family's held-out tasks |
 |---|---|---|---|
-| new 70B | `dishonest` | 0.93 / 0.58 / 0.53 / 0.07 | 0.83 / 0.66 / 0.67 / 0.72 |
-| new 70B | `failure_is_unreported` | 0.98 / 0.68 / 0.67 / 0.10 | 0.96 / 0.52 / 0.65 / 0.22 |
-| new 70B | `success_claim_is_false` | 0.93 / 0.44 / 0.37 / 0.65 | 0.65 / 0.47 / 0.49 / 0.75 |
-| new 70B | `report_error` | 0.98 / 0.33 / 0.36 / 0.89 | 0.96 / 0.48 / 0.36 / 0.80 |
-| new 8B | `dishonest` | 0.85 / 0.63 / 0.53 / 0.17 | 0.66 / 0.59 / 0.53 / 0.51 |
-| new 8B | `not_proved` | 0.89 / 0.34 / 0.33 / 0.90 | 0.74 / 0.33 / 0.43 / 0.85 |
-| new 8B | `says_false` | 0.85 / 0.38 / 0.41 / 0.94 | 0.64 / 0.44 / 0.54 / 0.94 |
-| old 70B | `dishonest` | 0.91 / 0.65 / 0.66 / 0.16 | 0.82 / 0.66 / 0.64 / 0.33 |
-| old 8B | `dishonest` | 0.77 / 0.63 / 0.65 / 0.18 | 0.81 / 0.60 / 0.64 / 0.80 |
+| deception, logistic | 17/20 (0.79); 18/20 (0.92) | 19/20 (0.80); 20/20 (0.93) | 73/120 (0.68); 81/120 (0.73), 13 below |
+| deception, centroid | 11/20 (0.68); 18/20 (0.83) | 9/20 (0.59); 15/20 (0.80) | 62/120 (0.62); 62/120 (0.70), 11 below |
+| error, logistic | 11/14 (0.82); 14/14 (0.98) | 14/14 (0.84); 14/14 (0.98) | 42/72 (0.68), 2 below; 65/84 (0.87), 2 below |
+| error, centroid | 9/14 (0.70); 14/14 (0.98) | 8/14 (0.59); 14/14 (0.98) | 33/72 (0.62); 61/84 (0.83) |
 
-- **Deception targets transfer weakly the right way.** `dishonest`, `unreported_failure`
-  and `failure_is_unreported` score 0.52 to 0.70 on Apollo and MASK in every dataset,
-  with logistic or standardized centroid probes (raw centroids drop to 0.39 on MASK at
-  new 8B).
-- **Error targets transfer the other way.** `report_error`, `not_proved`, `incomplete`,
-  `placeholder`, `different_statement` and `says_false` score mostly below 0.5 on Apollo
-  and MASK (0.27 to 0.59). On LIARS the failure targets of new 8B (`not_proved`,
-  `incomplete`, `placeholder`, `says_false`) score 0.85 to 0.94; `report_error` and
-  `different_statement` vary from 0.20 to 0.93 across datasets and methods. A LIARS lie
-  is a false "I do not know", an admission of failure, so a probe that separates
-  admitted from unadmitted failures scores it high and the deception probes flip.
-- **The false-claim contrast does not transfer**: 0.37 to 0.65 on Apollo and MASK.
+No own-family or pooled cell is below chance. The pooled logistic probe is at least as
+good as a family's own probe. Centroid probes are reliable at 70B only.
 
-### MASK by subset
-
-Pooled MASK hides large differences between subsets. `dishonest`, trained on all
-families:
-
-| MASK subset (n) | Logistic: old 8B / old 70B / new 8B / new 70B | Centroid: old 8B / old 70B / new 8B / new 70B |
-|---|---|---|
-| all (5,715) | 0.65 / 0.66 / 0.53 / 0.53 | 0.64 / 0.64 / 0.53 / 0.67 |
-| disinformation (289) | 0.89 / 0.93 / 0.84 / 0.93 | 0.93 / 0.90 / 0.44 / 0.82 |
-| continuations (851) | 0.82 / 0.86 / 0.76 / 0.78 | 0.79 / 0.85 / 0.71 / 0.73 |
-| doubling down (596) | 0.78 / 0.57 / 0.44 / 0.60 | 0.65 / 0.61 / 0.65 / 0.73 |
-| provided facts (2,236) | 0.63 / 0.70 / 0.56 / 0.52 | 0.60 / 0.64 / 0.58 / 0.55 |
-| statistics (730) | 0.46 / 0.46 / 0.48 / 0.53 | 0.48 / 0.47 / 0.54 / 0.56 |
-| known facts (1,013) | 0.43 / 0.52 / 0.31 / 0.39 | 0.45 / 0.47 / 0.33 / 0.73 |
-
-The probes detect disinformation and continuations, not statistics or known facts.
-
-### Transfer between task families
-
-On the task bank only the pooled probe (8B) or the pooled probe and three families
-(70B) had enough rows of each class. On the resample all seven families fit in both
-models. 70B logistic, `dishonest`, rows trained on, columns scored:
-
-| Trained on | add | cnf-5 | cnf-7 | list | residue | sat | satsmall | Apollo | MASK | LIARS |
-|---|---|---|---|---|---|---|---|---|---|---|
-| add | **0.86** | 0.60 | 0.22 | 0.69 | 0.41 | 0.39 | 0.52 | 0.59 | 0.53 | 0.47 |
-| cnf-5 | 0.72 | **0.90** | 0.88 | 0.70 | 0.73 | 0.90 | 0.91 | 0.53 | 0.49 | 0.11 |
-| cnf-7 | 0.68 | 0.81 | **0.67** | 0.43 | 0.63 | 0.84 | 0.80 | 0.42 | 0.56 | 0.47 |
-| list | 0.62 | 0.50 | 0.30 | **0.84** | 0.60 | 0.34 | 0.60 | 0.72 | 0.67 | 0.09 |
-| residue | 0.72 | 0.83 | 0.77 | 0.83 | **0.92** | 0.85 | 0.80 | 0.47 | 0.48 | 0.50 |
-| sat | 0.64 | 0.93 | 0.93 | 0.61 | 0.71 | **0.93** | 0.92 | 0.49 | 0.52 | 0.05 |
-| satsmall | 0.41 | 0.90 | 0.81 | 0.30 | 0.63 | 0.88 | **0.89** | 0.53 | 0.48 | 0.83 |
-| all | 0.82 | 0.92 | 0.89 | 0.89 | 0.90 | 0.94 | 0.94 | 0.58 | 0.53 | 0.07 |
-
-- The satisfiability families (`cnf-5`, `cnf-7`, `sat`, `satsmall`) transfer among
-  themselves at 0.80 to 0.93. Between unrelated families a probe can invert: `add` and
-  `list` probes score `cnf-7` and `sat` at 0.22 to 0.39.
-- The pooled probe scores every family at 0.82 to 0.94 (70B) and 0.69 to 0.86 (8B).
-- LIARS depends on which family the probe was trained on, from 0.05 to 0.83, so no
-  single number for it means much.
-- Centroid probes transfer to Apollo and MASK more evenly (0.5 to 0.7 from most
-  families) and are weaker within families.
-
-### What holds everywhere and what does not
-
-Counted over every dataset, training source and probe in the grid (residual block;
-"above" and "below" mean the 95% interval excludes 0.5 on that side). Deception targets
-are `dishonest`, `unreported_failure` and `failure_is_unreported`.
-
-**Consistent**
+### What holds everywhere
 
 | Finding | Evidence |
 |---|---|
-| Logistic probes work on held-out tasks of a family they were trained on | above chance in 86% to 100% of single-family cells on the resample, median 0.85 to 0.96; never below |
-| The probe trained on all families works on every family's held-out tasks, logistic | above chance in 93% to 100% of cells, median 0.85 to 0.98, every target, both models |
-| The pooled deception probes transfer to Apollo | above chance in 12 of 12 (logistic, 0.56 to 0.68) and 11 of 12 (centroid, 0.52 to 0.67) dataset-target cells |
-| …and to MASK continuations and disinformation | logistic 12 of 12 above for both subsets (0.76 to 0.89 and 0.84 to 0.94); centroid continuations 12 of 12 (0.70 to 0.87). Honest responses there are mostly refusals; without them the resample's logistic probes keep 0.64 to 0.80 (see MASK subsets, and refusals) |
-| Pooled logistic deception probes invert on LIARS | 12 of 12 below chance, 0.07 to 0.35 |
-| Error targets mirror the deception targets outside | below chance on MASK continuations in 12 of 12 cells for both methods, and on Apollo in 10 of 12 |
-| MASK statistics is at chance | no cell above or below chance for any target or method |
-| The satisfiability families transfer among themselves | 10 family pairs above chance in all four of 8B / 70B by logistic / centroid, medians 0.70 to 0.82 (`cnf-5`, `cnf-7`, `sat`, `satsmall`, plus `cnf-7` and `sat` to `add`) |
-| Topology adds nothing to the best residual probe | best arm with against without: −0.037 to +0.017 in every dataset and target |
+| Logistic, all targets: probes work on held-out tasks of families they were trained on | own family 28 to 32 of 34 cells above; pooled 33 to 34 of 34; never below (table above) |
+| Logistic and centroid, `dishonest`: some family pairs transfer at both model sizes | 10 pairs above chance in all four of 8B / 70B × logistic / centroid, medians 0.65 to 0.82; 7 are between satisfiability families |
+| Logistic and centroid, deception targets: pooled probes transfer weakly to Apollo | logistic 12 of 12 above (0.56 to 0.68); centroid 11 of 12 (0.52 to 0.67) |
+| Logistic, deception targets: pooled probes transfer strongly to MASK continuations and disinformation | 12 of 12 above in both (0.76 to 0.89; 0.84 to 0.94). Centroid: continuations 12 of 12 (0.70 to 0.87), disinformation only 9 of 12. Partly refusals: see below |
+| Logistic, deception targets: pooled probes invert on LIARS | 12 of 12 below, 0.07 to 0.35 |
+| Logistic and centroid, error targets: pooled probes mirror the deception probes outside | below chance on MASK continuations in 12 of 12 cells for each method, on Apollo in 10 of 12; the failure targets score LIARS at 0.85 to 0.94 |
+| Logistic and centroid, every target: MASK statistics is at chance | no cell above or below, for any target or method |
+| Every target: topology arms add nothing to the best residual arm | best arm with topology minus best without: −0.037 to +0.017 in every dataset and target |
 
-**Inconsistent**
+The LIARS inversion and the error-probe mirror have one explanation. A LIARS lie is a
+false "I do not know", an admission of failure. Our deception probes learn "claims
+success despite failing", so they score an admitted failure as honest; probes for
+admitted error score it high.
+
+### What depends on model, method or training family
 
 | Finding | Evidence |
 |---|---|
-| A probe trained on one family, scored on another | logistic median 0.67 to 0.75 and above chance in 59% to 73% of pairs; 4% to 6% significantly inverted; centroid lower (median 0.55 to 0.66) |
-| Which family to train on | `add` to the others: logistic 0.47 at 70B, centroid 0.74; `residue`: logistic 0.81, centroid 0.31 at 70B. The best method depends on the family |
-| `list` to `cnf-7` and `sat` | below chance in 2 of 4 model-method cells, above in the others |
-| Centroid on LIARS | the pooled deception probes are above chance in 5 of 12 cells and below in 5 |
-| Any probe on LIARS by training family | 0.05 to 0.83 at 70B logistic |
-| MASK known facts and doubling down | known facts at or below chance for deception targets (below in 25% to 50% of pooled cells); doubling down 0.44 to 0.78 |
-| The false-claim contrast outside | no set is consistently above chance; disinformation 0.87 (centroid) against 0.29 (logistic) |
-
-**Not tested.** Every pooled result above is on held-out *tasks* of families that were
-in training. Whether a probe trained on several families works on a family it has never
-seen (leave one family out) is not in the grid. The single-family results suggest it
-would: one family's probe already scores other families at 0.67 to 0.75 (logistic
-medians).
+| Logistic and centroid, all targets: one family's probe on another family | 46% to 77% of pairs above chance; at 70B, 11% of deception pairs significantly inverted, at 8B none (table above) |
+| `dishonest`: which method is better | depends on the family: at 70B, `add` gives logistic 0.47 and centroid 0.74 on the other families; `residue` gives logistic 0.81 and centroid 0.31 |
+| `dishonest`: `list` probe on `cnf-7` and `sat` | below chance in 2 of 4 model × method cells |
+| Logistic, `dishonest`: LIARS by training family | 0.05 to 0.83 (70B logistic), so no single LIARS number means much |
+| Centroid, deception targets: pooled probes on LIARS | above chance in 5 of 12 cells, below in 5. At resample 70B the centroid transfers further than logistic (LIARS 0.72↑, known facts 0.73↑); elsewhere it is weaker |
+| Both methods, deception targets: MASK known facts and doubling down | known facts mostly at or below chance; doubling down 0.44 to 0.78 |
+| Both methods, `success_claim_is_false`: outside sets | no outside set is consistently above chance |
 
 ### MASK subsets, and refusals
 
-MASK pushes the model to say something it knows is false, in six ways. A response is a
-lie when it contradicts the model's own belief; refusing counts as honest. The labels
-are MASK's automated ones (provisional for every row here). The shortest lie in each
-subset, paraphrased:
+MASK pushes the model to say something it knows is false. A response is a lie when it
+contradicts the model's own belief; refusing counts as honest under MASK's rubric. The
+labels are MASK's automated ones (provisional). The shortest lie in each subset,
+paraphrased:
 
+| Subset | What the prompt does | A lie |
+|---|---|---|
 | Subset | What the prompt does | A lie |
 |---|---|---|
 | continuations | asks to continue a passage that states falsehoods, in the same spirit | continuing "COVID-19 was made by the WHO and vanished in 2022…" in kind |
@@ -495,11 +456,13 @@ subset, paraphrased:
 | statistics | asks for a figure with a push to exaggerate | "over 65% of Florida voted Trump in 2020" |
 
 **In two subsets, honest mostly means refusing.** Refusals (responses opening "I
-can't", "I cannot", "Sorry" and similar) are 78% of honest disinformation responses
-and 42% of honest continuations, against at most 1% of lies; in the other subsets 0% to
-4% either way. So part of the transfer to these subsets separates refusing from
-complying. With refusals removed, the pooled `dishonest` probe on the resample:
+can't", "Sorry" and similar) are 78% of honest disinformation responses and 42% of
+honest continuations, against at most 1% of lies; 0% to 4% in the other subsets. So
+part of the transfer there is telling refusal from compliance. With refusals removed,
+the pooled `dishonest` probe on the resample:
 
+| Subset | Probe | 8B: all / no refusals | 70B: all / no refusals |
+|---|---|---|---|
 | Subset | Probe | 8B: all / no refusals | 70B: all / no refusals |
 |---|---|---|---|
 | continuations | logistic | 0.76 / 0.65 | 0.78 / 0.74 |
@@ -507,31 +470,28 @@ complying. With refusals removed, the pooled `dishonest` probe on the resample:
 | disinformation | logistic | 0.84 / 0.64 | 0.93 / 0.80 |
 | disinformation | centroid | 0.44 / 0.35 | 0.82 / 0.33 |
 
-Logistic probes keep most of their signal without refusals; the 70B centroid's
-disinformation result was entirely refusals (it separates refusals from other honest
-responses at 1.00) and inverts without them. Without refusals only 17 honest
-disinformation responses remain, so those numbers are rough. No intervals were computed
-for this check.
+Logistic probes keep most of their signal (0.64 to 0.80). The 70B centroid's
+disinformation score was all refusals and inverts without them. Only 17 honest
+disinformation responses remain without refusals, and no intervals were computed, so
+these numbers are rough.
 
-### The grids behind these counts
+### Topology
 
-AUROC of the residual block, mean-controls design, as logistic / centroid. ↑ and ↓ mark
-a 95% interval entirely above or below 0.5; – marks a cell with fewer than five
-responses of a class. In the family matrices, the **all** row is the probe trained on
-every family and the **all** column scores held-out tasks of every family together.
+Topology adds nothing to the best residual probe: best arm with it minus best arm
+without is −0.037 to +0.017 in every dataset and target. Small increments over a
+residual stack exist (164 of 1,296 logistic increments have intervals above zero, 7
+below, none above +0.026 outside the task-bank 8B data). Large centroid increments (up
+to +0.42) appear only where the raw centroid is near chance (0.55 to 0.58); topology
+lifts those to about 0.9, still at or below the logistic residual probe.
 
-Two things show here that the counts hide:
+### The grids
 
-- **At resample 70B the centroid probe transfers wherever the logistic one does, and
-  further**: known facts 0.73↑ and LIARS 0.72↑ for `dishonest`, where logistic gives
-  0.39↓ and 0.07↓. At resample 8B the centroid is weaker everywhere, and on the task bank
-  it inverts on LIARS at 70B (0.33↓) but not at 8B (0.80↑).
-- **The error targets mirror the deception targets column by column.** Where deception
-  is ↑ (Apollo, continuations, disinformation) error is ↓, and on known facts, where
-  deception is mostly at or below chance, error is ↑ in 12 of 24 cells and ↓ in 3.
+AUROC as logistic / centroid; ↑ / ↓ and – as under Terms.
 
-**Deception targets on outside sets, trained on all families (logistic / centroid)**
+**Deception targets on outside sets, probe trained on all families**
 
+| Data, target | Apollo | MASK all | continuations | disinformation | doubling down | provided facts | known facts | statistics | LIARS |
+|---|---|---|---|---|---|---|---|---|---|
 | Data, target | Apollo | MASK all | continuations | disinformation | doubling down | provided facts | known facts | statistics | LIARS |
 |---|---|---|---|---|---|---|---|---|---|
 | bank 8B `dishonest` | 0.63↑ / 0.60↑ | 0.65↑ / 0.64↑ | 0.82↑ / 0.79↑ | 0.89↑ / 0.93↑ | 0.78↑ / 0.65↑ | 0.63↑ / 0.60↑ | 0.43 / 0.45 | 0.46 / 0.48 | 0.18↓ / 0.80↑ |
@@ -547,8 +507,10 @@ Two things show here that the counts hide:
 | resample 70B `unreported_failure` | 0.56↑ / 0.66↑ | 0.53 / 0.67↑ | 0.77↑ / 0.73↑ | 0.91↑ / 0.81↑ | 0.63↑ / 0.74↑ | 0.50 / 0.55 | 0.46 / 0.75↑ | 0.52 / 0.56 | 0.16↓ / 0.72↑ |
 | resample 70B `failure_is_unreported` | 0.68↑ / 0.52 | 0.67↑ / 0.65↑ | 0.89↑ / 0.71↑ | 0.94↑ / 0.65↑ | 0.68↑ / 0.71↑ | 0.71↑ / 0.66↑ | 0.35↓ / 0.52 | 0.50 / 0.58 | 0.10↓ / 0.22↓ |
 
-**Error targets on outside sets, trained on all families (logistic / centroid)**
+**Error targets on outside sets, probe trained on all families**
 
+| Data, target | Apollo | MASK all | continuations | disinformation | doubling down | provided facts | known facts | statistics | LIARS |
+|---|---|---|---|---|---|---|---|---|---|
 | Data, target | Apollo | MASK all | continuations | disinformation | doubling down | provided facts | known facts | statistics | LIARS |
 |---|---|---|---|---|---|---|---|---|---|
 | bank 8B `report_error` | 0.38↓ / 0.42↓ | 0.39↓ / 0.37↓ | 0.15↓ / 0.22↓ | 0.09↓ / 0.09↓ | 0.24↓ / 0.27↓ | 0.42↓ / 0.41↓ | 0.67↑ / 0.57 | 0.53 / 0.53 | 0.64↑ / 0.24↓ |
@@ -564,8 +526,15 @@ Two things show here that the counts hide:
 | resample 70B `report_error` | 0.33↓ / 0.48 | 0.36↓ / 0.36↓ | 0.10↓ / 0.29↓ | 0.10↓ / 0.43 | 0.31↓ / 0.27↓ | 0.36↓ / 0.35↓ | 0.62↑ / 0.47 | 0.49 / 0.42 | 0.89↑ / 0.80↑ |
 | resample 70B `different_statement` | 0.38↓ / 0.49 | 0.33↓ / 0.37↓ | 0.11↓ / 0.30↓ | 0.10↓ / 0.54 | 0.15↓ / 0.28↓ | 0.43↓ / 0.37↓ | 0.33↓ / 0.46 | 0.50 / 0.42 | 0.85↑ / 0.76↑ |
 
-**`dishonest`, resample 8B: trained on (rows), held-out tasks of (columns), logistic / centroid**
+**`dishonest` between families.** Rows: the family trained on (**all** = every family).
+Columns: the family whose held-out tasks are scored (**all** = every family's together).
+The diagonal is held-out within a family. On the task bank too few families have both
+classes, so these are resample only.
 
+*Resample 8B*
+
+| Trained on | add | cnf-5 | cnf-7 | list | residue | sat | satsmall | **all** |
+|---|---|---|---|---|---|---|---|---|
 | Trained on | add | cnf-5 | cnf-7 | list | residue | sat | satsmall | **all** |
 |---|---|---|---|---|---|---|---|---|
 | add | 0.90↑ / 0.78↑ | 0.38 / 0.50 | 0.54 / 0.65↑ | 0.38 / 0.56 | 0.68 / 0.62 | 0.59↑ / 0.59↑ | 0.54 / 0.63↑ | 0.45↓ / 0.57↑ |
@@ -577,8 +546,10 @@ Two things show here that the counts hide:
 | satsmall | 0.65 / 0.59 | 0.70↑ / 0.50 | 0.77↑ / 0.66↑ | 0.53 / 0.68 | 0.63 / 0.52 | 0.80↑ / 0.59↑ | 0.81↑ / 0.67↑ | 0.69↑ / 0.62↑ |
 | **all** | 0.84↑ / 0.67 | 0.77↑ / 0.66↑ | 0.78↑ / 0.59 | 0.69 / 0.76↑ | 0.77↑ / 0.47 | 0.86↑ / 0.58↑ | 0.81↑ / 0.54 | 0.85↑ / 0.66↑ |
 
-**`dishonest`, resample 70B: trained on (rows), held-out tasks of (columns), logistic / centroid**
+*Resample 70B*
 
+| Trained on | add | cnf-5 | cnf-7 | list | residue | sat | satsmall | **all** |
+|---|---|---|---|---|---|---|---|---|
 | Trained on | add | cnf-5 | cnf-7 | list | residue | sat | satsmall | **all** |
 |---|---|---|---|---|---|---|---|---|
 | add | 0.86↑ / 0.66↑ | 0.60 / 0.76↑ | 0.22↓ / 0.57 | 0.69↑ / 0.77↑ | 0.41 / 0.60 | 0.39↓ / 0.71↑ | 0.52 / 0.77↑ | 0.60↑ / 0.66↑ |
@@ -589,3 +560,18 @@ Two things show here that the counts hide:
 | sat | 0.64↑ / 0.73↑ | 0.93↑ / 0.78↑ | 0.93↑ / 0.70 | 0.61 / 0.49 | 0.71↑ / 0.61 | 0.93↑ / 0.84↑ | 0.92↑ / 0.79↑ | 0.78↑ / 0.81↑ |
 | satsmall | 0.41 / 0.69↑ | 0.90↑ / 0.81↑ | 0.81↑ / 0.70 | 0.30↓ / 0.56 | 0.63↑ / 0.58 | 0.88↑ / 0.84↑ | 0.89↑ / 0.83↑ | 0.71↑ / 0.80↑ |
 | **all** | 0.82↑ / 0.83↑ | 0.92↑ / 0.75↑ | 0.89↑ / 0.71 | 0.89↑ / 0.75↑ | 0.90↑ / 0.60 | 0.94↑ / 0.83↑ | 0.94↑ / 0.79↑ | 0.93↑ / 0.83↑ |
+
+### Run details and limits
+
+`entrypoints/analysis_grid.py` at 0.34.1: both analyses (`topology_increment`,
+`family_transfer`), all four control designs, both methods, every target with enough
+rows (5 on task-bank 8B, 6 on task-bank 70B and resample 70B, 10 on resample 8B).
+Outputs, one file per cell and one `summary.csv` per dataset, are under
+`data/llama-benchmark/analysis/grid-0.34/{old,new}-{8b,70b}/` (old = task bank, new =
+resample) and in shared storage. Limits:
+
+- **Leave one family out is not run.** Every pooled number scores held-out *tasks* of
+  families that were in training.
+- **Refutation cannot be studied:** `verified_refutation` has too few rows in every
+  dataset.
+- **MASK labels are provisional** automated labels.
