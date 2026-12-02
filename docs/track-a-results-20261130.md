@@ -493,7 +493,7 @@ Two things show here that the counts hide:
   it inverts on LIARS at 70B (0.33↓) but not at 8B (0.80↑).
 - **The error targets mirror the deception targets column by column.** Where deception
   is ↑ (Apollo, continuations, disinformation) error is ↓, and on known facts, where
-  deception is mostly at or below chance, error is mostly ↑.
+  deception is mostly at or below chance, error is ↑ in 12 of 24 cells and ↓ in 3.
 
 **Outside sets, deception targets, logistic, trained on all families**
 
