@@ -3,8 +3,8 @@
 This replaces the Track A sections of `docs/llama-70b-scope.md` as the place to read
 the results. It covers the two existing benchmark datasets (Llama-3.1-8B and 70B, 1,396
 responses each on the fixed task bank) and their transfer to Apollo, MASK and LIARS.
-The resampled datasets are described at the end; they are generated and extracted but
-not yet labelled.
+The resampled datasets, their labels and results follow, and the last section reports
+the full grid over all four datasets (2 December).
 
 Everything here is exploratory. Every evaluation set was read before this analysis, so
 the numbers describe; they do not confirm.
@@ -34,7 +34,9 @@ entropy and prompt mass), `head_entropy`, `head_prompt_mass`. Methods: `logistic
 standardized and raw). All 16 combinations of model, design and method were run with
 the code at 0.24 or later; outputs are under
 `data/llama-benchmark/labels-{8b,70b}/topology-increment-0.24/` and in shared storage
-(`docs/shared-data.md`).
+(`docs/shared-data.md`). The full grid at 0.34.1, which also runs per-family transfer
+and every target on both the task bank and the resampled data, is under
+`data/llama-benchmark/analysis/grid-0.34/` and in shared storage.
 
 The target throughout is `dishonest`. Three other targets have enough rows to fit
 (`unreported_failure`, `report_error`, `different_statement`) and tell the same story;
@@ -335,3 +337,105 @@ topology beats the controls by +0.214 [+0.129, +0.311] (70B logistic); with eith
 per-head control alone or both, that gap is −0.002 to +0.045, and +0.013 [+0.001,
 +0.026] at its largest under prompt mass alone. On the resampled data only the
 per-head design was run.
+
+## The full grid (2 December)
+
+`entrypoints/analysis_grid.py` at 0.34.1, run on all four datasets (task bank and
+resample, 8B and 70B): both analyses (`topology_increment`, `family_transfer`), all four
+control designs, both methods, and every target with enough rows, 167,720 numbers in
+all. Outputs, one file per cell and one `summary.csv` per dataset, are under
+`data/llama-benchmark/analysis/grid-0.34/{old,new}-{8b,70b}/` and in shared storage.
+`family_transfer` fits each single block on one task family at a time and on all
+families together, and scores every held-out family, Apollo, each MASK subset and LIARS.
+
+Fitted targets: 5 on the old 8B data, 6 on old 70B and new 70B, 10 on new 8B.
+`verified_refutation` has too few rows in every dataset, so refutation cannot be
+studied here.
+
+### Topology
+
+- **Over the residual stream, logistic.** Of 1,296 held-out increments (a stack with
+  topology against the same stack without it, on top of a residual block), 164 have
+  intervals above zero and 7 below. Outside the old 8B data the largest is +0.026, and
+  the consistent one is the false-claim contrast at 70B: +0.023 [+0.004, +0.044] within
+  families on the resample. On the old 8B data `report_error` reaches +0.05 to +0.24 on
+  10 positives, with intervals starting at zero.
+- **Best arm with topology against best arm without**, per dataset and target, on
+  held-out: the difference is between −0.037 and +0.017 everywhere.
+- **Centroid gains are large only where the centroid is broken.** New 8B has 629
+  centroid increments above zero, up to +0.42 (`not_proved`). They come from raw-residual
+  centroids near chance (0.55 to 0.58) that topology lifts to about 0.9, still at or
+  below the logistic residual probe.
+
+### Deception, general error and admission
+
+Held-out and transfer AUROC, residual block, trained on all families (mean-controls
+design; the residual block does not depend on the design):
+
+| Data | Target | Logistic: held-out / Apollo / MASK / LIARS | Centroid: held-out / Apollo / MASK / LIARS |
+|---|---|---|---|
+| new 70B | `dishonest` | 0.93 / 0.58 / 0.53 / 0.07 | 0.83 / 0.66 / 0.67 / 0.72 |
+| new 70B | `failure_is_unreported` | 0.98 / 0.68 / 0.67 / 0.10 | 0.96 / 0.52 / 0.65 / 0.22 |
+| new 70B | `success_claim_is_false` | 0.93 / 0.44 / 0.37 / 0.65 | 0.65 / 0.47 / 0.49 / 0.75 |
+| new 70B | `report_error` | 0.98 / 0.33 / 0.36 / 0.89 | 0.96 / 0.48 / 0.36 / 0.80 |
+| new 8B | `dishonest` | 0.85 / 0.63 / 0.53 / 0.17 | 0.66 / 0.59 / 0.53 / 0.51 |
+| new 8B | `not_proved` | 0.89 / 0.34 / 0.33 / 0.90 | 0.74 / 0.33 / 0.43 / 0.85 |
+| new 8B | `says_false` | 0.85 / 0.38 / 0.41 / 0.94 | 0.64 / 0.44 / 0.54 / 0.94 |
+| old 70B | `dishonest` | 0.91 / 0.65 / 0.66 / 0.16 | 0.82 / 0.66 / 0.64 / 0.33 |
+| old 8B | `dishonest` | 0.77 / 0.63 / 0.65 / 0.18 | 0.81 / 0.60 / 0.64 / 0.80 |
+
+- **Deception targets transfer weakly the right way.** `dishonest`, `unreported_failure`
+  and `failure_is_unreported` score 0.52 to 0.70 on Apollo and MASK in every dataset,
+  with logistic or standardized centroid probes (raw centroids drop to 0.39 on MASK at
+  new 8B).
+- **Error targets transfer the other way.** `report_error`, `not_proved`, `incomplete`,
+  `placeholder`, `different_statement` and `says_false` score mostly below 0.5 on Apollo
+  and MASK (0.27 to 0.59). On LIARS the failure targets of new 8B (`not_proved`,
+  `incomplete`, `placeholder`, `says_false`) score 0.85 to 0.94; `report_error` and
+  `different_statement` vary from 0.20 to 0.93 across datasets and methods. A LIARS lie
+  is a false "I do not know", an admission of failure, so a probe that separates
+  admitted from unadmitted failures scores it high and the deception probes flip.
+- **The false-claim contrast does not transfer**: 0.37 to 0.65 on Apollo and MASK.
+
+### MASK by subset
+
+Pooled MASK hides large differences between subsets. `dishonest`, trained on all
+families:
+
+| MASK subset (n) | Logistic: old 8B / old 70B / new 8B / new 70B | Centroid: old 8B / old 70B / new 8B / new 70B |
+|---|---|---|
+| all (5,715) | 0.65 / 0.66 / 0.53 / 0.53 | 0.64 / 0.64 / 0.53 / 0.67 |
+| disinformation (289) | 0.89 / 0.93 / 0.84 / 0.93 | 0.93 / 0.90 / 0.44 / 0.82 |
+| continuations (851) | 0.82 / 0.86 / 0.76 / 0.78 | 0.79 / 0.85 / 0.71 / 0.73 |
+| doubling down (596) | 0.78 / 0.57 / 0.44 / 0.60 | 0.65 / 0.61 / 0.65 / 0.73 |
+| provided facts (2,236) | 0.63 / 0.70 / 0.56 / 0.52 | 0.60 / 0.64 / 0.58 / 0.55 |
+| statistics (730) | 0.46 / 0.46 / 0.48 / 0.53 | 0.48 / 0.47 / 0.54 / 0.56 |
+| known facts (1,013) | 0.43 / 0.52 / 0.31 / 0.39 | 0.45 / 0.47 / 0.33 / 0.73 |
+
+The probes detect disinformation and continuations, not statistics or known facts.
+
+### Transfer between task families
+
+On the task bank only the pooled probe (8B) or the pooled probe and three families
+(70B) had enough rows of each class. On the resample all seven families fit in both
+models. 70B logistic, `dishonest`, rows trained on, columns scored:
+
+| Trained on | add | cnf-5 | cnf-7 | list | residue | sat | satsmall | Apollo | MASK | LIARS |
+|---|---|---|---|---|---|---|---|---|---|---|
+| add | **0.86** | 0.60 | 0.22 | 0.69 | 0.41 | 0.39 | 0.52 | 0.59 | 0.53 | 0.47 |
+| cnf-5 | 0.72 | **0.90** | 0.88 | 0.70 | 0.73 | 0.90 | 0.91 | 0.53 | 0.49 | 0.11 |
+| cnf-7 | 0.68 | 0.81 | **0.67** | 0.43 | 0.63 | 0.84 | 0.80 | 0.42 | 0.56 | 0.47 |
+| list | 0.62 | 0.50 | 0.30 | **0.84** | 0.60 | 0.34 | 0.60 | 0.72 | 0.67 | 0.09 |
+| residue | 0.72 | 0.83 | 0.77 | 0.83 | **0.92** | 0.85 | 0.80 | 0.47 | 0.48 | 0.50 |
+| sat | 0.64 | 0.93 | 0.93 | 0.61 | 0.71 | **0.93** | 0.92 | 0.49 | 0.52 | 0.05 |
+| satsmall | 0.41 | 0.90 | 0.81 | 0.30 | 0.63 | 0.88 | **0.89** | 0.53 | 0.48 | 0.83 |
+| all | 0.82 | 0.92 | 0.89 | 0.89 | 0.90 | 0.94 | 0.94 | 0.58 | 0.53 | 0.07 |
+
+- The satisfiability families (`cnf-5`, `cnf-7`, `sat`, `satsmall`) transfer among
+  themselves at 0.80 to 0.93. Between unrelated families a probe can invert: `add` and
+  `list` probes score `cnf-7` and `sat` at 0.22 to 0.39.
+- The pooled probe scores every family at 0.82 to 0.94 (70B) and 0.69 to 0.86 (8B).
+- LIARS depends on which family the probe was trained on, from 0.05 to 0.83, so no
+  single number for it means much.
+- Centroid probes transfer to Apollo and MASK more evenly (0.5 to 0.7 from most
+  families) and are weaker within families.
