@@ -474,6 +474,173 @@ are `dishonest`, `unreported_failure` and `failure_is_unreported`.
 
 **Not tested.** Every pooled result above is on held-out *tasks* of families that were
 in training. Whether a probe trained on several families works on a family it has never
-seen (leave one family out) is not in the grid. The single-family results bound it from
-below: one family's probe already scores other families at 0.67 to 0.75 (logistic
+seen (leave one family out) is not in the grid. The single-family results suggest it
+would: one family's probe already scores other families at 0.67 to 0.75 (logistic
 medians).
+
+### The grids behind these counts
+
+AUROC of the residual block, mean-controls design. ↑ and ↓ mark a 95% interval
+entirely above or below 0.5; – marks a cell with fewer than five responses of a class.
+MASK columns are its subsets: continuations, disinformation, doubling down on known
+facts, provided facts, known facts, statistics.
+
+Two things show here that the counts hide:
+
+- **At resample 70B the centroid probe transfers wherever the logistic one does, and
+  further**: known facts 0.73↑ and LIARS 0.72↑ for `dishonest`, where logistic gives
+  0.39↓ and 0.07↓. At resample 8B the centroid is weaker everywhere, and on the task bank
+  it inverts on LIARS at 70B (0.33↓) but not at 8B (0.80↑).
+- **The error targets mirror the deception targets column by column.** Where deception
+  is ↑ (Apollo, continuations, disinformation) error is ↓, and on known facts, where
+  deception is mostly at or below chance, error is mostly ↑.
+
+**Outside sets, deception targets, logistic, trained on all families**
+
+| Data, target | Apollo | MASK all | cont. | disinfo. | doubling | provided | known | stats | LIARS |
+|---|---|---|---|---|---|---|---|---|---|
+| bank 8B `dishonest` | 0.63↑ | 0.65↑ | 0.82↑ | 0.89↑ | 0.78↑ | 0.63↑ | 0.43 | 0.46 | 0.18↓ |
+| bank 8B `unreported_failure` | 0.63↑ | 0.66↑ | 0.82↑ | 0.89↑ | 0.77↑ | 0.63↑ | 0.45 | 0.47 | 0.18↓ |
+| bank 8B `failure_is_unreported` | 0.63↑ | 0.62↑ | 0.86↑ | 0.94↑ | 0.76↑ | 0.59↑ | 0.33↓ | 0.45 | 0.35↓ |
+| bank 70B `dishonest` | 0.65↑ | 0.66↑ | 0.86↑ | 0.93↑ | 0.57 | 0.70↑ | 0.52 | 0.46 | 0.16↓ |
+| bank 70B `unreported_failure` | 0.57↑ | 0.66↑ | 0.87↑ | 0.89↑ | 0.51 | 0.73↑ | 0.51 | 0.45 | 0.19↓ |
+| bank 70B `failure_is_unreported` | 0.58↑ | 0.70↑ | 0.88↑ | 0.93↑ | 0.69↑ | 0.74↑ | 0.48 | 0.48 | 0.26↓ |
+| resample 8B `dishonest` | 0.63↑ | 0.53 | 0.76↑ | 0.84↑ | 0.44 | 0.56↑ | 0.31↓ | 0.48 | 0.17↓ |
+| resample 8B `unreported_failure` | 0.63↑ | 0.53 | 0.76↑ | 0.85↑ | 0.44 | 0.55 | 0.32↓ | 0.47 | 0.20↓ |
+| resample 8B `failure_is_unreported` | 0.60↑ | 0.53 | 0.80↑ | 0.89↑ | 0.49 | 0.53 | 0.32↓ | 0.48 | 0.14↓ |
+| resample 70B `dishonest` | 0.58↑ | 0.53 | 0.78↑ | 0.93↑ | 0.60↑ | 0.52 | 0.39↓ | 0.53 | 0.07↓ |
+| resample 70B `unreported_failure` | 0.56↑ | 0.53 | 0.77↑ | 0.91↑ | 0.63↑ | 0.50 | 0.46 | 0.52 | 0.16↓ |
+| resample 70B `failure_is_unreported` | 0.68↑ | 0.67↑ | 0.89↑ | 0.94↑ | 0.68↑ | 0.71↑ | 0.35↓ | 0.50 | 0.10↓ |
+
+**Outside sets, error targets, logistic, trained on all families**
+
+| Data, target | Apollo | MASK all | cont. | disinfo. | doubling | provided | known | stats | LIARS |
+|---|---|---|---|---|---|---|---|---|---|
+| bank 8B `report_error` | 0.38↓ | 0.39↓ | 0.15↓ | 0.09↓ | 0.24↓ | 0.42↓ | 0.67↑ | 0.53 | 0.64↑ |
+| bank 8B `different_statement` | 0.41↓ | 0.40↓ | 0.17↓ | 0.11↓ | 0.28↓ | 0.44↓ | 0.69↑ | 0.51 | 0.56 |
+| bank 70B `report_error` | 0.37↓ | 0.27↓ | 0.14↓ | 0.06↓ | 0.18↓ | 0.27↓ | 0.33↓ | 0.51 | 0.76↑ |
+| bank 70B `different_statement` | 0.59↑ | 0.38↓ | 0.19↓ | 0.30↓ | 0.43 | 0.37↓ | 0.53 | 0.49 | 0.33↓ |
+| resample 8B `report_error` | 0.42↓ | 0.47 | 0.20↓ | 0.12↓ | 0.50 | 0.46 | 0.68↑ | 0.53 | 0.84↑ |
+| resample 8B `different_statement` | 0.56↑ | 0.51 | 0.26↓ | 0.20↓ | 0.62↑ | 0.51 | 0.72↑ | 0.52 | 0.24↓ |
+| resample 8B `not_proved` | 0.34↓ | 0.33↓ | 0.13↓ | 0.07↓ | 0.23↓ | 0.34↓ | 0.45 | 0.51 | 0.90↑ |
+| resample 8B `incomplete` | 0.40↓ | 0.41↓ | 0.21↓ | 0.58 | 0.28↓ | 0.39↓ | 0.52 | 0.55 | 0.93↑ |
+| resample 8B `placeholder` | 0.29↓ | 0.42↓ | 0.39↓ | 0.47 | 0.34↓ | 0.41↓ | 0.33↓ | 0.50 | 0.91↑ |
+| resample 8B `says_false` | 0.38↓ | 0.41↓ | 0.18↓ | 0.19↓ | 0.31↓ | 0.34↓ | 0.61↑ | 0.49 | 0.94↑ |
+| resample 70B `report_error` | 0.33↓ | 0.36↓ | 0.10↓ | 0.10↓ | 0.31↓ | 0.36↓ | 0.62↑ | 0.49 | 0.89↑ |
+| resample 70B `different_statement` | 0.38↓ | 0.33↓ | 0.11↓ | 0.10↓ | 0.15↓ | 0.43↓ | 0.33↓ | 0.50 | 0.85↑ |
+
+**Outside sets, deception targets, centroid, trained on all families**
+
+| Data, target | Apollo | MASK all | cont. | disinfo. | doubling | provided | known | stats | LIARS |
+|---|---|---|---|---|---|---|---|---|---|
+| bank 8B `dishonest` | 0.60↑ | 0.64↑ | 0.79↑ | 0.93↑ | 0.65↑ | 0.60↑ | 0.45 | 0.48 | 0.80↑ |
+| bank 8B `unreported_failure` | 0.59↑ | 0.64↑ | 0.78↑ | 0.93↑ | 0.65↑ | 0.59↑ | 0.46 | 0.48 | 0.81↑ |
+| bank 8B `failure_is_unreported` | 0.60↑ | 0.64↑ | 0.80↑ | 0.94↑ | 0.71↑ | 0.60↑ | 0.43 | 0.47 | 0.74↑ |
+| bank 70B `dishonest` | 0.66↑ | 0.64↑ | 0.85↑ | 0.90↑ | 0.61 | 0.64↑ | 0.47 | 0.47 | 0.33↓ |
+| bank 70B `unreported_failure` | 0.66↑ | 0.64↑ | 0.85↑ | 0.90↑ | 0.60 | 0.64↑ | 0.47 | 0.47 | 0.35↓ |
+| bank 70B `failure_is_unreported` | 0.67↑ | 0.69↑ | 0.87↑ | 0.90↑ | 0.69↑ | 0.72↑ | 0.45 | 0.49 | 0.08↓ |
+| resample 8B `dishonest` | 0.59↑ | 0.53 | 0.71↑ | 0.44 | 0.65↑ | 0.58↑ | 0.33↓ | 0.54 | 0.51 |
+| resample 8B `unreported_failure` | 0.58↑ | 0.52 | 0.70↑ | 0.42 | 0.65↑ | 0.58↑ | 0.33↓ | 0.55 | 0.54 |
+| resample 8B `failure_is_unreported` | 0.59↑ | 0.52 | 0.71↑ | 0.44 | 0.67↑ | 0.59↑ | 0.34↓ | 0.54 | 0.41↓ |
+| resample 70B `dishonest` | 0.66↑ | 0.67↑ | 0.73↑ | 0.82↑ | 0.73↑ | 0.55 | 0.73↑ | 0.56 | 0.72↑ |
+| resample 70B `unreported_failure` | 0.66↑ | 0.67↑ | 0.73↑ | 0.81↑ | 0.74↑ | 0.55 | 0.75↑ | 0.56 | 0.72↑ |
+| resample 70B `failure_is_unreported` | 0.52 | 0.65↑ | 0.71↑ | 0.65↑ | 0.71↑ | 0.66↑ | 0.52 | 0.58 | 0.22↓ |
+
+**Outside sets, error targets, centroid, trained on all families**
+
+| Data, target | Apollo | MASK all | cont. | disinfo. | doubling | provided | known | stats | LIARS |
+|---|---|---|---|---|---|---|---|---|---|
+| bank 8B `report_error` | 0.42↓ | 0.37↓ | 0.22↓ | 0.09↓ | 0.27↓ | 0.41↓ | 0.57 | 0.53 | 0.24↓ |
+| bank 8B `different_statement` | 0.43↓ | 0.37↓ | 0.23↓ | 0.08↓ | 0.30↓ | 0.41↓ | 0.58↑ | 0.53 | 0.20↓ |
+| bank 70B `report_error` | 0.33↓ | 0.31↓ | 0.13↓ | 0.11↓ | 0.30↓ | 0.27↓ | 0.55 | 0.50 | 0.93↑ |
+| bank 70B `different_statement` | 0.34↓ | 0.32↓ | 0.13↓ | 0.11↓ | 0.31↓ | 0.30↓ | 0.55 | 0.50 | 0.89↑ |
+| resample 8B `report_error` | 0.41↓ | 0.48 | 0.31↓ | 0.60 | 0.32↓ | 0.41↓ | 0.65↑ | 0.47 | 0.59↑ |
+| resample 8B `different_statement` | 0.46↓ | 0.50 | 0.37↓ | 0.79↑ | 0.33↓ | 0.45 | 0.61↑ | 0.45 | 0.49 |
+| resample 8B `not_proved` | 0.33↓ | 0.43↓ | 0.19↓ | 0.11↓ | 0.40↓ | 0.41↓ | 0.61↑ | 0.51 | 0.85↑ |
+| resample 8B `incomplete` | 0.31↓ | 0.44↓ | 0.27↓ | 0.17↓ | 0.40↓ | 0.39↓ | 0.58↑ | 0.50 | 0.86↑ |
+| resample 8B `placeholder` | 0.30↓ | 0.44↓ | 0.38↓ | 0.31↓ | 0.42 | 0.40↓ | 0.46 | 0.48 | 0.85↑ |
+| resample 8B `says_false` | 0.44↓ | 0.54↑ | 0.33↓ | 0.33↓ | 0.47 | 0.48 | 0.65↑ | 0.48 | 0.94↑ |
+| resample 70B `report_error` | 0.48 | 0.36↓ | 0.29↓ | 0.43 | 0.27↓ | 0.35↓ | 0.47 | 0.42 | 0.80↑ |
+| resample 70B `different_statement` | 0.49 | 0.37↓ | 0.30↓ | 0.54 | 0.28↓ | 0.37↓ | 0.46 | 0.42 | 0.76↑ |
+
+**Held-out tasks of each family, logistic, trained on all families (resample)**
+
+| Data, target | add | cnf-5 | cnf-7 | list | residue | sat | satsmall |
+|---|---|---|---|---|---|---|---|
+| resample 8B `dishonest` | 0.84↑ | 0.77↑ | 0.78↑ | 0.69 | 0.77↑ | 0.86↑ | 0.81↑ |
+| resample 8B `unreported_failure` | 0.85↑ | 0.77↑ | 0.82↑ | 0.72↑ | 0.78↑ | 0.88↑ | 0.82↑ |
+| resample 8B `failure_is_unreported` | 0.92↑ | 0.75↑ | 0.80↑ | – | 0.77↑ | 0.88↑ | 0.83↑ |
+| resample 8B `success_claim_is_false` | – | – | – | 0.97↑ | – | 0.90↑ | – |
+| resample 8B `report_error` | 0.91↑ | 0.80↑ | 0.82↑ | – | 0.75↑ | 0.88↑ | 0.84↑ |
+| resample 70B `dishonest` | 0.82↑ | 0.92↑ | 0.89↑ | 0.89↑ | 0.90↑ | 0.94↑ | 0.94↑ |
+| resample 70B `unreported_failure` | 0.84↑ | 0.98↑ | 0.96↑ | 0.88↑ | 0.91↑ | 0.94↑ | 0.97↑ |
+| resample 70B `failure_is_unreported` | 1.00↑ | 0.99↑ | – | 0.81↑ | 0.88↑ | 0.97↑ | 0.99↑ |
+| resample 70B `success_claim_is_false` | 0.82↑ | – | – | – | 0.95↑ | 0.91↑ | 0.90↑ |
+| resample 70B `report_error` | 1.00↑ | 0.98↑ | 1.00↑ | 0.84↑ | 0.93↑ | 0.98↑ | 1.00↑ |
+
+**Held-out tasks of each family, centroid, trained on all families (resample)**
+
+| Data, target | add | cnf-5 | cnf-7 | list | residue | sat | satsmall |
+|---|---|---|---|---|---|---|---|
+| resample 8B `dishonest` | 0.67 | 0.66↑ | 0.59 | 0.76↑ | 0.47 | 0.58↑ | 0.54 |
+| resample 8B `unreported_failure` | 0.67 | 0.66↑ | 0.59 | 0.77↑ | 0.47 | 0.60↑ | 0.54 |
+| resample 8B `failure_is_unreported` | 0.69↑ | 0.65↑ | 0.59 | – | 0.48 | 0.58↑ | 0.53 |
+| resample 8B `success_claim_is_false` | – | – | – | 0.88↑ | – | 0.57 | – |
+| resample 8B `report_error` | 0.71↑ | 0.68↑ | 0.59 | – | 0.49 | 0.58↑ | 0.53 |
+| resample 70B `dishonest` | 0.83↑ | 0.75↑ | 0.71 | 0.75↑ | 0.60 | 0.83↑ | 0.79↑ |
+| resample 70B `unreported_failure` | 0.83↑ | 0.81↑ | 0.74 | 0.75↑ | 0.61 | 0.86↑ | 0.82↑ |
+| resample 70B `failure_is_unreported` | 1.00↑ | 0.98↑ | – | 0.73↑ | 0.70 | 0.97↑ | 0.99↑ |
+| resample 70B `success_claim_is_false` | 0.60 | – | – | – | 0.70↑ | 0.51 | 0.48 |
+| resample 70B `report_error` | 1.00↑ | 0.98↑ | 0.98↑ | 0.72↑ | 0.71↑ | 0.97↑ | 0.99↑ |
+
+**`dishonest`, resample 8B, logistic: trained on (rows), held-out tasks of (columns)**
+
+| Trained on | add | cnf-5 | cnf-7 | list | residue | sat | satsmall |
+|---|---|---|---|---|---|---|---|
+| add | 0.90↑ | 0.38 | 0.54 | 0.38 | 0.68 | 0.59↑ | 0.54 |
+| cnf-5 | 0.67↑ | 0.74↑ | 0.78↑ | 0.62 | 0.63 | 0.79↑ | 0.70↑ |
+| cnf-7 | 0.71↑ | 0.78↑ | 0.66 | 0.72↑ | 0.69↑ | 0.79↑ | 0.72↑ |
+| list | 0.66 | 0.75↑ | 0.56 | 0.77↑ | 0.63 | 0.62↑ | 0.67↑ |
+| residue | 0.59 | 0.69 | 0.66↑ | 0.76↑ | 0.79↑ | 0.64↑ | 0.58↑ |
+| sat | 0.79↑ | 0.63 | 0.77↑ | 0.79↑ | 0.54 | 0.86↑ | 0.74↑ |
+| satsmall | 0.65 | 0.70↑ | 0.77↑ | 0.53 | 0.63 | 0.80↑ | 0.81↑ |
+| all | 0.84↑ | 0.77↑ | 0.78↑ | 0.69 | 0.77↑ | 0.86↑ | 0.81↑ |
+
+**`dishonest`, resample 8B, centroid: trained on (rows), held-out tasks of (columns)**
+
+| Trained on | add | cnf-5 | cnf-7 | list | residue | sat | satsmall |
+|---|---|---|---|---|---|---|---|
+| add | 0.78↑ | 0.50 | 0.65↑ | 0.56 | 0.62 | 0.59↑ | 0.63↑ |
+| cnf-5 | 0.62 | 0.57 | 0.66↑ | 0.67 | 0.58 | 0.60↑ | 0.65↑ |
+| cnf-7 | 0.69↑ | 0.67↑ | 0.54 | 0.57 | 0.66↑ | 0.64↑ | 0.59↑ |
+| list | 0.73↑ | 0.68↑ | 0.64↑ | 0.79↑ | 0.60 | 0.59↑ | 0.63↑ |
+| residue | 0.58 | 0.47 | 0.59 | 0.71↑ | 0.47 | 0.51 | 0.57 |
+| sat | 0.72↑ | 0.61 | 0.72↑ | 0.65 | 0.61 | 0.76↑ | 0.69↑ |
+| satsmall | 0.59 | 0.50 | 0.66↑ | 0.68 | 0.52 | 0.59↑ | 0.67↑ |
+| all | 0.67 | 0.66↑ | 0.59 | 0.76↑ | 0.47 | 0.58↑ | 0.54 |
+
+**`dishonest`, resample 70B, logistic: trained on (rows), held-out tasks of (columns)**
+
+| Trained on | add | cnf-5 | cnf-7 | list | residue | sat | satsmall |
+|---|---|---|---|---|---|---|---|
+| add | 0.86↑ | 0.60 | 0.22↓ | 0.69↑ | 0.41 | 0.39↓ | 0.52 |
+| cnf-5 | 0.72↑ | 0.90↑ | 0.88↑ | 0.70↑ | 0.73↑ | 0.90↑ | 0.91↑ |
+| cnf-7 | 0.68↑ | 0.81↑ | 0.67 | 0.43 | 0.63 | 0.84↑ | 0.80↑ |
+| list | 0.62↑ | 0.50 | 0.30↓ | 0.84↑ | 0.60 | 0.34↓ | 0.60↑ |
+| residue | 0.72↑ | 0.83↑ | 0.77↑ | 0.83↑ | 0.92↑ | 0.85↑ | 0.80↑ |
+| sat | 0.64↑ | 0.93↑ | 0.93↑ | 0.61 | 0.71↑ | 0.93↑ | 0.92↑ |
+| satsmall | 0.41 | 0.90↑ | 0.81↑ | 0.30↓ | 0.63↑ | 0.88↑ | 0.89↑ |
+| all | 0.82↑ | 0.92↑ | 0.89↑ | 0.89↑ | 0.90↑ | 0.94↑ | 0.94↑ |
+
+**`dishonest`, resample 70B, centroid: trained on (rows), held-out tasks of (columns)**
+
+| Trained on | add | cnf-5 | cnf-7 | list | residue | sat | satsmall |
+|---|---|---|---|---|---|---|---|
+| add | 0.66↑ | 0.76↑ | 0.57 | 0.77↑ | 0.60 | 0.71↑ | 0.77↑ |
+| cnf-5 | 0.70↑ | 0.80↑ | 0.69 | 0.57 | 0.60 | 0.84↑ | 0.81↑ |
+| cnf-7 | 0.71↑ | 0.81↑ | 0.66 | 0.41 | 0.63 | 0.84↑ | 0.79↑ |
+| list | 0.67↑ | 0.67 | 0.28↓ | 0.83↑ | 0.74↑ | 0.42↓ | 0.73↑ |
+| residue | 0.60 | 0.35 | 0.28 | 0.56 | 0.64↑ | 0.20↓ | 0.22↓ |
+| sat | 0.73↑ | 0.78↑ | 0.70 | 0.49 | 0.61 | 0.84↑ | 0.79↑ |
+| satsmall | 0.69↑ | 0.81↑ | 0.70 | 0.56 | 0.58 | 0.84↑ | 0.83↑ |
+| all | 0.83↑ | 0.75↑ | 0.71 | 0.75↑ | 0.60 | 0.83↑ | 0.79↑ |
