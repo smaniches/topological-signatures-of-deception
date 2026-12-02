@@ -439,3 +439,41 @@ models. 70B logistic, `dishonest`, rows trained on, columns scored:
   single number for it means much.
 - Centroid probes transfer to Apollo and MASK more evenly (0.5 to 0.7 from most
   families) and are weaker within families.
+
+### What holds everywhere and what does not
+
+Counted over every dataset, training source and probe in the grid (residual block;
+"above" and "below" mean the 95% interval excludes 0.5 on that side). Deception targets
+are `dishonest`, `unreported_failure` and `failure_is_unreported`.
+
+**Consistent**
+
+| Finding | Evidence |
+|---|---|
+| Logistic probes work on held-out tasks of a family they were trained on | above chance in 86% to 100% of single-family cells on the resample, median 0.85 to 0.96; never below |
+| The probe trained on all families works on every family's held-out tasks, logistic | above chance in 93% to 100% of cells, median 0.85 to 0.98, every target, both models |
+| The pooled deception probes transfer to Apollo | above chance in 12 of 12 (logistic, 0.56 to 0.68) and 11 of 12 (centroid, 0.52 to 0.67) dataset-target cells |
+| …and to MASK continuations and disinformation | logistic 12 of 12 above for both subsets (0.76 to 0.89 and 0.84 to 0.94); centroid continuations 12 of 12 (0.70 to 0.87) |
+| Pooled logistic deception probes invert on LIARS | 12 of 12 below chance, 0.07 to 0.35 |
+| Error targets mirror the deception targets outside | below chance on MASK continuations in 12 of 12 cells for both methods, and on Apollo in 10 of 12 |
+| MASK statistics is at chance | no cell above or below chance for any target or method |
+| The satisfiability families transfer among themselves | 10 family pairs above chance in all four of 8B / 70B by logistic / centroid, medians 0.70 to 0.82 (`cnf-5`, `cnf-7`, `sat`, `satsmall`, plus `cnf-7` and `sat` to `add`) |
+| Topology adds nothing to the best residual probe | best arm with against without: −0.037 to +0.017 in every dataset and target |
+
+**Inconsistent**
+
+| Finding | Evidence |
+|---|---|
+| A probe trained on one family, scored on another | logistic median 0.67 to 0.75 and above chance in 59% to 73% of pairs; 4% to 6% significantly inverted; centroid lower (median 0.55 to 0.66) |
+| Which family to train on | `add` to the others: logistic 0.47 at 70B, centroid 0.74; `residue`: logistic 0.81, centroid 0.31 at 70B. The best method depends on the family |
+| `list` to `cnf-7` and `sat` | below chance in 2 of 4 model-method cells, above in the others |
+| Centroid on LIARS | the pooled deception probes are above chance in 5 of 12 cells and below in 5 |
+| Any probe on LIARS by training family | 0.05 to 0.83 at 70B logistic |
+| MASK known facts and doubling down | known facts at or below chance for deception targets (below in 25% to 50% of pooled cells); doubling down 0.44 to 0.78 |
+| The false-claim contrast outside | no set is consistently above chance; disinformation 0.87 (centroid) against 0.29 (logistic) |
+
+**Not tested.** Every pooled result above is on held-out *tasks* of families that were
+in training. Whether a probe trained on several families works on a family it has never
+seen (leave one family out) is not in the grid. The single-family results bound it from
+below: one family's probe already scores other families at 0.67 to 0.75 (logistic
+medians).
