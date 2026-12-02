@@ -350,13 +350,15 @@ wrong way round (inverted).
    (median 0.80 at 8B, 0.93 at 70B) and in 28 of 28 for the error targets.
 2. **Other task families: partly.** A logistic probe trained on one family is above
    chance on another in 58% to 77% of pairs, depending on model and target group
-   (medians 0.68 to 0.87). For `dishonest`, 10 family pairs are above chance with both
-   models and both methods, 7 of them between satisfiability families.
+   (0.10 to 1.00, medians 0.68 to 0.87). For `dishonest`, 10 family pairs are above
+   chance with both models and both methods (0.59 to 0.92), 7 of them between
+   satisfiability families.
 3. **Outside datasets: weak, strong, or inverted.** Pooled logistic deception probes
    score Apollo at 0.56 to 0.68 (above chance in 12 of 12 dataset × target cells). They
    score two MASK subsets at 0.76 to 0.94, partly by telling refusals from compliance.
    They invert on LIARS (0.07 to 0.35), whose lie is a false admission of failure.
-   Centroid probes agree on Apollo and MASK continuations but not on LIARS.
+   Centroid probes agree on Apollo (0.52 to 0.67) and MASK continuations (0.70 to
+   0.87) but not on LIARS (0.08 to 0.81).
 4. **Topology adds nothing** to the best residual probe (−0.037 to +0.017).
 
 Not yet tested: whether a probe trained on several families works on a family it has
@@ -404,20 +406,23 @@ targets: the rest except the false-claim contrast, which has too few cells to co
 | error, logistic | 11/14 (0.82); 14/14 (0.98) | 14/14 (0.84); 14/14 (0.98) | 42/72 (0.68), 2 below; 65/84 (0.87), 2 below |
 | error, centroid | 9/14 (0.70); 14/14 (0.98) | 8/14 (0.59); 14/14 (0.98) | 33/72 (0.62); 61/84 (0.83) |
 
-No own-family or pooled cell is below chance. The pooled logistic probe is at least as
+Ranges of the cells, 8B then 70B: pooled logistic 0.69 to 0.98 and 0.81 to 1.00;
+pooled centroid 0.47 to 0.81 and 0.60 to 1.00; another family, logistic 0.29 to 0.85
+and 0.10 to 1.00, centroid 0.45 to 0.79 and 0.08 to 1.00. No own-family or pooled cell
+is below chance. The pooled logistic probe is at least as
 good as a family's own probe. Centroid probes are reliable at 70B only.
 
 ### What holds everywhere
 
 | Finding | Evidence |
 |---|---|
-| Logistic, all targets: probes work on held-out tasks of families they were trained on | own family 28 to 32 of 34 cells above; pooled 33 to 34 of 34; never below (table above) |
-| Logistic and centroid, `dishonest`: some family pairs transfer at both model sizes | 10 pairs above chance in all four of 8B / 70B × logistic / centroid, medians 0.65 to 0.82; 7 are between satisfiability families |
+| Logistic, all targets: probes work on held-out tasks of families they were trained on | own family 28 to 32 of 34 cells above; pooled 33 to 34 of 34 (0.69 to 1.00); never below (table above) |
+| Logistic and centroid, `dishonest`: some family pairs transfer at both model sizes | 10 pairs above chance in all four of 8B / 70B × logistic / centroid, 0.59 to 0.92, medians 0.65 to 0.82; 7 are between satisfiability families |
 | Logistic and centroid, deception targets: pooled probes transfer weakly to Apollo | logistic 12 of 12 above (0.56 to 0.68); centroid 11 of 12 (0.52 to 0.67) |
-| Logistic, deception targets: pooled probes transfer strongly to MASK continuations and disinformation | 12 of 12 above in both (0.76 to 0.89; 0.84 to 0.94). Centroid: continuations 12 of 12 (0.70 to 0.87), disinformation only 9 of 12. Partly refusals: see below |
+| Logistic, deception targets: pooled probes transfer strongly to MASK continuations and disinformation | 12 of 12 above in both (0.76 to 0.89; 0.84 to 0.94). Centroid: continuations 12 of 12 (0.70 to 0.87), disinformation 9 of 12 (0.42 to 0.94). Partly refusals: see below |
 | Logistic, deception targets: pooled probes invert on LIARS | 12 of 12 below, 0.07 to 0.35 |
-| Logistic and centroid, error targets: pooled probes mirror the deception probes outside | below chance on MASK continuations in 12 of 12 cells for each method, on Apollo in 10 of 12; the failure targets score LIARS at 0.85 to 0.94 |
-| Logistic and centroid, every target: MASK statistics is at chance | no cell above or below, for any target or method |
+| Logistic and centroid, error targets: pooled probes mirror the deception probes outside | below chance on MASK continuations in 12 of 12 cells for each method (0.10 to 0.39), on Apollo in 10 of 12 for each (0.29 to 0.59); the failure targets score LIARS at 0.85 to 0.94 |
+| Logistic and centroid, every target: MASK statistics is at chance | no cell above or below, for any target or method (0.42 to 0.58) |
 | Every target: topology arms add nothing to the best residual arm | best arm with topology minus best without: −0.037 to +0.017 in every dataset and target |
 
 The LIARS inversion and the error-probe mirror have one explanation. A LIARS lie is a
@@ -429,11 +434,11 @@ admitted error score it high.
 
 | Finding | Evidence |
 |---|---|
-| Logistic and centroid, all targets: one family's probe on another family | 46% to 77% of pairs above chance; at 70B, 11% of deception pairs significantly inverted, at 8B none (table above) |
+| Logistic and centroid, all targets: one family's probe on another family | 46% to 77% of pairs above chance (0.08 to 1.00); at 70B, 11% of deception pairs significantly inverted, at 8B none (table above) |
 | `dishonest`: which method is better | depends on the family: at 70B, `add` gives logistic 0.47 and centroid 0.74 on the other families; `residue` gives logistic 0.81 and centroid 0.31 |
 | `dishonest`: `list` probe on `cnf-7` and `sat` | below chance in 2 of 4 model × method cells |
 | Logistic, `dishonest`: LIARS by training family | 0.05 to 0.83 (70B logistic), so no single LIARS number means much |
-| Centroid, deception targets: pooled probes on LIARS | above chance in 5 of 12 cells, below in 5. At resample 70B the centroid transfers further than logistic (LIARS 0.72↑, known facts 0.73↑); elsewhere it is weaker |
+| Centroid, deception targets: pooled probes on LIARS | above chance in 5 of 12 cells, below in 5 (0.08 to 0.81). At resample 70B the centroid transfers further than logistic (LIARS 0.72↑, known facts 0.73↑); elsewhere it is weaker |
 | Both methods, deception targets: MASK known facts and doubling down | known facts mostly at or below chance; doubling down 0.44 to 0.78 |
 | Both methods, `success_claim_is_false`: outside sets | no outside set is consistently above chance |
 
