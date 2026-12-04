@@ -495,67 +495,6 @@ def test_family_transfer_reports_a_family_too_small_to_fit():
     assert result["big"]["status"] == "fitted"
 
 
-def test_leave_one_family_out_fits_and_selects_without_the_family():
-    from topodeception.experiments.leave_one_family_out import leave_one_family_out
-
-    def run(sets):
-        return leave_one_family_out(
-            sets, design="mean_controls", method="logistic", seed=0, samples=50
-        )
-
-    sizes = (("train", 360), ("validation", 180), ("held_out", 180))
-    rng = np.random.default_rng(24)
-    sets = _family_sets(rng, sizes, ["a", "b", "c"], 0.7)
-    for s in sets.values():
-        # Families a and b share a strong direction in a second layer; c has only its own
-        # weak one in the first.
-        shared = rng.normal(size=(len(s["y"]), 4))
-        shared[:, 3] += 3.0 * s["y"] * (np.array(s["family"]) != "c")
-        s["residual"] = {1: s["residual"][1], 2: shared}
-    first = run(sets)
-    held = {f: first[f]["result"]["evaluation"] for f in "abc"}
-    # All of the family's rows, from every partition, and no others.
-    assert all(set(held[f]) == {"unseen"} for f in "abc")
-    assert all(held[f]["unseen"]["family_counts"] == {f: [120, 120]} for f in "abc")
-    residual = {f: held[f]["unseen"]["auroc"]["residual"]["point"] for f in "abc"}
-    assert residual["a"] > 0.8  # b's direction carries over
-    assert abs(residual["c"] - 0.5) < 0.15  # nothing does
-
-    # Corrupting a family changes nothing fitted or selected when it is the one left out.
-    for s in sets.values():
-        rows = np.array(s["family"]) == "a"
-        s["y"] = np.where(rows, 1 - s["y"], s["y"])
-        s["topology"][rows] = 50 * s["topology"][rows] + 7
-        s["controls"][rows] += 9
-        for x in s["residual"].values():
-            x[rows] = -30 * x[rows]
-    second = run(sets)
-    for key in ("blocks", "stacks"):
-        assert first["a"]["result"][key] == second["a"]["result"][key]
-        assert first["b"]["result"][key] != second["b"]["result"][key]
-
-
-def test_leave_one_family_out_counts_distinct_tasks_not_rows():
-    from topodeception.experiments.leave_one_family_out import MIN_TASKS, leave_one_family_out
-
-    sizes = (("train", 240), ("validation", 120), ("held_out", 120))
-    sets = _family_sets(np.random.default_rng(25), sizes, ["a", "b"], 1.0)
-    for name, s in sets.items():
-        # Family b has 240 rows but only a few tasks.
-        s["groups"] = [
-            f"{name}:{i % 3}" if f == "b" else g
-            for i, (f, g) in enumerate(zip(s["family"], s["groups"], strict=True))
-        ]
-    result = leave_one_family_out(
-        sets, design="mean_controls", method="centroid", seed=0, samples=20
-    )
-    assert result["b"]["status"] == "insufficient_tasks"
-    assert max(result["b"]["tasks"]["unseen"]) < MIN_TASKS
-    # Nor can b alone train a probe for a.
-    assert result["a"]["status"] == "insufficient_tasks"
-    assert min(result["a"]["tasks"]["unseen"]) >= MIN_TASKS
-
-
 def test_grid_summary_has_a_row_for_every_reported_number(tmp_path):
     import csv
     import json
@@ -591,14 +530,6 @@ def test_grid_summary_has_a_row_for_every_reported_number(tmp_path):
     assert {r["view"] for r in topology} == {"pooled", "within_family"}
     assert {r["set"] for r in topology} >= {"held_out:a", "held_out:b"}
     assert {r["source"] for r in family} == {"a", "b", "all"}
-    left_out = [r for r in rows if r["analysis"] == "leave_one_family_out"]
-    assert {(r["source"], r["set"]) for r in left_out} == {
-        ("all but a", "unseen:a"),
-        ("all but b", "unseen:b"),
-    }
-    # Each arm and gap once per family.
-    assert len({(r["set"], r["arm"]) for r in left_out}) == len(left_out)
-    assert {"residual", "residual+topology - residual"} <= {r["arm"] for r in left_out}
 
 
 def test_grid_cells_run_in_forked_processes_that_share_the_loaded_state(monkeypatch, tmp_path):
@@ -628,20 +559,11 @@ def test_grid_cells_run_in_forked_processes_that_share_the_loaded_state(monkeypa
 
     monkeypatch.setattr(analysis_grid, "run_cell", fake_cell)
     summary = analysis_grid.run_grid(
-        dict(hash="plan"),
-        {},
-        {},
-        {},
-        analyses=["family_transfer"],
-        designs=list(module.DESIGNS),
-        seed=0,
-        samples=1,
-        out=tmp_path,
-        workers=2,
+        dict(hash="plan"), {}, {}, {}, seed=0, samples=1, out=tmp_path, workers=2
     )
     files = [json.loads(p.read_text()) for p in tmp_path.glob("*-*-*.json")]
-    assert len(files) == len(module.DESIGNS) * len(module.METHODS)
-    assert {f["analysis"] for f in files} == {"family_transfer"}  # only what was named
+    expected = len(analysis_grid.ANALYSES) * len(module.DESIGNS) * len(module.METHODS)
+    assert len(files) == expected
     assert {f["plan"] for f in files} == {"plan"}
     assert os.getpid() not in {f["pid"] for f in files}
     assert summary.exists()

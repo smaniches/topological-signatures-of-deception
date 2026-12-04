@@ -1,6 +1,7 @@
-"""Exploratory: run the analysis grid for one model's dataset.
+"""Exploratory: run the whole analysis grid for one model's dataset.
 
-Every named analysis and control design, under every fitting method, over every target, one file each under --out, then `summary.csv` with every number (see
+Every analysis (topology increment, family transfer), control design and fitting method,
+over every target, one file each under --out, then `summary.csv` with every number (see
 topodeception.experiments.analysis_grid). Reads existing feature caches; no model is
 loaded. Every evaluation set has been read before, so the results describe; they do not
 confirm.
@@ -9,10 +10,9 @@ confirm.
 import argparse
 from pathlib import Path
 
-from topodeception.experiments.analysis_grid import ANALYSES, run_grid
+from topodeception.experiments.analysis_grid import run_grid
 from topodeception.experiments.analysis_sets import controls_layer, load
 from topodeception.experiments.benchmark_data import read_plan
-from topodeception.experiments.topology_increment import DESIGNS
 from topodeception.provenance import hash_file
 
 parser = argparse.ArgumentParser(description=__doc__)
@@ -29,8 +29,6 @@ parser.add_argument(
     help="a further evaluation set: its domain (mask or liars), responses and feature root",
 )
 parser.add_argument("--out", type=Path, required=True, help="directory for the grid's files")
-parser.add_argument("--analyses", nargs="+", choices=list(ANALYSES), required=True)
-parser.add_argument("--designs", nargs="+", choices=list(DESIGNS), required=True)
 parser.add_argument("--samples", type=int, required=True)
 parser.add_argument("--seed", type=int, required=True)
 parser.add_argument("--workers", type=int, required=True, help="grid cells fitted at once")
@@ -57,8 +55,6 @@ print(
         partitions,
         transfer_sets,
         inputs,
-        analyses=args.analyses,
-        designs=args.designs,
         seed=args.seed,
         samples=args.samples,
         out=args.out,
