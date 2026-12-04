@@ -1,6 +1,6 @@
 [project]
 name = "topodeception"
-version = "0.34.1"
+version = "0.35.0"
 description = "Topological Signatures of Deception: comparing persistent homology with linear probes (SPAR Fall 2026)"
 readme = "README.md"
 requires-python = ">=3.11,<3.13"

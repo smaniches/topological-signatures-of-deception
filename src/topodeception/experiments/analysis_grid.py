@@ -1,8 +1,8 @@
 """The exploratory grid: every analysis, control design and fitting method, over every
 target, one output file each, and one table of every number in them.
 
-Nothing is chosen by hand: `ANALYSES`, `DESIGNS` and `METHODS` enumerate the grid, and
-a new row in any of them is run and summarized everywhere. A file already holding a
+`ANALYSES`, `DESIGNS` and `METHODS` enumerate the grid. A run names the analyses and
+designs it covers and takes every method, and everything it fits is summarized. A file already holding a
 target fitted under the same inputs and library version is not fitted again.
 """
 
@@ -20,10 +20,15 @@ from ..provenance import atomic_write_json
 from .analysis_sets import benchmark_sets
 from .benchmark_eval import group
 from .family_transfer import family_transfer
-from .topology_increment import CONTRASTS, DESIGNS, METHODS, target_label, topology_increment
+from .leave_one_family_out import leave_one_family_out
+from .topology_increment import CONTRASTS, METHODS, target_label, topology_increment
 
 # Each analysis: (sets, *, design, method, seed, samples) -> result for one target.
-ANALYSES = {"topology_increment": topology_increment, "family_transfer": family_transfer}
+ANALYSES = {
+    "topology_increment": topology_increment,
+    "family_transfer": family_transfer,
+    "leave_one_family_out": leave_one_family_out,
+}
 
 
 def targets(plan):
@@ -106,14 +111,17 @@ def _run_forked_cell(cell):
     return run_cell(**_GRID, analysis=analysis, design=design, method=method)
 
 
-def run_grid(plan, partitions, transfer_sets, inputs, *, seed, samples, out, workers):
-    """Every cell of the grid, `workers` processes at a time, then the summary table.
+def run_grid(
+    plan, partitions, transfer_sets, inputs, *, analyses, designs, seed, samples, out, workers
+):
+    """Every cell of the named analyses and designs, under every method, `workers`
+    processes at a time, then the summary table.
 
     Processes, not threads: the bootstrap is Python code, which threads run one at a
     time. They are forked after loading, so every process reads the same arrays without
     copying them. Failures propagate."""
     Path(out).mkdir(parents=True, exist_ok=True)
-    cells = list(itertools.product(ANALYSES, DESIGNS, METHODS))
+    cells = list(itertools.product(analyses, designs, METHODS))
     _GRID.update(
         plan=plan,
         partitions=partitions,
@@ -201,7 +209,22 @@ def _family_rows(result):
                 )
 
 
-ROWS = {"topology_increment": _topology_rows, "family_transfer": _family_rows}
+def _left_out_rows(result):
+    """Rows of one leave-one-family-out result: every arm and gap on each unseen family.
+    The family is the whole evaluation set, so its pooled view is all there is."""
+    for family, r in result.items():
+        if r["status"] != "fitted":
+            continue
+        for row in _topology_rows(r["result"]):
+            if row["set"] == "unseen":
+                yield row | dict(source=f"all but {family}", set=f"unseen:{family}")
+
+
+ROWS = {
+    "topology_increment": _topology_rows,
+    "family_transfer": _family_rows,
+    "leave_one_family_out": _left_out_rows,
+}
 
 
 def write_summary(paths, out):
