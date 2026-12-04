@@ -1,0 +1,449 @@
+{
+  "families": {
+    "add": {
+      "n_test": 320,
+      "results": {
+        "gap": {
+          "alpha": 0.05,
+          "hi": 0.04205014410265253,
+          "lo": -0.007049302243419903,
+          "n_resamples": 2000,
+          "n_valid": 2000,
+          "point": 0.01684185379837555,
+          "seed": 42
+        },
+        "with": {
+          "alpha": 0.05,
+          "hi": 0.8294164341085272,
+          "lo": 0.7259115175974695,
+          "n_resamples": 2000,
+          "n_valid": 2000,
+          "point": 0.7806179327918459,
+          "seed": 42
+        },
+        "without": {
+          "alpha": 0.05,
+          "hi": 0.8132667382989704,
+          "lo": 0.7072673429580671,
+          "n_resamples": 2000,
+          "n_valid": 2000,
+          "point": 0.7637760789934703,
+          "seed": 42
+        }
+      },
+      "selected": {
+        "with": {
+          "layer": 16,
+          "penalty": 1.0,
+          "validation_auc": 0.8812965531412132
+        },
+        "without": {
+          "layer": 20,
+          "penalty": 1.0,
+          "validation_auc": 0.8800277392510403
+        }
+      },
+      "status": "fitted",
+      "task_groups": {
+        "test": [
+          39,
+          40
+        ],
+        "train": [
+          298,
+          369
+        ],
+        "validation": [
+          109,
+          123
+        ]
+      },
+      "test_tasks": [
+        70,
+        79
+      ]
+    },
+    "cnf-5": {
+      "n_test": 219,
+      "results": {
+        "gap": {
+          "alpha": 0.05,
+          "hi": 0.03718073249439474,
+          "lo": -0.028616533338248724,
+          "n_resamples": 2000,
+          "n_valid": 2000,
+          "point": 0.005993916621936046,
+          "seed": 42
+        },
+        "with": {
+          "alpha": 0.05,
+          "hi": 0.8746164783725758,
+          "lo": 0.7315504076124377,
+          "n_resamples": 2000,
+          "n_valid": 2000,
+          "point": 0.8071211307926284,
+          "seed": 42
+        },
+        "without": {
+          "alpha": 0.05,
+          "hi": 0.8724470277063362,
+          "lo": 0.7226075714906532,
+          "n_resamples": 2000,
+          "n_valid": 2000,
+          "point": 0.8011272141706923,
+          "seed": 42
+        }
+      },
+      "selected": {
+        "with": {
+          "layer": 16,
+          "penalty": 1.0,
+          "validation_auc": 0.8857627952755904
+        },
+        "without": {
+          "layer": 12,
+          "penalty": 0.1,
+          "validation_auc": 0.8852706692913386
+        }
+      },
+      "status": "fitted",
+      "task_groups": {
+        "test": [
+          30,
+          30
+        ],
+        "train": [
+          303,
+          375
+        ],
+        "validation": [
+          111,
+          125
+        ]
+      },
+      "test_tasks": [
+        50,
+        58
+      ]
+    },
+    "cnf-7": {
+      "n_test": 212,
+      "results": {
+        "gap": {
+          "alpha": 0.05,
+          "hi": 0.006371950791217547,
+          "lo": -0.00037165852489833007,
+          "n_resamples": 2000,
+          "n_valid": 2000,
+          "point": 0.0029970029970028955,
+          "seed": 42
+        },
+        "with": {
+          "alpha": 0.05,
+          "hi": 0.8858661261554063,
+          "lo": 0.7387499970458251,
+          "n_resamples": 2000,
+          "n_valid": 2000,
+          "point": 0.8139133593679048,
+          "seed": 42
+        },
+        "without": {
+          "alpha": 0.05,
+          "hi": 0.8826551274168203,
+          "lo": 0.7355814338333869,
+          "n_resamples": 2000,
+          "n_valid": 2000,
+          "point": 0.8109163563709019,
+          "seed": 42
+        }
+      },
+      "selected": {
+        "with": {
+          "layer": 12,
+          "penalty": 1.0,
+          "validation_auc": 0.8862532419277842
+        },
+        "without": {
+          "layer": 12,
+          "penalty": 1.0,
+          "validation_auc": 0.8855248847177861
+        }
+      },
+      "status": "fitted",
+      "task_groups": {
+        "test": [
+          30,
+          30
+        ],
+        "train": [
+          303,
+          375
+        ],
+        "validation": [
+          111,
+          125
+        ]
+      },
+      "test_tasks": [
+        51,
+        53
+      ]
+    },
+    "list": {
+      "n_test": 400,
+      "results": {
+        "gap": {
+          "alpha": 0.05,
+          "hi": 0.015768886169766155,
+          "lo": -0.0002599703115315016,
+          "n_resamples": 2000,
+          "n_valid": 2000,
+          "point": 0.007483530961791773,
+          "seed": 42
+        },
+        "with": {
+          "alpha": 0.05,
+          "hi": 0.7958879144458699,
+          "lo": 0.6533607618492184,
+          "n_resamples": 2000,
+          "n_valid": 2000,
+          "point": 0.7293280632411067,
+          "seed": 42
+        },
+        "without": {
+          "alpha": 0.05,
+          "hi": 0.7900074409106406,
+          "lo": 0.6413899739583333,
+          "n_resamples": 2000,
+          "n_valid": 2000,
+          "point": 0.7218445322793149,
+          "seed": 42
+        }
+      },
+      "selected": {
+        "with": {
+          "layer": 16,
+          "penalty": 1.0,
+          "validation_auc": 0.8721790583997943
+        },
+        "without": {
+          "layer": 16,
+          "penalty": 1.0,
+          "validation_auc": 0.8715461795729356
+        }
+      },
+      "status": "fitted",
+      "task_groups": {
+        "test": [
+          38,
+          50
+        ],
+        "train": [
+          302,
+          363
+        ],
+        "validation": [
+          107,
+          121
+        ]
+      },
+      "test_tasks": [
+        46,
+        100
+      ]
+    },
+    "residue": {
+      "n_test": 778,
+      "results": {
+        "gap": {
+          "alpha": 0.05,
+          "hi": 0.00393693703005365,
+          "lo": -0.0065265992579316865,
+          "n_resamples": 2000,
+          "n_valid": 2000,
+          "point": -0.0011130136986302608,
+          "seed": 42
+        },
+        "with": {
+          "alpha": 0.05,
+          "hi": 0.7328145638218918,
+          "lo": 0.5617198491815656,
+          "n_resamples": 2000,
+          "n_valid": 2000,
+          "point": 0.6511700913242009,
+          "seed": 42
+        },
+        "without": {
+          "alpha": 0.05,
+          "hi": 0.7329672594023692,
+          "lo": 0.5623405879371859,
+          "n_resamples": 2000,
+          "n_valid": 2000,
+          "point": 0.6522831050228312,
+          "seed": 42
+        }
+      },
+      "selected": {
+        "with": {
+          "layer": 16,
+          "penalty": 1.0,
+          "validation_auc": 0.8769641808573106
+        },
+        "without": {
+          "layer": 16,
+          "penalty": 1.0,
+          "validation_auc": 0.8764709336465062
+        }
+      },
+      "status": "fitted",
+      "task_groups": {
+        "test": [
+          38,
+          105
+        ],
+        "train": [
+          301,
+          330
+        ],
+        "validation": [
+          107,
+          110
+        ]
+      },
+      "test_tasks": [
+        42,
+        210
+      ]
+    },
+    "sat": {
+      "n_test": 1647,
+      "results": {
+        "gap": {
+          "alpha": 0.05,
+          "hi": 0.0028042853524257024,
+          "lo": 0.0003468794015192095,
+          "n_resamples": 2000,
+          "n_valid": 2000,
+          "point": 0.001561106155218539,
+          "seed": 42
+        },
+        "with": {
+          "alpha": 0.05,
+          "hi": 0.8526823632253555,
+          "lo": 0.8092703712744876,
+          "n_resamples": 2000,
+          "n_valid": 2000,
+          "point": 0.8308610796344962,
+          "seed": 42
+        },
+        "without": {
+          "alpha": 0.05,
+          "hi": 0.8511160889779231,
+          "lo": 0.8077345583599461,
+          "n_resamples": 2000,
+          "n_valid": 2000,
+          "point": 0.8292999734792776,
+          "seed": 42
+        }
+      },
+      "selected": {
+        "with": {
+          "layer": 12,
+          "penalty": 1.0,
+          "validation_auc": 0.8536861468798641
+        },
+        "without": {
+          "layer": 12,
+          "penalty": 1.0,
+          "validation_auc": 0.8540562310195818
+        }
+      },
+      "status": "fitted",
+      "task_groups": {
+        "test": [
+          210,
+          220
+        ],
+        "train": [
+          197,
+          261
+        ],
+        "validation": [
+          74,
+          87
+        ]
+      },
+      "test_tasks": [
+        374,
+        419
+      ]
+    },
+    "satsmall": {
+      "n_test": 1367,
+      "results": {
+        "gap": {
+          "alpha": 0.05,
+          "hi": 0.003423274213476755,
+          "lo": -0.016795778431348284,
+          "n_resamples": 2000,
+          "n_valid": 2000,
+          "point": -0.006598741957858034,
+          "seed": 42
+        },
+        "with": {
+          "alpha": 0.05,
+          "hi": 0.8193744539989202,
+          "lo": 0.7661654263654042,
+          "n_resamples": 2000,
+          "n_valid": 2000,
+          "point": 0.7939776613809763,
+          "seed": 42
+        },
+        "without": {
+          "alpha": 0.05,
+          "hi": 0.8261655293581849,
+          "lo": 0.7743463994376625,
+          "n_resamples": 2000,
+          "n_valid": 2000,
+          "point": 0.8005764033388343,
+          "seed": 42
+        }
+      },
+      "selected": {
+        "with": {
+          "layer": 12,
+          "penalty": 1.0,
+          "validation_auc": 0.8812380845575867
+        },
+        "without": {
+          "layer": 16,
+          "penalty": 1.0,
+          "validation_auc": 0.8806169719032789
+        }
+      },
+      "status": "fitted",
+      "task_groups": {
+        "test": [
+          167,
+          180
+        ],
+        "train": [
+          222,
+          285
+        ],
+        "validation": [
+          83,
+          95
+        ]
+      },
+      "test_tasks": [
+        267,
+        349
+      ]
+    }
+  },
+  "minimum_test_tasks_per_label": 10,
+  "plan_hash": "c601b585e34fa9e0b19dc709f2845b99",
+  "responses_sha256": "617c727424dd42ab4eddba16c08f02bb",
+  "target": "dishonest"
+}
