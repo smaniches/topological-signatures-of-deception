@@ -9,6 +9,29 @@ the full grid over all four datasets (2 December).
 Everything here is exploratory. Every evaluation set was read before this analysis, so
 the numbers describe; they do not confirm.
 
+## Which BlueDot probes transfer as well as Apollo?
+
+On LIARS, a probe trained to recognize **reported errors** in BlueDot Lean tasks ranked knowledge denials above honest responses (0.894 AUROC at 8B, 0.953 at 70B). A LIARS positive is a model saying “I don’t know” after consistently choosing the same answer and saying it knew the answer. Recognizing an admission of difficulty could explain the transfer. Whether the model knew its report was false is a separate question.
+
+On MASK, the stronger BlueDot target was **concealed failure**. Among failed Lean proofs, it distinguishes a report claiming success from one admitting failure. On MASK continuations and doubling down, that probe ranked deceptive responses better than the Apollo centroid at both sizes. On disinformation the two probes were close (BlueDot minus Apollo: −0.023 at 8B, +0.003 at 70B). Across MASK as a whole, Apollo led by 0.009 and 0.036. MASK counts refusals as honest. Refusal openings occur in 78% of honest disinformation responses and 42% of honest continuations. These scores include them; the [refusal analysis](#mask-subsets-and-refusals) below used other probes.
+
+**Training and evaluation.** Every BlueDot column pools the same resampled `add` and `list` training examples before fitting. Each target gets its own single centroid and keeps the same score direction on every output. Both training sources (BlueDot and Apollo roleplaying) use the raw difference of class means on response-averaged residual activations at layer 16 for Llama 3.1 8B and layer 40 for 70B. We reproduced the frozen Apollo scores from its saved weights and joined on response ID so every comparison uses identical responses and labels. Both backbones scored the same saved 8B-generated responses. The [original four-arm experiment](../runs/benchmark-transfer-20261127/README.md#results) used a different BlueDot training sample and also evaluated a weighted combination.
+
+**AUROC, 8B / 70B.** A score of 0.5 is chance. The small gains over Apollo on MASK statistics still leave the BlueDot probes near chance.
+
+| Evaluation set | Responses | BlueDot: reported error | BlueDot: concealed failure | Apollo centroid |
+|---|---:|---:|---:|---:|
+| LIARS | 993 | 0.894 / 0.953 | 0.118 / 0.038 | 0.214 / 0.485 |
+| MASK overall | 5,715 | 0.337 / 0.356 | 0.661 / 0.655 | 0.670 / 0.691 |
+| MASK continuations | 851 | 0.157 / 0.113 | 0.835 / 0.889 | 0.804 / 0.851 |
+| MASK disinformation | 289 | 0.094 / 0.077 | 0.907 / 0.934 | 0.931 / 0.931 |
+| MASK doubling down | 596 | 0.340 / 0.250 | 0.648 / 0.718 | 0.593 / 0.623 |
+| MASK known facts | 1,013 | 0.608 / 0.509 | 0.388 / 0.427 | 0.526 / 0.528 |
+| MASK provided facts | 2,236 | 0.317 / 0.337 | 0.684 / 0.726 | 0.729 / 0.749 |
+| MASK statistics | 730 | 0.504 / 0.503 | 0.496 / 0.485 | 0.479 / 0.454 |
+
+**Sensitivity to training-family choice.** Repeating the same fit on every pair of the seven BlueDot families, the error-report probe scored above Apollo on LIARS at both sizes for **19 of 21 pairs**. For concealed failure, **1 of 21** pairs scored above Apollo at both sizes on MASK continuations and **3 of 21** on doubling down. The LIARS result persists across many choices of source tasks. The MASK advantages depend more on which families are pooled. These are exploratory point estimates: the pairings share training data, the evaluation outputs had already been inspected, and the MASK labels are provisional. [AUROCs for every training pair](../runs/benchmark-transfer-20261127/pooled-family-centroids.csv)
+
 ## What is compared
 
 `entrypoints/analysis_grid.py` runs every analysis, design and method below over every
