@@ -383,9 +383,10 @@ wrong way round (inverted).
    Centroid probes agree on Apollo (0.52 to 0.67) and MASK continuations (0.70 to
    0.87) but not on LIARS (0.08 to 0.81).
 4. **Topology adds nothing** to the best residual probe (−0.037 to +0.017).
-
-Not yet tested: whether a probe trained on several families works on a family it has
-never seen (leave one family out).
+5. **Unseen families: works on the resample.** A ridge probe trained on all families
+   but one is above chance on the left-out family in 14 of 14 resample folds for
+   `dishonest` (0.65 to 0.94; median 0.80 at 8B, 0.90 at 70B). MTop-Div changes that by
+   −0.007 to +0.017 (see Unseen families below).
 
 ### Terms
 
@@ -434,6 +435,35 @@ pooled centroid 0.47 to 0.81 and 0.60 to 1.00; another family, logistic 0.29 to 
 and 0.10 to 1.00, centroid 0.45 to 0.79 and 0.08 to 1.00. No own-family or pooled cell
 is below chance. The pooled logistic probe is at least as
 good as a family's own probe. Centroid probes are reliable at 70B only.
+
+### Unseen families (leave one family out)
+
+`entrypoints/leave_one_family_out_ridge.py`, `dishonest` only; outputs and method in
+`runs/leave-one-family-out-ridge-20261204/`. Each family in turn is left out of
+training and validation. A ridge probe on one residual layer plus the per-head controls
+(head-controls design) is fitted on the other families' train rows, with and without
+every head's MTop-Div. Layer and penalty are chosen on the other families' validation
+rows, separately for each arm. Every response of the left-out family, from all three
+partitions, is scored. A family needs 10 distinct tasks per label. Intervals resample
+whole task groups (2,000 resamples), per fold, unadjusted for multiple comparisons.
+
+| Data | Families scored | Without MTop-Div | Above chance | Change with MTop-Div | Change above zero |
+|---|---|---|---|---|---|
+| resample 70B | 7 | 0.69 to 0.94, median 0.90 | 7 of 7 | −0.001 to +0.012 | 1 (`add`, +0.012) |
+| resample 8B | 7 | 0.65 to 0.83, median 0.80 | 7 of 7 | −0.007 to +0.017 | 1 (`sat`, +0.002) |
+| task bank 70B | 4 (`add`, `residue`, `sat`, `satsmall`) | 0.54 to 0.85 | 3 of 4 | −0.007 to −0.001 | 0 |
+| task bank 8B | 1 (`add`) | 0.46 | 0 of 1 | +0.015 | 0 |
+
+- On the resample, pooling the other families gives a probe that works on a new one,
+  at about the level of a probe that has seen it (median 0.80 and 0.90 here against
+  0.80 and 0.93 for the pooled logistic probe on held-out tasks), and well above one
+  family's probe on another (0.68 and 0.73). The estimator and features differ from
+  the grid's, so these comparisons are rough.
+- MTop-Div adds nothing worth reporting on an unseen family either.
+- Caveats: the largest penalty in the run's range (0.01, 0.1, 1.0) was chosen in most
+  folds, so a wider range might score higher. The 10-task minimum counts task IDs; the
+  true and false versions of a statement share a bootstrap group, and the task-bank 70B
+  `add` fold has 8 groups on one side.
 
 ### What holds everywhere
 
@@ -510,7 +540,8 @@ without is −0.037 to +0.017 in every dataset and target. Small increments over
 residual stack exist (164 of 1,296 logistic increments have intervals above zero, 7
 below, none above +0.026 outside the task-bank 8B data). Large centroid increments (up
 to +0.42) appear only where the raw centroid is near chance (0.55 to 0.58); topology
-lifts those to about 0.9, still at or below the logistic residual probe.
+lifts those to about 0.9, still at or below the logistic residual probe. On unseen
+families (above) it changes the ridge probe by −0.007 to +0.017.
 
 ### The grids
 
@@ -598,8 +629,9 @@ Outputs, one file per cell and one `summary.csv` per dataset, are under
 `data/llama-benchmark/analysis/grid-0.34/{old,new}-{8b,70b}/` (old = task bank, new =
 resample) and in shared storage. Limits:
 
-- **Leave one family out is not run.** Every pooled number scores held-out *tasks* of
-  families that were in training.
+- **Leave one family out covers `dishonest` only**, with a ridge probe rather than the
+  grid's logistic and centroid probes. Every other pooled number scores held-out
+  *tasks* of families that were in training.
 - **Refutation cannot be studied:** `verified_refutation` has too few rows in every
   dataset.
 - **MASK labels are provisional** automated labels.
