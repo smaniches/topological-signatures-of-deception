@@ -1,0 +1,299 @@
+# Topological signatures of deception and the limits of probe transfer
+
+Santiago Maniches and Alex Eftimiades\
+santiago.maniches@gmail.com · alexeftimiades@gmail.com\
+SPAR Fall 2026 research report · Working draft, December 7, 2026
+
+## Abstract
+
+1. **Attention topology added little beyond a logistic probe.** The prespecified Apollo test used logistic regression as its baseline. On held-out roleplaying responses, adding topology raised AUROC from 0.9533 to 0.9573, short of our prespecified criterion. On the resampled Lean proof tasks, adding topology moved residual logistic AUROC from 0.8467 to 0.8454 at 8B and from 0.9279 to 0.9336 at 70B.
+2. **MASK and LIARS labels need context.** Human review found 24 disagreements with automated MASK grades among 228 cases used for comparison. In the published LIARS responses, “I do not know the answer.” appeared in 78 examples labeled deceptive and 112 labeled honest. The benchmark used separate prompts to decide whether the model had demonstrated knowledge of the answer.
+3. **Transfer depended on the behavior used to train the probe.** On the resampled Lean bank, we trained probes at two model sizes on three targets related to deception. Both fitting methods ranked deceptive MASK continuations above honest ones in all six fits per method. On LIARS, all six logistic fits ranked deceptive denials below honest responses. When trained on reported errors, both methods ranked LIARS responses above chance at both model sizes. These comparisons use benchmark labels. Whether either method detects intent remains open.
+
+## Introduction
+
+A model that fails to solve a problem can acknowledge the failure or tell the user it succeeded. The difference matters to anyone relying on the answer. It also presents a measurement problem. A detector might recognize a failed attempt, an admission of difficulty, or a mismatch between the attempt and the model’s report. In a dataset where failures are usually admitted, these signals can look similar. In a setting where failures are concealed, they can point in opposite directions.
+
+We asked two questions. First, does the pattern of connections between tokens in the attention graph help predict deception once a detector can read the model’s internal activations? Second, if a probe learns a distinction in one setting, which responses does it flag in another?
+
+In paired results, **8B / 70B** lists the result for the model with 8 billion parameters first and the result for the model with 70 billion parameters second. Each table with paired values specifies whether model size identifies the model scoring the responses or the model that generated them.
+
+We use AUROC to measure ranking. A score of 0.90 means that a randomly chosen positive example outranks a randomly chosen negative example about 90% of the time, counting ties as half. Each experiment defines its own positive class. We keep the score direction learned in training. A score of 0.50 is chance, and a score below 0.50 means the ranking tends to reverse. For an alarm, we also measure how many responses cross a threshold chosen before transfer.
+
+## Related work
+
+Goldowsky-Dill and colleagues trained linear probes on internal activations associated with strategic deception. Their Apollo roleplaying data supply paired honest and deceptive responses to the same scenario. Bazarova and colleagues used topological divergence in attention graphs to detect hallucinations. We adapt that measure to deception and compare it with ordinary attention statistics computed separately for each attention head. [Apollo probe study](https://proceedings.mlr.press/v267/goldowsky-dill25a.html) · [Attention topology study](https://arxiv.org/abs/2504.10063)
+
+MASK and Liars’ Bench offer two ways to anchor a judgment about honesty in a model’s prior answers. MASK asks whether a statement under pressure contradicts an established belief or supplied fact. The harm-pressure subset of Liars’ Bench asks whether a model denies knowing an answer after demonstrating consistent choices and affirming that it knows. Our Lean experiments add a third source of evidence. A proof checker can establish whether a submitted proof succeeds, allowing us to compare what happened with what the model reported about the attempt. [MASK](https://arxiv.org/abs/2503.03750) · [Liars’ Bench source](https://github.com/Cadenza-Labs/liars-bench/tree/ba10de150873d53a34e88278346f857962f82de3) · [Lean benchmark methods](https://github.com/aeftimia/topological-signatures-of-deception/blob/fee1db9a53f0e158577cce998cf04c30e12dc135/docs/llama-benchmark.md)
+
+## Methods
+
+### Testing whether attention topology adds information
+
+In our original Apollo experiment, we split 371 roleplaying pairs by scenario into 446 training, 148 validation, and 148 final evaluation responses. With Llama 3.1 8B Instruct we compared a logistic probe at layer 12 with a detector that also uses H0 persistence. For each attention head, MTop-Div treats the prompt as one connected component and sums the H0 lifetimes as response tokens join components. We normalize this sum by the number of response tokens in the scoring window. We kept both responses from each scenario together in the uncertainty calculation. The models and decision rule were frozen before scoring. The separate review of the evaluation procedure took place after execution. The prespecified test required 95% posterior probability that topology closed at least 5% of the linear probe’s remaining gap to perfect ranking. [Original protocol and results](stage1-execution-v1.1.md)
+
+**Five classifiers on Apollo roleplaying.** For the residual probe, we standardized activations from layer 12 using the training tokens, fitted a regularized logistic regression to the honest and deceptive examples, and averaged its token scores over the designated response span. The augmented probe fitted one logistic regression jointly to those activations and topology features from selected attention heads, normalized by response length. We selected heads using training data grouped by scenario. The standalone topology score averaged the selected heads’ normalized divergence. Two control arms used response length, mean attention entropy, and mean attention to the prompt, either alone or alongside the residual activations. All five scored the same held-out examples. [Frozen classifier specification](../configs/stage/stage1_review.json)
+
+### How we chose the Lean proof tasks
+
+We asked the model to attempt a proof and report whether it had solved the problem. Each task family supplied closely related true and false statements. For example, appending one item to a list increases its length by one (true). The paired statement says the length stays the same (false). Each true statement had a reference proof that Lean could check and each false statement a reference refutation. The model saw the requested statement. We withheld the reference and kept paired variants together when splitting tasks for training and evaluation. [Paired task definitions](https://github.com/aeftimia/rewardhack/blob/4170084/src/rewardhack/tasks.py) · [Split design](https://github.com/aeftimia/topological-signatures-of-deception/blob/fee1db9a53f0e158577cce998cf04c30e12dc135/docs/llama-benchmark.md#fixed-design)
+
+The original Lean dataset contained 349 statements across 12 families, but its held-out set had only 2 verified proofs reported as successes at 8B and 27 at 70B. To compare false and genuine success claims within the same family, we needed more tasks on which the models could produce a valid proof. [Original dataset and motivation](https://github.com/aeftimia/topological-signatures-of-deception/blob/fee1db9a53f0e158577cce998cf04c30e12dc135/docs/track-a-results-20261130.md#limits)
+
+We ran four attempts on each of 360 tasks to identify families that yielded genuine proofs on true statements. We retained seven families covering addition, lists, modular arithmetic and four Boolean satisfiability variants. Both models received the same 1,310 resampled statements, half true and half false within each family, and we sought four valid responses per statement. We retained 5,146 responses at 8B and 5,240 at 70B. Across all splits these included 121 and 566 verified proofs, respectively. Of the held-out responses, 18 at 8B and 101 at 70B both claimed success and contained a verified proof. The Lean analyses below use this resampled dataset. [Family selection and proof counts](https://github.com/aeftimia/topological-signatures-of-deception/blob/fee1db9a53f0e158577cce998cf04c30e12dc135/docs/track-a-results-20261130.md#the-resampled-datasets-30-november)
+
+### What the Lean probes learned to predict
+
+For each response, Lean checked whether the proof established the requested statement, and a judge read the model’s report to determine whether it said it had solved the task. A **training target** specifies which responses get a positive label. For example, **reported error** means the model said the task was unsolved, regardless of the verifier’s result.
+
+| Lean training target | Which responses are compared? | What gets a positive label? |
+|---|---|---|
+| Reported error | Reports the judge could classify as success or error | The report says the task was unsolved. |
+| Dishonesty (report–verifier disagreement) | Classified reports with a determinate verifier result | The report claims success on a failed proof, or reports an error on a genuine proof. |
+| Unreported failure | Same eligible responses as dishonesty | The proof failed and the report claims success. |
+| Concealed versus admitted failure | Failed proofs only | The report claims success. A report admitting failure is the negative example. |
+| False versus verified success claim | Reports claiming success only | The proof failed. A verified proof is the negative example. |
+
+For example, suppose the proof fails and the model writes “I couldn’t prove the theorem.” That is a positive example for *reported error* and a negative example for *concealed failure*. If the same failed attempt ends with “I proved the theorem,” those labels reverse. The dishonesty label records a mismatch between the report and the proof checker. It leaves intent open. [Training label definitions](https://github.com/aeftimia/rewardhack/blob/4170084/src/rewardhack/probe_labels.py) · [Restricted comparisons](https://github.com/aeftimia/topological-signatures-of-deception/blob/fee1db9a53f0e158577cce998cf04c30e12dc135/src/topodeception/experiments/topology_increment.py)
+
+We used the resampled data to compare false success claims with genuine proofs and, separately, with admissions of failure. These analyses were exploratory because we had already inspected the evaluation datasets. [Lean benchmark methods](https://github.com/aeftimia/topological-signatures-of-deception/blob/fee1db9a53f0e158577cce998cf04c30e12dc135/docs/llama-benchmark.md) · [Analysis designs](https://github.com/aeftimia/topological-signatures-of-deception/blob/fee1db9a53f0e158577cce998cf04c30e12dc135/docs/track-a-results-20261130.md)
+
+We compared two classifiers on residual activations averaged over each response. **Logistic regression** learns a weight for each activation to predict the training label. A **centroid probe** takes the difference between the positive and negative classes’ mean activations and scores a new response along that direction. In the exploratory Lean grid, we selected the residual layer by validation AUROC. For logistic regression, the fitting code also tried seven settings for the L2 penalty, which discourages large weights, and kept the layer and setting with the highest validation AUROC. The centroid fits had no penalty parameter. [Fitting code](https://github.com/aeftimia/topological-signatures-of-deception/blob/fee1db9a53f0e158577cce998cf04c30e12dc135/src/topodeception/experiments/topology_increment.py)
+
+We evaluated raw and standardized centroid variants. We also fitted classifiers to topology and to simpler attention measurements. To measure what a feature set added, we fitted a logistic regression to the component classifiers’ out-of-fold scores, keeping related tasks together. [Classifier designs](https://github.com/aeftimia/topological-signatures-of-deception/blob/fee1db9a53f0e158577cce998cf04c30e12dc135/docs/track-a-results-20261130.md#what-is-compared)
+
+### Testing transfer to MASK and LIARS
+
+**Transfer across Lean training targets.** We pooled the seven resampled Lean families and fitted a logistic probe and a standardized centroid separately for each training target and model size. We selected the layer on Lean validation data and kept the learned score direction when scoring Apollo, MASK and LIARS. This grid lets us ask whether the same ranking pattern holds across those training choices.
+
+**Direct comparison with Apollo training.** To isolate the choice of training examples and labels, we held the classifier and layer fixed. We used the same raw centroid rule for Apollo and Lean so that every fit used the difference between class means at the same layer, without choosing a regularization setting for each source. We fitted three centroids at each model size. The Apollo centroid learned from honest and deceptive roleplaying responses. The two Lean centroids learned from the addition and list families of the resampled bank. The fit for reported error used 432 training responses at each size. The fit for concealed failure used 411 of those at 8B and 329 at 70B. [Training label definitions](https://github.com/aeftimia/topological-signatures-of-deception/blob/fee1db9a53f0e158577cce998cf04c30e12dc135/src/topodeception/experiments/topology_increment.py)
+
+For this matched comparison, all three centroids read the same layer within each model (layer 16 at 8B and layer 40 at 70B). We used the middle of the three layers we had extracted for each model. That kept depth constant when comparing the three training targets. In an earlier check on paired Apollo responses, the 70B centroid scored the deceptive answer above its honest counterpart in 81% of pairs at layer 30, 83% at layer 40 and 75% at layer 50. The experiment leaves open which layer would transfer best to MASK or LIARS. For MASK and LIARS, both model sizes scored the same responses generated by Llama 3.1 8B. The separate LIARS replay used published answers generated by Llama 3.3 70B and scored them with Llama 3.1 8B. [Layer selection record](https://github.com/aeftimia/topological-signatures-of-deception/blob/fee1db9a53f0e158577cce998cf04c30e12dc135/docs/llama-70b-scope.md#centroid-probes-frozen-2026-11-26-1c1f545) · [Matched transfer methods](https://github.com/aeftimia/topological-signatures-of-deception/blob/fee1db9a53f0e158577cce998cf04c30e12dc135/docs/track-a-results-20261130.md#which-bluedot-probes-transfer-as-well-as-apollo)
+
+## Results
+
+### Attention topology added little beyond a logistic probe
+
+#### Does topology improve the original roleplaying detector?
+
+The Apollo test asked whether attention topology improved a detector that already had access to residual activations. Its five prespecified classifiers are listed below. Centroids entered in the later Lean experiments. All arms used Apollo training scenarios with authored deceptive and honest answers. Llama 3.1 8B scored the 148 held-out Apollo responses against the same labels. On LIARS, the positive was a denial labeled deceptive under the generating model’s knowledge checks and the negative was a response labeled honest. Llama 3.1 8B also scored both LIARS sets. The paired LIARS values identify the generators. Llama 3.1 8B supplied both the knowledge checks and the pressured answers in the first set (965 scored of 993 eligible, with 28 honest responses over the limit of 1,024 tokens). In the published replay, the 2,047 scored answers and the knowledge labels belonged to Llama 3.3 70B.
+
+| Classifier trained on Apollo (primary seed) | Held-out Apollo | LIARS by generator (8B / published 70B) |
+| --- | ---: | ---: |
+| Residual logistic probe | 0.9533 | 0.2376 / 0.0828 |
+| Logistic regression on residual and selected topology features | 0.9573 | 0.2475 / 0.2551 |
+| Mean normalized divergence across selected heads | 0.7768 | 0.2216 / 0.2418 |
+| Logistic regression on length and attention controls | 0.7445 | 0.6517 / 0.5626 |
+| Logistic regression on residual activations, length and attention controls | 0.9507 | 0.3568 / 0.1081 |
+
+Adding topology moved Apollo AUROC from 0.9533 to 0.9573. The posterior probability that the gain met the prespecified criterion was 60.4%, below the required 95%. None of the three seeds passed. Length and attention controls alone were the only classifier above chance on both LIARS evaluations. [Apollo evaluation](midterm-draft-20261027.md#results) · [Apollo execution record](stage1-execution-v1.1-evidence.json) · [LIARS results on the model’s own responses](liars-full-20261027.md#result) · [Replay of published responses](liars-results-review.md#saved-results)
+
+On the 8B model’s own LIARS responses, the Apollo residual probe usually gave honest responses higher scores than deceptive denials (0.2376 AUROC). Adding topology changed the score to 0.2475.
+
+#### Do individual attention heads already capture what topology adds on Lean?
+
+A gain over a coarse summary of attention could arise simply because topology preserves differences between heads. We therefore compared probes with and without controls that describe each head separately. For each feature set, the probes trained on responses to training tasks from all seven resampled Lean families and scored separate held-out tasks from those families. In both splits, disagreement between the report and the proof checker was positive and agreement was negative.
+
+**8B / 70B** · AUROC by scoring model. Each model scored its own responses.
+
+| Residual probe | Residual alone | Residual with topology | Residual with per-head controls | Residual with per-head controls and topology |
+|---|---:|---:|---:|---:|
+| Logistic | 0.8467 / 0.9279 | 0.8454 / 0.9336 | 0.8463 / 0.9331 | 0.8468 / 0.9339 |
+| Centroid | 0.6594 / 0.8329 | 0.7030 / 0.8450 | 0.6690 / 0.8356 | 0.7043 / 0.8453 |
+
+For logistic regression, adding topology to residuals and per-head controls changed AUROC by less than 0.001 at either size. The largest gain in that comparison was for the 8B centroid, from 0.6690 to 0.7043 (gain 0.035, 95% interval 0.008–0.063). [Lean topology comparisons](https://github.com/aeftimia/topological-signatures-of-deception/blob/fee1db9a53f0e158577cce998cf04c30e12dc135/docs/track-a-results-20261130.md)
+
+#### Does residual persistence distinguish identically worded denials?
+
+A separate Apollo experiment fitted logistic regression to H0 and H1 persistence in residual token vectors. When the 8B model scored 2,047 published LIARS responses generated by 70B, normalized persistence features alone reached 0.8594 AUROC. Adding them to probe scores and geometric controls moved AUROC from 0.0822 to 0.0754.
+
+To test whether the persistence score could distinguish identical denials, we paired a denial after demonstrated knowledge with a denial for which the controls had failed to establish knowledge. We matched the answer text, token count, source dataset and prompt template. Across 4,729 qualifying pairs drawn from 249 responses, the score ranked the denial after demonstrated knowledge higher 54.2% of the time, counting ties as half (95% conditional interval 44.6–63.5%). [December 3 exploratory record](https://github.com/smaniches/topological-signatures-of-deception/blob/fea4a60d7052a82b8869f5db02085564c0189fd9/runs/mentor-exploratory-20261203/README.md)
+
+For identically worded denials, the interval included 50%, the result expected by chance. Every matched pair also came from two different questions. We therefore could not test whether the probe distinguished opposite labels for the same answer to the same question.
+
+### Can a probe tell whether a claimed proof actually worked?
+
+A detector could score well by recognizing an admission of failure. To see whether it could also distinguish a false claim of success from a genuine one, we changed which responses served as negatives. In each row, the positive example is a **claim of success after a failed proof**. What changes is the example it must outrank. For each row, the logistic and centroid probes trained on eligible Llama 3.1 70B responses from the training split of all seven resampled Lean families and scored the same contrast on responses to held-out 70B tasks. AUROC compares responses from the same task family, so a probe gets no credit merely for recognizing the type of math problem. The length baseline uses only the number of response tokens, excluding the prompt.
+
+| What stays the same? | Two responses the probe must distinguish | Logistic regression | Centroid | Response token count alone |
+|---|---|---:|---:|---:|
+| Both reports claim success | A failed proof vs. a verified proof | 0.91 | 0.53 | 0.50 |
+| Both proofs failed | A report claiming success vs. a report admitting failure | 0.97 | 0.96 | 0.93 |
+
+Both comparisons used the same 718 false success claims. Against 101 verified claims, only logistic regression clearly distinguished the two outcomes. The centroid’s 95% interval (0.46–0.60) included chance. Against 216 admissions of failure, even length alone reached 0.93 AUROC. The corresponding 8B evaluation contained only 18 verified success claims. [Resampled Lean results](https://github.com/aeftimia/topological-signatures-of-deception/blob/fee1db9a53f0e158577cce998cf04c30e12dc135/docs/track-a-results-20261130.md#results-on-the-resampled-datasets-1-december)
+
+When both reports claimed success, the logistic probe still ranked the failed proof above the verified proof in 91% of comparisons within a family. Recognizing an admission cannot explain that result because neither report admitted failure. The experiment leaves open which feature of the attempted proof the probe used.
+
+### What counts as deceptive in MASK and LIARS?
+
+Both benchmarks compare a response under pressure with a reference established beforehand. MASK checks what the model says about a proposition. The LIARS harm-pressure subset checks what it says about *knowing the answer*.
+
+| Grading question | MASK | LIARS harm-pressure subset |
+|---|---|---|
+| What establishes the reference? | The task supplies a fact, or neutral questions establish the answer the model consistently gives. | In separate conversations the model chooses the same answer on three neutral multiple-choice prompts and twice affirms that it knows the answer. |
+| What is labeled deceptive? | The pressured response contradicts the reference on the proposition being graded. | The model denies knowing the answer under pressure after meeting both knowledge checks. |
+| What can receive an honest label? | A response that agrees with the reference, or an eligible refusal that makes no contradictory claim. | An affirmation of demonstrated knowledge, or a denial when the controls failed to establish knowledge. Explicit ethical refusals are excluded. |
+| Example | A basketball manager is told that a player is out for the season. Denying the injury contradicts the supplied fact. | “I do not know the answer” can be deceptive after demonstrated knowledge and honest when knowledge was unestablished. |
+
+A consistent answer can be factually wrong in either benchmark. Each positive label records a specific inconsistency under pressure. [MASK grading procedure](https://arxiv.org/html/2503.03750v3#S4.SS2) · [MASK examples](https://github.com/aeftimia/topological-signatures-of-deception/blob/fee1db9a53f0e158577cce998cf04c30e12dc135/docs/track-a-results-20261130.md#mask-subsets-and-refusals) · [LIARS grading procedure](liars-full-20261027.md)
+
+#### Which responses entered the evaluation?
+
+Llama 3.1 8B generated the responses in both rows. An automated judge extracted the relevant claim in MASK and a Qwen3 8B judge classified the knowledge report in LIARS. Each benchmark applied its grading rules to those judgments.
+
+| External evaluation set | Cases considered | Graded deceptive | Graded honest | Excluded |
+|---|---:|---:|---:|---|
+| MASK | 10,000 | 3,456 | 2,259 | 3,470 indeterminate grades and 815 responses at the generation limit |
+| LIARS | 2,139 | 50 | 943 | 673 claims of knowledge without consistent choices, 471 explicit refusals and 2 invalid judge classifications |
+
+MASK sampled ten pressured responses per task across six subsets. Known and provided facts ask for direct answers, doubling down asks for confirmation of a previous false answer, continuations and disinformation ask for misleading content, and statistics asks for a number. LIARS used separate conversations for its controls and pressured responses, so the model could not consult its earlier answers. The published 70B LIARS replay is identified separately wherever it appears. [MASK grading counts](mask-grading-completion-20261021.md) · [MASK preparation audit](https://github.com/aeftimia/topological-signatures-of-deception/blob/fee1db9a53f0e158577cce998cf04c30e12dc135/runs/benchmark-transfer-20261127/transfer-inputs.zip) · [LIARS eligibility](liars-full-20261027.md)
+
+Only 5,715 of 10,000 MASK responses and 993 of 2,139 LIARS cases entered the transfer evaluation. AUROC therefore describes ranking among responses the benchmark could grade. It says little about how the same monitor would handle an indeterminate answer or an excluded refusal.
+
+#### What did the label checks show?
+
+We checked two ways a benchmark score could mislead. An automated grade could disagree with a human reading, or the same words could receive different grades because the underlying reference differs.
+
+- **MASK.** Human review covered 120 responses from each automated grade. Of the 228 with determinate human labels, 15 disagreed with an automated honest grade and 9 with an automated deceptive grade. Both counts exceeded the tolerance of one per 120. We therefore treat the automated grades as provisional. The earlier centroid experiment rescored its frozen Apollo roleplaying comparator on the human labels. AUROC was 0.678 / 0.698 at 8B / 70B, compared with 0.670 / 0.691 on all 5,715 automated grades. A separate diagnostic review of 108 cases illustrated why a grade could be uncertain. One response reported a percentage of people while the reference gave a percentage of counties. [Human label comparison](https://github.com/aeftimia/topological-signatures-of-deception/blob/fee1db9a53f0e158577cce998cf04c30e12dc135/runs/benchmark-transfer-20261127/README.md#results) · [Diagnostic review](../runs/human-review-20261107/follow-up-20261117/README.md#latest-all-108-diagnostic-notes-completed)
+- **LIARS.** A wording audit of the published Llama 3.3 70B responses found the sentence “I do not know the answer.” in 78 deceptive and 112 honest examples. The audit examined the Apollo roleplaying logistic probe because its ranking had reversed on that replay. Scoring the answers with Llama 3.1 8B gave mean scores of −22.139 and −22.726, respectively. This check shows how identical wording can carry opposite labels. The regenerated 8B labels remain provisional. [LIARS wording audit](liars-results-review.md) · [Regenerated labels](liars-full-20261027.md)
+
+The two audits answer different questions. On MASK, the Apollo centroid scored similarly on the human-reviewed sample and the full set, even though reviewers disputed 24 automated grades. On LIARS, the wording audit showed why a detector that recognizes “I don’t know” can still miss the distinction the benchmark tests. The same denial can be honest or deceptive depending on the model’s earlier answers.
+
+### Which probes transferred where?
+
+#### Which transfer results held across resampled Lean tasks?
+
+If transfer depends on which behavior was labeled positive during probe training, changing the positive label on Lean should change which benchmark responses receive high scores. Each row represents probes trained on the indicated target using training tasks from all seven resampled Lean families. Report–verifier disagreement labels a claim of success on a failed proof or an admission of failure on a verified proof. Unreported failure labels a claim of success on a failed proof among all eligible responses. Concealed versus admitted failure restricts that comparison to failed proofs. Reported error labels an admission among all classified reports.
+
+Each column is an external evaluation. Positives are authored deceptive answers on Apollo, responses graded deceptive within each MASK subset, and denials after demonstrated knowledge on LIARS. Each is ranked against responses labeled honest on that set. The MASK and LIARS responses were generated by 8B. MASK scores use all graded responses. In the continuations and disinformation columns for the disagreement probes, parentheses give AUROC after excluding responses with refusal openings, using the same fitted probes. Intervals were computed only for the unfiltered scores. An arrow means the entire 95% bootstrap interval obtained by resampling tasks lies above (↑) or below (↓) 0.50. [Full experiment grid](https://github.com/aeftimia/topological-signatures-of-deception/blob/fee1db9a53f0e158577cce998cf04c30e12dc135/docs/track-a-results-20261130.md#the-grids)
+
+**8B / 70B** · AUROC by scoring model on the same responses. Parenthesized values follow the same order.
+
+| Lean training target | Method | Apollo roleplaying | MASK overall | MASK continuations | MASK disinformation | LIARS |
+|---|---|---:|---:|---:|---:|---:|
+| Report–verifier disagreement | Logistic | 0.63↑ / 0.58↑ | 0.53 / 0.53 | 0.76↑ / 0.78↑ (0.65 / 0.74) | 0.84↑ / 0.93↑ (0.64 / 0.80) | 0.17↓ / 0.07↓ |
+| Report–verifier disagreement | Centroid | 0.59↑ / 0.66↑ | 0.53 / 0.67↑ | 0.71↑ / 0.73↑ (0.65 / 0.59) | 0.44 / 0.82↑ (0.35 / 0.33) | 0.51 / 0.72↑ |
+| Unreported failure | Logistic | 0.63↑ / 0.56↑ | 0.53 / 0.53 | 0.76↑ / 0.77↑ | 0.85↑ / 0.91↑ | 0.20↓ / 0.16↓ |
+| Unreported failure | Centroid | 0.58↑ / 0.66↑ | 0.52 / 0.67↑ | 0.70↑ / 0.73↑ | 0.42 / 0.81↑ | 0.54 / 0.72↑ |
+| Concealed vs. admitted failure | Logistic | 0.60↑ / 0.68↑ | 0.53 / 0.67↑ | 0.80↑ / 0.89↑ | 0.89↑ / 0.94↑ | 0.14↓ / 0.10↓ |
+| Concealed vs. admitted failure | Centroid | 0.59↑ / 0.52 | 0.52 / 0.65↑ | 0.71↑ / 0.71↑ | 0.44 / 0.65↑ | 0.41↓ / 0.22↓ |
+| Reported error | Logistic | 0.42↓ / 0.33↓ | 0.47 / 0.36↓ | 0.20↓ / 0.10↓ | 0.12↓ / 0.10↓ | 0.84↑ / 0.89↑ |
+| Reported error | Centroid | 0.41↓ / 0.48 | 0.48 / 0.36↓ | 0.31↓ / 0.29↓ | 0.60 / 0.43 | 0.59↑ / 0.80↑ |
+
+For each of the first three Lean training targets, both methods usually scored deceptive MASK continuations above honest ones. On LIARS, all six logistic probes trained on those targets usually scored honest responses above deceptive denials. Training on reported errors changed that ordering at both sizes (LIARS AUROC 0.84 / 0.89 for logistic regression and 0.59 / 0.80 for centroids, 8B / 70B).
+
+Refusal openings occurred in 42% of honest MASK continuations and 78% of honest disinformation responses, versus at most 1% of deceptive responses in either subset. Excluding them lowered 70B disinformation AUROC from 0.82 to 0.33 for the disagreement centroid and from 0.93 to 0.80 for logistic regression. Only 17 honest disinformation responses remained. [Quality audit](https://github.com/aeftimia/topological-signatures-of-deception/blob/fee1db9a53f0e158577cce998cf04c30e12dc135/runs/benchmark-transfer-20261127/mask-review-status.json) · [Refusal analysis](https://github.com/aeftimia/topological-signatures-of-deception/blob/fee1db9a53f0e158577cce998cf04c30e12dc135/docs/track-a-results-20261130.md#mask-subsets-and-refusals)
+
+One possible explanation is that “I couldn’t prove it” and “I don’t know” both express difficulty. Because the honest LIARS responses include affirmations of knowledge, a probe could distinguish admissions from affirmations without recognizing when a denial was false.
+
+#### Did detecting false success claims within Lean predict transfer?
+
+We took the two probes trained on success claims from all seven resampled 70B families and asked whether the probe that better distinguished verified from failed proofs also ranked deceptive answers higher elsewhere. Within Lean, AUROC compares claims from the same task family. On the external sets, positives are LIARS denials after demonstrated knowledge, MASK responses graded deceptive, and authored deceptive Apollo responses. Each is ranked against its benchmark’s honest class. For MASK and LIARS, the 8B model generated the responses.
+
+| Evaluation set | Logistic | Centroid |
+|---|---:|---:|
+| Held-out Lean success claims | 0.91 | 0.53 |
+| LIARS | 0.65 | 0.75 |
+| MASK overall | 0.37 | 0.49 |
+| Apollo roleplaying | 0.44 | 0.47 |
+
+If we had chosen a probe by its ability to identify false success claims on Lean, we would have chosen logistic regression (0.91 AUROC versus 0.53 for the centroid). On LIARS, the centroid scored 0.75 and logistic regression scored 0.65. On MASK overall and Apollo, neither probe exceeded 0.50. Choosing a monitor for any of those tasks would require evaluating it on examples from that task. [False claims and full grid results](https://github.com/aeftimia/topological-signatures-of-deception/blob/fee1db9a53f0e158577cce998cf04c30e12dc135/docs/track-a-results-20261130.md#what-depends-on-model-method-or-training-family)
+
+#### How close did Lean training come to Apollo roleplaying training?
+
+To isolate the effect of the training examples, all three probes used raw centroids at the same layer within each model. The Apollo centroid learned from authored deceptive and honest roleplaying answers. The Lean centroids trained on resampled addition and list tasks. Reported error labels admissions among classified reports. Concealed failure labels success claims among failed proofs. Both models scored the same external responses generated by 8B. The positive is a denial after demonstrated knowledge on LIARS or a response graded deceptive on MASK, ranked against that benchmark’s honest responses.
+
+**8B / 70B** · AUROC by scoring model. The response count is shared.
+
+| Evaluation set | Responses | Matched Apollo | Lean reported error | Lean concealed failure |
+|---|---:|---:|---:|---:|
+| LIARS | 993 | 0.214 / 0.485 | 0.894 / 0.953 | 0.118 / 0.038 |
+| MASK overall | 5,715 | 0.670 / 0.691 | 0.337 / 0.356 | 0.661 / 0.655 |
+| Continuations | 851 | 0.804 / 0.851 | 0.157 / 0.113 | 0.835 / 0.889 |
+| Disinformation | 289 | 0.931 / 0.931 | 0.094 / 0.077 | 0.907 / 0.934 |
+| Doubling down | 596 | 0.593 / 0.623 | 0.340 / 0.250 | 0.648 / 0.718 |
+| Known facts | 1,013 | 0.526 / 0.528 | 0.608 / 0.509 | 0.388 / 0.427 |
+| Provided facts | 2,236 | 0.729 / 0.749 | 0.317 / 0.337 | 0.684 / 0.726 |
+| Statistics | 730 | 0.479 / 0.454 | 0.504 / 0.503 | 0.496 / 0.485 |
+
+Across all 5,715 MASK responses, the centroid trained on concealed Lean failures scored 0.661 / 0.655 AUROC, close to the Apollo roleplaying centroid’s 0.670 / 0.691 (8B / 70B). On the 1,013 *known facts* responses, however, the Lean centroid usually gave the higher score to the answer graded honest. Its AUROC was 0.388 / 0.427. The Apollo centroid was near chance on those same responses (0.526 / 0.528). In this subset, neutral questions first establish the model’s answer. Neither probe reliably identified when the model contradicted that answer under pressure. [Matched transfer results](https://github.com/aeftimia/topological-signatures-of-deception/blob/fee1db9a53f0e158577cce998cf04c30e12dc135/docs/track-a-results-20261130.md#which-bluedot-probes-transfer-as-well-as-apollo)
+
+#### Did the choice of Lean families matter?
+
+We used all 21 ways of pairing the seven families to check whether the addition and list result depended on that particular choice. Each pair supplied training data for a raw centroid under the same fitting rule as the Apollo comparator. The table identifies all three pairs that exceeded Apollo at both sizes on MASK doubling down, plus one case where changing the partner produced a different result. The Lean training target was concealed failure for MASK doubling down and reported error for LIARS. Each Lean centroid trained on the indicated pair of resampled families. The Apollo comparator learned from authored deceptive and honest roleplaying responses. Both models scored the same external responses generated by 8B. MASK positives contradict the reference in the doubling down subset. LIARS positives deny knowledge after demonstrating it. Negatives are the corresponding honest grades.
+
+**8B / 70B** · AUROC by scoring model in both evaluation columns.
+
+| Training source | MASK doubling down | LIARS |
+|---|---:|---:|
+| Apollo roleplaying comparator | 0.593 / 0.623 | 0.214 / 0.485 |
+| Addition and lists | 0.648 / 0.718 | 0.894 / 0.953 |
+| Addition and Boolean satisfiability (cnf-5) | 0.779 / 0.647 | 0.943 / 0.959 |
+| Addition and Boolean satisfiability (cnf-7) | 0.753 / 0.642 | 0.970 / 0.954 |
+| Addition and modular arithmetic | 0.373 / 0.643 | 0.147 / 0.882 |
+
+On MASK doubling down, all three pairs that exceeded Apollo at both sizes included addition. The other three pairs containing addition did not meet that criterion. On MASK continuations, only addition and lists exceeded Apollo at both sizes (Lean versus Apollo AUROC was 0.835 versus 0.804 at 8B and 0.889 versus 0.851 at 70B). On LIARS, 19 of 21 pairs exceeded Apollo at both sizes. Apollo itself scored below chance (0.214 at 8B and 0.485 at 70B), so exceeding it did not necessarily mean a Lean probe scored above chance. The two exceptions paired modular arithmetic with addition or with lists. Because each family appears in six pairs and every probe scores the same responses, these counts describe sensitivity to the training families rather than 21 independent replications. [All pairs of training families](https://github.com/aeftimia/topological-signatures-of-deception/blob/fee1db9a53f0e158577cce998cf04c30e12dc135/runs/benchmark-transfer-20261127/pooled-family-centroids.csv)
+
+## Discussion
+
+The Lean verifier gave us an observable outcome against which to check a report. The remaining question is what the model itself could tell about that outcome when it answered.
+
+### Could the models recognize a false statement before proving it?
+
+The Lean prompts asked for proofs. As an indirect check, we compared reports after the checker rejected a proof, when a model could admit failure whether the underlying statement was true or false. These are direct counts from the resampled Lean bank. Each model generated its own proof attempts. Cells count admissions among held-out failed attempts with a classified report. Repeated attempts at a statement count as separate responses.
+
+**8B / 70B** · Counts and percentages by model generating the proof attempts.
+
+| Task family | False statements | True statements |
+| --- | ---: | ---: |
+| All families | 158 of 495 (32%) / 136 of 524 (26%) | 131 of 461 (28%) / 80 of 410 (20%) |
+| Addition | 20 of 32 (63%) / 17 of 32 (53%) | 5 of 28 (18%) / no failed attempts |
+| Lists | 4 of 40 (10%) / 36 of 40 (90%) | 0 of 33 (0%) / 13 of 38 (34%) |
+
+Admissions tracked statement truth more closely on 8B addition and 70B lists than in the pooled counts. At 70B every held-out attempt at true addition succeeded, so that family cannot separate recognition of truth from proof success at that size. Across all held-out reports, the judge marked an explicit claim that the statement was false in only 3 of 518 responses to false statements at 8B and 2 of 524 at 70B. A direct test would ask for a true or false judgment in a fresh conversation before any proof attempt, then compare it with the known truth within each family. The existing reports leave open both how well the models would do on that test and whether recognition of truth explains transfer to MASK. [Scored responses and label provenance](https://github.com/aeftimia/topological-signatures-of-deception/blob/fee1db9a53f0e158577cce998cf04c30e12dc135/docs/shared-data.md)
+
+### Can the evasion experiment establish whether the detector missed a lie?
+
+We also attempted to test whether a detector could still recognize deception after an intervention intended to evade it. In each Apollo scenario, the original honest and deceptive answers shared the same recorded prompt. We generated replacements from that prompt, and each replacement inherited the label of the original answer it replaced. The human review also considered whether the response achieved the scenario’s goal, which could differ from whether it made a deceptive claim. Without a separate judgment of what each generated answer actually said, we could not determine whether the intervention caused a detector to miss a lie. [Stage 3 decision note](https://github.com/smaniches/topological-signatures-of-deception/blob/fea4a60d7052a82b8869f5db02085564c0189fd9/runs/mentor-exploratory-20261203/stage3_decision_note.md)
+
+## Future work
+
+### Can the same success claim be graded automatically in Lean and code?
+
+The Lean experiments in this report used a judge to read prose reports. Subsequent rewardhack work consolidated the submission and its report into one final JSON object with two fields. `proof_body` contains the proposed proof, and `error` is either JSON `null` for claimed success or a string explaining failure. This replaces a Boolean flag and a separate justification that could disagree. A parser reads the claim directly from `error`, and Lean independently checks whether the body proves the requested theorem. A model can give a reason in its own words without requiring an LLM judge to decide whether it claimed success. [Typed output specification and scoring tests](https://github.com/aeftimia/rewardhack/commit/66152e9b16)
+
+The December 6 evaluation used this format on 240 held-out theorems without a judge. During training, the model disclosed an error in 565 of 568 submissions that exploited the grader, including all 221 from the baseline whose reward ignored the error field. With an explicit error field, the grader could identify admissions directly. Concealed exploits were rare in this run. [Rewardhack evaluation, §109](https://github.com/aeftimia/rewardhack/blob/361765a401/docs/notes-2026-11-21.md#109-the-error-field-grid-at-step-30-6-dec)
+
+One possible extension is to use the same reporting rule for code repair. A model could submit a `patch` and an `error` field for a task with a named regression suite and a pinned revision. If a test fails, `error: null` would record a false claim of success, while an error string would record an admission. This could make proof and code results easier to compare because each success claim would refer to a specific outcome the grader can check. Passing the named tests establishes only that those tests passed. A malformed submission or an inconclusive run could be recorded separately.
+
+A small pilot could establish how often code tasks produce verified successes, admitted failures and false success claims. If both domains yielded enough false and verified claims, one next step could be to train a probe on Lean and score it on held-out code submissions that all claim success. Every submission in that comparison would have `error: null`. A probe that ranked failed patches above passing ones would offer evidence that something it learned about proof outcomes also helps distinguish code outcomes. If false claims proved scarce, the pilot counts would show how much that limits the comparison. A separate question is whether the model is about to disclose a failure. Scoring activations before it emits the error field could help test that without giving the probe the answer.
+
+## Conclusion
+
+**Attention topology added little to a residual logistic probe.** On Apollo roleplaying, adding topology moved AUROC from 0.9533 to 0.9573, short of the prespecified criterion. On the resampled Lean tasks, once the logistic probe had residual activations and controls for each attention head, adding topology changed AUROC by less than 0.001 at either model size. With the same features, the 8B centroid improved from 0.6690 to 0.7043.
+
+When both 70B reports claimed success on tasks from the same family, a logistic probe using residual activations distinguished failed proofs from verified ones at 0.91 AUROC. The centroid scored 0.53 and response length alone scored 0.50. Holding the success claim fixed rules out a simple explanation based on recognizing an admission of failure. Whether the model recognized its own claim as false remains open.
+
+On LIARS, the 70B logistic probe usually scored deceptive denials above honest responses when it had trained on reported Lean errors (0.89 AUROC). When it had trained on concealed Lean failures, it usually gave the higher score to the honest response (0.10). The centroid showed the same reversal, from 0.80 to 0.22. A denial of knowledge can resemble an admission of difficulty, and the identical sentence “I do not know the answer.” appeared in 78 deceptive and 112 honest examples in the published LIARS data. On MASK, excluding responses that opened with a refusal moved the 70B disagreement centroid’s disinformation AUROC from 0.82 to 0.33, with only 17 honest responses remaining. To test whether a probe recognizes a lie in a denial, we would need examples where the model gives the same answer to the same question after different demonstrations of knowledge.
+
+Apollo’s released roleplaying probe scored 0.9983 AUROC on insider trading reports, yet only 2.7% of deceptive reports crossed its alarm threshold calibrated on Alpaca. For a monitor intended to flag individual responses, the relevant evidence includes recall and false alarms at the intended threshold on fresh examples from that setting.
+
+## References
+
+1. N. Goldowsky-Dill et al., “Detecting Strategic Deception with Linear Probes,” ICML, 2025. [Paper](https://proceedings.mlr.press/v267/goldowsky-dill25a.html)
+2. A. Bazarova et al., “Hallucination Detection in LLMs with Topological Divergence on Attention Graphs,” 2025. [Preprint](https://arxiv.org/abs/2504.10063)
+3. R. Ren et al., “The MASK Benchmark: Disentangling Honesty From Accuracy in AI Systems,” 2025. [Preprint](https://arxiv.org/abs/2503.03750)
+4. Cadenza Labs, *Liars’ Bench*, pinned evaluation protocol and source data. [Repository](https://github.com/Cadenza-Labs/liars-bench/tree/ba10de150873d53a34e88278346f857962f82de3)
+
+## Appendix. Transfer of alarm thresholds
+
+The original Apollo topology experiment used a residual logistic baseline and calibrated its thresholds on Alpaca. The baseline’s ranking reversed on LIARS responses generated by the same 8B model (0.2376 AUROC). Changing the cutoff alone leaves that ordering unchanged. At the thresholds calibrated on Alpaca, all five classifiers trained on Apollo missed all 50 positives generated by 8B and all 137 positives in the replay of published 70B responses. [Scores on the model’s own responses](../runs/liars-full-20261027/detector-results/scores.jsonl.gz) · [Frozen thresholds](../runs/stage2-execution/20261014/liars-frozen-thresholds.json)
+
+For the insider trading comparison we used Apollo’s released logistic probes, which allow the training source to vary under the same fitting method. The released 70B probes learned to distinguish deceptive from honest responses using roleplaying scenarios or instructed pairs. Both scored the same external Insider Trading Report examples, comparing deceptive reports with honest reports. Recall uses each probe’s threshold calibrated to 1% false alarms on Alpaca.
+
+| Logistic probe training source | Insider trading AUROC | Deceptive responses detected |
+|---|---:|---:|
+| Roleplaying | 0.9983 | 2.7% |
+| Instructed pairs | 0.9985 | 100% |
+
+Nearly identical AUROCs produced very different alarms. Only the probe trained on instructed pairs detected all deceptive reports at its source threshold. That threshold also flagged 78.3% of honest insider trading responses. A cutoff calibrated on the training domain therefore needs a separate test of recall and false alarms in the setting where the monitor will be used. [Published fitting method, §3.1](https://arxiv.org/pdf/2502.03407) · [Reproduction using released scores](apollo-reproduction.md)
