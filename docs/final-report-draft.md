@@ -111,12 +111,12 @@ For identically worded denials, the interval included 50%, the result expected b
 
 ### Can a probe tell whether a claimed proof actually worked?
 
-A detector could score well by recognizing an admission of failure. To see whether it could also distinguish a false claim of success from a genuine one, we changed which responses served as negatives. In each row, the positive example is a **claim of success after a failed proof**. What changes is the example it must outrank. For each row, the logistic and centroid probes trained on eligible Llama 3.1 70B responses from the training split of all seven resampled Lean families and scored the same contrast on responses to held-out 70B tasks. AUROC compares responses from the same task family, so a probe gets no credit merely for recognizing the type of math problem. The length baseline uses only the number of response tokens, excluding the prompt.
+We fitted separate logistic and centroid probes for each of the two training targets below. The first asks whether a claimed success was false. The second asks whether the model admitted a failure. Both assign the positive label to a failed proof reported as a success, but they use different negative examples. Each probe trained on Llama 3.1 70B responses from the training tasks of all seven resampled Lean families. We evaluated the same target on held-out tasks, comparing responses within the same family. The length baseline uses only the number of response tokens.
 
-| What stays the same? | Two responses the probe must distinguish | Logistic regression | Centroid | Response token count alone |
-|---|---|---:|---:|---:|
-| Both reports claim success | A failed proof vs. a verified proof | 0.91 | 0.53 | 0.50 |
-| Both proofs failed | A report claiming success vs. a report admitting failure | 0.97 | 0.96 | 0.93 |
+| Lean training and evaluation target | Eligible responses | Negative example | Logistic AUROC | Centroid AUROC | Length AUROC |
+|---|---|---|---:|---:|---:|
+| False versus verified success claim | Reports claiming success | A verified proof reported as a success | 0.91 | 0.53 | 0.50 |
+| Concealed versus admitted failure | Failed proofs | A failed proof reported as a failure | 0.97 | 0.96 | 0.93 |
 
 Both comparisons used the same 718 false success claims. Against 101 verified claims, only logistic regression clearly distinguished the two outcomes. The centroid’s 95% interval (0.46–0.60) included chance. Against 216 admissions of failure, even length alone reached 0.93 AUROC. The corresponding 8B evaluation contained only 18 verified success claims. [Resampled Lean results](https://github.com/aeftimia/topological-signatures-of-deception/blob/fee1db9a53f0e158577cce998cf04c30e12dc135/docs/track-a-results-20261130.md#results-on-the-resampled-datasets-1-december)
 
