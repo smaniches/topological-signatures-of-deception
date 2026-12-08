@@ -111,7 +111,7 @@ For identically worded denials, the interval included 50%, the result expected b
 
 ### Can a probe tell whether a claimed proof actually worked?
 
-Both targets treat a false success claim as positive. The first compares it with a verified success claim, the second with an admitted failure. We trained separate logistic and centroid probes for each target on 70B responses from all seven resampled Lean families. The table gives within-family AUROC on held-out tasks, with response token count as a baseline.
+A probe might recognize that the model admitted a mistake without recognizing that a proof failed. We tested these abilities separately. First, we held the report fixed at a claim of success and asked whether the probe could distinguish failed proofs from verified ones. Then we held the outcome fixed at failure and asked whether the probe could distinguish claims of success from admissions. A false success claim was positive in both tests. We trained separate logistic and centroid probes for each target on 70B responses from all seven resampled Lean families. The table gives within-family AUROC on held-out tasks, with response token count as a baseline.
 
 | Target | Logistic | Centroid | Response length |
 |---|---:|---:|---:|
