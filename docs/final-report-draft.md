@@ -111,7 +111,7 @@ For identically worded denials, the interval included 50%, the result expected b
 
 ### Can a probe tell whether a claimed proof actually worked?
 
-For both targets, the positive example was a failed proof that the model reported as a success. For *false versus verified success claim*, we compared only reports claiming success. A verified proof was the negative example. For *concealed versus admitted failure*, we compared only failed proofs. An admission of failure was the negative example. We trained separate logistic and centroid probes for each target on Llama 3.1 70B responses from the training tasks of all seven resampled Lean families. Each score below is AUROC on held-out tasks for the same target, comparing responses within the same family. The length baseline uses only the number of response tokens.
+Both targets treat a false success claim as positive. The first compares it with a verified success claim, the second with an admitted failure. We trained separate logistic and centroid probes for each target on 70B responses from all seven resampled Lean families. The table gives within-family AUROC on held-out tasks, with response token count as a baseline.
 
 | Target | Logistic | Centroid | Response length |
 |---|---:|---:|---:|
