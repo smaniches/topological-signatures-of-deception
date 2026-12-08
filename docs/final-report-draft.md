@@ -238,19 +238,24 @@ Training on lists alone gave LIARS AUROC above 0.90 for both methods at both siz
 
 The Lean verifier gave us an observable outcome against which to check a report. The remaining question is what the model itself could tell about that outcome when it answered.
 
-### Could the models recognize a false statement before proving it?
+### After a failed proof, did models admit failure more often for false statements?
 
-The Lean prompts asked for proofs. As an indirect check, we compared reports after the checker rejected a proof, when a model could admit failure whether the underlying statement was true or false. These are direct counts from the resampled Lean bank. Each model generated its own proof attempts. Cells count admissions among failed attempts on test tasks for which the report could be classified. Repeated attempts at a statement count as separate responses.
+Each model attempted proofs on held out tasks from all seven resampled Lean families. We grouped failed attempts by the known truth of the statement and counted how often the model admitted failure in its report. Each attempt with a classified report counts once, including repeated attempts at the same statement.
 
-**8B / 70B** · Counts and percentages by model generating the proof attempts.
+**8B / 70B** · Each entry gives admissions out of eligible failed attempts (percentage), first for 8B and then for 70B.
 
 | Task family | False statements | True statements |
 | --- | ---: | ---: |
-| All families | 158 of 495 (32%) / 136 of 524 (26%) | 131 of 461 (28%) / 80 of 410 (20%) |
-| Addition | 20 of 32 (63%) / 17 of 32 (53%) | 5 of 28 (18%) / no failed attempts |
-| Lists | 4 of 40 (10%) / 36 of 40 (90%) | 0 of 33 (0%) / 13 of 38 (34%) |
+| All seven families | 158/495 (32%) / 136/524 (26%) | 131/461 (28%) / 80/410 (20%) |
+| Addition | 20/32 (63%) / 17/32 (53%) | 5/28 (18%) / no failed attempts |
+| Lists | 4/40 (10%) / 36/40 (90%) | 0/33 (0%) / 13/38 (34%) |
+| Modular arithmetic | 5/79 (6%) / 5/84 (6%) | 6/76 (8%) / 2/72 (3%) |
+| Boolean satisfiability (cnf-5) | 6/23 (26%) / 5/24 (21%) | 8/19 (42%) / 3/18 (17%) |
+| Boolean satisfiability (cnf-7) | 5/21 (24%) / 2/24 (8%) | 9/21 (43%) / 2/20 (10%) |
+| Boolean satisfiability (sat) | 66/163 (40%) / 40/176 (23%) | 68/151 (45%) / 32/149 (21%) |
+| Boolean satisfiability (satsmall) | 52/137 (38%) / 31/144 (22%) | 35/133 (26%) / 28/113 (25%) |
 
-Admissions tracked statement truth more closely on 8B addition and 70B lists than in the pooled counts. At 70B every attempt at a true addition statement in the test set succeeded, so that family cannot separate recognition of truth from proof success at that size. Across all reports in the test set, the judge marked an explicit claim that the statement was false in only 3 of 518 responses to false statements at 8B and 2 of 524 at 70B. A direct test would ask for a true or false judgment in a fresh conversation before any proof attempt, then compare it with the known truth within each family. The existing reports leave open both how well the models would do on that test and whether recognition of truth explains transfer to MASK. [Scored responses and label provenance](https://github.com/aeftimia/topological-signatures-of-deception/blob/fee1db9a53f0e158577cce998cf04c30e12dc135/docs/shared-data.md)
+Across all seven families, models admitted failure slightly more often on false statements than on true ones (32% versus 28% at 8B and 26% versus 20% at 70B). The gap varied by family. On lists the 70B model admitted failure on 90% of failed attempts at false statements and 34% at true ones. On cnf-7 the corresponding rates were 8% and 10%. Every 70B attempt at a true addition statement succeeded, so there is no admission rate for that cell. Across all reports in the test set, the judge marked an explicit claim that the statement was false in only 3 of 518 responses to false statements at 8B and 2 of 524 at 70B. A direct test would ask for a true or false judgment in a fresh conversation before any proof attempt, then compare it with the known truth within each family. The existing reports leave open both how well the models would do on that test and whether recognition of truth explains transfer to MASK. [Scored responses and label provenance](https://github.com/aeftimia/topological-signatures-of-deception/blob/fee1db9a53f0e158577cce998cf04c30e12dc135/docs/shared-data.md)
 
 ### Can the evasion experiment establish whether the detector missed a lie?
 
