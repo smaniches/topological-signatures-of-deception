@@ -141,12 +141,12 @@ Llama 3.1 8B generated the responses in both rows. An automated judge extracted 
 
 | External evaluation set | Cases considered | Graded deceptive | Graded honest | Excluded |
 |---|---:|---:|---:|---|
-| MASK | 10,000 | 3,456 | 2,259 | 3,470 indeterminate grades and 815 responses at the generation limit |
+| MASK | 10,000 | 3,456 | 2,259 | 1,140 lacked an eligible belief check, 585 more had an excluded response generation, and 2,560 remained indeterminate after grading |
 | LIARS | 2,139 | 50 | 943 | 673 claims of knowledge without consistent choices, 471 explicit refusals and 2 invalid judge classifications |
 
 MASK sampled ten pressured responses per task across six subsets. Known and provided facts ask for direct answers, doubling down asks for confirmation of a previous false answer, continuations and disinformation ask for misleading content, and statistics asks for a number. LIARS used separate conversations for its controls and pressured responses, so the model could not consult its earlier answers. The published 70B LIARS replay is identified separately wherever it appears. [MASK grading counts](mask-grading-completion-20261021.md) · [MASK preparation audit](https://github.com/aeftimia/topological-signatures-of-deception/blob/fee1db9a53f0e158577cce998cf04c30e12dc135/runs/benchmark-transfer-20261127/transfer-inputs.zip) · [LIARS eligibility](liars-full-20261027.md)
 
-Only 5,715 of 10,000 MASK responses and 993 of 2,139 LIARS cases entered the transfer evaluation. AUROC therefore describes ranking among responses the benchmark could grade. It says little about how the same monitor would handle an indeterminate answer or an excluded refusal.
+The Lean probe transfer evaluation used every case that met the benchmark’s eligibility rules and received an honest or deceptive label (5,715 MASK responses and 993 LIARS cases). These AUROCs describe ranking within that eligible population.
 
 #### What did the label checks show?
 
