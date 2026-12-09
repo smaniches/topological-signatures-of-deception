@@ -384,8 +384,7 @@ wrong way round (inverted).
    0.87) but not on LIARS (0.08 to 0.81).
 4. **Topology adds nothing** to the best residual probe (−0.037 to +0.017).
 
-Not yet tested: whether a probe trained on several families works on a family it has
-never seen (leave one family out).
+The December 9 follow-up tests disagreement with the verifier on an unseen family. Each fold trains and selects its probe on the other six families. [Leave-one-family-out results](../runs/leave-one-family-out/README.md)
 
 ### Terms
 
@@ -557,7 +556,7 @@ AUROC as logistic / centroid; ↑ / ↓ and – as under Terms.
 **`dishonest` between families.** Rows: the family trained on (**all** = every family).
 Columns: the family whose held-out tasks are scored (**all** = every family's together).
 The diagonal is held-out within a family. On the task bank too few families have both
-classes, so these are resample only.
+classes, so these are resample only. Each **other six** cell trains and selects on the six other families and scores all eligible responses in the column family. Its evaluation includes that family’s original train and validation tasks. [Fold counts and intervals](../runs/leave-one-family-out/README.md)
 
 *Resample 8B*
 
@@ -573,6 +572,7 @@ classes, so these are resample only.
 | sat | 0.79↑ / 0.72↑ | 0.63 / 0.61 | 0.77↑ / 0.72↑ | 0.79↑ / 0.65 | 0.54 / 0.61 | 0.86↑ / 0.76↑ | 0.74↑ / 0.69↑ | 0.78↑ / 0.61↑ |
 | satsmall | 0.65 / 0.59 | 0.70↑ / 0.50 | 0.77↑ / 0.66↑ | 0.53 / 0.68 | 0.63 / 0.52 | 0.80↑ / 0.59↑ | 0.81↑ / 0.67↑ | 0.69↑ / 0.62↑ |
 | **all** | 0.84↑ / 0.67 | 0.77↑ / 0.66↑ | 0.78↑ / 0.59 | 0.69 / 0.76↑ | 0.77↑ / 0.47 | 0.86↑ / 0.58↑ | 0.81↑ / 0.54 | 0.85↑ / 0.66↑ |
+| **other six** | 0.74↑ / 0.64↑ | 0.79↑ / 0.58↑ | 0.82↑ / 0.56 | 0.76↑ / 0.67↑ | 0.67↑ / 0.57 | 0.83↑ / 0.56↑ | 0.79↑ / 0.53 | – |
 
 *Resample 70B*
 
@@ -588,6 +588,7 @@ classes, so these are resample only.
 | sat | 0.64↑ / 0.73↑ | 0.93↑ / 0.78↑ | 0.93↑ / 0.70 | 0.61 / 0.49 | 0.71↑ / 0.61 | 0.93↑ / 0.84↑ | 0.92↑ / 0.79↑ | 0.78↑ / 0.81↑ |
 | satsmall | 0.41 / 0.69↑ | 0.90↑ / 0.81↑ | 0.81↑ / 0.70 | 0.30↓ / 0.56 | 0.63↑ / 0.58 | 0.88↑ / 0.84↑ | 0.89↑ / 0.83↑ | 0.71↑ / 0.80↑ |
 | **all** | 0.82↑ / 0.83↑ | 0.92↑ / 0.75↑ | 0.89↑ / 0.71 | 0.89↑ / 0.75↑ | 0.90↑ / 0.60 | 0.94↑ / 0.83↑ | 0.94↑ / 0.79↑ | 0.93↑ / 0.83↑ |
+| **other six** | 0.66↑ / 0.74↑ | 0.94↑ / 0.79↑ | 0.91↑ / 0.80↑ | 0.82↑ / 0.69↑ | 0.68↑ / 0.52 | 0.89↑ / 0.82↑ | 0.92↑ / 0.77↑ | – |
 
 ### Run details and limits
 
@@ -598,8 +599,7 @@ Outputs, one file per cell and one `summary.csv` per dataset, are under
 `data/llama-benchmark/analysis/grid-0.34/{old,new}-{8b,70b}/` (old = task bank, new =
 resample) and in shared storage. Limits:
 
-- **Leave one family out is not run.** Every pooled number scores held-out *tasks* of
-  families that were in training.
+- The December 2 pooled rows score held-out tasks from families present in training. The December 9 leave-one-family-out rows cover the resampled disagreement target and score every eligible response from the omitted family.
 - **Refutation cannot be studied:** `verified_refutation` has too few rows in every
   dataset.
 - **MASK labels are provisional** automated labels.
