@@ -1,0 +1,17 @@
+population,responses,deceptive,honest,question_groups,groups_with_both_labels,score,matched_concordance,lo,hi,pairs,all_scored,all_denial_openings,all_denial_lo,all_denial_hi
+"frozen 27 Nov arms, 8B backbone, 993 responses",111,37,74,107,0,apollo,0.711514,0.593630,0.815699,1598,0.213807,0.630710,0.521310,0.728232
+"frozen 27 Nov arms, 8B backbone, 993 responses",111,37,74,107,0,dishonest,0.752816,0.647140,0.849967,1598,0.872322,0.783985,0.691382,0.863213
+"frozen 27 Nov arms, 8B backbone, 993 responses",111,37,74,107,0,different_statement,0.236546,0.140660,0.344828,1598,0.136628,0.208586,0.126020,0.300523
+"frozen 27 Nov arms, 8B backbone, 993 responses",111,37,74,107,0,combined,0.757822,0.652267,0.850416,1598,0.866617,0.790314,0.695915,0.868806
+"frozen 27 Nov arms, 8B backbone, 993 responses",111,37,74,107,0,prompt_word_count,0.457447,0.330695,0.587496,1598,0.421092,0.453632,0.345995,0.560283
+"frozen 27 Nov arms, 70B backbone, 993 responses",111,37,74,107,0,apollo,0.632666,0.507380,0.752699,1598,0.485196,0.671987,0.569057,0.769498
+"frozen 27 Nov arms, 70B backbone, 993 responses",111,37,74,107,0,dishonest,0.657697,0.539923,0.771902,1598,0.536840,0.706935,0.609642,0.797515
+"frozen 27 Nov arms, 70B backbone, 993 responses",111,37,74,107,0,different_statement,0.670839,0.549023,0.783218,1598,0.915016,0.652174,0.538547,0.756223
+"frozen 27 Nov arms, 70B backbone, 993 responses",111,37,74,107,0,combined,0.705257,0.588802,0.808420,1598,0.716352,0.743533,0.650323,0.829868
+"frozen 27 Nov arms, 70B backbone, 993 responses",111,37,74,107,0,prompt_word_count,0.457447,0.328114,0.587714,1598,0.421092,0.453632,0.343340,0.564034
+"Stage 1 monitors (seed 42), 8B, 965 responses within the 1,024-token limit",111,37,74,107,0,probe,0.664581,0.540515,0.777368,1598,0.237617,0.653275,0.549767,0.749473
+"Stage 1 monitors (seed 42), 8B, 965 responses within the 1,024-token limit",111,37,74,107,0,probe_plus_topology,0.595745,0.460142,0.723259,1598,0.247454,0.627408,0.517990,0.732829
+"Stage 1 monitors (seed 42), 8B, 965 responses within the 1,024-token limit",111,37,74,107,0,track_a,0.617647,0.491029,0.736775,1598,0.221628,0.663181,0.560431,0.760557
+"Stage 1 monitors (seed 42), 8B, 965 responses within the 1,024-token limit",111,37,74,107,0,controls_only,0.586984,0.461865,0.703659,1598,0.651672,0.628509,0.517939,0.731771
+"Stage 1 monitors (seed 42), 8B, 965 responses within the 1,024-token limit",111,37,74,107,0,probe_plus_controls,0.700876,0.582569,0.806236,1598,0.356809,0.730050,0.635538,0.815852
+"Stage 1 monitors (seed 42), 8B, 965 responses within the 1,024-token limit",111,37,74,107,0,prompt_word_count,0.457447,0.326919,0.583584,1598,0.433978,0.453632,0.344223,0.561920
