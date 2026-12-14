@@ -31,3 +31,43 @@ alerts or deploy the candidate until its verification passes and the relevant
 advisories and runtime exposure have been checked. No GPU inference is needed
 for the archived score check; that check does not establish full GPU replay
 compatibility.
+
+## Remaining alerts: second maintenance pass
+
+The refreshed Dependabot inventory after PR #26 showed 16 open alerts
+(10 moderate, 6 low), with zero critical or high. Each of the eight
+advisories appeared in both the pilot manifest and uv.lock.
+
+| Package | Alert IDs | Fixed release |
+| --- | --- | --- |
+| opentelemetry-api (tracestate and traceparent parsing) | 138, 25, 171, 52 | 1.45.2 |
+| tornado (HTTP body/header parsing and redirects) | 167, 51, 165, 49, 172, 53, 166, 50 | 6.6.1 |
+| multidict (reference leak) | 85, 5 | 6.9.1 |
+| setuptools (Windows legacy wheel installation) | 141, 27 | 84.1.0 |
+
+The Windows-specific setuptools issue is patched rather than dismissed:
+the project supports both Linux and Windows environments. OpenTelemetry
+API, SDK, OTLP exporters and proto move together to 1.45.2; semantic
+conventions and the two newly required exporter packages use 0.66b2.
+The resolver rejected the initial nine-package allowlist because two
+exporter dependencies were missing. The subsequent run accepted exactly
+the nine updated and two added records, preserving every unrelated
+lockfile block byte for byte.
+
+Resolver evidence: https://github.com/smaniches/topological-signatures-of-deception/actions/runs/49216220250
+
+Resolved uv.lock SHA-256: `3ac65b59748f9649ed787c1786c73c81f0ec3a8ff486ffae8530170170ab5ad0`.
+
+Advisories: https://github.com/advisories/GHSA-xcq7-p3pf-p88h,
+https://github.com/advisories/GHSA-mf5v-w3w3-f6cg,
+https://github.com/advisories/GHSA-r4j5-9xpp-3985,
+https://github.com/advisories/GHSA-pcg2-g6cj-q92c,
+https://github.com/advisories/GHSA-5cjw-f85j-cv6r,
+https://github.com/advisories/GHSA-pw9p-v7r6-gx4p,
+https://github.com/advisories/GHSA-54p9-h82j-f925,
+https://github.com/advisories/GHSA-xmj3-9gf7-h52w.
+
+The final patch must pass the existing maintenance and research checks;
+only a refreshed Dependabot inventory establishes actual alert closure.
+No alerts were dismissed. Historical environments remain recoverable at
+the previously recorded scientific baseline.
