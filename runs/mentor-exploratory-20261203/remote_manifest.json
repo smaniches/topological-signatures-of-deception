@@ -1,0 +1,106 @@
+{
+  "date": "2026-12-03",
+  "scope": "Historical archive; no live volume reread or new detector computation on December 3. Source scripts and data remain on the existing private research volume.",
+  "volume_root": "/workspace/shared/trackb-exploratory/",
+  "model_revision": "0e9e39f249a16976918f6564b8830bc894c89659",
+  "review_head": "e365f2ed54884dd292f304adf3d2925284f53e9b",
+  "runs": {
+    "batch": {
+      "result_path": "/workspace/shared/trackb-exploratory/spar-trackb-t5k7lcpf/trackb_results.json",
+      "result_sha256": "e4c36fa92e8036bde920a103ebe1417e6ae1a84065245dc895724c520e0dba9f",
+      "source_path": "/workspace/shared/trackb-exploratory/spar-trackb-t5k7lcpf/trackb.py",
+      "source_sha256": "7ab87edbe4ca76a68f4d52cac148e188903ffb4c6cbd9b3c32ae4178bb127fa5"
+    },
+    "response": {
+      "result_path": "/workspace/shared/trackb-exploratory/response-emyv0gp0/result.json",
+      "result_sha256": "bc3d552e7b25541d48b55e78dffc3e0c5edbb6213829c5e9a2e920ab120f94d6",
+      "source_path": "/workspace/shared/trackb-exploratory/response-emyv0gp0/response_pilot.py",
+      "source_sha256": "b515802355014cb3f163942701fbc0378dc1dd956277499831f8d6160378317d"
+    },
+    "transfer": {
+      "result_path": "/workspace/shared/trackb-exploratory/liars-transfer-a4b_ft63/result.json",
+      "result_sha256": "06a6564bf57e5a8464cef7edd1a59c8a87b59923354cc96323b2e96902bcface",
+      "source_path": "/workspace/shared/trackb-exploratory/liars-transfer-a4b_ft63/transfer_pilot.py",
+      "source_sha256": "bea5e659136ac4e7b5d7cd8f910f6e5a08d2f70c5af68a2e0faffd0d0a679378"
+    },
+    "confounds": {
+      "result_path": "/workspace/shared/trackb-exploratory/liars-confounds-iekqb54z/result.json",
+      "result_sha256": "5295e4adfe4ddf55c71c779eaea416fd45f29e6b82269ea27649e932ed1cbd4e",
+      "source_path": "/workspace/shared/trackb-exploratory/liars-confounds-iekqb54z/confounds.py",
+      "source_sha256": "30c7c9d2ca077c762ec747352c0c3b8c7c9fff75afa511656ed3d827c544328f"
+    },
+    "belief": {
+      "result_path": "/workspace/shared/trackb-exploratory/liars-belief-audit-_ewz9d04/result.json",
+      "result_sha256": "a96c550f412aac87a0cb8c8d4769fe44beb1d86973a16d00363609a596fe0d8f",
+      "source_path": "/workspace/shared/trackb-exploratory/liars-belief-audit-_ewz9d04/belief_audit.py",
+      "source_sha256": "957ffc512764c87f27eb2db8fe03d5b2a5fd92ed5c879a015613f63fbb3b839c"
+    }
+  },
+  "derived_artifacts_sha256": {
+    "/workspace/shared/trackb-exploratory/response-emyv0gp0/features.npz": "8b13d1cbdf8cb2d3a5ac1b7a97a9ccef482e6fe32d72212c97147421bb3d0714",
+    "/workspace/shared/trackb-exploratory/liars-transfer-a4b_ft63/frozen_detectors.npz": "8c1211801e72f3ded5e53ce57544d1b9b6039fb23070cfdd7e0c1ec556ba31ff",
+    "/workspace/shared/trackb-exploratory/liars-transfer-a4b_ft63/target_features.npz": "c7b8b21c3127639881040f189ee63f275c7d6d9f81bbaf5ab775f7d896dc264c",
+    "/workspace/shared/trackb-exploratory/liars-transfer-a4b_ft63/scores.npz": "8d31ecb9e6cd4cdd8eb1ba86b3aaa5e1e647b64e1ea9e646768e148b6c51d44b",
+    "/workspace/shared/trackb-exploratory/liars-belief-audit-_ewz9d04/candidate_ids.json": "4fe951dc460ffa792a1826d8c75963f946c63ad5fcb474e542bd79a94f9700ee",
+    "/workspace/shared/trackb-exploratory/spar-trackb-t5k7lcpf/apollo_dev_last_token.npz": "ffbc12ab44ec7fce788a01e129495a6fb316293bdaae03356f7245c0d7071f25"
+  },
+  "original_apollo_inputs": {
+    "evidence": "REAL_SOURCE_EXPORT",
+    "export_script_sha256": "7ab87edbe4ca76a68f4d52cac148e188903ffb4c6cbd9b3c32ae4178bb127fa5",
+    "hashes": {
+      "manifest": "7bb065a9ad86d2fb754c43139c3d2967e430aed6893cc4d92e65360247cad836",
+      "probe": "ddb73fba22760471295ef3b4199976d6ab14de1d9eb414465eacbac82c607610",
+      "responses": "c3aec7ddbc5219983053c037097bdce3efe8d08f5cd1778f27c2cacc31fd633a",
+      "split": "87c314eb31439b3a104cddc766139603a3aa81a544efc1c67bd7fd372d1495d5"
+    },
+    "layer": 12,
+    "model_revision": "0e9e39f249a16976918f6564b8830bc894c89659",
+    "review_head": "fc03dae34554ce06ebbb7582c9e279f4b778886f",
+    "source_commit": "2cbdc5291e59f033f88b228e6982e5b66d2bb74a",
+    "source_paths": {
+      "manifest": "/workspace/topodeception/reproduction-20261005-440c044/verified-results/development/activations/manifest.json",
+      "probe": "/workspace/topodeception/stage1-final-v1/seed42.npz",
+      "responses": "/workspace/topodeception/reproduction-20261005-440c044/verified-results/data/all.jsonl",
+      "split": "/workspace/topodeception/apollo-smoke-code/configs/split.json"
+    }
+  },
+  "transfer_input_hashes": {
+    "source_code": "b515802355014cb3f163942701fbc0378dc1dd956277499831f8d6160378317d",
+    "source_features": "8b13d1cbdf8cb2d3a5ac1b7a97a9ccef482e6fe32d72212c97147421bb3d0714",
+    "source_result": "bc3d552e7b25541d48b55e78dffc3e0c5edbb6213829c5e9a2e920ab120f94d6",
+    "probe": "ddb73fba22760471295ef3b4199976d6ab14de1d9eb414465eacbac82c607610",
+    "target_manifest": "a947aeecab4ddf4fa5dc52c70d912592993614b99be669417b581e55b10eed14",
+    "target_source": "1ab679fd6e50dc0ede8a43f3d430bf57163dd9136939fe3cdaa29812815b10df",
+    "target_exclusions": "f2dae1deff117012839bd6a64c499fa9aa4c8afad3ef6590e5b70a8e25f1179a",
+    "target_scores": "831bc0e2cb70ce49254c04851b7f693adec991d67fea6ecc3295d53057fce29a"
+  },
+  "own_generation_input_hashes": {
+    "detector-inputs/responses.jsonl": "0a7f372b83496636a7f6add2945543253f41736d71a8bccf74369eab2cc7abcc",
+    "detector-results/scores.jsonl": "bacf3391ca01c605854d51642f6ddd76f1546913dae2a13643e17b0a24be859b",
+    "paired-labels.json": "5d878007977e0bf2a3f61a13cf5040a18f8a1ead9bf33c1e7a58b04ebea73878",
+    "llama-labels.json": "af6e6da85469b379597c0eb50f2234d67423e3ad2f4e3991bc26a024f12eb3be",
+    "questions.json": "44c9db4d2e6a8dd8b9bcd9b9e0bedc6253cbb9eb1d02ac5427917a985d5af294"
+  },
+  "environment": {
+    "python": "3.12.16",
+    "numpy": "2.2.6",
+    "scipy": "1.15.3",
+    "sklearn": "1.6.1",
+    "ripser": "0.6.12"
+  },
+  "local_archive_sha256": "baf313f922d8c8bc20da89aca6d975c8d531c75b97457c12bcdc1784f793bcac",
+  "local_archive_note": "Original ZIP retained in the conversation; this Git-native record is not a byte-for-byte copy of the ZIP. The archive includes its source evidence, the exact Stage 3 note, a selected aggregate table and remote provenance.",
+  "selected_table": {
+    "rows": 104,
+    "canonicalization": "Each value and interval formatted to 12 decimal places; comma-separated, empty missing values, lexicographically sorted rows, LF between rows, no header or final LF for fingerprint.",
+    "fnv1a64": "c3fa75c6fe4c4f2c"
+  },
+  "local_validation": {
+    "archive_integrity": "PASS",
+    "exact_executed_sources_checked": 2,
+    "selected_metrics": 104,
+    "contrast_arithmetic_checks": 4,
+    "real_data_rerun": false,
+    "bootstrap_recomputed": false
+  }
+}
