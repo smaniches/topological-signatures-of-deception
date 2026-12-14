@@ -29,8 +29,8 @@ jobs:
         run: |
           uv python install 3.12
           uv lock --check
-          mapfile -t pins < <(uv run --no-project --python 3.12 python -c 'import tomllib; p=tomllib.load(open("uv.lock","rb"))["package"]; names={"certifi","filelock","python-discovery","virtualenv"}; print(*(x["name"]+"=="+x["version"] for x in p if x["name"] in names), sep=chr(10))')
-          test "${#pins[@]}" -eq 4
+          mapfile -t pins < <(uv run --no-project --python 3.12 python -c 'import tomllib; p=tomllib.load(open("uv.lock","rb"))["package"]; names=["certifi","filelock","multidict","opentelemetry-api","opentelemetry-exporter-http-transport","opentelemetry-exporter-otlp-common","opentelemetry-exporter-otlp-proto-common","opentelemetry-exporter-otlp-proto-http","opentelemetry-proto","opentelemetry-sdk","opentelemetry-semantic-conventions","python-discovery","setuptools","tornado","virtualenv"]; print(*(x["name"]+"=="+x["version"] for x in p if x["name"] in names), sep=chr(10))')
+          test "${#pins[@]}" -eq 15
           args=()
           for pin in "${pins[@]}"; do args+=(--upgrade-package "$pin"); done
           uv lock "${args[@]}"
