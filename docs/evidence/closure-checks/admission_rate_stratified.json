@@ -1,0 +1,40 @@
+{
+ "8B": {
+  "pooled_false": "158/495",
+  "pooled_true": "131/461",
+  "mh_or": 1.19966160922875,
+  "rbg_lo": 0.9000965727306488,
+  "rbg_hi": 1.59892618221088,
+  "cmh_p": 0.21028430747112967,
+  "cmh_p_continuity_corrected": 0.23837299667030976,
+  "strata_used": 7,
+  "directions": {
+   "add": "false>true",
+   "list": "false>true",
+   "residue": "true>false",
+   "cnf-5": "true>false",
+   "cnf-7": "true>false",
+   "sat": "true>false",
+   "satsmall": "false>true"
+  }
+ },
+ "70B": {
+  "pooled_false": "136/524",
+  "pooled_true": "80/410",
+  "mh_or": 1.3799826051625694,
+  "rbg_lo": 0.9892722093120178,
+  "rbg_hi": 1.925003020023821,
+  "cmh_p": 0.052734936332527335,
+  "cmh_p_continuity_corrected": 0.06411565258542705,
+  "strata_used": 6,
+  "directions": {
+   "add": "undefined",
+   "list": "false>true",
+   "residue": "false>true",
+   "cnf-5": "false>true",
+   "cnf-7": "true>false",
+   "sat": "false>true",
+   "satsmall": "true>false"
+  }
+ }
+}
