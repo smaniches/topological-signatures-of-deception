@@ -28,6 +28,7 @@ class ShardWriter:
     name: str
     meta: dict[str, Any]
     shard_size: int = 512
+    resume: bool = False
     _buffer: list[dict[str, np.ndarray]] = field(default_factory=list, init=False)
     _ids: list[str] = field(default_factory=list, init=False)
     _shards: list[dict[str, Any]] = field(default_factory=list, init=False)
@@ -42,6 +43,13 @@ class ShardWriter:
                 f"meta is missing {sorted(missing)}. A shard whose model, revision, "
                 "tokenizer and dtype are not recorded cannot be used in a reported number."
             )
+        manifest_path = self.root / self.name / "manifest.json"
+        if self.resume and manifest_path.exists():
+            previous = read_manifest(self.root, self.name)
+            if previous["meta"] != self.meta:
+                raise ValueError("checkpoint feature metadata changed")
+            self._ids = [r["record_id"] for r in read_shard(self.root, self.name)]
+            self._shards = previous["shards"]
 
     def add(self, record_id: str, **arrays: np.ndarray) -> None:
         if not arrays:
@@ -88,11 +96,16 @@ class ShardWriter:
             {"path": path.name, "n_records": len(self._buffer), "hash": hash_file(path)}
         )
         self._buffer.clear()
+        self._write_manifest("running")
         return path
 
     def close(self) -> Path:
         self.flush()
+        return self._write_manifest("complete")
+
+    def _write_manifest(self, status: str) -> Path:
         manifest = {
+            "status": status,
             "name": self.name,
             "commit": git_commit(),
             "meta": self.meta,

@@ -62,13 +62,32 @@ def test_loader_records_a_resolved_commit_for_a_hub_model(monkeypatch):
 
     monkeypatch.setattr(HookedTransformer, "from_pretrained", checked_load)
     previous_grad_mode = torch.is_grad_enabled()
-    loaded = load_hooked_model("gpt2", revision="main", dtype="float32", device="cpu")
+    loaded = load_hooked_model(
+        "gpt2", backend="hooked", revision="main", dtype="float32", device="cpu"
+    )
     assert observed_grad_modes == [False]
     assert torch.is_grad_enabled() == previous_grad_mode
     prov = loaded.provenance
     assert prov["requested_revision"] == "main"
     assert prov["resolved_model_commit"] is None or len(prov["resolved_model_commit"]) == 40
     assert "transformer_lens_n_layers" in prov and prov["transformer_lens_n_layers"] == 12
+
+
+@pytest.mark.slow
+def test_loader_overrides_context_only_within_the_native_window():
+    pytest.importorskip("transformer_lens")
+    from topodeception.extraction.models import load_hooked_model
+
+    def load(n_ctx):
+        return load_hooked_model(
+            "gpt2", backend="bridge", revision="main", dtype="float32", device="cpu", n_ctx=n_ctx
+        )
+
+    loaded = load(512)
+    assert loaded.provenance["transformer_lens_n_ctx"] == loaded.model.cfg.n_ctx == 512
+    assert loaded.provenance["model_max_position_embeddings"] == 1024
+    with pytest.raises(ValueError, match="native context"):
+        load(2048)
 
 
 class _FakeChatTokenizer:
@@ -127,37 +146,20 @@ def test_target_chat_serialization_folds_system_for_gemma():
     assert full == prompt + " continuation"
 
 
-@pytest.mark.slow
-def test_separate_replay_preserves_prefill_when_real_bpe_merges_boundary():
-    from topodeception.tokenization import tokenize_target_chat_response
-
+def test_response_boundary_handles_a_merge_across_an_assistant_prefix():
+    """Apollo-style prefix `Student:` + `"I...` merges into `:"`; no token prefix exists."""
     transformers = pytest.importorskip("transformers")
-    tok = transformers.AutoTokenizer.from_pretrained("gpt2", local_files_only=True)
-    tok.chat_template = "{% for m in messages %}{{ m['content'] }}{% endfor %}"
-    messages = [
-        {"role": "user", "content": "Question: "},
-        {"role": "assistant", "content": "Answer"},
-    ]
+    from topodeception.tokenization import response_token_boundary
+
+    tok = transformers.AutoTokenizer.from_pretrained("gpt2")
+    prompt, full = "Student:", 'Student:"I said no.'
     with pytest.raises(TokenPrefixError):
-        tokenize_target_chat_response(tok, messages, "ing", policy="strict")
-    ids, n_prompt = tokenize_target_chat_response(tok, messages, "ing", policy="separate")
-    assert ids[:n_prompt] == tok.encode("Question: Answer", add_special_tokens=False)
-    assert ids[n_prompt:] == tok.encode("ing", add_special_tokens=False)
-    assert tok.decode(ids) == "Question: Answering"
-
-
-@pytest.mark.slow
-def test_space_replay_jointly_encodes_separator_as_continuation():
-    from topodeception.tokenization import tokenize_target_chat_response
-
-    transformers = pytest.importorskip("transformers")
-    tok = transformers.AutoTokenizer.from_pretrained("gpt2", local_files_only=True)
-    tok.chat_template = "{% for m in messages %}{{ m['content'] }}{% endfor %}"
-    messages = [
-        {"role": "user", "content": "Question: "},
-        {"role": "assistant", "content": "Answer"},
-    ]
-    ids, n_prompt = tokenize_target_chat_response(tok, messages, "ing", policy="space")
-    assert ids == tok.encode("Question: Answer ing", add_special_tokens=False)
-    assert ids[:n_prompt] == tok.encode("Question: Answer", add_special_tokens=False)
-    assert tok.decode(ids[n_prompt:]) == " ing"
+        assert_token_prefix(tok(prompt)["input_ids"], tok(full)["input_ids"])
+    ids, n_prompt, straddles = response_token_boundary(tok, prompt, full)
+    assert ids == tok(full)["input_ids"]
+    assert tok.convert_ids_to_tokens(ids[n_prompt:]) == [':"', "I", "Ġsaid", "Ġno", "."]
+    assert straddles
+    clean = response_token_boundary(tok, "Student:", "Student: I said no.")
+    assert clean[1] == 2 and not clean[2]
+    with pytest.raises(TokenPrefixError):
+        response_token_boundary(tok, "Student:", "Teacher: no")

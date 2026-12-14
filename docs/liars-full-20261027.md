@@ -47,3 +47,15 @@ Independent checks verify all original CSV cases and source labels/responses, al
 The GPU automatically stops on successful pipeline completion at **6:31:42 p.m. Eastern**, with an exact-pod shutdown acknowledgement. RunPod confirms $0/hour compute. Measured rental from the guard start is approximately $8.60, plus startup. A disconnected report-collection connection required recovery through the shared volume using a $0.081/hour CPU pod; no GPU restart occurs. Both GPU and retrieval CPU are verified stopped. No monitor or inference job remains needed.
 
 Small scientific reports, scalar scores and verification receipts accompany this note. The generation-stage report's `no_detector_scores` field describes that earlier stage; detector results live separately. Raw prompts, responses, judgment caches and weights remain outside Git on the persistent volume and ignored execution archives. Local small evidence: `outputs/liars-full-20261027/`. Original replay, MASK/Stage3 human review gates, secondary research separation and the merged-only midterm draft remain unchanged.
+
+## Recovery update — 27 November 2026
+
+The full source responses, generations, judge journals and run scripts were recovered
+from the retained volume and verified against their original hashes. They are now
+preserved in the repository as
+[`liars-full-20261027.zip`](../runs/liars-full-20261027/data/liars-full-20261027.zip).
+The [new four-arm transfer experiment](../runs/benchmark-transfer-20261127/README.md)
+uses all 993 eligible responses under its own frozen 4,096-token context limit,
+including the 28 honest responses excluded by this historical run's 1,024-token cap.
+Its matched Apollo centroid is a different comparator from the historical monitors
+reported above.

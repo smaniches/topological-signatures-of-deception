@@ -19,3 +19,7 @@ outputs/
 *.npy
 *.npz
 !tests/fixtures/*.npz
+data/rewardhack/
+data/llama-benchmark/
+# Restricted MASK review archive: kept in shared storage, checksum only in Git (docs/shared-data.md).
+runs/benchmark-transfer-20261127/mask-source-review.zip

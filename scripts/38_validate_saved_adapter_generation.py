@@ -22,7 +22,7 @@ if not manifest.reportable:
 args.out.mkdir(parents=True, exist_ok=False)
 cfg = load_config('configs/stage/stage3_execution_v1_1.json')
 loaded = model_module.load_hooked_model(cfg['model'], revision=cfg['revision'], dtype='bfloat16',
-                                      device='cuda', bounded_weight_processing=True)
+                                      device='cuda', backend='hooked')
 original_loader = model_module.load_hooked_model
 # Reuse the real loaded model; all forward, extraction and generation code executes.
 model_module.load_hooked_model = lambda *a, **kw: loaded

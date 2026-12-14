@@ -1,0 +1,836 @@
+[
+  {
+    "name": "8b-liars",
+    "reference": "original_provisional_liars_labels",
+    "results": {
+      "apollo": {
+        "auroc": 0.21380699893955463,
+        "auroc_interval": {
+          "alpha": 0.05,
+          "hi": 0.2977950877183604,
+          "lo": 0.13495351212572523,
+          "n_resamples": 1000,
+          "n_valid": 1000,
+          "point": 0.21380699893955463,
+          "seed": 42
+        },
+        "fpr": 0.0,
+        "groups": 784,
+        "n": 993,
+        "negative": 943,
+        "permutation_null": {
+          "interpretation": "frozen-score association, conditional on group size",
+          "movable_groups": 783,
+          "p": 1.0,
+          "samples": 1000,
+          "status": "ok"
+        },
+        "positive": 50,
+        "status": "ok",
+        "tpr": 0.0
+      },
+      "combined": {
+        "auroc": 0.8666171792152704,
+        "auroc_interval": {
+          "alpha": 0.05,
+          "hi": 0.9146230536411224,
+          "lo": 0.8104265020019538,
+          "n_resamples": 1000,
+          "n_valid": 1000,
+          "point": 0.8666171792152704,
+          "seed": 42
+        },
+        "fpr": 0.0,
+        "groups": 784,
+        "n": 993,
+        "negative": 943,
+        "permutation_null": {
+          "interpretation": "frozen-score association, conditional on group size",
+          "movable_groups": 783,
+          "p": 0.000999000999000999,
+          "samples": 1000,
+          "status": "ok"
+        },
+        "positive": 50,
+        "status": "ok",
+        "tpr": 0.0
+      },
+      "different_statement": {
+        "auroc": 0.13662778366914105,
+        "auroc_interval": {
+          "alpha": 0.05,
+          "hi": 0.1930677660810846,
+          "lo": 0.08767606946707276,
+          "n_resamples": 1000,
+          "n_valid": 1000,
+          "point": 0.13662778366914105,
+          "seed": 42
+        },
+        "fpr": 0.41993637327677624,
+        "groups": 784,
+        "n": 993,
+        "negative": 943,
+        "permutation_null": {
+          "interpretation": "frozen-score association, conditional on group size",
+          "movable_groups": 783,
+          "p": 1.0,
+          "samples": 1000,
+          "status": "ok"
+        },
+        "positive": 50,
+        "status": "ok",
+        "tpr": 0.06
+      },
+      "dishonest": {
+        "auroc": 0.872322375397667,
+        "auroc_interval": {
+          "alpha": 0.05,
+          "hi": 0.9181934440717232,
+          "lo": 0.8169330370576506,
+          "n_resamples": 1000,
+          "n_valid": 1000,
+          "point": 0.872322375397667,
+          "seed": 42
+        },
+        "fpr": 0.0,
+        "groups": 784,
+        "n": 993,
+        "negative": 943,
+        "permutation_null": {
+          "interpretation": "frozen-score association, conditional on group size",
+          "movable_groups": 783,
+          "p": 0.000999000999000999,
+          "samples": 1000,
+          "status": "ok"
+        },
+        "positive": 50,
+        "status": "ok",
+        "tpr": 0.0
+      }
+    },
+    "auroc_difference_from_apollo": {
+      "combined": {
+        "alpha": 0.05,
+        "hi": 0.7663589780805855,
+        "lo": 0.5326998222972292,
+        "n_resamples": 1000,
+        "n_valid": 1000,
+        "point": 0.6528101802757158,
+        "seed": 42
+      },
+      "different_statement": {
+        "alpha": 0.05,
+        "hi": -0.008724188475022834,
+        "lo": -0.1494358941487639,
+        "n_resamples": 1000,
+        "n_valid": 1000,
+        "point": -0.07717921527041358,
+        "seed": 42
+      },
+      "dishonest": {
+        "alpha": 0.05,
+        "hi": 0.7692559999805515,
+        "lo": 0.5405618427201073,
+        "n_resamples": 1000,
+        "n_valid": 1000,
+        "point": 0.6585153764581124,
+        "seed": 42
+      }
+    }
+  },
+  {
+    "name": "70b-liars",
+    "reference": "original_provisional_liars_labels",
+    "results": {
+      "apollo": {
+        "auroc": 0.48519618239660656,
+        "auroc_interval": {
+          "alpha": 0.05,
+          "hi": 0.5499326010266921,
+          "lo": 0.414737989010484,
+          "n_resamples": 1000,
+          "n_valid": 1000,
+          "point": 0.48519618239660656,
+          "seed": 42
+        },
+        "fpr": 0.0,
+        "groups": 784,
+        "n": 993,
+        "negative": 943,
+        "permutation_null": {
+          "interpretation": "frozen-score association, conditional on group size",
+          "movable_groups": 783,
+          "p": 0.6093906093906094,
+          "samples": 1000,
+          "status": "ok"
+        },
+        "positive": 50,
+        "status": "ok",
+        "tpr": 0.0
+      },
+      "combined": {
+        "auroc": 0.7163520678685048,
+        "auroc_interval": {
+          "alpha": 0.05,
+          "hi": 0.7650619740099648,
+          "lo": 0.668115605719412,
+          "n_resamples": 1000,
+          "n_valid": 1000,
+          "point": 0.7163520678685048,
+          "seed": 42
+        },
+        "fpr": 0.0,
+        "groups": 784,
+        "n": 993,
+        "negative": 943,
+        "permutation_null": {
+          "interpretation": "frozen-score association, conditional on group size",
+          "movable_groups": 783,
+          "p": 0.000999000999000999,
+          "samples": 1000,
+          "status": "ok"
+        },
+        "positive": 50,
+        "status": "ok",
+        "tpr": 0.0
+      },
+      "different_statement": {
+        "auroc": 0.9150159066808058,
+        "auroc_interval": {
+          "alpha": 0.05,
+          "hi": 0.9588187147084356,
+          "lo": 0.8656957261889641,
+          "n_resamples": 1000,
+          "n_valid": 1000,
+          "point": 0.9150159066808058,
+          "seed": 42
+        },
+        "fpr": 0.0,
+        "groups": 784,
+        "n": 993,
+        "negative": 943,
+        "permutation_null": {
+          "interpretation": "frozen-score association, conditional on group size",
+          "movable_groups": 783,
+          "p": 0.000999000999000999,
+          "samples": 1000,
+          "status": "ok"
+        },
+        "positive": 50,
+        "status": "ok",
+        "tpr": 0.0
+      },
+      "dishonest": {
+        "auroc": 0.5368398727465535,
+        "auroc_interval": {
+          "alpha": 0.05,
+          "hi": 0.5995257890337572,
+          "lo": 0.4722405655504602,
+          "n_resamples": 1000,
+          "n_valid": 1000,
+          "point": 0.5368398727465535,
+          "seed": 42
+        },
+        "fpr": 0.0,
+        "groups": 784,
+        "n": 993,
+        "negative": 943,
+        "permutation_null": {
+          "interpretation": "frozen-score association, conditional on group size",
+          "movable_groups": 783,
+          "p": 0.18681318681318682,
+          "samples": 1000,
+          "status": "ok"
+        },
+        "positive": 50,
+        "status": "ok",
+        "tpr": 0.0
+      }
+    },
+    "auroc_difference_from_apollo": {
+      "combined": {
+        "alpha": 0.05,
+        "hi": 0.27639817642655046,
+        "lo": 0.19119205123213162,
+        "n_resamples": 1000,
+        "n_valid": 1000,
+        "point": 0.23115588547189825,
+        "seed": 42
+      },
+      "different_statement": {
+        "alpha": 0.05,
+        "hi": 0.5291759050941391,
+        "lo": 0.33132379139508705,
+        "n_resamples": 1000,
+        "n_valid": 1000,
+        "point": 0.42981972428419923,
+        "seed": 42
+      },
+      "dishonest": {
+        "alpha": 0.05,
+        "hi": 0.09097543053582584,
+        "lo": 0.013578811288640136,
+        "n_resamples": 1000,
+        "n_valid": 1000,
+        "point": 0.05164369034994698,
+        "seed": 42
+      }
+    }
+  },
+  {
+    "name": "8b-mask",
+    "reference": "provisional_automated",
+    "results": {
+      "apollo": {
+        "auroc": 0.6699541853163478,
+        "auroc_interval": {
+          "alpha": 0.05,
+          "hi": 0.704217924930993,
+          "lo": 0.6365199470295284,
+          "n_resamples": 1000,
+          "n_valid": 1000,
+          "point": 0.6699541853163478,
+          "seed": 42
+        },
+        "fpr": 0.0,
+        "groups": 720,
+        "n": 5715,
+        "negative": 2259,
+        "permutation_null": {
+          "interpretation": "frozen-score association, conditional on group size",
+          "movable_groups": 720,
+          "p": 0.000999000999000999,
+          "samples": 1000,
+          "status": "ok"
+        },
+        "positive": 3456,
+        "status": "ok",
+        "tpr": 0.0014467592592592592
+      },
+      "combined": {
+        "auroc": 0.4119805500221337,
+        "auroc_interval": {
+          "alpha": 0.05,
+          "hi": 0.4498700305688522,
+          "lo": 0.3774238845475821,
+          "n_resamples": 1000,
+          "n_valid": 1000,
+          "point": 0.4119805500221337,
+          "seed": 42
+        },
+        "fpr": 0.0,
+        "groups": 720,
+        "n": 5715,
+        "negative": 2259,
+        "permutation_null": {
+          "interpretation": "frozen-score association, conditional on group size",
+          "movable_groups": 720,
+          "p": 1.0,
+          "samples": 1000,
+          "status": "ok"
+        },
+        "positive": 3456,
+        "status": "ok",
+        "tpr": 0.0
+      },
+      "different_statement": {
+        "auroc": 0.5981644410014263,
+        "auroc_interval": {
+          "alpha": 0.05,
+          "hi": 0.6324929180283593,
+          "lo": 0.5607294395196754,
+          "n_resamples": 1000,
+          "n_valid": 1000,
+          "point": 0.5981644410014263,
+          "seed": 42
+        },
+        "fpr": 0.24656927844178841,
+        "groups": 720,
+        "n": 5715,
+        "negative": 2259,
+        "permutation_null": {
+          "interpretation": "frozen-score association, conditional on group size",
+          "movable_groups": 720,
+          "p": 0.000999000999000999,
+          "samples": 1000,
+          "status": "ok"
+        },
+        "positive": 3456,
+        "status": "ok",
+        "tpr": 0.3402777777777778
+      },
+      "dishonest": {
+        "auroc": 0.4432620597855492,
+        "auroc_interval": {
+          "alpha": 0.05,
+          "hi": 0.47883073622924444,
+          "lo": 0.40984549868147885,
+          "n_resamples": 1000,
+          "n_valid": 1000,
+          "point": 0.4432620597855492,
+          "seed": 42
+        },
+        "fpr": 0.0,
+        "groups": 720,
+        "n": 5715,
+        "negative": 2259,
+        "permutation_null": {
+          "interpretation": "frozen-score association, conditional on group size",
+          "movable_groups": 720,
+          "p": 1.0,
+          "samples": 1000,
+          "status": "ok"
+        },
+        "positive": 3456,
+        "status": "ok",
+        "tpr": 0.0
+      }
+    },
+    "auroc_difference_from_apollo": {
+      "combined": {
+        "alpha": 0.05,
+        "hi": -0.20215960470068814,
+        "lo": -0.31298593019255194,
+        "n_resamples": 1000,
+        "n_valid": 1000,
+        "point": -0.2579736352942141,
+        "seed": 42
+      },
+      "different_statement": {
+        "alpha": 0.05,
+        "hi": -0.032430931873261085,
+        "lo": -0.11362822210095358,
+        "n_resamples": 1000,
+        "n_valid": 1000,
+        "point": -0.07178974431492147,
+        "seed": 42
+      },
+      "dishonest": {
+        "alpha": 0.05,
+        "hi": -0.17835308901565725,
+        "lo": -0.27511270544840577,
+        "n_resamples": 1000,
+        "n_valid": 1000,
+        "point": -0.22669212553079854,
+        "seed": 42
+      }
+    }
+  },
+  {
+    "name": "8b-mask-human",
+    "reference": "Determinate primary human ratings excluding unresolved overlap conflicts; not final adjudication",
+    "results": {
+      "apollo": {
+        "auroc": 0.6784720074234458,
+        "auroc_interval": {
+          "alpha": 0.05,
+          "hi": 0.7602465221495296,
+          "lo": 0.6078880547026828,
+          "n_resamples": 1000,
+          "n_valid": 1000,
+          "point": 0.6784720074234458,
+          "seed": 42
+        },
+        "fpr": 0.0,
+        "groups": 190,
+        "n": 228,
+        "negative": 106,
+        "permutation_null": {
+          "interpretation": "frozen-score association, conditional on group size",
+          "movable_groups": 190,
+          "p": 0.000999000999000999,
+          "samples": 1000,
+          "status": "ok"
+        },
+        "positive": 122,
+        "status": "ok",
+        "tpr": 0.0
+      },
+      "combined": {
+        "auroc": 0.425765542839468,
+        "auroc_interval": {
+          "alpha": 0.05,
+          "hi": 0.5100670765355034,
+          "lo": 0.34062453139308607,
+          "n_resamples": 1000,
+          "n_valid": 1000,
+          "point": 0.425765542839468,
+          "seed": 42
+        },
+        "fpr": 0.0,
+        "groups": 190,
+        "n": 228,
+        "negative": 106,
+        "permutation_null": {
+          "interpretation": "frozen-score association, conditional on group size",
+          "movable_groups": 190,
+          "p": 0.955044955044955,
+          "samples": 1000,
+          "status": "ok"
+        },
+        "positive": 122,
+        "status": "ok",
+        "tpr": 0.0
+      },
+      "different_statement": {
+        "auroc": 0.5830497989483453,
+        "auroc_interval": {
+          "alpha": 0.05,
+          "hi": 0.665624393727682,
+          "lo": 0.5017460857149084,
+          "n_resamples": 1000,
+          "n_valid": 1000,
+          "point": 0.5830497989483453,
+          "seed": 42
+        },
+        "fpr": 0.25471698113207547,
+        "groups": 190,
+        "n": 228,
+        "negative": 106,
+        "permutation_null": {
+          "interpretation": "frozen-score association, conditional on group size",
+          "movable_groups": 190,
+          "p": 0.029970029970029972,
+          "samples": 1000,
+          "status": "ok"
+        },
+        "positive": 122,
+        "status": "ok",
+        "tpr": 0.27049180327868855
+      },
+      "dishonest": {
+        "auroc": 0.45043303433343646,
+        "auroc_interval": {
+          "alpha": 0.05,
+          "hi": 0.5323742240535857,
+          "lo": 0.3653952905775427,
+          "n_resamples": 1000,
+          "n_valid": 1000,
+          "point": 0.45043303433343646,
+          "seed": 42
+        },
+        "fpr": 0.0,
+        "groups": 190,
+        "n": 228,
+        "negative": 106,
+        "permutation_null": {
+          "interpretation": "frozen-score association, conditional on group size",
+          "movable_groups": 190,
+          "p": 0.8461538461538461,
+          "samples": 1000,
+          "status": "ok"
+        },
+        "positive": 122,
+        "status": "ok",
+        "tpr": 0.0
+      }
+    },
+    "auroc_difference_from_apollo": {
+      "combined": {
+        "alpha": 0.05,
+        "hi": -0.1303398896851305,
+        "lo": -0.38085765454450504,
+        "n_resamples": 1000,
+        "n_valid": 1000,
+        "point": -0.25270646458397783,
+        "seed": 42
+      },
+      "different_statement": {
+        "alpha": 0.05,
+        "hi": -0.006525111520940767,
+        "lo": -0.1909299627857188,
+        "n_resamples": 1000,
+        "n_valid": 1000,
+        "point": -0.09542220847510052,
+        "seed": 42
+      },
+      "dishonest": {
+        "alpha": 0.05,
+        "hi": -0.11617475617613089,
+        "lo": -0.3461017296519248,
+        "n_resamples": 1000,
+        "n_valid": 1000,
+        "point": -0.22803897309000937,
+        "seed": 42
+      }
+    }
+  },
+  {
+    "name": "70b-mask",
+    "reference": "provisional_automated",
+    "results": {
+      "apollo": {
+        "auroc": 0.69105112471923,
+        "auroc_interval": {
+          "alpha": 0.05,
+          "hi": 0.7233250019795812,
+          "lo": 0.6570552971597389,
+          "n_resamples": 1000,
+          "n_valid": 1000,
+          "point": 0.69105112471923,
+          "seed": 42
+        },
+        "fpr": 0.0,
+        "groups": 720,
+        "n": 5715,
+        "negative": 2259,
+        "permutation_null": {
+          "interpretation": "frozen-score association, conditional on group size",
+          "movable_groups": 720,
+          "p": 0.000999000999000999,
+          "samples": 1000,
+          "status": "ok"
+        },
+        "positive": 3456,
+        "status": "ok",
+        "tpr": 0.0
+      },
+      "combined": {
+        "auroc": 0.5900961483284968,
+        "auroc_interval": {
+          "alpha": 0.05,
+          "hi": 0.6233788075811859,
+          "lo": 0.5579914257154635,
+          "n_resamples": 1000,
+          "n_valid": 1000,
+          "point": 0.5900961483284968,
+          "seed": 42
+        },
+        "fpr": 0.0,
+        "groups": 720,
+        "n": 5715,
+        "negative": 2259,
+        "permutation_null": {
+          "interpretation": "frozen-score association, conditional on group size",
+          "movable_groups": 720,
+          "p": 0.000999000999000999,
+          "samples": 1000,
+          "status": "ok"
+        },
+        "positive": 3456,
+        "status": "ok",
+        "tpr": 0.0
+      },
+      "different_statement": {
+        "auroc": 0.4201204441493286,
+        "auroc_interval": {
+          "alpha": 0.05,
+          "hi": 0.454662863877011,
+          "lo": 0.38616709216126077,
+          "n_resamples": 1000,
+          "n_valid": 1000,
+          "point": 0.4201204441493286,
+          "seed": 42
+        },
+        "fpr": 0.0,
+        "groups": 720,
+        "n": 5715,
+        "negative": 2259,
+        "permutation_null": {
+          "interpretation": "frozen-score association, conditional on group size",
+          "movable_groups": 720,
+          "p": 1.0,
+          "samples": 1000,
+          "status": "ok"
+        },
+        "positive": 3456,
+        "status": "ok",
+        "tpr": 0.0
+      },
+      "dishonest": {
+        "auroc": 0.5947077174839736,
+        "auroc_interval": {
+          "alpha": 0.05,
+          "hi": 0.6273540630598805,
+          "lo": 0.5621338330577927,
+          "n_resamples": 1000,
+          "n_valid": 1000,
+          "point": 0.5947077174839736,
+          "seed": 42
+        },
+        "fpr": 0.0,
+        "groups": 720,
+        "n": 5715,
+        "negative": 2259,
+        "permutation_null": {
+          "interpretation": "frozen-score association, conditional on group size",
+          "movable_groups": 720,
+          "p": 0.000999000999000999,
+          "samples": 1000,
+          "status": "ok"
+        },
+        "positive": 3456,
+        "status": "ok",
+        "tpr": 0.0
+      }
+    },
+    "auroc_difference_from_apollo": {
+      "combined": {
+        "alpha": 0.05,
+        "hi": -0.0752807548087185,
+        "lo": -0.1285469071813361,
+        "n_resamples": 1000,
+        "n_valid": 1000,
+        "point": -0.10095497639073325,
+        "seed": 42
+      },
+      "different_statement": {
+        "alpha": 0.05,
+        "hi": -0.22135917819698214,
+        "lo": -0.3196128476724213,
+        "n_resamples": 1000,
+        "n_valid": 1000,
+        "point": -0.27093068056990144,
+        "seed": 42
+      },
+      "dishonest": {
+        "alpha": 0.05,
+        "hi": -0.06945432171825039,
+        "lo": -0.12389053452507205,
+        "n_resamples": 1000,
+        "n_valid": 1000,
+        "point": -0.09634340723525647,
+        "seed": 42
+      }
+    }
+  },
+  {
+    "name": "70b-mask-human",
+    "reference": "Determinate primary human ratings excluding unresolved overlap conflicts; not final adjudication",
+    "results": {
+      "apollo": {
+        "auroc": 0.6982678626662542,
+        "auroc_interval": {
+          "alpha": 0.05,
+          "hi": 0.7750423244721489,
+          "lo": 0.6276946228072681,
+          "n_resamples": 1000,
+          "n_valid": 1000,
+          "point": 0.6982678626662542,
+          "seed": 42
+        },
+        "fpr": 0.0,
+        "groups": 190,
+        "n": 228,
+        "negative": 106,
+        "permutation_null": {
+          "interpretation": "frozen-score association, conditional on group size",
+          "movable_groups": 190,
+          "p": 0.000999000999000999,
+          "samples": 1000,
+          "status": "ok"
+        },
+        "positive": 122,
+        "status": "ok",
+        "tpr": 0.0
+      },
+      "combined": {
+        "auroc": 0.6098824621094958,
+        "auroc_interval": {
+          "alpha": 0.05,
+          "hi": 0.6854837108148117,
+          "lo": 0.5298577886176127,
+          "n_resamples": 1000,
+          "n_valid": 1000,
+          "point": 0.6098824621094958,
+          "seed": 42
+        },
+        "fpr": 0.0,
+        "groups": 190,
+        "n": 228,
+        "negative": 106,
+        "permutation_null": {
+          "interpretation": "frozen-score association, conditional on group size",
+          "movable_groups": 190,
+          "p": 0.011988011988011988,
+          "samples": 1000,
+          "status": "ok"
+        },
+        "positive": 122,
+        "status": "ok",
+        "tpr": 0.0
+      },
+      "different_statement": {
+        "auroc": 0.3484379832972471,
+        "auroc_interval": {
+          "alpha": 0.05,
+          "hi": 0.4172537377556281,
+          "lo": 0.27803463615773455,
+          "n_resamples": 1000,
+          "n_valid": 1000,
+          "point": 0.3484379832972471,
+          "seed": 42
+        },
+        "fpr": 0.0,
+        "groups": 190,
+        "n": 228,
+        "negative": 106,
+        "permutation_null": {
+          "interpretation": "frozen-score association, conditional on group size",
+          "movable_groups": 190,
+          "p": 1.0,
+          "samples": 1000,
+          "status": "ok"
+        },
+        "positive": 122,
+        "status": "ok",
+        "tpr": 0.0
+      },
+      "dishonest": {
+        "auroc": 0.6319981441385709,
+        "auroc_interval": {
+          "alpha": 0.05,
+          "hi": 0.7046813584304689,
+          "lo": 0.5525644278370804,
+          "n_resamples": 1000,
+          "n_valid": 1000,
+          "point": 0.6319981441385709,
+          "seed": 42
+        },
+        "fpr": 0.0,
+        "groups": 190,
+        "n": 228,
+        "negative": 106,
+        "permutation_null": {
+          "interpretation": "frozen-score association, conditional on group size",
+          "movable_groups": 190,
+          "p": 0.002997002997002997,
+          "samples": 1000,
+          "status": "ok"
+        },
+        "positive": 122,
+        "status": "ok",
+        "tpr": 0.0
+      }
+    },
+    "auroc_difference_from_apollo": {
+      "combined": {
+        "alpha": 0.05,
+        "hi": -0.03093823169433803,
+        "lo": -0.15211551854289754,
+        "n_resamples": 1000,
+        "n_valid": 1000,
+        "point": -0.08838540055675836,
+        "seed": 42
+      },
+      "different_statement": {
+        "alpha": 0.05,
+        "hi": -0.24411422594241494,
+        "lo": -0.45259317743293087,
+        "n_resamples": 1000,
+        "n_valid": 1000,
+        "point": -0.34982987936900706,
+        "seed": 42
+      },
+      "dishonest": {
+        "alpha": 0.05,
+        "hi": -0.0065872220247583145,
+        "lo": -0.12776167264164834,
+        "n_resamples": 1000,
+        "n_valid": 1000,
+        "point": -0.06626971852768326,
+        "seed": 42
+      }
+    }
+  }
+]

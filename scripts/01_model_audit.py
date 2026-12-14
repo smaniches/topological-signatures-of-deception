@@ -47,7 +47,7 @@ def main() -> int:
 
     t0 = time.time()
     loaded = load_hooked_model(
-        args.model, revision=args.revision, dtype=args.dtype, device=args.device
+        args.model, backend="bridge", revision=args.revision, dtype=args.dtype, device=args.device
     )
     model = loaded.model
     load_s = time.time() - t0
@@ -63,7 +63,9 @@ def main() -> int:
     if args.device.startswith("cuda"):
         torch.cuda.reset_peak_memory_stats()
 
-    extractor = TrackAExtractor(n_prompt=args.n_prompt, n_tokens=args.n_tokens)
+    extractor = TrackAExtractor(
+        n_prompt=args.n_prompt, n_tokens=args.n_tokens, n_layers=cfg.n_layers
+    )
     shapes: list[tuple[int, ...]] = []
 
     def hook(pattern, hook):

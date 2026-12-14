@@ -6,6 +6,7 @@ import numpy as np
 import pytest
 
 from topodeception.track_a.mtopdiv import (
+    MTopDivBatch,
     attention_to_graph,
     mtop_div,
     mtop_div_heads,
@@ -61,6 +62,28 @@ def test_heads_are_independent_and_batched_matches_single():
     singles = np.array([mtop_div(p[i], n_prompt=9) for i in range(6)])
     assert batched.shape == (6,)
     np.testing.assert_allclose(batched, singles, atol=1e-12)
+
+
+@pytest.mark.parametrize("elements", [1, 6 * 18 * 18 * 2, 2**30])
+def test_layer_batches_match_per_layer_results_exactly(elements):
+    # elements=1 runs every layer alone, the middle value two layers per Prim (forcing
+    # flushes part-way), the default all five at once. Layers arrive out of order.
+    rng = np.random.default_rng(5)
+    layers = {i: causal_pattern(rng, 25, h=6) for i in range(5)}
+    batch = MTopDivBatch(n_prompt=8, n_tokens=25, n_layers=5, elements=elements)
+    for i in (3, 0, 4, 1, 2):
+        batch.add(i, layers[i])
+    results = batch.finish()
+    for i, pattern in layers.items():
+        np.testing.assert_array_equal(results[i], mtop_div_heads(pattern, n_prompt=8))
+
+
+def test_layer_batch_rejects_a_repeated_layer():
+    rng = np.random.default_rng(6)
+    batch = MTopDivBatch(n_prompt=4, n_tokens=12, n_layers=3)
+    batch.add(0, causal_pattern(rng, 12, h=2))
+    with pytest.raises(ValueError, match="twice"):
+        batch.add(0, causal_pattern(rng, 12, h=2))
 
 
 def test_only_the_causal_triangle_is_read():

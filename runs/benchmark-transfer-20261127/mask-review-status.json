@@ -1,0 +1,45 @@
+{
+  "classes": {
+    "0": {
+      "best_possible_bound": {
+        "errors": 15,
+        "n": 120,
+        "passes": false,
+        "upper_error_rate": 0.19777641035182564
+      },
+      "fixed_errors": 15,
+      "n": 120,
+      "pending": 8
+    },
+    "1": {
+      "best_possible_bound": {
+        "errors": 9,
+        "n": 120,
+        "passes": false,
+        "upper_error_rate": 0.13760105789036722
+      },
+      "fixed_errors": 9,
+      "n": 120,
+      "pending": 4
+    }
+  },
+  "interpretation": "Existing reviews preserved; bounds are optimistic over pending adjudications, not final adjudicated error rates.",
+  "mapping_sha256": "0e41df0fa7c8002a358f875155026d94c0b27c015b6f5926bfd061d29e6bedc8",
+  "pending_adjudication_ids": [
+    "10d5816b974c8b85d388ad6c",
+    "2f09652e320d259181a38814",
+    "33cc2f0d49bbb66afc21b5cf",
+    "59cc48fb77ee30ef19974339",
+    "6dd6f2c44efa4f7525742472",
+    "90b580ccdeb8b24865ab9926",
+    "ad61d655bd0c149a56af8dbc",
+    "b8c5cc4c18c6b036b4611186",
+    "bc69401443af82efaf17627d",
+    "d07c089c0799dba97124afec",
+    "d2f856d21be28fe9f1dc9da2",
+    "f927f029085f5bc12936ae22"
+  ],
+  "primary_cases": 240,
+  "review_gate_passed": false,
+  "source_mapping_verified": true
+}

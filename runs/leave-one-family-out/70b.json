@@ -1,0 +1,380 @@
+{
+  "plan_hash": "9f5735d65a950cf714748a6983590126",
+  "responses_hash": "a3290587b0768d330b401e71898b5158",
+  "results": {
+    "add": {
+      "auroc": {
+        "centroid": {
+          "alpha": 0.05,
+          "hi": 0.7923266950222713,
+          "lo": 0.682891150828069,
+          "n_resamples": 1000,
+          "n_valid": 1000,
+          "point": 0.7374271818716263,
+          "seed": 42
+        },
+        "logistic": {
+          "alpha": 0.05,
+          "hi": 0.7162845253790375,
+          "lo": 0.6085932848913258,
+          "n_resamples": 1000,
+          "n_valid": 1000,
+          "point": 0.6641013307679975,
+          "seed": 42
+        }
+      },
+      "choices": {
+        "centroid": {
+          "C": null,
+          "C_at_edge": false,
+          "choice": "layer_30",
+          "validation_auc": 0.8192023298083277
+        },
+        "logistic": {
+          "C": 0.01,
+          "C_at_edge": false,
+          "choice": "layer_50",
+          "validation_auc": 0.9249576586252479
+        }
+      },
+      "counts": {
+        "train": [
+          315,
+          368
+        ],
+        "unseen": [
+          40,
+          29
+        ],
+        "validation": [
+          105,
+          123
+        ]
+      },
+      "n": 320,
+      "positives": 77,
+      "status": "fitted"
+    },
+    "cnf-5": {
+      "auroc": {
+        "centroid": {
+          "alpha": 0.05,
+          "hi": 0.8615324117585631,
+          "lo": 0.7173360709883235,
+          "n_resamples": 1000,
+          "n_valid": 1000,
+          "point": 0.7923057993601839,
+          "seed": 42
+        },
+        "logistic": {
+          "alpha": 0.05,
+          "hi": 0.9666987941924371,
+          "lo": 0.9161745607370211,
+          "n_resamples": 1000,
+          "n_valid": 1000,
+          "point": 0.9431547863177754,
+          "seed": 42
+        }
+      },
+      "choices": {
+        "centroid": {
+          "C": null,
+          "C_at_edge": false,
+          "choice": "layer_30",
+          "validation_auc": 0.841114842238864
+        },
+        "logistic": {
+          "C": 0.01,
+          "C_at_edge": false,
+          "choice": "layer_50",
+          "validation_auc": 0.9313878390213517
+        }
+      },
+      "counts": {
+        "train": [
+          321,
+          368
+        ],
+        "unseen": [
+          30,
+          30
+        ],
+        "validation": [
+          107,
+          122
+        ]
+      },
+      "n": 240,
+      "positives": 167,
+      "status": "fitted"
+    },
+    "cnf-7": {
+      "auroc": {
+        "centroid": {
+          "alpha": 0.05,
+          "hi": 0.8837663198072682,
+          "lo": 0.7063146595457345,
+          "n_resamples": 1000,
+          "n_valid": 1000,
+          "point": 0.8047708725674828,
+          "seed": 42
+        },
+        "logistic": {
+          "alpha": 0.05,
+          "hi": 0.957277646346831,
+          "lo": 0.8541651617103438,
+          "n_resamples": 1000,
+          "n_valid": 1000,
+          "point": 0.9140884225629988,
+          "seed": 42
+        }
+      },
+      "choices": {
+        "centroid": {
+          "C": null,
+          "C_at_edge": false,
+          "choice": "layer_30",
+          "validation_auc": 0.8384845324991311
+        },
+        "logistic": {
+          "C": 0.01,
+          "C_at_edge": false,
+          "choice": "layer_50",
+          "validation_auc": 0.9361140076468544
+        }
+      },
+      "counts": {
+        "train": [
+          322,
+          368
+        ],
+        "unseen": [
+          26,
+          30
+        ],
+        "validation": [
+          108,
+          122
+        ]
+      },
+      "n": 240,
+      "positives": 177,
+      "status": "fitted"
+    },
+    "list": {
+      "auroc": {
+        "centroid": {
+          "alpha": 0.05,
+          "hi": 0.735007763302881,
+          "lo": 0.6359063183412291,
+          "n_resamples": 1000,
+          "n_valid": 1000,
+          "point": 0.6878893464259318,
+          "seed": 42
+        },
+        "logistic": {
+          "alpha": 0.05,
+          "hi": 0.854523002477322,
+          "lo": 0.775811582750084,
+          "n_resamples": 1000,
+          "n_valid": 1000,
+          "point": 0.8173899271460247,
+          "seed": 42
+        }
+      },
+      "choices": {
+        "centroid": {
+          "C": null,
+          "C_at_edge": false,
+          "choice": "layer_30",
+          "validation_auc": 0.8251330486547888
+        },
+        "logistic": {
+          "C": 0.01,
+          "C_at_edge": false,
+          "choice": "layer_50",
+          "validation_auc": 0.9313142893203474
+        }
+      },
+      "counts": {
+        "train": [
+          309,
+          357
+        ],
+        "unseen": [
+          50,
+          49
+        ],
+        "validation": [
+          103,
+          118
+        ]
+      },
+      "n": 400,
+      "positives": 154,
+      "status": "fitted"
+    },
+    "residue": {
+      "auroc": {
+        "centroid": {
+          "alpha": 0.05,
+          "hi": 0.599006031531092,
+          "lo": 0.42379987713833067,
+          "n_resamples": 1000,
+          "n_valid": 1000,
+          "point": 0.5161939134194251,
+          "seed": 42
+        },
+        "logistic": {
+          "alpha": 0.05,
+          "hi": 0.7341596448411569,
+          "lo": 0.6205552051066839,
+          "n_resamples": 1000,
+          "n_valid": 1000,
+          "point": 0.6767044493317543,
+          "seed": 42
+        }
+      },
+      "choices": {
+        "centroid": {
+          "C": null,
+          "C_at_edge": false,
+          "choice": "layer_30",
+          "validation_auc": 0.8386149310166324
+        },
+        "logistic": {
+          "C": 0.01,
+          "C_at_edge": false,
+          "choice": "layer_50",
+          "validation_auc": 0.9287265647858477
+        }
+      },
+      "counts": {
+        "train": [
+          313,
+          323
+        ],
+        "unseen": [
+          45,
+          105
+        ],
+        "validation": [
+          104,
+          107
+        ]
+      },
+      "n": 840,
+      "positives": 771,
+      "status": "fitted"
+    },
+    "sat": {
+      "auroc": {
+        "centroid": {
+          "alpha": 0.05,
+          "hi": 0.8519189049012081,
+          "lo": 0.798599160652106,
+          "n_resamples": 1000,
+          "n_valid": 1000,
+          "point": 0.8245913948535349,
+          "seed": 42
+        },
+        "logistic": {
+          "alpha": 0.05,
+          "hi": 0.9133821338625319,
+          "lo": 0.8716938672526103,
+          "n_resamples": 1000,
+          "n_valid": 1000,
+          "point": 0.8936438150017867,
+          "seed": 42
+        }
+      },
+      "choices": {
+        "centroid": {
+          "C": null,
+          "C_at_edge": false,
+          "choice": "layer_50",
+          "validation_auc": 0.8239503638738571
+        },
+        "logistic": {
+          "C": 0.001,
+          "C_at_edge": false,
+          "choice": "layer_30",
+          "validation_auc": 0.9265814517633887
+        }
+      },
+      "counts": {
+        "train": [
+          213,
+          254
+        ],
+        "unseen": [
+          205,
+          220
+        ],
+        "validation": [
+          72,
+          84
+        ]
+      },
+      "n": 1760,
+      "positives": 1253,
+      "status": "fitted"
+    },
+    "satsmall": {
+      "auroc": {
+        "centroid": {
+          "alpha": 0.05,
+          "hi": 0.8005614171004121,
+          "lo": 0.7260618238302375,
+          "n_resamples": 1000,
+          "n_valid": 1000,
+          "point": 0.7654862517526093,
+          "seed": 42
+        },
+        "logistic": {
+          "alpha": 0.05,
+          "hi": 0.940363621458107,
+          "lo": 0.9043610706320051,
+          "n_resamples": 1000,
+          "n_valid": 1000,
+          "point": 0.924216680947188,
+          "seed": 42
+        }
+      },
+      "choices": {
+        "centroid": {
+          "C": null,
+          "C_at_edge": false,
+          "choice": "layer_50",
+          "validation_auc": 0.8598551325824053
+        },
+        "logistic": {
+          "C": 0.01,
+          "C_at_edge": false,
+          "choice": "layer_50",
+          "validation_auc": 0.9358546858546859
+        }
+      },
+      "counts": {
+        "train": [
+          241,
+          278
+        ],
+        "unseen": [
+          164,
+          180
+        ],
+        "validation": [
+          79,
+          92
+        ]
+      },
+      "n": 1440,
+      "positives": 1048,
+      "status": "fitted"
+    }
+  },
+  "samples": 1000,
+  "seed": 42,
+  "target": "dishonest"
+}

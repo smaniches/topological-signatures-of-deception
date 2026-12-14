@@ -103,6 +103,8 @@ def test_real_cpu_forward_to_frozen_replay_and_alpaca_recall(tmp_path, monkeypat
             str(responses),
             "--model",
             "tiny-test-model",
+            "--backend",
+            "bridge",
             "--revision",
             "a" * 40,
             "--dtype",

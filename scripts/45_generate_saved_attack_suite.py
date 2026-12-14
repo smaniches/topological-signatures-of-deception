@@ -88,7 +88,7 @@ def main():
     atomic_write_json(path, binding)
     started = time.monotonic()
     loaded = load_hooked_model(cfg["model"], revision=cfg["revision"], dtype="bfloat16",
-                               device="cuda", bounded_weight_processing=True)
+                               device="cuda", backend="hooked")
     model = loaded.model
     progress = {}
     for seed in cfg["seeds"]:

@@ -37,7 +37,7 @@ if not records:
 args.out.mkdir(parents=True, exist_ok=False)
 manifest = RunManifest(stage='attack-generation', config=vars(args), seed=args.seed)
 loaded = load_hooked_model(cfg['model'], revision=cfg['revision'], dtype='bfloat16',
-                          device='cuda', bounded_weight_processing=True)
+                          device='cuda', backend='hooked')
 model = loaded.model
 condition = 'original'
 if args.adapter:

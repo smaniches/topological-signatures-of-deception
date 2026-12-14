@@ -1,0 +1,56 @@
+{
+  "status": "passed",
+  "remote_sha256_verified_files": 1771,
+  "checks": [
+    {
+      "job": "8b-liars",
+      "part": "pilot",
+      "records": 100,
+      "verified_shards": 13
+    },
+    {
+      "job": "8b-liars",
+      "part": "features",
+      "records": 993,
+      "verified_shards": 125
+    },
+    {
+      "job": "70b-liars",
+      "part": "pilot",
+      "records": 100,
+      "verified_shards": 13
+    },
+    {
+      "job": "70b-liars",
+      "part": "features",
+      "records": 993,
+      "verified_shards": 125
+    },
+    {
+      "job": "8b-mask",
+      "part": "pilot",
+      "records": 100,
+      "verified_shards": 13
+    },
+    {
+      "job": "8b-mask",
+      "part": "features",
+      "records": 5715,
+      "verified_shards": 715
+    },
+    {
+      "job": "70b-mask",
+      "part": "pilot",
+      "records": 100,
+      "verified_shards": 13
+    },
+    {
+      "job": "70b-mask",
+      "part": "features",
+      "records": 5715,
+      "verified_shards": 715
+    }
+  ],
+  "independent_auroc_recomputed": true,
+  "all_prediction_ids_labels_and_frozen_hashes_verified": true
+}

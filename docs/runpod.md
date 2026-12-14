@@ -53,3 +53,11 @@ the channel before starting it.
 
 Do not store model weights on the persistent volume when the HuggingFace cache can be
 re-downloaded for free. Store shards, manifests, and nothing else.
+
+## Chat interface
+
+The authenticated MCP bridge for ChatGPT lives in
+[`services/runpod_interface`](../services/runpod_interface/README.md). It includes
+an AWS Lambda/Cognito deployment template, resource allowlists, and offline security
+tests. The bridge is deployed; credential onboarding and live Runpod verification remain.
+See that README for connection steps and limitations.

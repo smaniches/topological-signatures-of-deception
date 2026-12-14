@@ -58,6 +58,11 @@ The frozen configuration is [stage1_review.json](configs/stage/stage1_review.jso
 
 ## The pipeline
 
+The Llama experiment trained on Rapid Grant error labels, with frozen held-out and
+Apollo transfer evaluation, is documented in [the benchmark runbook](docs/llama-benchmark.md).
+Its entrypoint is `entrypoints/llama_benchmark.py`; preparation and tests run locally
+without starting paid compute.
+
 ```
 make audit MODEL=meta-llama/Llama-3.1-8B-Instruct
 make verify-splits RESPONSES=...                     # verify the frozen partition

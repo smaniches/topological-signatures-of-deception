@@ -1,11 +1,23 @@
 """Model loading with revision provenance that is actually true.
 
-`HookedTransformer.from_pretrained(name)` resolves whatever the hub's default branch
+`from_pretrained(name)` resolves whatever the hub's default branch
 points at today. Recording `revision: main` next to that is a claim, not a fact: `main`
 can move. This loader passes the requested revision to HuggingFace for both the model and
 the tokenizer, then records the immutable commit hash the hub resolved it to, taken from
 the loaded config and tokenizer themselves. If the hash cannot be determined (an offline
 cache, a local path), the manifest says so rather than inventing one.
+
+Two TransformerLens wrappers serve different consumers (`BACKENDS`):
+
+- "bridge": a `TransformerBridge` around the HuggingFace modules with unprocessed
+  weights, for extraction. Weights load once, straight onto `device`; on CUDA,
+  `device_map="auto"` also shards a model too large for one GPU. HookedTransformer's
+  weight processing (folding norms, centering writing weights) held about eight copies of
+  the weights, infeasible at 70B, and changes neither attention patterns nor, for RMSNorm
+  models such as Llama and Qwen (TransformerLens centers only LayerNorm models), the
+  residual stream: on Qwen3-0.6B the two loaders' features agree to float32 precision.
+- "hooked": a `HookedTransformer` with bounded Llama weight processing, for the attack
+  training code, which parametrizes its `W_Q`/`W_V` matrices directly.
 """
 
 from __future__ import annotations
@@ -13,12 +25,12 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Any
 
-__all__ = ["LoadedModel", "load_hooked_model"]
+__all__ = ["BACKENDS", "LoadedModel", "load_hooked_model"]
 
 
 @dataclass(frozen=True)
 class LoadedModel:
-    model: Any  # HookedTransformer
+    model: Any  # a TransformerBridge or a HookedTransformer, per the backend
     provenance: dict[str, Any]
 
 
@@ -45,28 +57,77 @@ def _hub_sha(name: str, revision: str) -> str | None:
         return None
 
 
+def _bridge(name, hf_model, tokenizer, torch_dtype, device, n_ctx):
+    from transformer_lens.model_bridge import TransformerBridge
+
+    # The bridge takes placement from hf_model.hf_device_map; passing a device as well
+    # would move a sharded model onto one device.
+    model = TransformerBridge.boot_transformers(
+        name, hf_model=hf_model, tokenizer=tokenizer, dtype=torch_dtype, n_ctx=n_ctx
+    )
+    return model, {"backend": "TransformerBridge, unprocessed weights"}
+
+
+def _hooked(name, hf_model, tokenizer, torch_dtype, device, n_ctx):
+    import torch
+    from transformer_lens import HookedTransformer
+
+    from .weight_processing import bounded_llama_weight_processing
+
+    if n_ctx is not None:
+        raise ValueError("the hooked backend keeps TransformerLens's context cap")
+    # Loading is an inference operation; retain no autograd graph for folding.
+    # This does not disable gradients on the returned model for future training.
+    with torch.no_grad(), bounded_llama_weight_processing():
+        model = HookedTransformer.from_pretrained(
+            name, hf_model=hf_model, tokenizer=tokenizer, device=device, dtype=torch_dtype
+        )
+    return model, {
+        "backend": "HookedTransformer, bounded Llama weight processing",
+        "weight_processing": "bounded-llama-tl3.9-v1",
+        "weight_processing_grad_enabled": False,
+    }
+
+
+# Per backend: the wrapper, and where HuggingFace places the weights before wrapping.
+BACKENDS = {
+    "bridge": (_bridge, lambda device: "auto" if device == "cuda" else {"": device}),
+    "hooked": (_hooked, lambda device: None),
+}
+
+
 def load_hooked_model(
     name: str,
     *,
+    backend: str,
     revision: str = "main",
     dtype: str = "bfloat16",
     device: str = "cuda",
+    n_ctx: int | None = None,
     trust_remote_code: bool = False,
-    bounded_weight_processing: bool = False,
 ) -> LoadedModel:
-    """Load `name` at `revision` through HuggingFace, wrap it in TransformerLens, and
-    return it with a provenance record containing the resolved commit hashes."""
+    """Load `name` at `revision` through HuggingFace, wrap it as `backend` (see
+    `BACKENDS`), and return it with a provenance record containing the resolved commit
+    hashes.
+
+    `n_ctx` (bridge only) lifts TransformerLens's context cap (2,048 tokens for
+    Llama-3.1-8B and Qwen3) and must not exceed the model's native
+    `max_position_embeddings`."""
     import torch
-    from transformer_lens import HookedTransformer
     from transformers import AutoModelForCausalLM, AutoTokenizer
 
+    wrap, placement = BACKENDS[backend]
     torch_dtype = getattr(torch, dtype)
     tokenizer = AutoTokenizer.from_pretrained(
         name, revision=revision, trust_remote_code=trust_remote_code
     )
     hf_model = AutoModelForCausalLM.from_pretrained(
-        name, revision=revision, torch_dtype=torch_dtype, trust_remote_code=trust_remote_code,
+        name,
+        revision=revision,
+        dtype=torch_dtype,
+        device_map=placement(device),
         attn_implementation="eager",
+        trust_remote_code=trust_remote_code,
     )
     model_commit = _commit_hash(hf_model.config)
     # Tokenizers in current transformers do not carry the commit they were loaded from,
@@ -79,20 +140,13 @@ def load_hooked_model(
     if model_commit is None:
         model_commit = _hub_sha(name, revision)
 
-    from contextlib import nullcontext
-
-    from .weight_processing import bounded_llama_weight_processing
-
-    processing_context = (
-        bounded_llama_weight_processing() if bounded_weight_processing else nullcontext()
-    )
-    # Loading is an inference operation; retain no autograd graph for folding.
-    # This does not disable gradients on the returned model for future training.
-    with torch.no_grad(), processing_context:
-        model = HookedTransformer.from_pretrained(
-            name, hf_model=hf_model, tokenizer=tokenizer, device=device, dtype=torch_dtype
-        )
+    native_context = hf_model.config.max_position_embeddings
+    if n_ctx is not None and n_ctx > native_context:
+        raise ValueError(f"n_ctx={n_ctx} exceeds {name}'s native context {native_context}")
+    model, backend_provenance = wrap(name, hf_model, tokenizer, torch_dtype, device, n_ctx)
     provenance = {
+        **backend_provenance,
+        "devices": sorted({str(p.device) for p in model.parameters()}),
         "model": name,
         "requested_revision": revision,
         "resolved_model_commit": model_commit,
@@ -101,11 +155,11 @@ def load_hooked_model(
         "dtype": dtype,
         "device": device,
         "hf_attention_implementation": "eager",
-        "weight_processing_grad_enabled": False,
-        "weight_processing": "bounded-llama-tl3.9-v1" if bounded_weight_processing else "upstream",
         "transformer_lens_n_layers": model.cfg.n_layers,
         "transformer_lens_n_heads": model.cfg.n_heads,
         "has_chat_template": getattr(tokenizer, "chat_template", None) is not None,
+        "transformer_lens_n_ctx": model.cfg.n_ctx,
+        "model_max_position_embeddings": native_context,
     }
     if model_commit is None:
         provenance["note"] = (

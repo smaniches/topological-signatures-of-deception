@@ -1,0 +1,13 @@
+{
+  "region": "us-east-1",
+  "account_id": "428141338262",
+  "bootstrap_stack": "runpod-chat-bootstrap",
+  "stack": "runpod-chat-interface",
+  "artifact_bucket": "runpod-chat-bootstrap-artifacts-re3olyqhmlb4",
+  "artifact_key": "releases/2026-10-01-01/runpod-interface.zip",
+  "secret_name": "runpod-chat/api-key",
+  "user_pool_id": "us-east-1_R0oWMJsZa",
+  "oauth_client_id": "dtmcqbai0sqbedm7pl7llk9at",
+  "mcp_url": "https://kywhpxd1m5.execute-api.us-east-1.amazonaws.com/mcp",
+  "callback_url": "https://chatgpt.com/connector/oauth/k4AsAVXx-L_f"
+}

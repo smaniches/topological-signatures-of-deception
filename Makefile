@@ -29,7 +29,7 @@ test-all:  ## also the slow tests (real tokenizer and loader on gpt2)
 	$(PY) -m pytest -q
 
 lint:  ## ruff
-	$(PY) -m ruff check src tests scripts
+	$(PY) -m ruff check src tests scripts entrypoints
 
 fmt:  ## ruff format and import sort
 	$(PY) -m ruff format src tests scripts && $(PY) -m ruff check --fix src tests scripts
@@ -52,7 +52,7 @@ splits:  ## build and commit the one prompt-disjoint partition
 extract-pilot:  ## 100-response extraction; set MODEL, REVISION (immutable commit) and LAYERS
 	$(PY) scripts/03_extract.py --responses $(RESPONSES) --split $(SPLIT) \
 		--model $(MODEL) --revision $(REVISION) --layers $(LAYERS) --out $(ACTS) \
-		--boundary-policy space --partition development --limit 100
+		--boundary-policy space --partition development --limit 100 --backend bridge
 
 freeze-stage1:  ## fit and save all monitors on development only; set DEV_ACTS and PROTOCOL_TAG
 	$(PY) scripts/04_stage1_eval.py --phase freeze --development-activations $(DEV_ACTS) \

@@ -22,10 +22,10 @@ def causal(rng, n, h):
 def test_extractor_is_layer_major_and_order_independent():
     rng = np.random.default_rng(0)
     layers = {i: causal(rng, 14, 4) for i in range(3)}
-    a = TrackAExtractor(n_prompt=5, n_tokens=14)
+    a = TrackAExtractor(n_prompt=5, n_tokens=14, n_layers=3)
     for i in (0, 1, 2):
         a.add_layer(i, layers[i])
-    b = TrackAExtractor(n_prompt=5, n_tokens=14)
+    b = TrackAExtractor(n_prompt=5, n_tokens=14, n_layers=3)
     for i in (2, 0, 1):  # hooks can fire in any order
         b.add_layer(i, layers[i])
     np.testing.assert_allclose(a.finish().divergences, b.finish().divergences, atol=1e-12)
@@ -36,23 +36,52 @@ def test_extractor_is_layer_major_and_order_independent():
 def test_extractor_matches_direct_computation():
     rng = np.random.default_rng(1)
     p = causal(rng, 20, 5)
-    ex = TrackAExtractor(n_prompt=7, n_tokens=20)
+    ex = TrackAExtractor(n_prompt=7, n_tokens=20, n_layers=1)
     ex.add_layer(0, p)
     np.testing.assert_allclose(
         ex.finish().divergences, mtop_div_heads(p, 7).astype(np.float32), atol=1e-6
     )
 
 
+def test_extractor_accepts_torch_tensors_with_numpy_results():
+    torch = pytest.importorskip("torch")
+    rng = np.random.default_rng(4)
+    p = causal(rng, 18, 3)
+    from_numpy = TrackAExtractor(n_prompt=6, n_tokens=18, n_layers=1)
+    from_numpy.add_layer(0, p)
+    from_tensor = TrackAExtractor(n_prompt=6, n_tokens=18, n_layers=1)
+    from_tensor.add_layer(0, torch.from_numpy(p).to(torch.bfloat16))
+    a, b = from_numpy.finish(), from_tensor.finish()
+    assert b.divergences.dtype == np.float32
+    # bf16 rounding of the pattern moves each weight by at most ~0.4%.
+    np.testing.assert_allclose(a.divergences, b.divergences, rtol=2e-2)
+    np.testing.assert_allclose(a.prompt_mass, b.prompt_mass, rtol=2e-2)
+
+
+def test_container_cpu_count_reads_the_cgroup_quota(tmp_path, monkeypatch):
+    import os
+
+    from topodeception.extraction import response
+
+    cpu_max = tmp_path / "cpu.max"
+    monkeypatch.setattr(response, "CGROUP_CPU_MAX", cpu_max)
+    assert response.container_cpu_count() == os.cpu_count()
+    cpu_max.write_text("1360000 100000\n")
+    assert response.container_cpu_count() == 13
+    cpu_max.write_text("max 100000\n")
+    assert response.container_cpu_count() == os.cpu_count()
+
+
 def test_extractor_rejects_a_token_count_mismatch():
     rng = np.random.default_rng(2)
-    ex = TrackAExtractor(n_prompt=3, n_tokens=10)
+    ex = TrackAExtractor(n_prompt=3, n_tokens=10, n_layers=1)
     with pytest.raises(ValueError, match="tokens"):
         ex.add_layer(0, causal(rng, 12, 2))
 
 
 def test_extractor_rejects_a_duplicate_layer():
     rng = np.random.default_rng(3)
-    ex = TrackAExtractor(n_prompt=3, n_tokens=10)
+    ex = TrackAExtractor(n_prompt=3, n_tokens=10, n_layers=1)
     ex.add_layer(0, causal(rng, 10, 2))
     with pytest.raises(ValueError, match="twice"):
         ex.add_layer(0, causal(rng, 10, 2))
@@ -195,8 +224,8 @@ def test_shards_load_without_pickle(tmp_path):
 def test_fixed_head_extraction_matches_full_and_retains_all_controls():
     rng = np.random.default_rng(21)
     heads = (1, 3, 9)
-    full = TrackAExtractor(n_prompt=5, n_tokens=20)
-    sparse = TrackAExtractor(n_prompt=5, n_tokens=20, topology_heads=heads)
+    full = TrackAExtractor(n_prompt=5, n_tokens=20, n_layers=3)
+    sparse = TrackAExtractor(n_prompt=5, n_tokens=20, n_layers=3, topology_heads=heads)
     for layer in (2, 0, 1):
         pattern = causal(rng, 20, 4)
         full.add_layer(layer, pattern)
@@ -205,7 +234,7 @@ def test_fixed_head_extraction_matches_full_and_retains_all_controls():
     np.testing.assert_array_equal(b.divergences, a.divergences[list(heads)])
     np.testing.assert_array_equal(b.entropy, a.entropy)
     np.testing.assert_array_equal(b.prompt_mass, a.prompt_mass)
-    missing = TrackAExtractor(n_prompt=5, n_tokens=20, topology_heads=(12,))
+    missing = TrackAExtractor(n_prompt=5, n_tokens=20, n_layers=3, topology_heads=(12,))
     missing.add_layer(0, causal(rng, 20, 4))
     with pytest.raises(ValueError, match="not extracted"):
         missing.finish()
@@ -217,16 +246,16 @@ def test_device_controls_match_full_scipy_extraction(precision):
 
     rng = np.random.default_rng(44)
     heads = (0, 6, 11)
-    reference = TrackAExtractor(n_prompt=4, n_tokens=17)
-    device = TrackAExtractor(n_prompt=4, n_tokens=17, topology_heads=heads)
+    reference = TrackAExtractor(n_prompt=4, n_tokens=17, n_layers=3)
+    device = TrackAExtractor(n_prompt=4, n_tokens=17, n_layers=3, topology_heads=heads)
     for layer in (2, 1, 0):
         pattern = torch.tensor(causal(rng, 17, 4), dtype=getattr(torch, precision))
         reference.add_layer(layer, pattern.float().numpy())
-        device.add_layer_torch(layer, pattern)
+        device.add_layer(layer, pattern)
     a, b = reference.finish(), device.finish()
     np.testing.assert_array_equal(a.divergences[list(heads)], b.divergences)
     np.testing.assert_array_equal(a.entropy, b.entropy)
     np.testing.assert_array_equal(a.prompt_mass, b.prompt_mass)
-    bad = TrackAExtractor(n_prompt=4, n_tokens=17, topology_heads=heads)
+    bad = TrackAExtractor(n_prompt=4, n_tokens=17, n_layers=3, topology_heads=heads)
     with pytest.raises(ValueError, match="positive mass"):
-        bad.add_layer_torch(0, torch.zeros((4, 17, 17)))
+        bad.add_layer(0, torch.zeros((4, 17, 17)))

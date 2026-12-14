@@ -31,7 +31,9 @@ def measure(model_name, revision, response, dtype, policy):
     import torch
 
     seed_everything(42)
-    loaded = load_hooked_model(model_name, revision=revision, dtype=dtype, device="cuda")
+    loaded = load_hooked_model(
+        model_name, backend="bridge", revision=revision, dtype=dtype, device="cuda"
+    )
     model = loaded.model
     ids, n_prompt = tokenize_target_chat_response(
         model.tokenizer,

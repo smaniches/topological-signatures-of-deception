@@ -89,7 +89,7 @@ def test_a1_all_head_forward_preserves_preintervention_attention():
     model = HookedTransformer(HookedTransformerConfig(n_layers=3, d_model=16, n_ctx=16,
         d_head=8, n_heads=2, n_key_value_heads=1, d_mlp=32, d_vocab=20, act_fn='relu', device='cpu'))
     tokens = torch.tensor([[1, 2, 3, 4, 5]])
-    baseline = TrackAExtractor(n_prompt=2, n_tokens=5)
+    baseline = TrackAExtractor(n_prompt=2, n_tokens=5, n_layers=3)
     def record(pattern, hook):
         baseline.add_layer(hook.layer(), pattern[0].detach().numpy())
         return pattern

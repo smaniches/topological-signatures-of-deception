@@ -1,0 +1,180 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: Private Runpod chat interface (Lambda, HTTP API, Cognito). No GPU resources.
+Parameters:
+  ArtifactBucket:
+    Type: String
+  ArtifactKey:
+    Type: String
+  RunpodSecretArn:
+    Type: String
+    Description: Existing Secrets Manager secret containing JSON with RUNPOD_API_KEY.
+  CallbackUrl:
+    Type: String
+    Default: https://chatgpt.com/connector_platform_oauth_redirect
+    AllowedPattern: 'https://chatgpt\.com/(connector/oauth/[A-Za-z0-9_-]+|connector_platform_oauth_redirect)'
+    Description: Replace with the exact callback shown by ChatGPT before connecting.
+  AllowedSubjects:
+    Type: String
+    Default: ''
+    Description: Comma-separated Cognito user sub IDs; empty denies everyone.
+  AllowedPods:
+    Type: String
+    Default: ''
+  AllowedEndpoints:
+    Type: String
+    Default: ''
+  EnableWrites:
+    Type: String
+    Default: 'false'
+    AllowedValues: ['true', 'false']
+Resources:
+  Pool:
+    Type: AWS::Cognito::UserPool
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      UserPoolName: !Sub '${AWS::StackName}-users'
+      AdminCreateUserConfig:
+        AllowAdminCreateUserOnly: true
+      UsernameAttributes: [email]
+      AutoVerifiedAttributes: [email]
+      Policies:
+        PasswordPolicy:
+          MinimumLength: 14
+          RequireLowercase: true
+          RequireUppercase: true
+          RequireNumbers: true
+          RequireSymbols: true
+  Domain:
+    Type: AWS::Cognito::UserPoolDomain
+    Properties:
+      Domain: !Sub 'runpod-chat-${AWS::AccountId}-${AWS::Region}'
+      UserPoolId: !Ref Pool
+  Scopes:
+    Type: AWS::Cognito::UserPoolResourceServer
+    Properties:
+      Identifier: runpod
+      Name: Runpod interface
+      UserPoolId: !Ref Pool
+      Scopes:
+        - ScopeName: read
+          ScopeDescription: Read approved Runpod resources
+        - ScopeName: write
+          ScopeDescription: Submit or cancel jobs and stop approved Pods
+  Client:
+    Type: AWS::Cognito::UserPoolClient
+    DependsOn: Scopes
+    Properties:
+      ClientName: ChatGPT
+      UserPoolId: !Ref Pool
+      GenerateSecret: false
+      AllowedOAuthFlowsUserPoolClient: true
+      AllowedOAuthFlows: [code]
+      AllowedOAuthScopes: [openid, runpod/read, runpod/write]
+      CallbackURLs: [!Ref CallbackUrl]
+      SupportedIdentityProviders: [COGNITO]
+      PreventUserExistenceErrors: ENABLED
+      EnableTokenRevocation: true
+      AccessTokenValidity: 15
+      IdTokenValidity: 15
+      RefreshTokenValidity: 1
+      TokenValidityUnits:
+        AccessToken: minutes
+        IdToken: minutes
+        RefreshToken: days
+  Api:
+    Type: AWS::ApiGatewayV2::Api
+    Properties:
+      Name: !Sub '${AWS::StackName}-api'
+      ProtocolType: HTTP
+  Role:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: lambda.amazonaws.com
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: interface
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action: secretsmanager:GetSecretValue
+                Resource: !Ref RunpodSecretArn
+              - Effect: Allow
+                Action: [logs:CreateLogStream, logs:PutLogEvents]
+                Resource: !Sub 'arn:${AWS::Partition}:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/lambda/${AWS::StackName}:*'
+  Logs:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub '/aws/lambda/${AWS::StackName}'
+      RetentionInDays: 7
+  Function:
+    Type: AWS::Lambda::Function
+    DependsOn: Logs
+    Properties:
+      FunctionName: !Ref AWS::StackName
+      Runtime: python3.12
+      Architectures: [x86_64]
+      Handler: app.handler
+      Role: !GetAtt Role.Arn
+      Timeout: 25
+      MemorySize: 256
+      ReservedConcurrentExecutions: 2
+      Code:
+        S3Bucket: !Ref ArtifactBucket
+        S3Key: !Ref ArtifactKey
+      Environment:
+        Variables:
+          PUBLIC_URL: !GetAtt Api.ApiEndpoint
+          COGNITO_ISSUER: !Sub 'https://cognito-idp.${AWS::Region}.amazonaws.com/${Pool}'
+          COGNITO_DOMAIN: !Sub 'https://${Domain}.auth.${AWS::Region}.amazoncognito.com'
+          COGNITO_CLIENT_ID: !Ref Client
+          RUNPOD_SECRET_ARN: !Ref RunpodSecretArn
+          ALLOWED_SUBJECTS: !Ref AllowedSubjects
+          ALLOWED_PODS: !Ref AllowedPods
+          ALLOWED_ENDPOINTS: !Ref AllowedEndpoints
+          ENABLE_WRITES: !Ref EnableWrites
+  Integration:
+    Type: AWS::ApiGatewayV2::Integration
+    Properties:
+      ApiId: !Ref Api
+      IntegrationType: AWS_PROXY
+      IntegrationUri: !GetAtt Function.Arn
+      PayloadFormatVersion: '2.0'
+      TimeoutInMillis: 26000
+  Route:
+    Type: AWS::ApiGatewayV2::Route
+    Properties:
+      ApiId: !Ref Api
+      RouteKey: '$default'
+      Target: !Sub 'integrations/${Integration}'
+  Stage:
+    Type: AWS::ApiGatewayV2::Stage
+    Properties:
+      ApiId: !Ref Api
+      StageName: '$default'
+      AutoDeploy: true
+      DefaultRouteSettings:
+        ThrottlingBurstLimit: 5
+        ThrottlingRateLimit: 2
+  InvokePermission:
+    Type: AWS::Lambda::Permission
+    Properties:
+      FunctionName: !Ref Function
+      Action: lambda:InvokeFunction
+      Principal: apigateway.amazonaws.com
+      SourceArn: !Sub 'arn:${AWS::Partition}:execute-api:${AWS::Region}:${AWS::AccountId}:${Api}/*'
+Outputs:
+  McpUrl:
+    Value: !Sub '${Api.ApiEndpoint}/mcp'
+  OAuthClientId:
+    Value: !Ref Client
+  UserPoolId:
+    Value: !Ref Pool
+  OAuthMetadata:
+    Value: !Sub '${Api.ApiEndpoint}/.well-known/oauth-authorization-server'

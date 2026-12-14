@@ -1,0 +1,31 @@
+# Slide requirements audit
+
+October 5, 2026. Scope: repository evidence for the current review PR, not confirmation of external administrative tasks.
+
+Sources: [Kickoff deck, September 16](https://docs.google.com/presentation/d/1E-rhK9dGDwPnIEycRUn4EJej4Rx0y_OX/edit), slides 4–14; [Week 2 deck, September 24](https://docs.google.com/presentation/d/1Cwpw2RiVfFxVksKVx7swNP0_3A7apGdyuhR5e7zbF5s/edit), slides 3–11.
+
+**Verdict:** suitable for a review PR; not a complete `protocol-v1.0` lock or finished Stage 1 evaluation.
+
+| Requirement | Evidence / remaining work |
+| --- | --- |
+| Same responses, training partition, labels and masks | Implemented for paired roleplaying; identical inputs to probe and augmentation. Apollo-style matched-token baseline, not exact reproduction. |
+| Scenario grouping; ambiguous labels excluded | Versioned 223/74/74 pair split; adapter and grouping tests. Other Apollo datasets are not pooled into this primary comparison. |
+| Fixed model, precision, template date, layer candidates | Llama revision pinned, bf16/eager, fixed date; candidates 8/12/16/19 recorded in probe manifest; layer 12 selected on validation. |
+| Track A inside forward pass; prompt edges zero; no full-pattern cache | Implemented and extraction/parity checked; response activations stored only at selected layers. |
+| All training responses; at most ten heads; grouped five-fold selection | Complete: 446 training responses, fold-local selection/scaling; two heads selected for the main augmentation. |
+| Separate probe and Track A monitors | Probe and augmentation reported. Standalone Track A has earlier training CV evidence, but still needs matched validation/held-out reporting and a frozen monitor for later stages. |
+| Simple-feature controls and permutation null | Required by kickoff slides 5/6/14. Simple-feature fits complete for seed 42. Full-development permutation null not run; its count remains open. Residualization is an extra proposal. |
+| Three Stage 1 seeds | Only seed 42 complete. Development runner supports 43/44, but final runner currently executes only primary_seed; extend before final scoring. |
+| Prompt-level intervals and traceability | Fit commit, seed, split and shard hashes recorded. Paired scenario posterior and individual AUC intervals saved in runs/development-posterior. Add intervals to every reported AUC table; do not treat historical pilots as final results. |
+| Recall at Alpaca-calibrated 1% FPR | Week 2 slide 6: control-text source remains undecided; current final runner reports AUROC only. Freeze source and calibration before reporting recall, or explicitly review its deferral. |
+| Versioned split plus SHA-256; regenerating/diffing target | configs/split.json and stable internal hash exist. Exact requested data/splits/stage1_v1.json path, SHA-256 manifest and regenerate/diff target need completion or documented substitution. |
+| Adapter contracts for all Apollo datasets | Paired roleplaying contracts are tested. Full instructed/insider/sandbagging/Alpaca handoff and the named contract tests are not demonstrated by this PR. |
+| CI and main protection | CPU CI workflow exists; local lint and 127 tests passed. Remote PR checks and required branch protection remain to verify when PR exists. |
+| Stage 2 choice, fixed monitors, no retraining | MASK and Liars knowledge-report selected for different shifts; sources/eligibility audited. Two datasets replace the deck's one-dataset plan; review primary/secondary status for hypothesis (b). Generation/grading/scoring not run. |
+| Exactly three tests (a), (b), (c) | (a) criterion drafted. Freeze statistic and decision rule for (b)/(c); retain Stage 3 A1 diagnostic, A3 LoRA plus control, A2 fallback by November 22, and behavior-preservation gate. Later execution is not due in this PR. |
+| Conditional Track B / Stage 3b and week 3/5/7/9/11 gates | Conditional Track B config exists; complete decision rules before claiming a full preregistration. |
+| October 4 lock and deviations log | No lock/tag yet. Record delayed lock and proposal changes; do not backdate or describe the October 4 milestone as complete. |
+| Smoke before scale; compute stopped; no credentials committed | Smoke/parity manifests and RunPod stop record exist. Compute authorization and secret policy should be checked against operational records; this audit does not certify external account settings. |
+| Reading notes, personal prior, tracker, project notes, calendar and updates | Not verified by repository evidence. Personal prior must not be reconstructed after results. External notes/tracker updates remain outside this check. |
+
+The required controls/null and three seeds were previously mislabeled optional. This audit corrects that. All current detector numbers are exploratory development observations; no Stage 1 conclusion or publication claim is warranted before required diagnostics and frozen held-out evaluation.
