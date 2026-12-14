@@ -1,0 +1,66 @@
+name: dependency maintenance
+
+on:
+  pull_request:
+    paths:
+      - uv.lock
+      - pyproject.toml
+      - configs/experiments/llama-pilot-requirements.txt
+      - services/runpod_interface/**
+      - .github/workflows/dependency-maintenance.yml
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v3
+        with:
+          version: "0.13.7"
+          enable-cache: true
+      - name: Verify targeted lock resolution
+        shell: bash
+        run: |
+          uv python install 3.12
+          uv lock --check
+          mapfile -t pins < <(uv run --no-project --python 3.12 python -c 'import tomllib; p=tomllib.load(open("uv.lock","rb"))["package"]; names={"certifi","filelock","python-discovery","virtualenv"}; print(*(x["name"]+"=="+x["version"] for x in p if x["name"] in names), sep=chr(10))')
+          test "${#pins[@]}" -eq 4
+          args=()
+          for pin in "${pins[@]}"; do args+=(--upgrade-package "$pin"); done
+          uv lock "${args[@]}"
+          git diff --exit-code -- uv.lock
+      - name: Resolve pilot environment on Linux Python 3.12
+        run: |
+          uv pip compile --python-version 3.12 --python-platform x86_64-manylinux_2_28 --no-header --no-annotate configs/experiments/llama-pilot-requirements.txt -o "$RUNNER_TEMP/pilot-resolved.txt"
+          uv run --no-project --python 3.12 python - <<'PY'
+          import os
+          from pathlib import Path
+          def pins(path):
+              return {line.split("==", 1)[0].lower().replace("_", "-"): line.split("==", 1)[1].strip()
+                      for line in Path(path).read_text().splitlines()
+                      if "==" in line and not line.lstrip().startswith("#")}
+          expected = pins("configs/experiments/llama-pilot-requirements.txt")
+          resolved = pins(Path(os.environ["RUNNER_TEMP"]) / "pilot-resolved.txt")
+          assert expected == resolved, (expected.items() - resolved.items(), resolved.items() - expected.items())
+          PY
+      - name: Verify RunPod authentication in a separate environment
+        run: |
+          uv venv --python 3.12 "$RUNNER_TEMP/auth"
+          uv pip install --python "$RUNNER_TEMP/auth/bin/python" -r services/runpod_interface/requirements.txt pytest==9.1.1
+          uv pip check --python "$RUNNER_TEMP/auth/bin/python"
+          "$RUNNER_TEMP/auth/bin/python" -m pytest -q services/runpod_interface/test_auth.py
+      - name: Verify archived scientific outputs
+        run: |
+          uv sync --frozen --extra dev --python 3.12
+          uv pip check --python .venv/bin/python
+          out="$RUNNER_TEMP/closure-checks"
+          .venv/bin/python docs/evidence/closure-checks/closure_checks.py --repo . --out "$out"
+          for f in admission_rate_stratified.json closure_checks.json family_pair_sensitivity.csv frozen_arms.csv liars_matched_denials.csv mask_refusal_sensitivity.csv text_diagnostics.csv; do
+            cmp "docs/evidence/closure-checks/$f" "$out/$f"
+          done
