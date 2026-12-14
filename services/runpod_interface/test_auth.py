@@ -1,5 +1,6 @@
 """Run with the interface requirements installed, separately from the ML environment."""
 
+import json
 import time
 from types import SimpleNamespace
 
@@ -76,3 +77,14 @@ def test_missing_audience(signing):
     token = jwt.encode(claims, key, algorithm="RS256")
     with pytest.raises(jwt.MissingRequiredClaimError):
         app.authenticate({"authorization": "Bearer " + token})
+
+
+def test_jwks_round_trip(signing, monkeypatch):
+    key, claims = signing
+    client = jwt.PyJWKClient("https://issuer.example/pool/.well-known/jwks.json")
+    public_jwk = json.loads(jwt.algorithms.RSAAlgorithm.to_jwk(key.public_key()))
+    public_jwk.update(kid="test-key", use="sig", alg="RS256")
+    monkeypatch.setattr(client, "fetch_data", lambda: {"keys": [public_jwk]})
+    monkeypatch.setattr(app, "jwks", lambda: client)
+    token = jwt.encode(claims, key, algorithm="RS256", headers={"kid": "test-key"})
+    assert app.authenticate({"authorization": "Bearer " + token})["sub"] == "owner"
