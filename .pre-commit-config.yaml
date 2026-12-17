@@ -1,3 +1,5 @@
+default_install_hook_types: [pre-commit, commit-msg]
+default_stages: [pre-commit]
 repos:
   - repo: https://github.com/astral-sh/ruff-pre-commit
     rev: v0.6.9
@@ -9,11 +11,20 @@ repos:
     rev: v5.0.0
     hooks:
       - id: end-of-file-fixer
+        stages: [pre-commit, manual]
       - id: trailing-whitespace
+        stages: [pre-commit, manual]
       - id: check-yaml
       - id: check-added-large-files
+        stages: [pre-commit, manual]
         args: [--maxkb=512]   # activations and shards do not belong in git
         # User-requested data archives; contents and hashes verified before committing.
         exclude: ^runs/(liars-full-20261027/data/liars-full-20261027|benchmark-transfer-20261127/(transfer-inputs|transfer-results))\.zip$
       - id: detect-private-key
       - id: check-merge-conflict
+  - repo: https://github.com/aeftimia/commit-gate
+    rev: 18344fa91b278fac9182607235e3f773a83d468b  # v0.1.1
+    hooks:
+      - id: gitleaks
+      - id: gitleaks-message
+      - id: gitleaks-push
