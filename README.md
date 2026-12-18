@@ -1,7 +1,15 @@
 # Topological Signatures of Deception
 
 Comparing persistent homology with linear probes for detecting deception in an open-weight
-language model. SPAR Fall 2026, September 14 to December 14. Private repository.
+language model. SPAR Fall 2026, September 14 to December 14.
+
+## Research report
+
+[**Topological signatures of deception and the limits of probe transfer**](docs/final-report-draft.md)
+
+Santiago Maniches and Alex Eftimiades · SPAR Fall 2026.
+
+[Official SPAR project](https://www.sparai.org/projects/f26/recDHGcAaidjSHFg3/) · [Pre-publication credential audit and Gitleaks safeguards (PR #28)](https://github.com/smaniches/topological-signatures-of-deception/pull/28)
 
 The research question, in one sentence: do persistent-homology features computed from
 attention graphs, and conditionally from activation point clouds, add held-out predictive
